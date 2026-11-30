@@ -24,18 +24,19 @@
 // ponytail: subtitle style edits are outside the undo stack — caption-editor
 // keeps its own state; fold them in if undoing a font change is asked for.
 
-import { navigate } from "../../router.js?v=2989";
-import { parseHashParams } from "../../url-state.js?v=2989";
-import { renderTopbar, setTopbarActions } from "../../components/topbar.js?v=2989";
-import { showToast } from "../../components/toast.js?v=2989";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=2989";
-import { open as openRename } from "../../components/rename-modal.js?v=2989";
-import { getContextById } from "../../contexts-store.js?v=2989";
-import { escapeHtml } from "../../utils.js?v=2989";
-import * as ce from "../../caption-editor.js?v=2989";
-import { DEAD_ZONES } from "../../clip-captions.js?v=2989";
-import { NETWORK_ICON_BY_PLATFORM } from "../../social-profiles.js?v=2989";
-import { getVideo, getClip, updateClip, clipLookOf, renderClip } from "../../videos-store.js?v=2989";
+import { navigate } from "../../router.js?v=2997";
+import { parseHashParams } from "../../url-state.js?v=2997";
+import { renderTopbar, setTopbarActions } from "../../components/topbar.js?v=2997";
+import { showToast } from "../../components/toast.js?v=2997";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=2997";
+import { open as openRename } from "../../components/rename-modal.js?v=2997";
+import { getContextById } from "../../contexts-store.js?v=2997";
+import { escapeHtml, plural } from "../../utils.js?v=2997";
+import { isFlagOn } from "../../feature-flags.js?v=2997";
+import * as ce from "../../caption-editor.js?v=2997";
+import { DEAD_ZONES } from "../../clip-captions.js?v=2997";
+import { NETWORK_ICON_BY_PLATFORM } from "../../social-profiles.js?v=2997";
+import { getVideo, getClip, updateClip, clipLookOf, renderClip } from "../../videos-store.js?v=2997";
 import {
   framingContext,
   initialSegments,
@@ -49,7 +50,7 @@ import {
   merge,
   snapMs,
   resetSegment,
-} from "../../clip-framing.js?v=2989";
+} from "../../clip-framing.js?v=2997";
 import {
   ratioOf,
   formatLabel,
@@ -61,8 +62,8 @@ import {
   dsSelect,
   bindSelectDismiss,
   RATIO_IDS,
-} from "./shared.js?v=2989";
-import { writePostsInChat } from "../../clips-chat.js?v=2989";
+} from "./shared.js?v=2997";
+import { writePostsInChat } from "../../clips-chat.js?v=2997";
 import {
   timelineShellHTML,
   paintTimeline,
@@ -77,8 +78,8 @@ import {
   timelineWheel,
   timelineDrop,
   revealPlayhead,
-} from "./editor-timeline.js?v=2989";
-import { libraryHTML, inspectorHTML, TEXT_PRESETS, GLYPH } from "./editor-panels.js?v=2989";
+} from "./editor-timeline.js?v=2997";
+import { libraryHTML, inspectorHTML, TEXT_PRESETS, GLYPH } from "./editor-panels.js?v=2997";
 
 const FPS = 25;
 const FRAME_MS = 1000 / FPS;
@@ -170,6 +171,8 @@ export function renderClipEditor(params, el) {
       texts: JSON.parse(JSON.stringify(clip.texts || [])),
       brand: { ...look.brand, ...(clip.brand || {}) },
       teaser: clip.teaser ? { ...clip.teaser } : suggestTeaser(clip),
+      // FS clipFreeExplo: what's cut out, video ms inside the range.
+      cuts: (clip.cuts || []).map((k) => ({ ...k })),
     },
     // What the timeline can reach: prod's trim window around the clip as it opened.
     range: { from: Math.max(0, clip.startMs - WINDOW_MS), to: Math.min(durMs, clip.endMs + WINDOW_MS) },
@@ -437,6 +440,7 @@ function mountCaptions() {
     title: c.title,
     summary: c.summary,
     why: c.why,
+    said: c.said,
     captionState: clipCaptionState(ed.video, c),
     transcript: c.transcript,
   };
@@ -447,6 +451,9 @@ function mountCaptions() {
     },
     presetIds: SUBTITLE_IDS,
     cleanup: true,
+    cuts: isFlagOn("clipFreeExplo"),
+    initialCuts: cutsRel(),
+    onCuts: (rel, info) => setCuts(rel, info),
     onChange: (patch) => {
       ed.caption = patch;
       ed.capDirty = true;
@@ -464,6 +471,39 @@ function mountCaptions() {
   });
   ed.capLook = styleKey(ce.getState());
 }
+
+// FS clipFreeExplo — the cuts in the caption editor's clock (clip seconds).
+const cutsRel = () =>
+  ed.w.cuts.map((k) => ({ start: (k.startMs - ed.w.startMs) / 1000, end: (k.endMs - ed.w.startMs) / 1000 }));
+
+// Cutting by text: an undo point, the cuts in video ms, the transcript told.
+function setCuts(rel, info = {}) {
+  const before = ed.w.cuts.length;
+  edit(() => {
+    ed.w.cuts = rel.map((k) => ({
+      startMs: Math.round(ed.w.startMs + k.start * 1000),
+      endMs: Math.round(ed.w.startMs + k.end * 1000),
+    }));
+    ce.setCuts(cutsRel()); // before edit() repaints the timeline's subtitles
+  });
+  const parts = [
+    info.fillers ? plural(info.fillers, "filler") : "",
+    info.pauses ? plural(info.pauses, "pause") : "",
+  ].filter(Boolean);
+  const msg = info.restored
+    ? "Cut restored"
+    : parts.length
+      ? `Cut ${parts.join(" and ")}`
+      : info.words
+        ? `Cut ${plural(info.words, "word")}`
+        : ed.w.cuts.length !== before
+          ? "Clip cut"
+          : "";
+  if (msg) showToast(msg, { action: { label: "Undo", onClick: () => undo() } });
+}
+
+// How long the clip plays once its cuts are out.
+export const netLen = () => clipLen() - ed.w.cuts.reduce((n, k) => n + (k.endMs - k.startMs), 0);
 
 export function capSourceHTML() {
   const label = presetLabel(ce.getState()?.presetId);
@@ -592,6 +632,11 @@ function tick(now) {
     v.play().catch(() => {});
   } else if (ed.phase === "clip") {
     ed.t = v.currentTime * 1000;
+    const cut = ed.w.cuts.find((k) => ed.t >= k.startMs && ed.t < k.endMs);
+    if (cut) {
+      ed.t = cut.endMs;
+      v.currentTime = ed.t / 1000;
+    }
     if (ed.t >= ed.w.endMs) {
       if (ed.loop) {
         ed.t = ed.w.startMs;
@@ -973,6 +1018,7 @@ function restore(json) {
   if (ed.sel?.kind === "text") ed.sel.ids = ed.sel.ids.filter(txById);
   if (ed.sel?.kind === "text" && !ed.sel.ids.length) ed.sel = null;
   if (ed.sel?.kind === "seg" && !selSeg()) ed.sel = null;
+  ce.setCuts(cutsRel());
   setDirty();
   refreshAll();
 }
@@ -1025,6 +1071,7 @@ function save() {
     segments: ed.w.segments,
     texts: ed.w.texts,
     teaser: ed.w.teaser,
+    cuts: ed.w.cuts,
     ratio: ed.w.ratioId === ed.video.settings.ratio && !c.ratio ? null : ed.w.ratioId,
     brand: JSON.stringify(ed.w.brand) === JSON.stringify(ed.look.brand) ? null : ed.w.brand,
   };
@@ -1102,6 +1149,10 @@ export function trimTo(s, e) {
   const tz = ed.w.teaser;
   tz.startMs = Math.max(0, Math.min(len - 1000, tz.startMs + shift));
   tz.endMs = Math.max(tz.startMs + 1000, Math.min(len, tz.endMs + shift));
+  // Cuts stay on their footage; what falls outside the new range goes.
+  ed.w.cuts = ed.w.cuts
+    .map((k) => ({ startMs: Math.max(s, k.startMs), endMs: Math.min(e, k.endMs) }))
+    .filter((k) => k.endMs - k.startMs > 50);
   ed.w.startMs = s;
   ed.w.endMs = e;
   applyRange();
@@ -1679,6 +1730,8 @@ function handleClick(e) {
     const [key, val] = anim.dataset.nleAnim.split(":");
     return edit(() => selTexts().forEach((tx) => (tx[key] = val)));
   }
+  const hookPick = t.closest("[data-nle-hook]");
+  if (hookPick) return edit(() => selTexts().forEach((tx) => (tx.text = hookPick.dataset.nleHook)));
   const style = t.closest("[data-nle-text-style]");
   if (style) return edit(() => selTexts().forEach((tx) => (tx.style = style.dataset.nleTextStyle)));
   // A click on the Program, off any object, clears the selection.
@@ -1952,6 +2005,7 @@ function handleKey(e) {
     case "Delete":
     case "Backspace":
       hit();
+      if (ce.hasWordSelection()) return ce.cutSelection();
       return deleteSelection();
     case "?":
     case "/":

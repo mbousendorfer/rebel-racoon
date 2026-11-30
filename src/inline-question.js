@@ -87,9 +87,9 @@
 //   skipDisabled      bool    — Skip shown disabled (its label says when it unlocks); Esc → Back
 //   onBack()          fn      — called when ← Back is clicked; if omitted, no back btn
 
-import { chatTurn } from "./screens/_analyse-common.js?v=2989";
-import { createSessionNotifier } from "./store-utils.js?v=2989";
-import { getThread, postVoiceTurn, refreshThread } from "./assistant.js?v=2989";
+import { chatTurn } from "./screens/_analyse-common.js?v=2997";
+import { createSessionNotifier } from "./store-utils.js?v=2997";
+import { getThread, postVoiceTurn, refreshThread } from "./assistant.js?v=2997";
 
 const states = new Map(); // sessionId → opts
 const sessionNotifier = createSessionNotifier("inline-question");

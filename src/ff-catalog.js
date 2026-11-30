@@ -62,6 +62,26 @@ export const FLAGS = Object.freeze([
       "\n\nWhen OFF, the three pills, the untitled panel, the toast + bar.",
   },
   {
+    id: "clipFreeExplo",
+    group: "New surfaces",
+    tip: "Clips, ahead of prod: a clip card you can read (hook, transcript), cutting by text in the editor, and the clips planned as a series.",
+    label: "Clips: free exploration",
+    // OFF: the Clips space as prod can back it. ON explores past prod on
+    // purpose (asked 2026-11-30: « exploration libre »), nothing here is
+    // prod-backed (FEATURES §20, « Exploration libre »).
+    default: false,
+    hides:
+      "When ON, a clip card reads before it plays: its hook line on the " +
+      "footage, « Opens with » and the first words said, an excerpt of the " +
+      "transcript with my keywords in bold, Read transcript to open it whole " +
+      "(a click on a line plays from there), and a Teaser chip when the clip " +
+      "has one. In the editor, selecting words in the transcript and pressing " +
+      "Delete cuts them from the clip (playback jumps over the cut, the " +
+      "subtitles drop its words), and the cleanup can cut every filler or " +
+      "pause. In the chat, the drafts from clips can be planned as a series: " +
+      "one clip per slot, its accounts the same day, in video order.",
+  },
+  {
     id: "multilingualPlaybook",
     group: "Playbook",
     tip: "A Playbook holds several languages, and drafting asks which one to write in. Off: English only.",

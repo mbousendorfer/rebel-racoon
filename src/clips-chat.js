@@ -6,11 +6,11 @@
 // Kept out of screens/clips/ so the session screen can import it statically
 // (the attach must land before the chat's intake starts watching).
 
-import { navigate } from "./router.js?v=2989";
-import { setHandoff, consumeHandoff } from "./handoff.js?v=2989";
-import { newChatPath } from "./utils.js?v=2989";
-import { getVideo, chatClipOf } from "./videos-store.js?v=2989";
-import { addReadySource } from "./sources-stream.js?v=2989";
+import { navigate } from "./router.js?v=2997";
+import { setHandoff, consumeHandoff } from "./handoff.js?v=2997";
+import { newChatPath } from "./utils.js?v=2997";
+import { getVideo, chatClipOf } from "./videos-store.js?v=2997";
+import { addReadySource } from "./sources-stream.js?v=2997";
 
 const CLIPS_CHAT_HANDOFF = "clipsToChat";
 
@@ -47,7 +47,15 @@ export function attachClipsToChat(sessionId) {
     },
   });
   return {
-    entries: clips.map((c) => ({ clip: chatClip(c), sourceName: video.name, sourceId })),
+    // Each clip carries its own look: its own, else the video's (a batch of
+    // clips with mixed looks used to take the first clip's for all).
+    entries: clips.map((c) => ({
+      clip: chatClip(c),
+      sourceName: video.name,
+      sourceId,
+      format: c.ratio || video.settings.ratio || "9:16",
+      style: c.captionState?.presetId || video.settings.subtitlePreset || "none",
+    })),
     // The look of the first clip: its own, else the video's (the space's two levels).
     format: clips[0].ratio || video.settings.ratio || "9:16",
     style: clips[0].captionState?.presetId || video.settings.subtitlePreset || "none",

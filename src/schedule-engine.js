@@ -5,9 +5,9 @@
 //   planSlots(posts, strategy, prevSlots?) → [{ post, when, pinned }]
 //   defaultStrategy(playbookId)           → the Playbook's saved rhythm, from tomorrow
 
-import { getQueue, dayKey } from "./schedule-store.js?v=2989";
-import { normalizeNetwork } from "./social-profiles.js?v=2989";
-import { getPreset } from "./schedule-presets-store.js?v=2989";
+import { getQueue, dayKey } from "./schedule-store.js?v=2997";
+import { normalizeNetwork } from "./social-profiles.js?v=2997";
+import { getPreset } from "./schedule-presets-store.js?v=2997";
 
 // Per-network suggested publishing windows. Each entry lists
 // { dow: [0..6 sunday-first], hours: [24h]} — mirrors the kind of static
@@ -121,6 +121,7 @@ function singleDay(posts, post, strategy) {
 // Spread every draft that the user hasn't set by hand. Pinned slots (from
 // `prevSlots`) keep their date and their day counts as taken.
 export function planSlots(posts, strategy, prevSlots = []) {
+  if (strategy.series && posts.some((p) => p.clipRef)) return planSeries(posts, strategy, prevSlots);
   const byPost = new Map(prevSlots.map((slot) => [slot.post.id, slot]));
   const pinned = posts.filter((p) => byPost.get(p.id)?.pinned);
   const free = posts.filter((p) => !byPost.get(p.id)?.pinned);
@@ -146,6 +147,41 @@ export function planSlots(posts, strategy, prevSlots = []) {
     when.setHours(hour + overflow, 0, 0, 0);
     return { post, when: when.getTime(), pinned: false };
   });
+}
+
+// FS clipFreeExplo — the drafts of a batch of clips as a series: one clip per
+// day of the rhythm, in the video's order (clipRef.index), every account of a
+// clip on that same day at its network's best hour (an hour apart when two
+// share a network). Pinned rows keep their date and take their day.
+function planSeries(posts, strategy, prevSlots) {
+  const byPost = new Map(prevSlots.map((slot) => [slot.post.id, slot]));
+  const free = posts.filter((p) => !byPost.get(p.id)?.pinned);
+  const takenKeys = new Set(posts.filter((p) => byPost.get(p.id)?.pinned).map((p) => dayKey(byPost.get(p.id).when)));
+  const groups = new Map();
+  for (const p of [...free].sort((a, b) => (a.clipRef?.index ?? 0) - (b.clipRef?.index ?? 0))) {
+    const key = p.clipRef?.clipId || p.id;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(p);
+  }
+  const days = strategyDays(posts, groups.size, strategy, takenKeys);
+  const fallback = startOfDay(strategy.startFrom || defaultStartFrom());
+  const when = new Map();
+  [...groups.values()].forEach((group, g) => {
+    const baseDay = days[g] || days[days.length - 1] || fallback;
+    const seen = new Map();
+    for (const post of group) {
+      const net = networkOf(post);
+      const map = PER_NETWORK_OPTIMAL[net] || FALLBACK_OPTIMAL;
+      const extra = seen.get(net) || 0;
+      seen.set(net, extra + 1);
+      const d = new Date(baseDay);
+      d.setHours(pickHour(map.hours, strategy.timeOfDay) + extra + Math.max(0, g - days.length + 1), 0, 0, 0);
+      when.set(post.id, d.getTime());
+    }
+  });
+  return posts.map((post) =>
+    byPost.get(post.id)?.pinned ? byPost.get(post.id) : { post, when: when.get(post.id), pinned: false },
+  );
 }
 
 // The queue entries a confirmed plan adds to the calendar (schedule-store).

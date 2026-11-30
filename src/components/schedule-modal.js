@@ -1,17 +1,18 @@
-import { html, raw, escapeText, escapeAttr, formatTimeOfDay, formatClock, formatDayLabel } from "../utils.js?v=2989";
-import { showToast } from "./toast.js?v=2989";
-import { getQueueOn, dayKey, addToQueue, subscribe as subscribeQueue } from "../schedule-store.js?v=2989";
-import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=2989";
+import { html, raw, escapeText, escapeAttr, formatTimeOfDay, formatClock, formatDayLabel } from "../utils.js?v=2997";
+import { showToast } from "./toast.js?v=2997";
+import { isFlagOn } from "../feature-flags.js?v=2997";
+import { getQueueOn, dayKey, addToQueue, subscribe as subscribeQueue } from "../schedule-store.js?v=2997";
+import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=2997";
 import {
   renderProfileTag,
   profileForNetwork,
   NETWORK_LABEL,
   NETWORK_ICON_BY_PLATFORM,
   normalizeNetwork,
-} from "../social-profiles.js?v=2989";
-import { getContextById } from "../contexts-store.js?v=2989";
-import { canEdit } from "../playbook-access.js?v=2989";
-import { getPreset, savePreset } from "../schedule-presets-store.js?v=2989";
+} from "../social-profiles.js?v=2997";
+import { getContextById } from "../contexts-store.js?v=2997";
+import { canEdit } from "../playbook-access.js?v=2997";
+import { getPreset, savePreset } from "../schedule-presets-store.js?v=2997";
 import {
   CADENCES,
   startOfDay,
@@ -21,7 +22,7 @@ import {
   planSlots,
   queueEntries,
   firstLine as extractFirstLine,
-} from "../schedule-engine.js?v=2989";
+} from "../schedule-engine.js?v=2997";
 
 // Schedule modal — one column, result first.
 //   • Header   — "Schedule N drafts" + one line saying I already picked.
@@ -187,7 +188,8 @@ export function init() {
   });
 }
 
-export function open({ posts, onConfirm, playbookId = null }) {
+// series (FS clipFreeExplo): a batch of clip drafts, planned one clip per day.
+export function open({ posts, onConfirm, playbookId = null, series = false }) {
   if (!posts || posts.length === 0) return;
   // Register with the coordinator first so any other overlay currently
   // up gets closed before we paint; it also snapshots the trigger for focus.
@@ -200,7 +202,7 @@ export function open({ posts, onConfirm, playbookId = null }) {
     playbook,
     // The Playbook's saved rhythm when it has one — but never its start date:
     // a batch always starts tomorrow.
-    strategy: defaultStrategy(playbook?.id),
+    strategy: { ...defaultStrategy(playbook?.id), series },
     onConfirm: typeof onConfirm === "function" ? onConfirm : null,
   };
   // Dates are proposed on open — the user waits for them, never asks for them.
@@ -306,7 +308,7 @@ function onClick(event) {
     const saved = state.playbook ? getPreset(state.playbook.id) : null;
     if (!saved) return;
     // Back to the Playbook's rhythm — the start date stays the one chosen.
-    state.strategy = { ...saved, startFrom: state.strategy.startFrom };
+    state.strategy = { ...saved, startFrom: state.strategy.startFrom, series: state.strategy.series };
     compute();
     render();
     return;
@@ -451,17 +453,25 @@ function renderInner() {
   const computing = isComputing();
   return html`
     <div class="ap-dialog-header">
-      <span class="ap-dialog-title" id="${ROOT_ID}Title">Schedule ${n} ${n === 1 ? "draft" : "drafts"}</span>
+      <span class="ap-dialog-title" id="${ROOT_ID}Title"
+        >${state.strategy.series
+          ? `Plan ${seriesClipCount()} clips as a series`
+          : `Schedule ${n} ${n === 1 ? "draft" : "drafts"}`}</span
+      >
       <span class="ap-dialog-subtitle">
-        ${computing
-          ? n === 1
-            ? "Finding the best time for this draft, around what's already scheduled…"
-            : "Finding the best time for each draft, around what's already scheduled…"
-          : // Same words as the computing line, one verb apart: the two must wrap
-            // the same, or the dialog's height jumps when the times land.
-            n === 1
-            ? "I picked the best time for this draft, around what's already scheduled."
-            : "I picked the best time for each draft, around what's already scheduled."}
+        ${state.strategy.series
+          ? computing
+            ? "Finding a day for each clip, around what's already scheduled…"
+            : "One clip a day, in the video's order. Each clip's accounts post the same day."
+          : computing
+            ? n === 1
+              ? "Finding the best time for this draft, around what's already scheduled…"
+              : "Finding the best time for each draft, around what's already scheduled…"
+            : // Same words as the computing line, one verb apart: the two must wrap
+              // the same, or the dialog's height jumps when the times land.
+              n === 1
+              ? "I picked the best time for this draft, around what's already scheduled."
+              : "I picked the best time for each draft, around what's already scheduled."}
       </span>
     </div>
 
@@ -981,8 +991,14 @@ function renderThumb(post) {
     const h = typeof clip.hue === "number" ? clip.hue : 24;
     const secs = Math.max(1, Math.round(clip.end - clip.start));
     const bg = `linear-gradient(135deg, oklch(0.42 0.12 ${h}) 0%, oklch(0.18 0.06 ${h}) 100%)`;
+    // FS clipFreeExplo: the clip's real first frame, over the hue frame.
+    const frame =
+      isFlagOn("clipFreeExplo") && clip.videoUrl
+        ? `<video class="schedule-modal__thumb-video" src="${escapeAttr(clip.videoUrl)}#t=${clip.start + 0.4}" muted playsinline preload="metadata" aria-hidden="true"></video>`
+        : "";
     return `
       <span class="schedule-modal__thumb is-video" style="background: ${bg}" aria-label="Video clip, ${secs} seconds" role="img">
+        ${frame}
         <i class="ap-icon-play_fill" aria-hidden="true"></i>
         <span class="schedule-modal__thumb-badge">${formatClock(secs)}</span>
       </span>`;
@@ -1006,13 +1022,22 @@ function renderThumb(post) {
 
 // WHAT — the draft itself: who publishes it, what it says, what it shows,
 // and its one action (leave it out).
+// FS clipFreeExplo — how many clips a series spreads.
+const seriesClipCount = () => new Set(state.posts.map((p) => p.clipRef?.clipId || p.id)).size;
+
 function renderDraft(slot) {
   const post = slot.post;
   const network = networkOf(post);
+  const ref = post.clipRef;
+  const clipOf =
+    state.strategy.series && ref?.total
+      ? `<span class="schedule-modal__series">Clip ${ref.index + 1} of ${ref.total}</span>`
+      : "";
   return `
     <div class="schedule-modal__draft">
       ${renderThumb(post)}
       <div class="schedule-modal__draft-body">
+        ${clipOf}
         ${renderProfileTag(profileForNetwork(network), { network })}
         <p class="schedule-modal__draft-text">${escapeText(extractFirstLine(post))}</p>
       </div>

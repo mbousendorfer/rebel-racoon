@@ -646,3 +646,36 @@
   color: var(--ref-color-grey-100);
   outline: none;
 }
+
+/* ── FS clipFreeExplo: cutting by text ───────────────────────────────
+   A run of selected words; a cut word (struck, out of the clip, the
+   disabled ink); the chip before a cut restores it. */
+.cap-ed-tword.is-selected {
+  background: var(--ref-color-electric-blue-10);
+  border-radius: 2px;
+}
+
+.cap-ed-tword.is-cut {
+  text-decoration: line-through;
+  color: var(--ref-color-grey-60);
+}
+
+.cap-ed-cutchip {
+  display: inline-block;
+  margin: 0 var(--ref-spacing-xxxs);
+  padding: 0 5px;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: 5px;
+  background: var(--ref-color-grey-05);
+  font-family: inherit;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ref-color-grey-80);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.cap-ed-cutchip:hover {
+  border-color: var(--ref-color-electric-blue-100);
+  color: var(--ref-color-grey-100);
+}

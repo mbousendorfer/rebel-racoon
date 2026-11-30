@@ -6,16 +6,16 @@
 //
 // Subscribers re-render the thread DOM on any change — no global store.
 
-import { newId } from "./utils.js?v=2989";
-import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=2989";
-import { findConnector } from "./connectors-store.js?v=2989";
-import { createSessionNotifier } from "./store-utils.js?v=2989";
-import { addPostDraft } from "./posts-store.js?v=2989";
-import { showToast } from "./components/toast.js?v=2989";
-import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=2989";
-import { getContexts } from "./contexts-store.js?v=2989";
-import { offerMentions } from "./mention-flow.js?v=2989";
-import { getSources, subscribeSources } from "./sources-stream.js?v=2989";
+import { newId } from "./utils.js?v=2997";
+import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=2997";
+import { findConnector } from "./connectors-store.js?v=2997";
+import { createSessionNotifier } from "./store-utils.js?v=2997";
+import { addPostDraft } from "./posts-store.js?v=2997";
+import { showToast } from "./components/toast.js?v=2997";
+import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=2997";
+import { getContexts } from "./contexts-store.js?v=2997";
+import { offerMentions } from "./mention-flow.js?v=2997";
+import { getSources, subscribeSources } from "./sources-stream.js?v=2997";
 
 // How this module reads a session's ideas, injected rather than imported.
 //
@@ -812,6 +812,21 @@ export function postDraftResult(sessionId, { ideaTitle, drafts }) {
   notify(sessionId);
   // Drafts that name a brand without mentioning it: I offer to (flag draftMentions).
   offerMentions(sessionId, drafts);
+}
+
+// FS clipFreeExplo — the offer to plan a batch of clip drafts as a series
+// (thread-render renderSeriesOffer derives whether it still stands).
+export function postSeriesOffer(sessionId, { draftIds }) {
+  getThread(sessionId).push({
+    id: newId("m"),
+    role: "assistant",
+    variant: "series-offer",
+    meta: "Archie",
+    draftIds,
+    status: "ready",
+    createdAt: Date.now(),
+  });
+  notify(sessionId);
 }
 
 // The first image's look, just set (draft-image-flow.js requireImageLook) — a

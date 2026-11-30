@@ -335,7 +335,10 @@ const FILLER_INSERTS = [
 export function buildTranscript(clip) {
   if (!clip) return [];
   const dur = Math.max(6, (clip.end || 0) - (clip.start || 0));
-  const sentences = [clip.title, clip.summary, clip.why].filter(Boolean);
+  // What the clip says when it's seeded (FS clipFreeExplo), else its own text.
+  const sentences = clip.said
+    ? clip.said.match(/[^.!?]+[.!?]+/g).map((x) => x.trim())
+    : [clip.title, clip.summary, clip.why].filter(Boolean);
   if (!sentences.length) return [];
 
   // Flatten into tokens, attaching a sentence-ending period to each sentence's
@@ -357,7 +360,8 @@ export function buildTranscript(clip) {
   base.forEach((t, i) => {
     toks.push(t);
     const ins = FILLER_INSERTS.find((f) => f.after === i);
-    if (ins) ins.words.forEach((w) => toks.push(w));
+    // A spoken line never opens on a filler (it would read « kind of Your… »).
+    if (ins && !(clip.said && /[.!?]$/.test(t))) ins.words.forEach((w) => toks.push(w));
   });
 
   const PAUSE = 0.55;

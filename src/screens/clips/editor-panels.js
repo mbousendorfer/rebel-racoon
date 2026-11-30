@@ -6,12 +6,12 @@
 //     selected, the clip itself (its range, format, teaser).
 // Both are HTML builders; editor.js owns the events (data-nle-* delegation).
 
-import { ed, fmtTC, clipLen, selTexts, selSeg, capSourceHTML, ratio } from "./editor.js?v=2989";
-import { autoKind, cameraShort } from "./editor-timeline.js?v=2989";
-import { LAYOUTS, twoBlockedReason, cameraName } from "../../clip-framing.js?v=2989";
-import { dsSelect, presetLabel } from "./shared.js?v=2989";
-import * as ce from "../../caption-editor.js?v=2989";
-import { escapeHtml } from "../../utils.js?v=2989";
+import { ed, fmtTC, clipLen, netLen, selTexts, selSeg, capSourceHTML, ratio } from "./editor.js?v=2997";
+import { autoKind, cameraShort } from "./editor-timeline.js?v=2997";
+import { LAYOUTS, twoBlockedReason, cameraName } from "../../clip-framing.js?v=2997";
+import { dsSelect, presetLabel } from "./shared.js?v=2997";
+import * as ce from "../../caption-editor.js?v=2997";
+import { escapeHtml } from "../../utils.js?v=2997";
 
 // The few glyphs the DS doesn't ship (scissors, blade, magnet, speaker, frame
 // steps, loop, in / out): drawn here on the DS's 16 px grid, in currentColor.
@@ -91,6 +91,22 @@ const tcField = (key, value, label) =>
     <span class="ap-input-group nle-tcfield"><input type="text" data-nle-time="${key}" value="${value}" spellcheck="false" autocomplete="off" aria-label="${label}" /></span></label>`;
 const btn = (act, label, { icon = "", cls = "stroked grey", kbd = "" } = {}) =>
   `<button type="button" class="ap-button ${cls}" data-nle="${act}"${kbd ? ` data-tooltip="${kbd}"` : ""}>${icon}<span>${label}</span></button>`;
+
+// FS clipFreeExplo — the hook text's other takes (prod writes one; the two
+// more are exploration), one click to swap.
+function hookIdeasHTML(tx) {
+  const ideas = [ed.clip.hook, ...(ed.clip.hookIdeas || [])].filter((h) => h && h !== tx.text);
+  if (!ideas.length) return "";
+  return sec(
+    "Other hooks",
+    `<div class="nle-hooks">${ideas
+      .map(
+        (h) =>
+          `<button type="button" class="ap-button stroked grey" data-nle-hook="${escapeHtml(h)}"><span>${escapeHtml(h)}</span></button>`,
+      )
+      .join("")}</div>`,
+  );
+}
 
 // ── Library ─────────────────────────────────────────────────────────
 
@@ -219,6 +235,7 @@ function clipInsp() {
         <div><dt>Starts at</dt><dd>${fmtTC(ed.w.startMs)}</dd></div>
         <div><dt>Ends at</dt><dd>${fmtTC(ed.w.endMs)}</dd></div>
         <div><dt>Length</dt><dd>${fmtTC(clipLen())}</dd></div>
+        ${ed.w.cuts?.length ? `<div><dt>Plays for</dt><dd>${fmtTC(netLen())} · ${ed.w.cuts.length} cut${ed.w.cuts.length === 1 ? "" : "s"}</dd></div>` : ""}
       </dl>
       <p class="nle-hint">In the original video. Drag the clip's edges on the timeline to trim it.</p>
       <div class="nle-row">${btn("set-in", "Set start", { kbd: "At the playhead · I", icon: GLYPH.markIn })}${btn("set-out", "Set end", { kbd: "At the playhead · O", icon: GLYPH.markOut })}</div>`,
@@ -277,6 +294,7 @@ function textInsp() {
       <span>${label}</span></label>`;
   return `
     ${one ? sec("Text", `<div class="ap-textarea-field"><textarea rows="3" data-nle-field="text" aria-label="Text">${escapeHtml(one.text)}</textarea></div>`) : ""}
+    ${one?.hook ? hookIdeasHTML(one) : ""}
     ${sec(
       "Look",
       `<div class="nle-radios" role="radiogroup" aria-label="Style">${radio("box", "Boxed")}${radio("plain", "Plain")}</div>

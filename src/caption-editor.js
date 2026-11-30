@@ -28,7 +28,7 @@
 // are pure DOM/CSS. Karaoke word-sweep is intentionally omitted; emphasis is
 // per-word marks + an optional static "phrase" highlight under the playhead.
 
-import { escapeHtml, formatClock, plural } from "./utils.js?v=2989";
+import { escapeHtml, formatClock, plural } from "./utils.js?v=2997";
 import {
   PRESETS,
   presetById,
@@ -43,7 +43,7 @@ import {
   detectFillers,
   detectPauses,
   videoForClip,
-} from "./clip-captions.js?v=2989";
+} from "./clip-captions.js?v=2997";
 
 const FONT_FAMILIES = [
   "Montserrat, Roboto, sans-serif",
@@ -84,6 +84,14 @@ let pausesRemoved = new Set(); // pause idx removed
 let clock = null; // host clock (Clips space) — null when the editor owns playback
 let presetIds = null; // narrowed preset grid, or null for the whole catalog
 let pauseThreshold = 0.4; // seconds of silence that count as a pause
+// FS clipFreeExplo (Clips editor only): cutting by text. The host owns the cuts
+// (its undo, its playback); here they are clip seconds, read to strike words
+// out and drop them from the subtitles. selA / selB: a run of selected words.
+let cutMode = false;
+let cutsRel = []; // [{ start, end }] clip seconds
+let onCutsCb = null;
+let selA = null;
+let selB = null;
 
 let renderedCueIdx = -1;
 let wordSpans = []; // [{ span, start, mark }]
@@ -114,6 +122,32 @@ function emitChange() {
     captionStyle: state.presetId,
     captions: deriveSimpleCaptions(),
   });
+}
+
+// FS clipFreeExplo — a word is cut when its middle falls in a cut.
+function isCut(w) {
+  const mid = (w.start + w.end) / 2;
+  return cutsRel.some((k) => mid >= k.start && mid < k.end);
+}
+
+// The words the subtitles are made of: a cut word is gone, like a hidden one.
+function cueWords() {
+  return cutMode && cutsRel.length ? words.map((w) => (isCut(w) ? { ...w, removed: true } : w)) : words;
+}
+
+const selRange = () => (selA == null ? null : [Math.min(selA, selB ?? selA), Math.max(selA, selB ?? selA)]);
+
+// New cuts merged into the old ones, handed to the host.
+function addCuts(ranges, info) {
+  const all = [...cutsRel, ...ranges].sort((a, b) => a.start - b.start);
+  const merged = [];
+  for (const r of all) {
+    const last = merged.at(-1);
+    if (last && r.start <= last.end + 0.01) last.end = Math.max(last.end, r.end);
+    else merged.push({ start: r.start, end: r.end });
+  }
+  selA = selB = null;
+  onCutsCb?.(merged, info);
 }
 
 // Derive the simple segment array (used by the clip-tab teaser overlay + the
@@ -318,8 +352,17 @@ function renderTranscript() {
       html += `<button type="button" class="${cls}" data-ce-pause="${i}" aria-label="${pause.dur}s pause${removed ? ", hidden" : ""}">${pause.dur}s</button>`;
     }
     const isFiller = fillerIdx.has(i);
+    const cut = cutMode && isCut(w);
+    if (cut && !(i > 0 && isCut(words[i - 1]))) {
+      const k = cutsRel.find((r) => (w.start + w.end) / 2 >= r.start && (w.start + w.end) / 2 < r.end);
+      const secs = (k.end - k.start).toFixed(1);
+      html += `<button type="button" class="cap-ed-cutchip" data-ce-uncut="${i}" aria-label="Restore the ${secs}s cut" data-tooltip="Restore">Cut ${secs}s</button> `;
+    }
+    const sel = selRange();
     const cls =
       "cap-ed-tword" +
+      (cut ? " is-cut" : "") +
+      (sel && i >= sel[0] && i <= sel[1] ? " is-selected" : "") +
       (w.removed ? " is-removed" : "") +
       (isFiller ? " is-filler" : "") +
       (w.mark ? " is-marked is-mark-" + w.mark : "");
@@ -605,12 +648,17 @@ function renderCleanupList() {
       <div class="cap-ed-clean-head">
         <span class="cap-ed-clean-sum" data-ce-clean-sum></span>
         <button type="button" class="ap-button ghost grey" data-ce-cleanup-all="remove" data-ce-clean-all></button>
+        ${cutMode ? `<button type="button" class="ap-button ghost grey" data-ce-cut-all><i class="ap-icon-shorten" aria-hidden="true"></i><span>Cut all</span></button>` : ""}
       </div>
       <label class="cap-ed-clean-threshold">
         <span data-ce-clean-th></span>
         <input type="range" class="ap-slider" min="0.2" max="1.5" step="0.1" value="${pauseThreshold}" data-ce-pause-threshold aria-label="Pause threshold" />
       </label>
-      <p class="cap-ed-clean-note">Hidden words and pauses leave the subtitles only. The audio isn't cut.</p>`;
+      <p class="cap-ed-clean-note">${
+        cutMode
+          ? "Hide takes them out of the subtitles. Cut takes them out of the clip. To cut any words, Shift-click to select them, then press Delete."
+          : "Hidden words and pauses leave the subtitles only. The audio isn't cut."
+      }</p>`;
   }
   const hidden =
     fillers.filter((f) => words[f.startIdx].removed).length + pauses.filter((p) => pausesRemoved.has(p.idx)).length;
@@ -643,7 +691,7 @@ function renderTabPanel() {
 // ── Recompute + repaint ──────────────────────────────────────────────
 
 function recomputeCues() {
-  cues = deriveCues(words, state);
+  cues = deriveCues(cueWords(), state);
   renderedCueIdx = -1;
   updateReconcile();
 }
@@ -780,6 +828,11 @@ function onMenuClick(e) {
     emitChange();
     return;
   }
+  if (e.target.closest("[data-ce-word-cut]")) {
+    closeMenu();
+    cutSelection();
+    return;
+  }
   const fix = e.target.closest("[data-ce-word-fix]");
   if (fix) {
     const i = Number(fix.dataset.ceWordFix);
@@ -837,7 +890,8 @@ function openWordMenu(wordIdx, anchorEl) {
     ${item('data-ce-mark=""', "", "Clear emphasis")}
     <div class="ap-action-dropdown-divider"></div>
     ${item(`data-ce-word-remove="${wordIdx}"`, `<i class="${w.removed ? "ap-icon-eye-on" : "ap-icon-eye-off"}"></i>`, w.removed ? "Show in subtitles" : "Hide from subtitles")}
-    ${item(`data-ce-word-fix="${wordIdx}"`, `<i class="ap-icon-pen"></i>`, "Fix the word")}`;
+    ${item(`data-ce-word-fix="${wordIdx}"`, `<i class="ap-icon-pen"></i>`, "Fix the word")}
+    ${cutMode ? `<div class="ap-action-dropdown-divider"></div>${item("data-ce-word-cut", `<i class="ap-icon-shorten"></i>`, "Cut from clip")}` : ""}`;
   // Append to document.body — position:fixed must resolve against the viewport,
   // and the modal's transform would otherwise capture it as the containing block.
   menuEl.dataset.ceWordIdx = String(wordIdx);
@@ -936,6 +990,18 @@ function onRootClick(e) {
     return;
   }
 
+  if (t.closest("[data-ce-cut-all]")) {
+    const fillers = detectFillers(words).filter((f) => !isCut(words[f.startIdx]));
+    const pauses = detectPauses(words, pauseThreshold);
+    // A pause keeps a breath at each end, so the speech doesn't clip.
+    const ranges = [
+      ...fillers.map((f) => ({ start: words[f.startIdx].start, end: words[f.startIdx + f.count - 1].end })),
+      ...pauses.map((p) => ({ start: p.start + 0.1, end: p.end - 0.1 })).filter((r) => r.end - r.start > 0.05),
+    ];
+    if (ranges.length) addCuts(ranges, { fillers: fillers.length, pauses: pauses.length });
+    return;
+  }
+
   const cleanAll = t.closest("[data-ce-cleanup-all]");
   if (cleanAll) {
     const removed = cleanAll.dataset.ceCleanupAll === "remove";
@@ -974,7 +1040,32 @@ function onRootClick(e) {
     return;
   }
 
+  const uncut = t.closest("[data-ce-uncut]");
+  if (uncut) {
+    const w = words[Number(uncut.dataset.ceUncut)];
+    const mid = (w.start + w.end) / 2;
+    onCutsCb?.(
+      cutsRel.filter((k) => !(mid >= k.start && mid < k.end)),
+      { restored: true },
+    );
+    return;
+  }
+
   const wordEl = t.closest("[data-ce-word]");
+  // FS clipFreeExplo: Shift-click runs a selection from the last word clicked;
+  // Delete (or Cut from clip in the word's menu) cuts it.
+  if (wordEl && cutMode && e.shiftKey && selA != null) {
+    selB = Number(wordEl.dataset.ceWord);
+    renderTranscript();
+    return;
+  }
+  if (wordEl && cutMode) {
+    // The anchor of a selection; marked in place (a repaint would detach the
+    // word its menu anchors to).
+    selA = selB = Number(wordEl.dataset.ceWord);
+    root.querySelectorAll(".cap-ed-tword.is-selected").forEach((x) => x.classList.remove("is-selected"));
+    wordEl.classList.add("is-selected");
+  }
   if (wordEl) {
     const i = Number(wordEl.dataset.ceWord);
     seek(words[i].start + 0.01);
@@ -1261,6 +1352,10 @@ export function mount(hostEl, c, src, opts = {}) {
   onChangeCb = typeof opts.onChange === "function" ? opts.onChange : null;
   clock = opts.clock || null;
   presetIds = Array.isArray(opts.presetIds) ? opts.presetIds : null;
+  cutMode = !!opts.cuts;
+  cutsRel = (opts.initialCuts || []).map((k) => ({ ...k }));
+  onCutsCb = typeof opts.onCuts === "function" ? opts.onCuts : null;
+  selA = selB = null;
   const cleanupAlways = !!opts.cleanup; // the host marks fillers and pauses at all times
 
   duration = Math.max(6, (c.end || 0) - (c.start || 0));
@@ -1373,6 +1468,28 @@ export function setDeadZones(v) {
 
 // The words, in clip seconds (a copy) — the host draws their subtitle lines on
 // its timeline.
+// FS clipFreeExplo — the host's cuts changed (an edit, Undo): strike and drop.
+export function setCuts(rel) {
+  if (!mounted) return;
+  cutsRel = rel.map((k) => ({ ...k }));
+  recomputeCues();
+  renderTranscript();
+  renderCaptionFrame(true);
+  renderCleanupBar();
+}
+
+export const hasWordSelection = () => mounted && cutMode && selA != null;
+
+// Cut the selected run of words out of the clip.
+export function cutSelection() {
+  const r = selRange();
+  if (!r) return;
+  addCuts([{ start: words[r[0]].start, end: words[r[1]].end }], { words: r[1] - r[0] + 1 });
+}
+
+// The words the subtitles show (cut words out), for the host's timeline.
+export const getCueWords = () => (mounted ? cueWords().map((w) => ({ ...w })) : []);
+
 export function getWords() {
   return mounted ? words.map((w) => ({ ...w })) : [];
 }

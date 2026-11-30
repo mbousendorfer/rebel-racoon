@@ -2009,3 +2009,142 @@ body.clips-editing .app-content {
 .clips-recap__key i.is-kept {
   background: var(--ref-color-electric-blue-100);
 }
+
+/* ── FS clipFreeExplo — the card you can read ─────────────────────── */
+
+/* The hook, on the footage the way the rendered clip shows it: a short title
+   in the top third, white on the frame, a shadow to read on any image. */
+.clips-preview__hook {
+  position: absolute;
+  top: 12%;
+  left: 8%;
+  right: 8%;
+  text-align: center;
+  font-family: Montserrat, Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ref-color-white);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.clips-opens {
+  font-weight: 700;
+  color: var(--ref-color-grey-100);
+}
+
+.media-card__desc b {
+  font-weight: 700;
+  color: var(--ref-color-grey-100);
+}
+
+/* The transcript: over the card's lower part, so the grid never moves. A
+   hairline, no shadow (the card already has its level). */
+/* The panel sits on the card. */
+.media-card.is-readable {
+  position: relative;
+}
+
+.clips-transcript {
+  position: static;
+}
+
+.clips-transcript > summary {
+  list-style: none;
+}
+
+.clips-transcript > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* « Read transcript »: a link (it opens something), the body's last line. */
+.clips-transcript__open {
+  font-weight: 700;
+  color: var(--ref-color-electric-blue-100);
+  cursor: pointer;
+}
+
+.clips-transcript__open:hover {
+  text-decoration: underline;
+}
+
+.clips-transcript__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  max-height: 78%;
+  border-radius: 0 0 var(--app-radius-lg) var(--app-radius-lg);
+  border-top: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-white);
+}
+
+.clips-transcript__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs) 0 var(--ref-spacing-sm);
+}
+
+.clips-transcript__title {
+  font-weight: 700;
+  color: var(--ref-color-grey-100);
+}
+
+.clips-transcript__why {
+  margin: 0;
+  padding: 0 var(--ref-spacing-sm) var(--ref-spacing-xxs);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: 1.4;
+  color: var(--ref-color-grey-80);
+}
+
+.clips-transcript__lines {
+  margin: 0;
+  padding: 0 var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* A line plays the clip from where it's said. */
+.clips-transcript__line {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: var(--ref-spacing-xxs);
+  width: 100%;
+  padding: var(--ref-spacing-xxxs) var(--ref-spacing-xxs);
+  border: 0;
+  border-radius: var(--app-radius-sm);
+  background: none;
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--ref-color-grey-80);
+  cursor: pointer;
+}
+
+.clips-transcript__line:hover,
+.clips-transcript__line.is-playing {
+  background: var(--ref-color-grey-05);
+  color: var(--ref-color-grey-100);
+}
+
+.clips-transcript__line:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: -2px;
+}
+
+.clips-transcript__line time {
+  font-size: var(--sys-text-style-caption-size);
+  font-variant-numeric: tabular-nums;
+  color: var(--ref-color-grey-80);
+}
+
+.clips-transcript__line b {
+  color: var(--ref-color-grey-100);
+}

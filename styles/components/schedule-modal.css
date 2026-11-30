@@ -702,3 +702,23 @@
   font-size: var(--sys-icon-css-sm);
   color: var(--ref-color-green-100);
 }
+
+/* FS clipFreeExplo — a clip's real first frame over its hue frame, and its
+   place in a series. */
+.schedule-modal__thumb-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.schedule-modal__thumb.is-video i {
+  position: relative;
+}
+
+.schedule-modal__series {
+  font-size: var(--sys-text-style-caption-size);
+  font-weight: 700;
+  color: var(--ref-color-grey-100);
+}

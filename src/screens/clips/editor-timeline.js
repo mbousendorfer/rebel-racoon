@@ -42,7 +42,7 @@ import {
   MIN_TEXT_MS,
   MIN_CLIP_MS,
   CARD_MS,
-} from "./editor.js?v=2989";
+} from "./editor.js?v=2997";
 import {
   segmentAt,
   moveBoundary,
@@ -52,12 +52,12 @@ import {
   LAYOUTS,
   resolve,
   merge,
-} from "../../clip-framing.js?v=2989";
-import { ratioOf } from "./shared.js?v=2989";
-import * as ce from "../../caption-editor.js?v=2989";
-import { deriveCues } from "../../clip-captions.js?v=2989";
-import { escapeHtml } from "../../utils.js?v=2989";
-import { GLYPH } from "./editor-panels.js?v=2989";
+} from "../../clip-framing.js?v=2997";
+import { ratioOf } from "./shared.js?v=2997";
+import * as ce from "../../caption-editor.js?v=2997";
+import { deriveCues } from "../../clip-captions.js?v=2997";
+import { escapeHtml } from "../../utils.js?v=2997";
+import { GLYPH } from "./editor-panels.js?v=2997";
 
 const RULER_H = 32;
 const FIT_PAD = 40; // px of air each side of the clip when fitted
@@ -322,7 +322,7 @@ function captionLane() {
     .join("");
   return (
     hidden +
-    deriveCues(ce.getWords(), st)
+    deriveCues(ce.getCueWords(), st)
       .map((c) => {
         const text = c.words.map((w) => w.text).join(" ");
         return `<button type="button" class="nle-block nle-block--cue${on ? " is-selected" : ""}" data-nle-cue="${c.start}"
@@ -370,7 +370,14 @@ function videoLane() {
     .filter((c) => c > ed.range.from && c < ed.range.to)
     .map((c) => `<span class="nle-cut" style="left:${x(c)}px" title="Camera cut"></span>`)
     .join("");
-  return `${cuts}<div class="nle-vclip" style="${span(s, e)}">${parts}</div>${bounds}
+  // FS clipFreeExplo: what's cut by text, hatched on the clip.
+  const textCuts = (ed.w.cuts || [])
+    .map(
+      (k) =>
+        `<span class="nle-txtcut" style="left:${x(k.startMs) - x(s)}px;width:${x(k.endMs) - x(k.startMs)}px" title="Cut ${((k.endMs - k.startMs) / 1000).toFixed(1)}s"></span>`,
+    )
+    .join("");
+  return `${cuts}<div class="nle-vclip" style="${span(s, e)}">${parts}${textCuts}</div>${bounds}
     <span class="nle-trim nle-trim--start" data-nle-trim="start" style="left:${x(s)}px" data-tooltip="Drag to trim the start"></span>
     <span class="nle-trim nle-trim--end" data-nle-trim="end" style="left:${x(e)}px" data-tooltip="Drag to trim the end"></span>`;
 }

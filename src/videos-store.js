@@ -26,13 +26,17 @@
 //             skipped = reviewed + not selected, to review = not reviewed),
 //             ratio (null = the video's), captionState (null = the video's
 //             preset), transcript, segments (null = auto framing), texts[],
-//             brand (null = the Playbook's clip look) }
+//             brand (null = the Playbook's clip look),
+//             FS clipFreeExplo: hook, hookIdeas[], said (what it says), teaser { on, startMs, endMs }
+//             (seeded from mocks/clip-hooks.js), cuts[] ({ startMs, endMs } in
+//             video time, inside the range: cut out of the clip) }
 
-import { newId } from "./utils.js?v=2989";
-import { seedVideos } from "./mocks.js?v=2989";
-import { isNewUser } from "./user-mode.js?v=2989";
-import { createNotifier } from "./store-utils.js?v=2989";
-import { getDefaultContext, getContextById } from "./contexts-store.js?v=2989";
+import { newId } from "./utils.js?v=2997";
+import { seedVideos, clipHooks } from "./mocks.js?v=2997";
+import { isFlagOn } from "./feature-flags.js?v=2997";
+import { isNewUser } from "./user-mode.js?v=2997";
+import { createNotifier } from "./store-utils.js?v=2997";
+import { getDefaultContext, getContextById } from "./contexts-store.js?v=2997";
 
 const MIN_VIDEO_MS = 30 * 1000;
 const MAX_VIDEO_MS = 2 * 60 * 60 * 1000;
@@ -62,7 +66,38 @@ function hydrate(v, contextId) {
     progress: 1,
     stage: null,
     settings: { cta: "none", ...v.settings },
-    clips: v.clips.map((c, i) => freshClip({ ...c, id: `${v.id}-c${i + 1}` })),
+    clips: v.clips.map((c, i) => freshClip({ ...c, ...exploreSeed(v.id, i), id: `${v.id}-c${i + 1}` })),
+  };
+}
+
+// FS clipFreeExplo: what prod's model returns beside the range (hook, teaser),
+// the two extra hooks being exploration. The clip opens with its hook on
+// screen, the way prod seeds the first text from the model's title (flag
+// content-studio-clip-titles-hook); `hook: true` lets the editor offer the
+// other hooks.
+function exploreSeed(videoId, i) {
+  const h = isFlagOn("clipFreeExplo") && clipHooks[videoId]?.[i];
+  if (!h) return {};
+  const c = seedVideos.find((v) => v.id === videoId).clips[i];
+  const hookText = {
+    id: `${videoId}-c${i + 1}-hook`,
+    text: h.hook,
+    startMs: 0,
+    endMs: Math.min(3000, c.endMs - c.startMs),
+    x: 0.5,
+    y: 0.28,
+    size: 64,
+    style: "box",
+    animIn: "pop",
+    animOut: "fade",
+    hook: true,
+  };
+  return {
+    hook: h.hook,
+    hookIdeas: h.ideas,
+    said: h.said,
+    texts: [hookText],
+    ...(h.teaser ? { teaser: { on: true, ...h.teaser } } : {}),
   };
 }
 

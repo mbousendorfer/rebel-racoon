@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=2989";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=2989";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=2989";
-import { showToast } from "../../components/toast.js?v=2989";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=2989";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=2989";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=2989";
-import { startRewrite } from "../../draft-rewrite.js?v=2989";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=2989";
-import { renderPostCard } from "../../components/post-card.js?v=2989";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=2989";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=2989";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=2989";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=2989";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=2989";
-import { open as openRename } from "../../components/rename-modal.js?v=2989";
-import { writePostsInChat } from "../../clips-chat.js?v=2989";
+import { navigate } from "../../router.js?v=2997";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=2997";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=2997";
+import { showToast } from "../../components/toast.js?v=2997";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=2997";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=2997";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=2997";
+import { startRewrite } from "../../draft-rewrite.js?v=2997";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=2997";
+import { renderPostCard } from "../../components/post-card.js?v=2997";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=2997";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=2997";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=2997";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=2997";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=2997";
+import { open as openRename } from "../../components/rename-modal.js?v=2997";
+import { writePostsInChat } from "../../clips-chat.js?v=2997";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=2989";
-import { escapeHtml, plural } from "../../utils.js?v=2989";
+} from "../../posts-store.js?v=2997";
+import { escapeHtml, plural } from "../../utils.js?v=2997";
 import {
   getVideo,
   draftKey,
@@ -49,9 +49,12 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=2989";
+} from "../../videos-store.js?v=2997";
+import { isFlagOn } from "../../feature-flags.js?v=2997";
 import {
   fmtMs,
+  clipSentences,
+  netMs,
   lookSelect,
   previewMarkup,
   mountPreviews,
@@ -67,7 +70,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=2989";
+} from "./shared.js?v=2997";
 
 let target = null;
 let videoId = null;
@@ -478,6 +481,7 @@ function menuItem(label, icon, attr, danger = false) {
 // length, why I picked it on two lines; then Trim, Edit clip and ⋯ (Rename,
 // Remove). Three to a row.
 function renderCard(v, c) {
+  if (isFlagOn("clipFreeExplo")) return renderReadableCard(v, c);
   const id = escapeHtml(c.id);
   const title = escapeHtml(c.title);
   // The shared media card (shared.js): the clip at its real shape on the
@@ -498,7 +502,15 @@ function renderCard(v, c) {
       `Subtitles: ${escapeHtml(presetLabel(clipCaptionState(v, c).presetId))}`,
     ],
     desc: c.why ? escapeHtml(c.why) : "",
-    foot: `<button type="button" class="ap-button ghost grey" data-clips-trim="${id}"><i class="ap-icon-shorten" aria-hidden="true"></i><span>Trim</span></button>
+    foot: cardFoot(v, c),
+  });
+}
+
+// Trim, Edit clip, ⋯ — the card's foot, both cards.
+function cardFoot(v, c) {
+  const id = escapeHtml(c.id);
+  const title = escapeHtml(c.title);
+  return `<button type="button" class="ap-button ghost grey" data-clips-trim="${id}"><i class="ap-icon-shorten" aria-hidden="true"></i><span>Trim</span></button>
       <a class="ap-button ghost grey" href="#/clips/${encodeURIComponent(v.id)}/edit/${encodeURIComponent(c.id)}"><i class="ap-icon-pen" aria-hidden="true"></i><span>Edit clip</span></a>
       <details class="clips-more">
         <summary class="ap-icon-button transparent grey" aria-label="More actions for &quot;${title}&quot;" data-tooltip="More"><i class="ap-icon-more" aria-hidden="true"></i></summary>
@@ -506,7 +518,57 @@ function renderCard(v, c) {
           ${menuItem("Rename clip", "pen", `data-clips-rename="${id}"`)}
           ${menuItem("Remove clip", "trash", `data-clips-remove="${id}"`, true)}
         </div>
+      </details>`;
+}
+
+// FS clipFreeExplo — the card you can read before it plays (VEED, Descript):
+// its hook on the footage, the first words said, the whole transcript a click
+// away (a line plays from where it's said), the teaser and the cuts named.
+function renderReadableCard(v, c) {
+  const id = escapeHtml(c.id);
+  const title = escapeHtml(c.title);
+  const lines = clipSentences(c);
+  const cuts = (c.cuts || []).length;
+  const tz = c.teaser?.on ? c.teaser : null;
+  return mediaCard({
+    attrs: `data-clips-card="${id}"`,
+    cls: `${c.selected ? "is-kept" : ""} is-readable`,
+    stage: previewMarkup(v, c, { captions: false, hook: true }),
+    over: c.rendering ? veil("Rendering your edited clip…", { attrs: 'role="status"' }) : "",
+    tl: `<label class="media-card__keep"><span class="ap-checkbox-container"><input type="checkbox" data-clips-keep="${id}" ${c.selected ? "checked" : ""} aria-label="Keep &quot;${title}&quot;" /><i></i></span></label>`,
+    tr: tz ? chip(`Teaser ${Math.round((tz.endMs - tz.startMs) / 1000)}s`) : "",
+    bl: chip(escapeHtml(formatLabel(clipRatioId(v, c)))),
+    br: chip(fmtMs(netMs(c))),
+    title,
+    meta: [
+      `${fmtMs(c.startMs)} – ${fmtMs(c.endMs)} in the video`,
+      c.trimmed ? "Trimmed" : "",
+      cuts ? plural(cuts, "cut") : "",
+    ],
+    desc: lines.length ? `<span class="clips-opens">Opens with</span> “${lines[0].html}”` : "",
+    facts: lines.length
+      ? [
+          `<details class="clips-transcript">
+        <summary class="clips-transcript__open">Read transcript</summary>
+        <div class="clips-transcript__panel" role="dialog" aria-label="Transcript of &quot;${title}&quot;">
+          <div class="clips-transcript__head">
+            <span class="clips-transcript__title">Transcript</span>
+            <button type="button" class="ap-icon-button transparent grey" data-clips-transcript-close aria-label="Close transcript"><i class="ap-icon-close" aria-hidden="true"></i></button>
+          </div>
+          ${c.why ? `<p class="clips-transcript__why"><b>Why I picked it:</b> ${escapeHtml(c.why)}</p>` : ""}
+          <ol class="clips-transcript__lines">
+            ${lines
+              .map(
+                (l) =>
+                  `<li><button type="button" class="clips-transcript__line" data-clips-seek="${id}" data-ms="${l.ms}" aria-label="Play from ${fmtMs(l.ms - c.startMs)}"><time>${fmtMs(l.ms - c.startMs)}</time><span>${l.html}</span></button></li>`,
+              )
+              .join("")}
+          </ol>
+        </div>
       </details>`,
+        ]
+      : [],
+    foot: cardFoot(v, c),
   });
 }
 // ── Drafts ───────────────────────────────────────────────────────────
@@ -897,6 +959,22 @@ function onClick(e) {
   if (preset) {
     preset.closest("details")?.removeAttribute("open");
     return updateSettings(v.id, { subtitlePreset: preset.dataset.clipsPreset });
+  }
+
+  // FS clipFreeExplo: the transcript panel closes on its ×, and on any click
+  // outside it; a line plays the card's clip from where it's said.
+  (target || document).querySelectorAll("details.clips-transcript[open]").forEach((d) => {
+    if (!d.contains(t) || t.closest("[data-clips-transcript-close]")) d.removeAttribute("open");
+  });
+  const seekLine = t.closest("[data-clips-seek]");
+  if (seekLine) {
+    const card = seekLine.closest("[data-clips-card]");
+    target.querySelectorAll(".clips-transcript__line.is-playing").forEach((b) => b.classList.remove("is-playing"));
+    seekLine.classList.add("is-playing");
+    card
+      ?.querySelector("[data-clip-preview]")
+      ?.dispatchEvent(new CustomEvent("clips:seek", { detail: { ms: Number(seekLine.dataset.ms) } }));
+    return undefined;
   }
 
   const keep = t.closest("[data-clips-keep]");

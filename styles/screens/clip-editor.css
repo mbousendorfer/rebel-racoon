@@ -1530,3 +1530,26 @@ button.nle-head__name:hover {
     transition: none !important;
   }
 }
+
+/* FS clipFreeExplo — what's cut out of the clip, hatched on the Video track
+   (ponytail: hatched, no ripple; collapse the track if reading it gets hard). */
+.nle-txtcut {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--ref-color-grey-100) 45%, transparent) 0 2px,
+    color-mix(in srgb, var(--ref-color-white) 70%, transparent) 2px 5px
+  );
+  pointer-events: none;
+}
+
+/* FS clipFreeExplo — the hook's other takes, one per row, left-aligned. */
+.nle-hooks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xxs);
+}

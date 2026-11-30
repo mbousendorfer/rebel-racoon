@@ -4,7 +4,7 @@
 // prompt) render here. The pure, dependency-free turns stay in thread-turns.js.
 // Moved out of session.js, unchanged.
 
-import { sessionPlaybookId } from "../../active-playbook.js?v=2989";
+import { sessionPlaybookId } from "../../active-playbook.js?v=2997";
 import {
   renderExtractingNotice,
   renderSourceIntakeTurn,
@@ -14,26 +14,27 @@ import {
   renderNotice,
   renderResultCard,
   renderFailedTurn,
-} from "./thread-turns.js?v=2989";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=2989";
-import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=2989";
-import { getTopPost } from "../../top-posts-store.js?v=2989";
-import { getTopicById } from "../../topics-store.js?v=2989";
-import { renderTopicsWidget } from "../../components/topic-card.js?v=2989";
-import { renderProfileEchoCard, networkLabel, networkIcon } from "../../social-profiles.js?v=2989";
-import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=2989";
-import { getIdeas } from "../../library.js?v=2989";
-import { renderRefs, resolveRef } from "../../chat-refs.js?v=2989";
-import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=2989";
-import { getThread, toolName, toolDescription } from "../../assistant.js?v=2989";
-import { getPlans } from "../../post-plan-store.js?v=2989";
-import { isFlagOn } from "../../feature-flags.js?v=2989";
-import { CURRENT_USER } from "../../org.js?v=2989";
-import { getContextById } from "../../contexts-store.js?v=2989";
-import { needsImageLook } from "../../modules/image-studio/index.js?v=2989";
-import { getFocusKey } from "../../components/right-panel.js?v=2989";
-import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=2989";
-import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=2989";
+} from "./thread-turns.js?v=2997";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=2997";
+import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=2997";
+import { getTopPost } from "../../top-posts-store.js?v=2997";
+import { getTopicById } from "../../topics-store.js?v=2997";
+import { renderTopicsWidget } from "../../components/topic-card.js?v=2997";
+import { renderProfileEchoCard, networkLabel, networkIcon } from "../../social-profiles.js?v=2997";
+import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=2997";
+import { getIdeas } from "../../library.js?v=2997";
+import { renderRefs, resolveRef } from "../../chat-refs.js?v=2997";
+import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=2997";
+import { getThread, toolName, toolDescription } from "../../assistant.js?v=2997";
+import { getPlans } from "../../post-plan-store.js?v=2997";
+import { getPosts } from "../../posts-store.js?v=2997";
+import { isFlagOn } from "../../feature-flags.js?v=2997";
+import { CURRENT_USER } from "../../org.js?v=2997";
+import { getContextById } from "../../contexts-store.js?v=2997";
+import { needsImageLook } from "../../modules/image-studio/index.js?v=2997";
+import { getFocusKey } from "../../components/right-panel.js?v=2997";
+import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=2997";
+import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=2997";
 
 // Flag contentPanel — every result in the thread is a card that opens the side
 // panel on its own objects (data-content-card="kind:key:ids"), and stays
@@ -205,6 +206,10 @@ function renderTurn(message, sessionId) {
   // moment a look exists, from here or from the Playbook.
   if (message.role === "assistant" && message.variant === "draft") {
     return (contentCards() ? renderDraftsCardTurn(message) : "") + renderImageLookNudge(message, sessionId);
+  }
+
+  if (message.role === "assistant" && message.variant === "series-offer") {
+    return renderSeriesOffer(message, sessionId);
   }
 
   if (message.role === "assistant" && message.variant === "revision") {
@@ -454,6 +459,22 @@ function renderImageLookNudge(message, sessionId) {
     role: "assistant",
     text: `Want an image on these? Pick a look once and I'll add one to any draft in a click.
       <button type="button" class="ap-link" data-image-look-start="${escapeHtml(first)}">Pick a look</button>`,
+  });
+}
+
+// FS clipFreeExplo — after drafts from two or more clips: I offer to plan them
+// as a series (one clip a day, in the video's order). Derived: once they are
+// scheduled (they leave the chat's drafts), the offer is gone.
+function renderSeriesOffer(message, sessionId) {
+  if (!isFlagOn("clipFreeExplo")) return "";
+  const ids = new Set(message.draftIds || []);
+  const posts = getPosts(sessionId).filter((p) => ids.has(p.id) && p.clipRef);
+  const clips = new Set(posts.map((p) => p.clipRef.clipId)).size;
+  if (clips < 2) return "";
+  return renderMessageBubble({
+    role: "assistant",
+    text: `These ${clips} clips can go out as a series: one clip a day, in the video's order, each clip's accounts on the same day.
+      <button type="button" class="ap-link" data-plan-series="${escapeHtml(message.id)}">Plan as a series</button>`,
   });
 }
 
