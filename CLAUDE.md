@@ -122,6 +122,7 @@ User mode (`user-mode.js`): `"returning"` (populated mocks, default) or `"new-al
 | `connectors`             | OFF     | the connectors feature, onboarding's documents step included                                                                                                           |
 | `conversationStatusCard` | OFF     | the floating status card; with it, the panel has no Overview tab (`hasOverview()`)                                                                                     |
 | `contentPanel`           | **ON**  | the pills become the side panel's tabs (Overview │ Sources › Ideas, Clips › Drafts); results in the thread open the panel, it never opens itself                       |
+| `clipFreeExplo`          | OFF     | Clips past prod, on purpose: the clip card you can read (hook, transcript), cutting by text in the editor, the clips planned as a series (FEATURES §20)                |
 | `multilingualPlaybook`   | OFF     | languages per Playbook, voice per language                                                                                                                             |
 | `playbookSharing`        | OFF     | ownership, three scopes, governance, the profile gate; its demo data seeds only under the flag                                                                         |
 | `newScheduleModal`       | **ON**  | the redesigned schedule modal; OFF = `schedule-modal-legacy.js`, deleted once the comparison ends                                                                      |
