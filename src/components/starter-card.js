@@ -6,8 +6,8 @@
 // The CSS lives in styles/screens/session.css (`.starter-grid`, `.starter-card`
 // and its tones).
 
-import { chatStarters } from "../mocks.js?v=3005";
-import { escapeHtml } from "../utils.js?v=3005";
+import { chatStarters } from "../mocks.js?v=3006";
+import { escapeHtml } from "../utils.js?v=3006";
 
 /**
  * The starter cards' markup, ready to drop inside a `.starter-grid`.
