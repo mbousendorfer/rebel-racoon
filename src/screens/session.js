@@ -1,14 +1,14 @@
-import { escapeAttr as escapeHtmlAttr, html, raw } from "../utils.js?v=2997";
-import { navigate } from "../router.js?v=2997";
-import { setImageLook } from "../modules/image-studio/index.js?v=2997";
-import { IMAGE_LOOK_CHAT_HANDOFF, startImageLookChat } from "../draft-image-flow.js?v=2997";
-import { answerLearnedVoice, answerVoiceAsk, finishNetworkVoices } from "../network-voice-flow.js?v=2997";
-import { renderTopbar } from "../components/topbar.js?v=2997";
-import { connectorDocs } from "../mocks.js?v=2997";
-import { getSessionById, getSessions } from "../sessions-store.js?v=2997";
-import { getContextById, getContexts, updateContext } from "../contexts-store.js?v=2997";
-import { playbookForNewWork } from "../active-playbook.js?v=2997";
-import { revokedContextFor, canView } from "../playbook-access.js?v=2997";
+import { escapeAttr as escapeHtmlAttr, escapeHtml, html, raw } from "../utils.js?v=3005";
+import { navigate } from "../router.js?v=3005";
+import { setImageLook } from "../modules/image-studio/index.js?v=3005";
+import { IMAGE_LOOK_CHAT_HANDOFF, startImageLookChat } from "../draft-image-flow.js?v=3005";
+import { answerLearnedVoice, answerVoiceAsk, finishNetworkVoices } from "../network-voice-flow.js?v=3005";
+import { renderTopbar } from "../components/topbar.js?v=3005";
+import { connectorDocs } from "../mocks.js?v=3005";
+import { getSessionById, getSessions } from "../sessions-store.js?v=3005";
+import { getContextById, getContexts, updateContext } from "../contexts-store.js?v=3005";
+import { playbookForNewWork } from "../active-playbook.js?v=3005";
+import { revokedContextFor, canView } from "../playbook-access.js?v=3005";
 import {
   getThread,
   sendMessage,
@@ -25,40 +25,40 @@ import {
   answerTopPostsWidget,
   toggleTopicsWidgetPick,
   answerTopicsWidget,
-} from "../assistant.js?v=2997";
-import { subscribe as subscribePostPlans } from "../post-plan-store.js?v=2997";
-import { iconFor as fileIconForKind } from "../file-kinds.js?v=2997";
-import { getSources, getIdeas } from "../library.js?v=2997";
-import { wireLibraryActions, renderSourcesBulkBar, renderIdeasBulkBar } from "../library-actions.js?v=2997";
+} from "../assistant.js?v=3005";
+import { subscribe as subscribePostPlans } from "../post-plan-store.js?v=3005";
+import { iconFor as fileIconForKind } from "../file-kinds.js?v=3005";
+import { getSources, getIdeas } from "../library.js?v=3005";
+import { wireLibraryActions, renderSourcesBulkBar, renderIdeasBulkBar } from "../library-actions.js?v=3005";
 import {
   renderInto as renderComposerMentions,
   removeMention as removeComposerMention,
   subscribe as subscribeComposerMentions,
   addMention as addComposerMention,
-} from "../composer-mentions.js?v=2997";
-import { setSubtitleStyle, getPosts, subscribe as subscribePosts } from "../posts-store.js?v=2997";
-import { executeDraft } from "../draft-flow.js?v=2997";
-import * as topPostsFlow from "../top-posts-flow.js?v=2997";
-import { startPlaybookChat, handlePbAsk, handlePbSuggest, answerPbText } from "../playbook-chat-flow.js?v=2997";
-import * as sidebarWizard from "../sidebar-wizard.js?v=2997";
-import * as inlineQuestion from "../inline-question.js?v=2997";
-import { onPostImage, openScheduleForPosts } from "../components/right-panel/drafts-view.js?v=2997";
-import * as batchStudio from "../batch-studio.js?v=2997";
-import { askConnector } from "../connector-ask.js?v=2997";
-import { getConnectedConnectors, findConnector, setConnectorStatus } from "../connectors-store.js?v=2997";
-import { renderConnectorLogo } from "../connectors-view.js?v=2997";
+} from "../composer-mentions.js?v=3005";
+import { setSubtitleStyle, getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3005";
+import { executeDraft } from "../draft-flow.js?v=3005";
+import * as topPostsFlow from "../top-posts-flow.js?v=3005";
+import { startPlaybookChat, handlePbAsk, handlePbSuggest, answerPbText } from "../playbook-chat-flow.js?v=3005";
+import * as sidebarWizard from "../sidebar-wizard.js?v=3005";
+import * as inlineQuestion from "../inline-question.js?v=3005";
+import { onPostImage, openScheduleForPosts } from "../components/right-panel/drafts-view.js?v=3005";
+import * as batchStudio from "../batch-studio.js?v=3005";
+import { askConnector } from "../connector-ask.js?v=3005";
+import { getConnectedConnectors, findConnector, setConnectorStatus } from "../connectors-store.js?v=3005";
+import { renderConnectorLogo } from "../connectors-view.js?v=3005";
 import {
   getActiveConnector,
   clearActiveConnector,
   subscribe as subscribeComposerConnector,
-} from "../composer-connector.js?v=2997";
-import { isFlagOn } from "../feature-flags.js?v=2997";
-import { setChatGalleryHost } from "./session/chat-gallery.js?v=2997";
-import { renderPicker, chatTurn } from "./_analyse-common.js?v=2997";
-import { contentState, rerenderContentWorkspaceBody } from "../components/content-workspace.js?v=2997";
-import { open as openChatPickerModal } from "../components/chat-picker-modal.js?v=2997";
-import { open as openAddSourceModal } from "../components/add-source-modal.js?v=2997";
-import { open as openConnectorsModal } from "../components/connectors-modal.js?v=2997";
+} from "../composer-connector.js?v=3005";
+import { isFlagOn } from "../feature-flags.js?v=3005";
+import { setChatGalleryHost } from "./session/chat-gallery.js?v=3005";
+import { renderPicker, chatTurn } from "./_analyse-common.js?v=3005";
+import { contentState, rerenderContentWorkspaceBody } from "../components/content-workspace.js?v=3005";
+import { open as openChatPickerModal } from "../components/chat-picker-modal.js?v=3005";
+import { open as openAddSourceModal } from "../components/add-source-modal.js?v=3005";
+import { open as openConnectorsModal } from "../components/connectors-modal.js?v=3005";
 import {
   classifyFile,
   startFileUpload,
@@ -67,9 +67,9 @@ import {
   subscribeUploads,
   pushScriptedSource,
   completeScriptedSource,
-} from "../sources-stream.js?v=2997";
-import { onFeedbackClick } from "../components/feedback-control.js?v=2997";
-import { showToast } from "../components/toast.js?v=2997";
+} from "../sources-stream.js?v=3005";
+import { onFeedbackClick } from "../components/feedback-control.js?v=3005";
+import { showToast } from "../components/toast.js?v=3005";
 import {
   openDrafts as openDraftsPanel,
   openIdeas as openIdeasPanel,
@@ -78,26 +78,26 @@ import {
   openClips as openClipsPanel,
   getMode as getRightPanelMode,
   subscribe as subscribeRightPanel,
-} from "../components/right-panel.js?v=2997";
-import { setHandoff, consumeHandoff } from "../handoff.js?v=2997";
-import { attachTopicToChat, useTopicInChat, startTopicPickerInline, TOPIC_CHAT_HANDOFF } from "../topic-flow.js?v=2997";
-import { startObjectiveChat, OBJECTIVE_CHAT_HANDOFF } from "../objective-flow.js?v=2997";
-import { getTopicById, markUsed, subscribe as subscribeTopics } from "../topics-store.js?v=2997";
-import { openTopicArticle } from "../components/topic-picker-modal.js?v=2997";
-import { parseHashParams, setHashQuery } from "../url-state.js?v=2997";
-import { updateLoadingWatchdog, stopThinkingTimer } from "./session/thinking-chip.js?v=2997";
-import { startIntakeLifecycle } from "./session/intake-lifecycle.js?v=2997";
-import { attachClipsToChat } from "../clips-chat.js?v=2997";
-import { rebindWizardKeyboard } from "./session/wizard-keyboard.js?v=2997";
-import { SWITCH_SKELETON_HTML } from "./session/thread-turns.js?v=2997";
+} from "../components/right-panel.js?v=3005";
+import { setHandoff, consumeHandoff } from "../handoff.js?v=3005";
+import { attachTopicToChat, useTopicInChat, startTopicPickerInline, TOPIC_CHAT_HANDOFF } from "../topic-flow.js?v=3005";
+import { startObjectiveChat, OBJECTIVE_CHAT_HANDOFF } from "../objective-flow.js?v=3005";
+import { getTopicById, markUsed, subscribe as subscribeTopics } from "../topics-store.js?v=3005";
+import { openTopicArticle } from "../components/topic-picker-modal.js?v=3005";
+import { parseHashParams, setHashQuery } from "../url-state.js?v=3005";
+import { updateLoadingWatchdog, stopThinkingTimer } from "./session/thinking-chip.js?v=3005";
+import { startIntakeLifecycle } from "./session/intake-lifecycle.js?v=3005";
+import { attachClipsToChat } from "../clips-chat.js?v=3005";
+import { rebindWizardKeyboard } from "./session/wizard-keyboard.js?v=3005";
+import { SWITCH_SKELETON_HTML } from "./session/thread-turns.js?v=3005";
 import {
   handleBatchFiles,
   renderBatchStudio,
   repaintBatchRest,
   replayBatchSources,
   startBatchChat,
-} from "./session/batch-studio-view.js?v=2997";
-import { askRepurposeProfiles, askSourceUse, startIdeaDraft } from "./session/draft-questions.js?v=2997";
+} from "./session/batch-studio-view.js?v=3005";
+import { askRepurposeProfiles, askSourceUse, startIdeaDraft } from "./session/draft-questions.js?v=3005";
 import {
   extractionVerdict,
   extractionWhyOpen,
@@ -105,7 +105,7 @@ import {
   renderThread,
   repaintExtractionCard,
   watchTurnAvatars,
-} from "./session/thread-render.js?v=2997";
+} from "./session/thread-render.js?v=3005";
 import {
   animateBannerIn,
   animateBannerOut,
@@ -117,9 +117,9 @@ import {
   renderComposer,
   renderComposerConnector,
   renderComposerStatus,
-} from "./session/composer.js?v=2997";
-import { renderEmptyHero } from "./session/empty-hero.js?v=2997";
-import { routeTypedAsk, askSwitchPostPlan, openPlanInModal } from "./session/drafts-asks.js?v=2997";
+} from "./session/composer.js?v=3005";
+import { renderEmptyHero } from "./session/empty-hero.js?v=3005";
+import { routeTypedAsk, askSwitchPostPlan, openPlanInModal } from "./session/drafts-asks.js?v=3005";
 
 // Default composer placeholder — restored whenever no connector is attached.
 // A connected connector swaps it for "Ask {name} anything…".
@@ -337,7 +337,9 @@ function renderAssistantPanel(session, attachedContext) {
   }
   // Inline single-question mode — same chrome as the wizard but for one-shot
   // pickers (e.g. "Which profile to draft for?").
-  if (inlineQuestion.isActive(session.id)) {
+  // Under chatSuggestions a question with a way out stays in the thread below
+  // (threadHtml), the composer open.
+  if (inlineQuestion.isActive(session.id) && !inlineQuestion.isSuggestion(session.id)) {
     return renderAssistantPanelQuestion(session);
   }
 
@@ -363,7 +365,7 @@ function renderAssistantPanel(session, attachedContext) {
       >
         ${isEmptyConversation
           ? raw(renderEmptyHero(session.id, composerMarkup, session))
-          : raw(renderThread(thread, session.id))}
+          : raw(threadHtml(thread, session.id))}
       </div>
       ${isEmptyConversation ? "" : raw(composerMarkup)}
     </aside>
@@ -641,6 +643,92 @@ function renderAskTurn(thread, picker) {
   return last?.role === "assistant"
     ? `<div class="session__ask-indent">${ask}</div>`
     : chatTurn({ role: "ai", contentHtml: ask });
+}
+
+// chatSuggestions — the thread, then the open suggestion as Archie's last turn
+// (the composer stays below). No keyboard hints: the keys type in the composer.
+function threadHtml(messages, sessionId) {
+  const chrome = inlineQuestion.isSuggestion(sessionId) ? inlineQuestion.renderChrome(sessionId) : null;
+  return renderThread(messages, sessionId) + (chrome ? renderSuggestionTurn(messages, chrome.picker) : "");
+}
+
+// The select's list (chatSuggestions): each network band's checkbox shows its
+// rows' state, checked, partial or empty; the submit counts the ticks.
+function syncSelectList(opts) {
+  for (const band of opts.querySelectorAll("[data-inline-question-group]")) {
+    const rows = [...opts.querySelectorAll("[data-inline-question]")].filter(
+      (r) => r.dataset.group === band.dataset.inlineQuestionGroup && !r.disabled,
+    );
+    const on = rows.filter((r) => r.classList.contains("is-selected")).length;
+    const box = band.querySelector("input");
+    box.checked = on > 0 && on === rows.length;
+    // The DS draws the partial state from the container's `.indeterminate`.
+    box.closest(".ap-checkbox-container").classList.toggle("indeterminate", on > 0 && on < rows.length);
+  }
+  const submit = opts.querySelector("[data-inline-question-submit]");
+  const ticked = opts.querySelectorAll("[data-inline-question].is-selected").length;
+  if (submit) submit.disabled = !ticked;
+  if (submit?.dataset.countLabel)
+    submit.querySelector("span").textContent = submit.dataset.countLabel.replace("{n}", ticked);
+}
+
+function setRowSelected(row, on) {
+  row.classList.toggle("is-selected", on);
+  row.setAttribute("aria-pressed", on ? "true" : "false");
+  const box = row.querySelector("input[type=checkbox]");
+  if (box) box.checked = on;
+}
+
+// A profile, in full: the DS avatar with its network badge, the name, the caption.
+function profileChipAvatar(avatar, size = 32) {
+  if (!avatar) return "";
+  const inner = avatar.imageUrl
+    ? `<img src="${escapeHtml(avatar.imageUrl)}" alt="" />`
+    : `<span class="ap-avatar-initials">${escapeHtml(avatar.initials || "")}</span>`;
+  const badge = avatar.networkIcon
+    ? `<span class="ap-avatar-network"><i class="${avatar.networkIcon}"></i></span>`
+    : "";
+  return `<span class="ap-avatar size-${size}${avatar.square ? " square" : ""}" aria-hidden="true">${inner}${badge}</span>`;
+}
+
+// Chips and profile chips carry the question above them (the card's title);
+// the card draws its own.
+function renderSuggestionBody(picker) {
+  const layout = inlineQuestion.suggestionLayout(picker);
+  const question = picker.title ? `<p class="suggestion-question">${escapeHtml(picker.title)}</p>` : "";
+  if (layout === "chips") {
+    const chips = picker.items
+      .map(
+        (it) =>
+          `<li><button type="button" class="ap-filter-chip blue" data-inline-question="${escapeHtml(it.value)}">${escapeHtml(it.label)}</button></li>`,
+      )
+      .join("");
+    return `${question}<ul class="pb-suggests suggestion-chips" aria-label="Suggested answers">${chips}</ul>`;
+  }
+  if (layout === "profile-chips") {
+    // In multi each chip answers with that one profile; Both / All with every one.
+    const attr = picker.multi ? "data-inline-question-one" : "data-inline-question";
+    const chip = (it) =>
+      `<button type="button" class="profile-chip" ${attr}="${escapeHtml(it.value)}">${profileChipAvatar(it.avatar)}<span class="profile-chip__text"><span class="profile-chip__name">${escapeHtml(it.label)}</span>${it.caption ? `<span class="profile-chip__caption">${escapeHtml(it.caption)}</span>` : ""}</span></button>`;
+    const n = picker.items.length;
+    const all = picker.multi
+      ? `<button type="button" class="profile-chip" data-inline-question-all="${escapeHtml(picker.items.map((it) => it.value).join("\n"))}"><span class="profile-chip__stack">${picker.items.map((it) => profileChipAvatar(it.avatar, 24)).join("")}</span><span class="profile-chip__name">${n === 2 ? "Both" : `All ${n}`}</span></button>`
+      : "";
+    return `${question}<div class="profile-chips">${picker.items.map(chip).join("")}${all}</div>`;
+  }
+  return renderPicker(picker);
+}
+
+function renderSuggestionTurn(thread, picker) {
+  // Its actions sit in the footer of the plan card it answers (thread-render.js).
+  if (picker.onCard) return "";
+  const ask = `<div class="session__picker-scope session__ask session__ask--suggestion" role="group" aria-label="Answer">${renderSuggestionBody(picker)}</div>`;
+  const last = [...thread].reverse().find((m) => !m.hidden);
+  const cont = last?.role === "assistant";
+  const mark = cont
+    ? ""
+    : `<span class="e-turn__mark" aria-hidden="true"><i class="ap-icon-archie-official"></i></span>`;
+  return `<div class="e-turn e-turn--ai${cont ? " e-turn--cont" : ""}"><span class="e-turn__avatar">${mark}</span><div class="e-turn__content">${ask}</div></div>`;
 }
 
 // Inline question chrome — same shell as the wizard but for one-shot pickers.
@@ -1031,7 +1119,7 @@ function wireAssistantPanel(root, session, attachedContext) {
     // rebuild could transition from it.
     const startsNow = !threadStartedSeen && isThreadStarted(messages);
     if (thread && !startsNow && !heroExit) {
-      thread.innerHTML = renderThread(messages, session.id);
+      thread.innerHTML = threadHtml(messages, session.id);
       thread.scrollTop = thread.scrollHeight;
     }
     // In wizard layouts the actual scroll container is the wizard chat
@@ -1091,7 +1179,7 @@ function wireAssistantPanel(root, session, attachedContext) {
     const thread = getThreadEl();
     if (!thread) return;
     const messages = getThread(session.id);
-    thread.innerHTML = renderThread(messages, session.id);
+    thread.innerHTML = threadHtml(messages, session.id);
     // Drafts panel opened some other way (e.g. topbar pill) while the green bar
     // is up → the batch is being reviewed; drop it and reconcile (the bar exits,
     // or flips to grey if background work is still running). The bar's own Review
@@ -1130,7 +1218,10 @@ function wireAssistantPanel(root, session, attachedContext) {
     // re-render so newly posted turns stay in view. Uses queueMicrotask so
     // it runs after the DOM swap above has committed.
     queueMicrotask(() => {
-      const wizardChat = root.querySelector("#inlineQuestionChat, .session__assistant-wizard-chat");
+      // …and the plain thread when a suggestion just landed at its end.
+      const wizardChat =
+        root.querySelector("#inlineQuestionChat, .session__assistant-wizard-chat") ||
+        (inlineQuestion.isSuggestion(session.id) ? getThreadEl() : null);
       if (wizardChat) wizardChat.scrollTop = wizardChat.scrollHeight;
     });
   };
@@ -1227,7 +1318,7 @@ function wireAssistantPanel(root, session, attachedContext) {
   const repaintThreadFromSources = () => {
     const thread = getThreadEl();
     if (!thread) return;
-    thread.innerHTML = renderThread(getThread(session.id), session.id);
+    thread.innerHTML = threadHtml(getThread(session.id), session.id);
   };
 
   // Write posts from the Clips space: the video joins as a source the chat
@@ -1235,7 +1326,7 @@ function wireAssistantPanel(root, session, attachedContext) {
   // accounts question — see open-in-clips.js.
   const fromSpace = attachClipsToChat(session.id);
   if (fromSpace)
-    import("./session/clip-draft-flow.js?v=2997").then(({ startClipDraftFromSpace }) =>
+    import("./session/clip-draft-flow.js?v=3005").then(({ startClipDraftFromSpace }) =>
       setTimeout(() => startClipDraftFromSpace(session.id, fromSpace), 150),
     );
 
@@ -1496,6 +1587,8 @@ function bindSession(root, session) {
     if (!input) return;
     const text = input.value.trim();
     if (!text) return;
+    // chatSuggestions — writing past an open question closes it for good.
+    inlineQuestion.closeUnanswered(session.id);
     // The Playbook conversation asked something in words: this is its answer.
     if (answerPbText(session.id, text)) {
       input.value = "";
@@ -1695,6 +1788,36 @@ function bindSession(root, session) {
         return;
       }
 
+      // chatSuggestions — a profile chip of a multi question answers with that
+      // one profile; Both / All with every one.
+      const profileOne = event.target.closest("[data-inline-question-one]");
+      if (profileOne) {
+        event.preventDefault();
+        inlineQuestion.submitMulti(session.id, [profileOne.dataset.inlineQuestionOne]);
+        return;
+      }
+      // The select's list: a network band checks its rows, or clears them all checked.
+      const selectBand = event.target.closest("[data-inline-question-group]");
+      if (selectBand) {
+        event.preventDefault();
+        const opts = selectBand.closest(".analyse__options");
+        const rows = [...opts.querySelectorAll("[data-inline-question]")].filter(
+          (r) =>
+            r.dataset.group === selectBand.dataset.inlineQuestionGroup &&
+            !r.disabled &&
+            !r.classList.contains("is-hidden"),
+        );
+        const all = rows.every((r) => r.classList.contains("is-selected"));
+        rows.forEach((r) => setRowSelected(r, !all));
+        syncSelectList(opts);
+        return;
+      }
+      const profileAll = event.target.closest("[data-inline-question-all]");
+      if (profileAll) {
+        event.preventDefault();
+        inlineQuestion.submitMulti(session.id, profileAll.dataset.inlineQuestionAll.split("\n"));
+        return;
+      }
       // Inline single-question pick / skip / custom-submit / multi-submit.
       const inlineQuestionBtn = event.target.closest("[data-inline-question]");
       if (inlineQuestionBtn) {
@@ -1720,11 +1843,7 @@ function bindSession(root, session) {
           }
           // Keep the primary disabled until at least one row is selected, and
           // its count live when it names one (« Mention 2 », data-count-label).
-          const submit = opts.querySelector("[data-inline-question-submit]");
-          const ticked = opts.querySelectorAll("[data-inline-question].is-selected").length;
-          if (submit) submit.disabled = !ticked;
-          if (submit?.dataset.countLabel)
-            submit.querySelector("span").textContent = submit.dataset.countLabel.replace("{n}", ticked);
+          syncSelectList(opts);
         } else if (opts?.dataset.stepper !== undefined) {
           // Stepper mode — clicking a row selects it (the count drives the
           // generate button); it doesn't pick-and-advance.
@@ -2249,7 +2368,7 @@ function bindSession(root, session) {
         // The clips open in the Clips space, the chat keeps them.
         const src = getSources(session.id).find((s) => s.id === openClipsBtn.dataset.clipCardOpen);
         if (src) {
-          import("./clips/open-in-clips.js?v=2997").then(({ openInClips }) => openInClips(session.id, src));
+          import("./clips/open-in-clips.js?v=3005").then(({ openInClips }) => openInClips(session.id, src));
           return;
         }
         openClipsPanel();

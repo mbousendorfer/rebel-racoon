@@ -7,9 +7,9 @@
 // as the muted caption, and a DS avatar carrying the brand photo plus a
 // corner network badge.
 
-import { socialAccounts, demoManyProfiles } from "./mocks.js?v=2997";
-import { escapeHtml } from "./utils.js?v=2997";
-import { createNotifier } from "./store-utils.js?v=2997";
+import { socialAccounts, demoManyProfiles } from "./mocks.js?v=3005";
+import { escapeHtml } from "./utils.js?v=3005";
+import { createNotifier } from "./store-utils.js?v=3005";
 
 // THE network table — every surface that names, badges, counts or colours a
 // network reads it, so a network is spelled one way everywhere. It replaced
@@ -359,6 +359,8 @@ export function buildConnectedProfileItems({ requirePosts = true } = {}) {
       // network aren't always visible in the label (e.g. an @handle row), so
       // fold them in explicitly so "linkedin" or a brand name both match.
       search: [p.name, p.handle, p.platformLabel, p.kind].filter(Boolean).join(" "),
+      // The network band it sits under in the thread's select list (chatSuggestions).
+      group: p.platformLabel,
       disabled: hasNoPosts,
       endNote: hasNoPosts ? "No posts to analyze" : null,
       avatar: {

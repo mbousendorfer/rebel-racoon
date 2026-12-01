@@ -4,7 +4,7 @@
 // prompt) render here. The pure, dependency-free turns stay in thread-turns.js.
 // Moved out of session.js, unchanged.
 
-import { sessionPlaybookId } from "../../active-playbook.js?v=2997";
+import { sessionPlaybookId } from "../../active-playbook.js?v=3005";
 import {
   renderExtractingNotice,
   renderSourceIntakeTurn,
@@ -14,27 +14,28 @@ import {
   renderNotice,
   renderResultCard,
   renderFailedTurn,
-} from "./thread-turns.js?v=2997";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=2997";
-import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=2997";
-import { getTopPost } from "../../top-posts-store.js?v=2997";
-import { getTopicById } from "../../topics-store.js?v=2997";
-import { renderTopicsWidget } from "../../components/topic-card.js?v=2997";
-import { renderProfileEchoCard, networkLabel, networkIcon } from "../../social-profiles.js?v=2997";
-import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=2997";
-import { getIdeas } from "../../library.js?v=2997";
-import { renderRefs, resolveRef } from "../../chat-refs.js?v=2997";
-import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=2997";
-import { getThread, toolName, toolDescription } from "../../assistant.js?v=2997";
-import { getPlans } from "../../post-plan-store.js?v=2997";
-import { getPosts } from "../../posts-store.js?v=2997";
-import { isFlagOn } from "../../feature-flags.js?v=2997";
-import { CURRENT_USER } from "../../org.js?v=2997";
-import { getContextById } from "../../contexts-store.js?v=2997";
-import { needsImageLook } from "../../modules/image-studio/index.js?v=2997";
-import { getFocusKey } from "../../components/right-panel.js?v=2997";
-import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=2997";
-import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=2997";
+} from "./thread-turns.js?v=3005";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3005";
+import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=3005";
+import { getTopPost } from "../../top-posts-store.js?v=3005";
+import { getTopicById } from "../../topics-store.js?v=3005";
+import { renderTopicsWidget } from "../../components/topic-card.js?v=3005";
+import { renderProfileEchoCard, networkLabel, networkIcon } from "../../social-profiles.js?v=3005";
+import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=3005";
+import { getIdeas } from "../../library.js?v=3005";
+import { renderRefs, resolveRef } from "../../chat-refs.js?v=3005";
+import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=3005";
+import { getThread, toolName, toolDescription } from "../../assistant.js?v=3005";
+import { getPlans } from "../../post-plan-store.js?v=3005";
+import { getPosts } from "../../posts-store.js?v=3005";
+import { isFlagOn } from "../../feature-flags.js?v=3005";
+import { CURRENT_USER } from "../../org.js?v=3005";
+import { getContextById } from "../../contexts-store.js?v=3005";
+import { needsImageLook } from "../../modules/image-studio/index.js?v=3005";
+import { getFocusKey } from "../../components/right-panel.js?v=3005";
+import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=3005";
+import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=3005";
+import { cardActionsFor } from "../../inline-question.js?v=3005";
 
 // Flag contentPanel — every result in the thread is a card that opens the side
 // panel on its own objects (data-content-card="kind:key:ids"), and stays
@@ -174,6 +175,12 @@ export function watchTurnAvatars(root) {
 function renderTurn(message, sessionId) {
   // Hidden placeholders (pre-reply AI bubbles) don't render.
   if (message.hidden) return "";
+
+  // A suggestion the user wrote past (chatSuggestions): one muted line on
+  // their side, just before their message (prod's `suggestion_skipped`).
+  if (message.role === "user" && message.variant === "question-closed") {
+    return `<div class="chat-turn chat-turn--user"><p class="question-closed">${escapeHtml(message.text)}</p></div>`;
+  }
 
   // Pending marker — renders the inline "Extracting" notice while loading,
   // disappears once the caller flips status to "ready". Figma 25:1413.
@@ -1045,6 +1052,16 @@ const PLAN_STAGE_LABEL = {
   written: "Drafts written",
 };
 
+// The open question a plan card answers (chatSuggestions): its buttons in the
+// card's footer, stroked grey then the primary, as the Quickpicker draws them.
+function planCardButtons(sessionId, messageId) {
+  const actions = cardActionsFor(sessionId, messageId);
+  if (!actions?.length) return "";
+  const btn = (a) =>
+    `<button type="button" class="ap-button ${a.primary ? `primary ${a.tone || "blue"}` : "stroked grey"}" data-inline-question="${escapeHtml(a.value)}">${a.icon ? `<i class="${a.icon}" aria-hidden="true"></i>` : ""}<span>${escapeHtml(a.label)}</span></button>`;
+  return `<span class="plan-card__actions">${actions.map(btn).join("")}</span>`;
+}
+
 function renderPostPlanTurn(message, sessionId) {
   const plan = getPlans(sessionId).find((p) => p.id === message.planId);
   if (!plan) return "";
@@ -1073,14 +1090,23 @@ function renderPostPlanTurn(message, sessionId) {
         <div class="chat-bubble-text">Here's the post plan (${plan.perProfile} drafts per account).</div>
         <div class="post-plan">
           <div class="post-plan__head">
-            <span class="post-plan__topic">${escapeHtml(plan.topic.charAt(0).toUpperCase() + plan.topic.slice(1))}</span>
+            <span class="post-plan__titles">
+              <span class="post-plan__topic">${escapeHtml(plan.topic.charAt(0).toUpperCase() + plan.topic.slice(1))}</span>
+              <span class="post-plan__kind">Post plan</span>
+            </span>
             <span class="ap-status ${tone}">${PLAN_STAGE_LABEL[plan.stage] || ""}</span>
           </div>
-          ${plan.facts.length ? list("Built on", plan.facts) : ""}
-          ${list("I'll assume this", plan.assumptions)}
-          ${list("Not given yet, so I won't invent it", plan.missing)}
-          ${list("Left out, as you asked", plan.leftOut)}
-          ${generic}
+          <div class="post-plan__body">
+            ${plan.facts.length ? list("Built on", plan.facts) : ""}
+            ${list("I'll assume this", plan.assumptions)}
+            ${list("Not given yet, so I won't invent it", plan.missing)}
+            ${list("Left out, as you asked", plan.leftOut)}
+            ${generic}
+          </div>
+          ${(() => {
+            const buttons = planCardButtons(sessionId, message.id);
+            return buttons ? `<div class="plan-card__foot">${buttons}</div>` : "";
+          })()}
         </div>
       </div>
     </div>
@@ -1133,7 +1159,7 @@ function renderSchedulePlanTurn(message, sessionId) {
         <div class="chat-bubble-text">${renderRefs(message.text, sessionId)}</div>
         <div class="schedule-plan">
           <ol class="schedule-plan__list">${rows}</ol>
-          <div class="schedule-plan__foot"><span>${message.summary}</span>${state}</div>
+          <div class="schedule-plan__foot plan-card__foot"><span>${message.summary}</span>${state}${planCardButtons(sessionId, message.id)}</div>
         </div>
       </div>
     </div>
