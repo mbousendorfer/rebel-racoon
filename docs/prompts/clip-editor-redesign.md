@@ -12,14 +12,9 @@ Repo `rebel-racoon` (prototype vanilla JS, pas de build). Lis `CLAUDE.md`, puis 
 
 **Objectif produit.** Un éditeur de clip court qu'on comprend en 5 secondes, delightful, smart, sans fioritures. Pas un Premiere / DaVinci / Final Cut. Le clip arrive déjà coupé, cadré, sous-titré : éditer = corriger, pas construire. Moins de 8 contrôles visibles à la fois.
 
-**Doit rester possible :**
+**Plancher : les features de la prod.** Toutes les features de l'éditeur de clip de prod sont conservées, au minimum. Inventorie-les d'abord (lecture seule) dans `~/code/platform/content/studio/frontend/libs/studio/clip-editor` et `~/code/platform/content/studio/docs/clip-subtitle-flows`. Le transcript complet en fait partie. S'y ajoutent les apports du FS : couper au texte (mots, fillers, pauses), choisir / éditer le hook, étendre début / fin dans la vidéo source. « Simple » veut dire divulgation progressive (visible par défaut ou à un clic), **jamais** retirer une feature de la prod.
 
-1. ajuster début et fin, y compris étendre dans la vidéo source ;
-2. corriger le texte des sous-titres et choisir un style ;
-3. changer le format (9:16, 1:1, 16:9…) et corriger le cadrage ;
-4. couper au texte (mots, fillers, pauses) et choisir / éditer le hook.
-
-Tout le reste est **coupable** : texte libre multi-calques, intro / outro, teaser, logo, safe-areas, Output/Original, transport image par image, vitesse, volume, 30+ raccourcis, menu clic droit, timeline multipiste, panneaux redimensionnables. Justifie chaque survivant.
+Ce qui peut sauter, c'est ce que le proto a ajouté **au-delà** de la prod : transport image par image, vitesse, 30+ raccourcis, menu clic droit, timeline multipiste, panneaux redimensionnables, Output/Original, safe-areas… Vérifie d'abord que la prod ne l'a pas, et justifie chaque survivant.
 
 **L'éditeur actuel, en bref.** `#/clips/:id/edit/:clipId`, `src/screens/clips/editor.js` (2 300 l.), `editor-panels.js`, `editor-timeline.js`, CSS `styles/screens/clip-editor.css` (`.nle-*`). Bibliothèque à 3 onglets (Transcript, Text, Brand), viewer avec barre Output/Original + safe-area + Format, transport complet, inspecteur selon la sélection (clip, texte, part de cadrage, sous-titres, brand), timeline Brand · Text · Subtitles · Video. Top bar : retour, titre, ‹ Clip i of n ›, Undo / Redo, Write a draft, Save changes. Le flag n'y ajoute aujourd'hui que la coupe au texte et les hooks seedés.
 
