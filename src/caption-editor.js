@@ -28,7 +28,7 @@
 // are pure DOM/CSS. Karaoke word-sweep is intentionally omitted; emphasis is
 // per-word marks + an optional static "phrase" highlight under the playhead.
 
-import { escapeHtml, formatClock, plural } from "./utils.js?v=2997";
+import { escapeHtml, formatClock, plural } from "./utils.js?v=2999";
 import {
   PRESETS,
   presetById,
@@ -43,7 +43,7 @@ import {
   detectFillers,
   detectPauses,
   videoForClip,
-} from "./clip-captions.js?v=2997";
+} from "./clip-captions.js?v=2999";
 
 const FONT_FAMILIES = [
   "Montserrat, Roboto, sans-serif",
@@ -1505,6 +1505,18 @@ export function getHiddenSpans() {
     .filter((p) => pausesRemoved.has(p.idx))
     .map((p) => ({ start: p.start, end: p.end, label: `${p.dur}s pause hidden` }));
   return [...hiddenWords, ...hiddenPauses];
+}
+
+// FS clipFreeExplo's editor owns the words and the undo: it hands back the
+// words (clip seconds), the length and the look, and nothing is emitted.
+export function load({ words: next, duration: sec, captionState } = {}) {
+  if (!mounted) return;
+  if (next) words = next.map((w) => ({ ...w }));
+  if (sec != null) duration = Math.max(1, sec);
+  if (captionState) state = { ...defaultCaptionState(), ...captionState };
+  recomputeCues();
+  renderTabPanel();
+  repaintAll();
 }
 
 // The clip was trimmed in the host's timeline: its words, already cut to the

@@ -24,19 +24,19 @@
 // ponytail: subtitle style edits are outside the undo stack — caption-editor
 // keeps its own state; fold them in if undoing a font change is asked for.
 
-import { navigate } from "../../router.js?v=2997";
-import { parseHashParams } from "../../url-state.js?v=2997";
-import { renderTopbar, setTopbarActions } from "../../components/topbar.js?v=2997";
-import { showToast } from "../../components/toast.js?v=2997";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=2997";
-import { open as openRename } from "../../components/rename-modal.js?v=2997";
-import { getContextById } from "../../contexts-store.js?v=2997";
-import { escapeHtml, plural } from "../../utils.js?v=2997";
-import { isFlagOn } from "../../feature-flags.js?v=2997";
-import * as ce from "../../caption-editor.js?v=2997";
-import { DEAD_ZONES } from "../../clip-captions.js?v=2997";
-import { NETWORK_ICON_BY_PLATFORM } from "../../social-profiles.js?v=2997";
-import { getVideo, getClip, updateClip, clipLookOf, renderClip } from "../../videos-store.js?v=2997";
+import { navigate } from "../../router.js?v=2999";
+import { parseHashParams } from "../../url-state.js?v=2999";
+import { renderTopbar, setTopbarActions } from "../../components/topbar.js?v=2999";
+import { showToast } from "../../components/toast.js?v=2999";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=2999";
+import { open as openRename } from "../../components/rename-modal.js?v=2999";
+import { getContextById } from "../../contexts-store.js?v=2999";
+import { escapeHtml, plural } from "../../utils.js?v=2999";
+import { isFlagOn } from "../../feature-flags.js?v=2999";
+import * as ce from "../../caption-editor.js?v=2999";
+import { DEAD_ZONES } from "../../clip-captions.js?v=2999";
+import { NETWORK_ICON_BY_PLATFORM } from "../../social-profiles.js?v=2999";
+import { getVideo, getClip, updateClip, clipLookOf, renderClip } from "../../videos-store.js?v=2999";
 import {
   framingContext,
   initialSegments,
@@ -50,7 +50,7 @@ import {
   merge,
   snapMs,
   resetSegment,
-} from "../../clip-framing.js?v=2997";
+} from "../../clip-framing.js?v=2999";
 import {
   ratioOf,
   formatLabel,
@@ -62,8 +62,8 @@ import {
   dsSelect,
   bindSelectDismiss,
   RATIO_IDS,
-} from "./shared.js?v=2997";
-import { writePostsInChat } from "../../clips-chat.js?v=2997";
+} from "./shared.js?v=2999";
+import { writePostsInChat } from "../../clips-chat.js?v=2999";
 import {
   timelineShellHTML,
   paintTimeline,
@@ -78,8 +78,9 @@ import {
   timelineWheel,
   timelineDrop,
   revealPlayhead,
-} from "./editor-timeline.js?v=2997";
-import { libraryHTML, inspectorHTML, TEXT_PRESETS, GLYPH } from "./editor-panels.js?v=2997";
+} from "./editor-timeline.js?v=2999";
+import { libraryHTML, inspectorHTML, TEXT_PRESETS, GLYPH } from "./editor-panels.js?v=2999";
+import { renderSimpleEditor } from "./simple-editor.js?v=2999";
 
 const FPS = 25;
 const FRAME_MS = 1000 / FPS;
@@ -144,6 +145,7 @@ const uid = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).s
 // ── Lifecycle ───────────────────────────────────────────────────────
 
 export function renderClipEditor(params, el) {
+  if (isFlagOn("clipFreeExplo")) return renderSimpleEditor(params, el);
   const video = getVideo(params.id);
   const clip = getClip(params.id, params.clipId);
   if (!video || !clip) {

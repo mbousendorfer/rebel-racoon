@@ -10,15 +10,15 @@
 // connectors-modal.js) rather than an in-page view, so the same focused
 // surface is reachable from chat contexts too.
 
-import { html, newChatPath, raw } from "../utils.js?v=2997";
-import { navigate } from "../router.js?v=2997";
-import { renderTopbar } from "../components/topbar.js?v=2997";
-import { showToast } from "../components/toast.js?v=2997";
-import { setHandoff } from "../handoff.js?v=2997";
-import { findConnector, setConnectorStatus, subscribe as subscribeConnectors } from "../connectors-store.js?v=2997";
-import { renderGalleryBody } from "../connectors-view.js?v=2997";
-import { open as openConnectorsModal } from "../components/connectors-modal.js?v=2997";
-import { isFlagOn } from "../feature-flags.js?v=2997";
+import { html, newChatPath, raw } from "../utils.js?v=2999";
+import { navigate } from "../router.js?v=2999";
+import { renderTopbar } from "../components/topbar.js?v=2999";
+import { showToast } from "../components/toast.js?v=2999";
+import { setHandoff } from "../handoff.js?v=2999";
+import { findConnector, setConnectorStatus, subscribe as subscribeConnectors } from "../connectors-store.js?v=2999";
+import { renderGalleryBody } from "../connectors-view.js?v=2999";
+import { open as openConnectorsModal } from "../components/connectors-modal.js?v=2999";
+import { isFlagOn } from "../feature-flags.js?v=2999";
 
 // Local view state (search + category filter).
 let view = { query: "", category: "all" };
