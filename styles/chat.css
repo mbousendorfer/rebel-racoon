@@ -1107,28 +1107,76 @@ span.chat-bubble-choice-chip {
 /* The post plan recap (thread-render.js renderPostPlanTurn) — the same framed
    chat artefact as the schedule plan: topic + stage on top, then the plan's
    lists, each named in text. */
+/* The thread's one card anatomy (shared with prod, PR agorapulse/platform#90590):
+   white, grey-20 edge, radius 8, no shadow; head 16 16 0 (h3 title, caption
+   grey-80 subtitle 4 below, meta on the right); body 16, 16 between blocks;
+   footer 12 / 16 under a grey-20 hairline on the conversation's grey-bg. */
 .post-plan {
   margin-top: var(--ref-spacing-xs);
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-sm);
   border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-lg);
+  border-radius: var(--ref-border-radius-md);
   background: var(--ref-color-white);
+  overflow: hidden;
 }
 
 .post-plan__head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-sm) 0;
+}
+
+.post-plan__titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+  min-width: 0;
 }
 
 .post-plan__topic {
-  min-width: 0;
   color: var(--ref-color-grey-100);
-  font-weight: var(--ref-font-weight-bold);
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+  font-weight: var(--sys-text-style-h3-weight);
+}
+
+.post-plan__kind {
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+.post-plan__head .ap-status {
+  flex-shrink: 0;
+}
+
+.post-plan__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm);
+}
+
+/* The footer a plan card shares with the question it answers (chatSuggestions):
+   the summary left, the buttons right. */
+.plan-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border-top: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-grey-bg);
+}
+
+.plan-card__actions {
+  display: flex;
+  gap: var(--ref-spacing-xs);
+  margin-left: auto;
 }
 
 .post-plan__section {
@@ -1138,8 +1186,8 @@ span.chat-bubble-choice-chip {
 }
 
 .post-plan__heading {
-  color: var(--ref-color-grey-100);
-  font-weight: var(--ref-font-weight-bold);
+  color: var(--ref-color-grey-80);
+  font-weight: var(--ref-font-weight-regular);
   font-size: var(--sys-text-style-caption-size);
   line-height: var(--sys-text-style-caption-line-height);
 }
@@ -1157,8 +1205,8 @@ span.chat-bubble-choice-chip {
    width so the dates read top to bottom. Compact: it's a chat artefact. */
 .schedule-plan {
   margin-top: var(--ref-spacing-xs);
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-lg);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
   background: var(--ref-color-white);
   overflow: hidden;
 }
@@ -1177,7 +1225,7 @@ span.chat-bubble-choice-chip {
 }
 
 .schedule-plan__row + .schedule-plan__row {
-  border-top: 1px solid var(--app-border);
+  border-top: 1px solid var(--ref-color-grey-20);
 }
 
 .schedule-plan__what {
@@ -1227,8 +1275,8 @@ span.chat-bubble-choice-chip {
   justify-content: space-between;
   gap: var(--ref-spacing-sm);
   padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  border-top: 1px solid var(--app-border);
-  background: var(--ref-color-grey-05);
+  border-top: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-grey-bg);
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
 }
@@ -1946,7 +1994,6 @@ span.chat-bubble-choice-chip {
   border-radius: var(--ref-border-radius-md);
 }
 
-.e-turn .post-plan,
 .e-turn .chat-bubble-choices-card {
   padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
 }
@@ -1960,22 +2007,6 @@ span.chat-bubble-choice-chip {
   color: var(--ref-color-grey-100);
 }
 
-/* Each side squares the corner where its avatar stands: yours top-right
-   (bubble, source chip, picks), Archie's top-left — every card or block his
-   turn holds. Pills (statuses, links) keep their own shape, and so does a DS
-   component (the failure's .ap-infobox): we never reshape the DS. */
-.e-turn--ai
-  :is(
-    .drafts-card,
-    .assistant-notice__tools,
-    .connect-card,
-    .connect-status,
-    .post-plan,
-    .schedule-plan,
-    .top-posts-widget,
-    .topics-widget,
-    .chat-bubble-choices-card,
-    .rpanel-ideas__card
-  ) {
-  border-top-left-radius: 0;
-}
+/* Archie's cards keep their four corners (the thread's card anatomy, decided
+   on 2026-12-01 with PR agorapulse/platform#90590): only the bubbles square the
+   corner by their avatar. */

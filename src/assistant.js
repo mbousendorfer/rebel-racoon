@@ -6,16 +6,16 @@
 //
 // Subscribers re-render the thread DOM on any change — no global store.
 
-import { newId } from "./utils.js?v=3001";
-import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=3001";
-import { findConnector } from "./connectors-store.js?v=3001";
-import { createSessionNotifier } from "./store-utils.js?v=3001";
-import { addPostDraft } from "./posts-store.js?v=3001";
-import { showToast } from "./components/toast.js?v=3001";
-import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=3001";
-import { getContexts } from "./contexts-store.js?v=3001";
-import { offerMentions } from "./mention-flow.js?v=3001";
-import { getSources, subscribeSources } from "./sources-stream.js?v=3001";
+import { newId } from "./utils.js?v=3006";
+import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=3006";
+import { findConnector } from "./connectors-store.js?v=3006";
+import { createSessionNotifier } from "./store-utils.js?v=3006";
+import { addPostDraft } from "./posts-store.js?v=3006";
+import { showToast } from "./components/toast.js?v=3006";
+import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=3006";
+import { getContexts } from "./contexts-store.js?v=3006";
+import { offerMentions } from "./mention-flow.js?v=3006";
+import { getSources, subscribeSources } from "./sources-stream.js?v=3006";
 
 // How this module reads a session's ideas, injected rather than imported.
 //
@@ -770,8 +770,9 @@ export function postSchedulePlan(sessionId, { intro, rows, summary }) {
 // lives in post-plan-store, so its stage reads the same here and in the
 // composer's status slot.
 export function postPostPlan(sessionId, { planId }) {
+  const id = newId("m");
   getThread(sessionId).push({
-    id: newId("m"),
+    id,
     role: "assistant",
     variant: "post-plan",
     meta: "Archie",
@@ -779,6 +780,7 @@ export function postPostPlan(sessionId, { planId }) {
     createdAt: Date.now(),
   });
   notify(sessionId);
+  return id;
 }
 
 export function setSchedulePlanStatus(sessionId, id, status) {

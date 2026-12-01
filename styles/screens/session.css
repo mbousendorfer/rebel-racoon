@@ -2236,3 +2236,206 @@ body.playbook-revoked .session__composer-card {
   flex: 1;
   min-width: 0;
 }
+
+/* chatSuggestions — an open question in Archie's turn, the composer below:
+   as wide as the plan cards around it and flat like them (the low shadow
+   only lifts a card that takes the composer's place). */
+.session__ask--suggestion {
+  width: 100%;
+  max-width: 640px;
+}
+
+.session__ask--suggestion .analyse__options {
+  box-shadow: none;
+}
+
+/* The user wrote past it: one muted line on their side, before their message. */
+.question-closed {
+  margin: 0;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+/* The question above chips: Archie's words, body ink. */
+.suggestion-question {
+  margin: 0;
+  color: var(--ref-color-grey-100);
+}
+
+.session__ask--suggestion .suggestion-chips {
+  margin: 0;
+}
+
+/* Two or three profiles: each one in full (DS avatar with its network badge,
+   name, caption), drawn like the profile echo it becomes once picked
+   (12 / 16 inset, 12 gap), without the echo's squared corner. */
+.profile-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs);
+}
+
+.profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  max-width: 100%;
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+  color: var(--ref-color-grey-100);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--ref-animation-short) var(--app-ease-out);
+}
+
+.profile-chip:hover {
+  border-color: var(--ref-color-electric-blue-100);
+}
+
+.profile-chip:focus-visible {
+  outline: none;
+  border-color: var(--ref-color-electric-blue-100);
+  box-shadow:
+    0 0 0 1px var(--ref-color-white),
+    0 0 0 3px var(--ref-color-electric-blue-100);
+}
+
+.profile-chip__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.profile-chip__name,
+.profile-chip__caption {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.profile-chip__name {
+  font-weight: var(--sys-text-style-body-bold-weight);
+}
+
+.profile-chip__caption {
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+.profile-chip__stack {
+  display: inline-flex;
+}
+
+.profile-chip__stack > .ap-avatar + .ap-avatar {
+  margin-left: calc(-1 * var(--ref-spacing-xxs));
+}
+
+/* The DS select's list (ap-select multiple), for a multi-select in the thread:
+   full-bleed in the card; each network a grey band with its checkbox and
+   caption-bold name; each row checkbox · 24 avatar · name over a grey caption.
+   The checkbox carries the state: a ticked row stays white. Lines and row
+   height follow the thread's card anatomy below. */
+.session__picker-scope .select-list__group {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-sm);
+  border-top: 1px solid var(--ref-color-grey-20);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-grey-bg);
+  cursor: pointer;
+}
+
+.session__picker-scope .select-list > .select-list__group:first-child,
+.session__picker-scope .analyse__options-list > .select-list__group:first-child {
+  border-top: 0;
+}
+
+.session__picker-scope .select-list__group-label {
+  font-size: var(--sys-text-style-caption-bold-size);
+  line-height: var(--sys-text-style-caption-bold-line-height);
+  font-weight: var(--sys-text-style-caption-bold-weight);
+  color: var(--ref-color-grey-100);
+}
+
+.session__picker-scope .analyse__options--select .analyse__option {
+  gap: var(--ref-spacing-xxs);
+}
+
+/* No row line right before a network band: the band has its own. */
+.session__picker-scope .analyse__options--select .analyse__option:has(+ .select-list__group)::before {
+  display: none;
+}
+
+.session__picker-scope .analyse__options--select .analyse__option.is-selected:not(:hover, :focus-visible) {
+  background: var(--ref-color-white);
+}
+
+.session__picker-scope .analyse__options--select .analyse__option-icon {
+  width: auto;
+  height: auto;
+}
+
+.session__picker-scope .select-list__check,
+.session__picker-scope .select-list__group .ap-checkbox-container {
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.session__picker-scope .analyse__options--select .analyse__option-text .muted {
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+/* chatSuggestions — the thread's one card anatomy for the question card (the
+   plan cards share it, chat.css): no inset; head 16 (h3 title, caption grey-80
+   below at 4); lists full-bleed under a grey-20 hairline, rows 12 / 16 split by
+   a grey-20 line; footer 12 / 16 under a grey-20 hairline on the conversation's
+   grey-bg, buttons right. */
+.session__ask--suggestion .analyse__options {
+  padding: 0;
+  overflow: hidden;
+}
+
+.session__ask--suggestion .analyse__picker-header {
+  gap: var(--ref-spacing-xxxs);
+}
+
+.session__ask--suggestion .analyse__picker-subtitle,
+.session__ask--suggestion .analyse__picker-step {
+  color: var(--ref-color-grey-80);
+}
+
+.session__ask--suggestion .analyse__picker-search {
+  margin: 0 var(--ref-spacing-sm) var(--ref-spacing-sm);
+}
+
+.session__ask--suggestion .analyse__picker-header + .analyse__option,
+.session__ask--suggestion .analyse__options-list,
+.session__ask--suggestion .select-list {
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.session__ask--suggestion .analyse__option {
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border-radius: 0;
+}
+
+.session__ask--suggestion .analyse__option:not(:last-of-type)::before {
+  left: 0;
+  right: 0;
+  background: var(--ref-color-grey-20);
+}
+
+.session__ask--suggestion .analyse__options-submit {
+  margin: 0;
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border-top: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-grey-bg);
+}

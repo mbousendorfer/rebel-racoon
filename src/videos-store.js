@@ -31,12 +31,12 @@
 //             (seeded from mocks/clip-hooks.js), cuts[] ({ startMs, endMs } in
 //             video time, inside the range: cut out of the clip) }
 
-import { newId } from "./utils.js?v=3001";
-import { seedVideos, clipHooks } from "./mocks.js?v=3001";
-import { isFlagOn } from "./feature-flags.js?v=3001";
-import { isNewUser } from "./user-mode.js?v=3001";
-import { createNotifier } from "./store-utils.js?v=3001";
-import { getDefaultContext, getContextById } from "./contexts-store.js?v=3001";
+import { newId } from "./utils.js?v=3006";
+import { seedVideos, clipHooks } from "./mocks.js?v=3006";
+import { isFlagOn } from "./feature-flags.js?v=3006";
+import { isNewUser } from "./user-mode.js?v=3006";
+import { createNotifier } from "./store-utils.js?v=3006";
+import { getDefaultContext, getContextById } from "./contexts-store.js?v=3006";
 
 const MIN_VIDEO_MS = 30 * 1000;
 const MAX_VIDEO_MS = 2 * 60 * 60 * 1000;

@@ -86,10 +86,16 @@
 //   onSkip()          fn      — called when Skip / Esc; if omitted, no skip btn
 //   skipDisabled      bool    — Skip shown disabled (its label says when it unlocks); Esc → Back
 //   onBack()          fn      — called when ← Back is clicked; if omitted, no back btn
+//   onCard            string  — the thread message (a plan card) this footer-only question
+//                               answers: under chatSuggestions its actions sit in that
+//                               card's footer, not in a card of their own
+//   blocking          bool    — keeps the composer's place under chatSuggestions (a step
+//                               of a run the user started, e.g. the clip run)
 
-import { chatTurn } from "./screens/_analyse-common.js?v=3001";
-import { createSessionNotifier } from "./store-utils.js?v=3001";
-import { getThread, postVoiceTurn, refreshThread } from "./assistant.js?v=3001";
+import { chatTurn } from "./screens/_analyse-common.js?v=3006";
+import { createSessionNotifier } from "./store-utils.js?v=3006";
+import { getThread, postAssistantMessage, postVoiceTurn, refreshThread } from "./assistant.js?v=3006";
+import { isFlagOn } from "./feature-flags.js?v=3006";
 
 const states = new Map(); // sessionId → opts
 const sessionNotifier = createSessionNotifier("inline-question");
@@ -121,8 +127,26 @@ function labelOf(s, value) {
 }
 
 function settle(sessionId, s, answer, run) {
+  // A question answered by its chips (chatSuggestions) stays what it was in
+  // the thread: Archie's line, the user's answer after it (prod: the chip
+  // becomes the user's message) — no folded card.
+  const asLine = isSuggestion(sessionId) && suggestionLayout(s) !== "card";
+  const onCard = isSuggestion(sessionId) && !!s.onCard;
   states.delete(sessionId);
   const title = plain(s.title);
+  // Answered from a plan card's footer: the card says it all, nothing folds.
+  if (onCard) {
+    notify(sessionId);
+    refreshThread(sessionId);
+    run?.();
+    return;
+  }
+  if (asLine) {
+    if (title) postAssistantMessage(sessionId, title);
+    notify(sessionId);
+    run?.();
+    return;
+  }
   const id = title
     ? postVoiceTurn(sessionId, "pb-ask", {
         contextId: null,
@@ -332,6 +356,63 @@ export function isActive(sessionId) {
   return states.has(sessionId);
 }
 
+// chatSuggestions — a question with a way out (Skip / Not now) is a
+// suggestion: drawn in Archie's turn with the composer still open, where not
+// answering is the way out. One with none, or a step of a run the user
+// started (`blocking`), still takes the composer's place.
+export function isSuggestion(sessionId) {
+  const s = states.get(sessionId);
+  return !!s && isFlagOn("chatSuggestions") && !!s.onSkip && !s.skipDisabled && !s.blocking;
+}
+
+// The actions of the open suggestion that answers the plan card `messageId`
+// (chatSuggestions): that card draws them in its footer.
+export function cardActionsFor(sessionId, messageId) {
+  const s = states.get(sessionId);
+  return isSuggestion(sessionId) && s.onCard === messageId ? s.actions || [] : null;
+}
+
+// How a suggestion is drawn (prod's `suggestionLayout`): chips for a plain
+// single choice of up to six, profile chips for two or three profiles (a pick
+// each, plus Both / All in multi), the question card for the rest.
+export function suggestionLayout(picker) {
+  const items = picker.items || [];
+  const bare =
+    !picker.single &&
+    !picker.stepper &&
+    !picker.variant &&
+    !picker.customPlaceholder &&
+    !picker.customFile &&
+    !picker.actions &&
+    !picker.searchable &&
+    !picker.loading &&
+    items.every((it) => !it.disabled && !it.link && !it.counter);
+  if (!bare) return "card";
+  if (items.length >= 2 && items.length <= 3 && items.every((it) => it.avatar)) return "profile-chips";
+  if (!picker.multi && items.length && items.length <= 6 && items.every((it) => !it.avatar && !it.caption && !it.icon))
+    return "chips";
+  return "card";
+}
+
+// The user wrote past a suggestion: it closes for good, without its Skip
+// callback, and a « Question closed » line goes on the user's side just before
+// their message (prod: the `suggestion_skipped` turn). Archie asks again in
+// words if he still needs the answer.
+export function closeUnanswered(sessionId) {
+  if (!isSuggestion(sessionId)) return;
+  states.delete(sessionId);
+  getThread(sessionId).push({
+    id: `qc-${Date.now()}`,
+    role: "user",
+    variant: "question-closed",
+    text: "Question closed",
+    status: "ready",
+    createdAt: Date.now(),
+  });
+  refreshThread(sessionId);
+  notify(sessionId);
+}
+
 export function subscribe(sessionId, fn) {
   return sessionNotifier.subscribe(sessionId, fn);
 }
@@ -368,7 +449,10 @@ export function renderChrome(sessionId) {
     footerAction: s.footerAction || null,
     actions: s.actions || null,
     stepIndicator: s.stepLabel || null,
-    skipLabel: s.onSkip ? s.skipLabel || "Skip" : null,
+    // A suggestion has no Skip: not answering is its way out.
+    skipLabel: s.onSkip && !isSuggestion(sessionId) ? s.skipLabel || "Skip" : null,
+    suggestion: isSuggestion(sessionId),
+    onCard: isSuggestion(sessionId) ? s.onCard || null : null,
     skipDisabled: s.skipDisabled === true,
     showBack: !!s.onBack,
     customPlaceholder: s.customPlaceholder || null,

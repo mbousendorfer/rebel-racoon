@@ -146,7 +146,8 @@ export function renderPicker(picker) {
   const lead = customFirst && customPlaceholder ? 1 : 0;
   // A short-hand for "hide the numbered shortcut on this row" — true only in
   // searchable mode.
-  const showShortcut = !searchable;
+  // …and in a suggestion (chatSuggestions): the keys type in the open composer.
+  const showShortcut = !searchable && !picker.suggestion;
   // The haystack for a row (lowercased): an explicit `search` string (e.g. brand
   // name + network for an @handle row) or a fallback of label + caption.
   const haystackOf = (it) => (it.search || `${it.label || ""} ${it.caption || ""}`).toLowerCase();
@@ -169,6 +170,23 @@ export function renderPicker(picker) {
   // Both multi and single render rows as selectable toggles (check icon,
   // aria-pressed, .is-selected) rather than immediate-advance chevron rows.
   const selectable = multi || single;
+  // chatSuggestions — a multi-select in the thread is the DS select's list: a
+  // DS checkbox leading each row, a 24 avatar, the rows grouped under a band per
+  // `group` (a network) whose checkbox checks or clears it.
+  const selectList = !!picker.suggestion && multi && !stepper && !variant;
+  if (selectList) {
+    const firstAt = new Map();
+    items.forEach((it, i) => it.group && !firstAt.has(it.group) && firstAt.set(it.group, i));
+    if (firstAt.size > 1) {
+      const order = (it) => (it.group ? firstAt.get(it.group) : Infinity);
+      items.sort((a, b) => order(a) - order(b));
+    }
+  }
+  // Bands only when they group something: two networks at least, one of them
+  // with several rows (one row each, the caption already names the network).
+  const groupSizes = new Map();
+  if (selectList) items.forEach((it) => it.group && groupSizes.set(it.group, (groupSizes.get(it.group) || 0) + 1));
+  const groupCount = groupSizes.size > 1 && [...groupSizes.values()].some((n) => n > 1) ? groupSizes.size : 0;
 
   // Selectable rows swap the trailing chevron for a check icon (visible only
   // when the option is selected via .is-selected) so the user understands
@@ -189,7 +207,7 @@ export function renderPicker(picker) {
       // that don't need a leading glyph.
       const hasIcon = !!(it.avatar || it.imgSrc || it.icon);
       const iconBody = it.avatar
-        ? `<div class="ap-avatar size-32${it.avatar.square ? " square" : ""}${it.avatar.tint ? ` app-avatar--brand" style="--app-avatar-brand: ${it.avatar.tint}` : ""}" aria-hidden="true">
+        ? `<div class="ap-avatar size-${selectList ? 24 : 32}${it.avatar.square ? " square" : ""}${it.avatar.tint ? ` app-avatar--brand" style="--app-avatar-brand: ${it.avatar.tint}` : ""}" aria-hidden="true">
              ${
                it.avatar.imageUrl
                  ? `<img src="${it.avatar.imageUrl}" alt="" />`
@@ -299,9 +317,20 @@ export function renderPicker(picker) {
       const isDisabled = !!it.disabled;
       const trailing = it.endNote
         ? `<span class="analyse__option-note">${it.endNote}</span>`
-        : isDisabled
+        : isDisabled || selectList
           ? ""
           : trailingIcon;
+      // The DS checkbox carries the row's state in the select's list (the
+      // click delegate keeps its input in step); the row stays the control.
+      const check = selectList
+        ? `<span class="ap-checkbox-container select-list__check" aria-hidden="true"><input type="checkbox" tabindex="-1" ${isPreset ? "checked" : ""} ${isDisabled ? "disabled" : ""} /><i></i></span>`
+        : "";
+      // A network's band, before its first row: its checkbox checks or clears it.
+      const prevGroup = i > 0 ? items[i - 1].group : undefined;
+      const band =
+        groupCount > 1 && it.group && it.group !== prevGroup
+          ? `<div class="select-list__group" data-${handler}-group="${it.group}" role="button" tabindex="-1"><span class="ap-checkbox-container" aria-hidden="true"><input type="checkbox" tabindex="-1" /><i></i></span><span class="select-list__group-label">${it.group}</span></div>`
+          : "";
       // A row may carry `link` ({ href, label }): a way out to the thing the
       // row stands for (a profile to check), beside the row's button, never in
       // it. The row then wraps both, and the search filters the wrap.
@@ -309,10 +338,11 @@ export function renderPicker(picker) {
         <button
           type="button"
           class="analyse__option${isPreset ? " is-selected" : ""}${isDisabled ? " analyse__option--disabled" : ""}${hiddenClass(it)}"
-          data-${handler}="${it.value}"${it.link ? "" : searchAttr(it)}
+          data-${handler}="${it.value}"${it.link ? "" : searchAttr(it)}${it.group ? ` data-group="${it.group}"` : ""}
           ${isDisabled ? `disabled aria-disabled="true"` : ""}
           ${selectable ? `aria-pressed="${isPreset ? "true" : "false"}"` : ""}
         >
+          ${check}
           ${showShortcut ? `<span class="analyse__option-shortcut" aria-hidden="true">${i + 1 + lead}</span>` : ""}
           ${iconSlot}
           <span class="analyse__option-text">
@@ -322,7 +352,7 @@ export function renderPicker(picker) {
           ${trailing}
         </button>
       `;
-      if (!it.link) return button;
+      if (!it.link) return band + button;
       // The link is a quiet icon button, named by its tooltip and its label.
       return `<div class="analyse__option-row${hiddenClass(it)}"${searchAttr(it)}>${button}<a class="ap-icon-button analyse__option-link" href="${it.link.href}" target="_blank" rel="noopener" aria-label="${it.link.ariaLabel || it.link.label}" data-tooltip="${it.link.label}"><i class="ap-icon-external-link" aria-hidden="true"></i></a></div>`;
     })
@@ -547,11 +577,12 @@ export function renderPicker(picker) {
   // Empty state visible when a persisted query matches nothing (a re-render
   // should keep showing it; the live delegate toggles it while typing).
   const noMatches = searchable && !!searchNeedle && !items.some((it) => !rowHidden(it));
-  const rowsBlock = searchable
+  const listBlock = searchable
     ? `<div class="analyse__options-list">${rows}<div class="analyse__options-empty muted"${noMatches ? "" : " hidden"}>${emptyText}</div></div>`
     : rows;
+  const rowsBlock = selectList ? `<div class="select-list">${listBlock}</div>` : listBlock;
 
-  return `<div class="analyse__options${selectable ? " analyse__options--multi" : ""}${stepper ? " analyse__options--stepper" : ""}${searchable ? " analyse__options--searchable" : ""}" ${multi ? "data-multi" : ""}${single ? " data-single" : ""}${stepper ? " data-stepper" : ""}>${header}${searchBox}${customFirst ? customRow + rowsBlock : rowsBlock + customRow}${fileRow}${footer}</div>`;
+  return `<div class="analyse__options${selectList ? " analyse__options--select" : ""}${selectable ? " analyse__options--multi" : ""}${stepper ? " analyse__options--stepper" : ""}${searchable ? " analyse__options--searchable" : ""}" ${multi ? "data-multi" : ""}${single ? " data-single" : ""}${stepper ? " data-stepper" : ""}>${header}${searchBox}${customFirst ? customRow + rowsBlock : rowsBlock + customRow}${fileRow}${footer}</div>`;
 }
 
 // -- Keyboard wiring --------------------------------------------------------

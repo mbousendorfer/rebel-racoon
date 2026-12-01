@@ -11,9 +11,9 @@
 //   rebindWizardKeyboard(aside, sessionId) — call after every aside
 //     swap. No-op if no wizard is active.
 
-import * as sidebarWizard from "../../sidebar-wizard.js?v=3001";
-import * as inlineQuestion from "../../inline-question.js?v=3001";
-import { bindWizardKeyboard, unbindWizardKeyboard } from "../_analyse-common.js?v=3001";
+import * as sidebarWizard from "../../sidebar-wizard.js?v=3006";
+import * as inlineQuestion from "../../inline-question.js?v=3006";
+import { bindWizardKeyboard, unbindWizardKeyboard } from "../_analyse-common.js?v=3006";
 
 export function rebindWizardKeyboard(aside, sessionId) {
   if (!aside) return;
@@ -34,26 +34,31 @@ export function rebindWizardKeyboard(aside, sessionId) {
     return;
   }
   if (inlineQuestion.isActive(sessionId)) {
-    bindWizardKeyboard(aside, {
-      handler: "inline-question",
-      onExit: () => {
-        unbindWizardKeyboard();
-        inlineQuestion.skip(sessionId);
-      },
-      onCustomSubmit: (value) => {
-        inlineQuestion.submitCustom(sessionId, value);
-      },
-      onMultiSubmit: (selectedValues) => {
-        inlineQuestion.submitMulti(sessionId, selectedValues);
-      },
-      // Stepper mode — ±/arrows adjust a row's count; Enter generates.
-      onStep: (value, delta) => {
-        inlineQuestion.stepBump(sessionId, value, delta);
-      },
-      onGenerate: () => {
-        inlineQuestion.stepSubmit(sessionId);
-      },
-    });
+    // chatSuggestions — the composer is open: the keys are the user's, no
+    // shortcut nor Esc, no focus taken. Only the dropzone's file input is wired.
+    const suggestion = inlineQuestion.isSuggestion(sessionId);
+    if (suggestion) unbindWizardKeyboard();
+    else
+      bindWizardKeyboard(aside, {
+        handler: "inline-question",
+        onExit: () => {
+          unbindWizardKeyboard();
+          inlineQuestion.skip(sessionId);
+        },
+        onCustomSubmit: (value) => {
+          inlineQuestion.submitCustom(sessionId, value);
+        },
+        onMultiSubmit: (selectedValues) => {
+          inlineQuestion.submitMulti(sessionId, selectedValues);
+        },
+        // Stepper mode — ±/arrows adjust a row's count; Enter generates.
+        onStep: (value, delta) => {
+          inlineQuestion.stepBump(sessionId, value, delta);
+        },
+        onGenerate: () => {
+          inlineQuestion.stepSubmit(sessionId);
+        },
+      });
     // File dropzone variant — bind `change` on the hidden <input type=file>
     // so picking a file submits via the dedicated submitFile path.
     const fileInput = aside.querySelector("[data-inline-question-custom-file]");
@@ -63,6 +68,7 @@ export function rebindWizardKeyboard(aside, sessionId) {
         if (files.length) inlineQuestion.submitFile(sessionId, fileInput.multiple ? files : files[0]);
       });
     }
+    if (suggestion) return;
     // When the question has only a free-text input (no `items`), focus
     // it on render so the user can type immediately without clicking.
     const customInput = aside.querySelector("[data-inline-question-custom]");

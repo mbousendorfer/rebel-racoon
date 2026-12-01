@@ -21,16 +21,16 @@ import {
   postActivity,
   postDraftResult,
   GENERATION_TOOLS,
-} from "./assistant.js?v=3001";
-import * as inlineQuestion from "./inline-question.js?v=3001";
-import { addPostDraft } from "./posts-store.js?v=3001";
-import { getSessionById } from "./sessions-store.js?v=3001";
-import { getContextById } from "./contexts-store.js?v=3001";
-import { playbookForNewWork } from "./active-playbook.js?v=3001";
-import { getConnectedProfiles, buildConnectedProfileItems } from "./social-profiles.js?v=3001";
-import { requireConnectedProfiles } from "./connect-profiles-flow.js?v=3001";
-import { requireNetworkVoices } from "./network-voice-flow.js?v=3001";
-import { createPlan, updatePlan, getPlans } from "./post-plan-store.js?v=3001";
+} from "./assistant.js?v=3006";
+import * as inlineQuestion from "./inline-question.js?v=3006";
+import { addPostDraft } from "./posts-store.js?v=3006";
+import { getSessionById } from "./sessions-store.js?v=3006";
+import { getContextById } from "./contexts-store.js?v=3006";
+import { playbookForNewWork } from "./active-playbook.js?v=3006";
+import { getConnectedProfiles, buildConnectedProfileItems } from "./social-profiles.js?v=3006";
+import { requireConnectedProfiles } from "./connect-profiles-flow.js?v=3006";
+import { requireNetworkVoices } from "./network-voice-flow.js?v=3006";
+import { createPlan, updatePlan, getPlans } from "./post-plan-store.js?v=3006";
 
 // "write / draft / create a post about X" — the ask this flow answers. The
 // topic is everything after "about".
@@ -147,15 +147,16 @@ function showPlan(sessionId, planId) {
     stage: "ready",
   });
   postActivity(sessionId, ["update_post_brief"]);
-  postPostPlan(sessionId, { planId });
+  const cardId = postPostPlan(sessionId, { planId });
   inlineQuestion.ask(sessionId, {
+    onCard: cardId,
     title: "Write drafts from this plan?",
     subtitle: `${plan.perProfile} draft${plan.perProfile === 1 ? "" : "s"} per account.`,
     stepLabel: "Post plan",
     items: [],
     actions: [
       { value: "adjust", label: "Adjust plan", stroked: true },
-      { value: "write", label: "Write drafts", primary: true },
+      { value: "write", label: "Write drafts", primary: true, icon: "ap-icon-sparkles" },
     ],
     skipLabel: "Not now",
     onPick: (value) => {
