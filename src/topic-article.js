@@ -86,10 +86,10 @@
 // was flagged, and it could only ever show two clamped lines of an explanation
 // whose whole value is the detail.
 
-import { html, raw } from "./utils.js?v=2999";
-import { topicTitle, topicStates } from "./topics-store.js?v=2999";
-import { findTopicState } from "./topics-catalog.js?v=2999";
-import { renderSocialPostCard } from "./components/social-post-card.js?v=2999";
+import { html, raw } from "./utils.js?v=3001";
+import { topicTitle, topicStates } from "./topics-store.js?v=3001";
+import { findTopicState } from "./topics-catalog.js?v=3001";
+import { renderSocialPostCard } from "./components/social-post-card.js?v=3001";
 
 /**
  * The object's identity: where it came from, then the claim as an h2 under it —

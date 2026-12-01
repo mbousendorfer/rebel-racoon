@@ -21,17 +21,17 @@
 // box on the video, Presets / Font / Effects) fed with ce.load(). Undo covers
 // everything, subtitle style included. Flag OFF: editor.js, untouched.
 
-import { navigate } from "../../router.js?v=2999";
-import { parseHashParams } from "../../url-state.js?v=2999";
-import { setTopbarActions } from "../../components/topbar.js?v=2999";
-import { showToast } from "../../components/toast.js?v=2999";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=2999";
-import { open as openRename } from "../../components/rename-modal.js?v=2999";
-import { getContextById } from "../../contexts-store.js?v=2999";
-import { plural } from "../../utils.js?v=2999";
-import * as ce from "../../caption-editor.js?v=2999";
-import { buildTranscript, detectFillers } from "../../clip-captions.js?v=2999";
-import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=2999";
+import { navigate } from "../../router.js?v=3001";
+import { parseHashParams } from "../../url-state.js?v=3001";
+import { setTopbarActions } from "../../components/topbar.js?v=3001";
+import { showToast } from "../../components/toast.js?v=3001";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3001";
+import { open as openRename } from "../../components/rename-modal.js?v=3001";
+import { getContextById } from "../../contexts-store.js?v=3001";
+import { plural } from "../../utils.js?v=3001";
+import * as ce from "../../caption-editor.js?v=3001";
+import { buildTranscript, detectFillers } from "../../clip-captions.js?v=3001";
+import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=3001";
 import {
   framingContext,
   initialSegments,
@@ -46,7 +46,7 @@ import {
   moveBoundary,
   settleBoundary,
   resetSegment,
-} from "../../clip-framing.js?v=2999";
+} from "../../clip-framing.js?v=3001";
 import {
   ratioOf,
   formatLabel,
@@ -56,9 +56,9 @@ import {
   fmtMs,
   bindSelectDismiss,
   presetLabel,
-} from "./shared.js?v=2999";
-import { writePostsInChat } from "../../clips-chat.js?v=2999";
-import { shellHTML, topbarLeftHTML, topbarRightHTML, transcriptHTML, panelHTML } from "./simple-editor-view.js?v=2999";
+} from "./shared.js?v=3001";
+import { writePostsInChat } from "../../clips-chat.js?v=3001";
+import { shellHTML, topbarLeftHTML, topbarRightHTML, transcriptHTML, panelHTML } from "./simple-editor-view.js?v=3001";
 
 const WINDOW_MS = 120000; // prod's trim window: ±2 min around the clip
 const MIN_CLIP_MS = 3000;
@@ -68,6 +68,7 @@ const ANIM_MS = 300;
 const FILM_TILES = 14;
 
 let S = null;
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
 const q = (sel) => S.el.querySelector(sel);
 const uid = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const styleKey = (cs) => JSON.stringify({ ...cs, deadZones: null });
@@ -602,7 +603,7 @@ function syncTime() {
     S.wordEls?.[S.nowIdx]?.classList.remove("is-now");
     const n = S.wordEls?.[now];
     n?.classList.add("is-now");
-    if (n && S.playing) n.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (n && S.playing) n.scrollIntoView({ block: "nearest", behavior: REDUCED.matches ? "auto" : "smooth" });
     S.nowIdx = now;
   }
   paintTextsVisibility();
@@ -912,11 +913,11 @@ function paintTrack() {
       const lbl = g.layout === "AUTO" ? "Auto" : g.layout === "ONE" ? "One" : g.layout === "TWO" ? "Two" : "Fit";
       m += `<button type="button" class="cse-part${g.id === curId ? " is-sel" : ""}" data-se-part="${g.id}" style="left:${xOf(g.startMs)}%;width:${xOf(g.endMs) - xOf(g.startMs)}%" aria-label="Part ${i + 1}, ${lbl}"><span class="cse-plbl">${i + 1} · ${lbl}${g.origin === "USER" ? " · Edited" : ""}</span></button>`;
       if (i > 0)
-        m += `<span class="cse-bound" data-se-bound="${i}" style="left:${xOf(g.startMs)}%" role="separator" aria-label="Move the boundary between parts ${i} and ${i + 1}"></span>`;
+        m += `<span class="cse-bound" data-se-bound="${i}" style="left:${xOf(g.startMs)}%" role="slider" tabindex="0" aria-label="Boundary between parts ${i} and ${i + 1}" aria-valuetext="${fmtMs(g.startMs - s)}"></span>`;
     });
   } else {
     info.fillerList.filter((f) => !f.cut).forEach((f) => (m += span(f.start, f.end, "cse-fm")));
-    m += `<div class="cse-trim" style="left:${xOf(s)}%;width:${xOf(e) - xOf(s)}%"><span class="cse-handle cse-handle--in" data-se-handle="in" role="slider" aria-label="Clip start" tabindex="0"></span><span class="cse-handle cse-handle--out" data-se-handle="out" role="slider" aria-label="Clip end" tabindex="0"></span></div>`;
+    m += `<div class="cse-trim" style="left:${xOf(s)}%;width:${xOf(e) - xOf(s)}%"><span class="cse-handle cse-handle--in" data-se-handle="in" role="slider" aria-label="Clip start" aria-valuetext="${fmtMs(s)} in the video" tabindex="0"></span><span class="cse-handle cse-handle--out" data-se-handle="out" role="slider" aria-label="Clip end" aria-valuetext="${fmtMs(e)} in the video" tabindex="0"></span></div>`;
   }
   if (S.sel?.kind === "words") {
     const a = S.words[Math.min(S.sel.a, S.sel.b)];
@@ -1017,6 +1018,9 @@ function paintWave() {
 // The clip's new range: texts and the teaser stay on their footage, parts
 // stretch or drop, cuts outside go.
 function trimTo(s, e) {
+  // The edge that moves gives way, never the one that stays.
+  if (s === S.w.startMs) e = Math.max(e, s + MIN_CLIP_MS);
+  else if (e === S.w.endMs) s = Math.min(s, e - MIN_CLIP_MS);
   s = Math.round(clamp(s, S.range.from, e - MIN_CLIP_MS));
   e = Math.round(clamp(e, s + MIN_CLIP_MS, S.range.to));
   if (s === S.w.startMs && e === S.w.endMs) return false;
@@ -1143,6 +1147,8 @@ function paintTranscript() {
   const n = S.words.filter(inClip).length;
   const turns = host.querySelectorAll(".cse-turn:not(.is-ctx)").length;
   q("[data-se-tx-meta]").textContent = `${plural(n, "word")} · ${plural(turns, "turn")}`;
+  // Yellow means a filler I found: said in words, not by the colour alone.
+  q("[data-se-legend]").hidden = !S.info.fillerList.some((f) => !f.cut);
 }
 
 function paintPanel() {
@@ -1510,6 +1516,15 @@ function onClick(e) {
   if (goto) return leave(`/clips/${S.video.id}/edit/${goto}`);
   const a = t.closest("[data-se]")?.dataset.se;
   if (a) return act(a);
+  const pane = t.closest("[data-se-pane]")?.dataset.sePane;
+  if (pane) {
+    q("[data-se-root]").dataset.pane = pane;
+    S.el.querySelectorAll("[data-se-pane]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.sePane === pane);
+      b.setAttribute("aria-selected", String(b.dataset.sePane === pane));
+    });
+    return undefined;
+  }
   const tog = t.closest("[data-se-toggle]")?.dataset.seToggle;
   if (tog) {
     if (S.open.has(tog)) S.open.delete(tog);
@@ -1610,8 +1625,12 @@ function onFieldKey(e) {
 
 function onDblClick(e) {
   const span = e.target.closest("[data-se-word]");
+  if (span) startWordEdit(Number(span.dataset.seWord));
+}
+
+function startWordEdit(i) {
+  const span = q(`[data-se-word="${i}"]`);
   if (!span) return;
-  const i = Number(span.dataset.seWord);
   const input = document.createElement("input");
   input.className = "cse-wedit";
   input.value = S.words[i].text;
@@ -1626,6 +1645,7 @@ function onDblClick(e) {
     done = true;
     if (ok) fixWord(i, input.value);
     else paintTranscript();
+    q("[data-se-transcript]").focus();
   };
   input.addEventListener("keydown", (ev) => {
     ev.stopPropagation();
@@ -1649,6 +1669,53 @@ function onPointerDown(e) {
   if (t.closest("[data-se-overlay]")) return startCropDrag(e);
   if (t.closest("[data-se-track]") && !t.closest("[data-se-part]")) return startScrub(e);
   return undefined;
+}
+
+// The keyboard reaches what the pointer does: a trim handle or a part boundary
+// moves by 0.1 s (1 s with Shift), the transcript walks word by word.
+function keyOnTrack(e) {
+  const k = e.key;
+  if (k !== "ArrowLeft" && k !== "ArrowRight") return false;
+  const step = (k === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 1000 : 100);
+  const h = e.target.closest?.("[data-se-handle]")?.dataset.seHandle;
+  const b = Number(e.target.closest?.("[data-se-bound]")?.dataset.seBound);
+  if (!h && !b) return false;
+  e.preventDefault();
+  if (h === "in") trimEdit(S.w.startMs + step, S.w.endMs);
+  else if (h === "out") trimEdit(S.w.startMs, S.w.endMs + step);
+  else {
+    pushUndo();
+    moveBoundary(S.ctx, S.w.segments, b, S.w.segments[b].startMs + step);
+    settleBoundary(S.ctx, S.w.segments, b);
+    S.w.segments[b - 1].origin = S.w.segments[b].origin = "USER";
+    setDirty();
+    paintAll();
+    paintFrame();
+  }
+  q(h ? `[data-se-handle="${h}"]` : `[data-se-bound="${b}"]`)?.focus();
+  return true;
+}
+
+function keyOnTranscript(e) {
+  if (!e.target.matches?.("[data-se-transcript]")) return false;
+  const k = e.key;
+  const cur = S.sel?.kind === "words" ? S.sel.b : -1;
+  if (k === "ArrowLeft" || k === "ArrowRight") {
+    e.preventDefault();
+    const i = clamp(cur < 0 ? S.words.findIndex(inClip) : cur + (k === "ArrowLeft" ? -1 : 1), 0, S.words.length - 1);
+    const w = S.words[i];
+    seek(w.start + 10, { free: !inClip(w) });
+    select({ kind: "words", a: e.shiftKey && cur >= 0 ? S.sel.a : i, b: i });
+    S.wordEls[i]?.scrollIntoView({ block: "nearest" });
+    e.target.focus({ preventScroll: true }); // a repaint drops it on the body
+    return true;
+  }
+  if (k === "Enter" && cur >= 0 && S.sel.a === S.sel.b) {
+    e.preventDefault();
+    startWordEdit(cur);
+    return true;
+  }
+  return false;
 }
 
 function onKey(e) {
@@ -1679,6 +1746,7 @@ function onKey(e) {
     (k === " " || k === "Enter")
   )
     return;
+  if (keyOnTrack(e) || keyOnTranscript(e)) return;
   if (k === " ") {
     e.preventDefault();
     togglePlay();

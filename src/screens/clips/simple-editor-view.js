@@ -4,10 +4,10 @@
 // the time dock and the preview only SELECT; every command lives in the right
 // panel, whose header names the selection; the file lives in the top bar.
 
-import { escapeHtml, plural } from "../../utils.js?v=2999";
-import { LAYOUTS, twoBlockedReason, cameraName, segmentAt, resolve } from "../../clip-framing.js?v=2999";
-import { fmtMs, RATIO_IDS, bestFor, formatLabel, ratioOf, presetLabel, dsSelect } from "./shared.js?v=2999";
-import * as ce from "../../caption-editor.js?v=2999";
+import { escapeHtml, plural } from "../../utils.js?v=3001";
+import { LAYOUTS, twoBlockedReason, cameraName, segmentAt, resolve } from "../../clip-framing.js?v=3001";
+import { fmtMs, RATIO_IDS, bestFor, formatLabel, ratioOf, presetLabel, dsSelect } from "./shared.js?v=3001";
+import * as ce from "../../caption-editor.js?v=3001";
 
 // m:ss.s for a range edge or a word.
 const fmtS = (ms) => {
@@ -59,9 +59,13 @@ export function shellHTML() {
     .map((d) => `<span class="cap-ed-handle cap-ed-handle--${d}" data-ce-resize="${d}"></span>`)
     .join("");
   return `<div class="cse" data-se-root>
+    <div class="ap-tabs cse-narrow"><div class="ap-tabs-nav" role="tablist" aria-label="Side panel">
+      <button type="button" class="ap-tabs-tab active" role="tab" aria-selected="true" data-se-pane="edit">Edit</button>
+      <button type="button" class="ap-tabs-tab" role="tab" aria-selected="false" data-se-pane="transcript">Transcript</button>
+    </div></div>
     <section class="cse-tx" aria-label="Transcript">
-      <header class="cse-tx-hd"><b>Transcript</b><span data-se-tx-meta></span></header>
-      <div class="cse-tx-bd" data-se-transcript></div>
+      <header class="cse-tx-hd"><b>Transcript</b><span data-se-tx-meta></span><span class="cse-legend" data-se-legend hidden><i aria-hidden="true"></i>Filler</span></header>
+      <div class="cse-tx-bd" data-se-transcript tabindex="0" aria-label="Transcript. Arrow keys pick a word, Shift extends, Enter fixes it"></div>
     </section>
     <section class="cse-stage" data-se-stage aria-label="Preview">
       <div class="cse-src" data-se-src-wrap>
@@ -141,7 +145,7 @@ export function transcriptHTML(S, info) {
       const cut = info.isCutMs((gap.start + gap.end) / 2);
       const hid = S.pauseHidden.includes(gap.start);
       const on = S.sel?.kind === "pause" && S.sel.i === i;
-      html += `<button type="button" class="cse-pause${cut ? " is-cut" : ""}${hid ? " is-hidden" : ""}${on ? " is-sel" : ""}" data-se-pause="${i}" aria-label="${(gap.dur / 1000).toFixed(1)} second pause${cut ? ", cut" : hid ? ", hidden from captions" : ""}">${(gap.dur / 1000).toFixed(1)}s</button> `;
+      html += `<button type="button" class="cse-pause${cut ? " is-cut" : ""}${hid ? " is-hidden" : ""}${on ? " is-sel" : ""}" data-se-pause="${i}" aria-label="${(gap.dur / 1000).toFixed(1)} second pause${cut ? ", cut" : hid ? ", hidden from subtitles" : ""}">${(gap.dur / 1000).toFixed(1)}s</button> `;
     }
     const cut = info.isCut(w);
     const cls = [
@@ -221,11 +225,11 @@ function cleanupRow(S, info) {
     : "";
   return row(S, "clean", "shorten", "Speech cleanup", sub, {
     body: `${receipt}
-      <p class="cse-note">I found these in what's said. Cut takes them out of the clip. Hide keeps the sound and drops them from the captions.</p>
+      <p class="cse-note">I found these in what's said. Cut takes them out of the clip. Hide keeps the sound and only drops them from the subtitles.</p>
       <div class="cse-btns">
         ${f ? btn("cut-fillers", `Cut ${plural(f, "filler")}`, "stroked grey") : ""}
         ${p ? btn("cut-pauses", `Cut ${plural(p, "pause")}`, "stroked grey") : ""}
-        ${f + p ? btn("hide-all", "Hide all from captions") : ""}
+        ${f + p ? btn("hide-all", "Hide all from subtitles") : ""}
         ${anyCut || anyHidden ? btn("restore-all", "Restore all") : ""}
       </div>`,
   });
@@ -240,7 +244,9 @@ function hookRow(S) {
     "hook",
     "quote",
     "Hook",
-    hook ? `<span class="cse-q">“${escapeHtml(hook.text)}”</span>` : `<span class="cse-q">No hook on screen</span>`,
+    hook
+      ? `<span class="cse-q" title="${escapeHtml(hook.text)}">“${escapeHtml(hook.text)}”</span>`
+      : `<span class="cse-q">No hook on screen</span>`,
     {
       body: hook
         ? `${hooksHTML(ideas, hook.text)}<div class="cse-btns">${btn("sel-hook", "Edit on screen")}${btn("hook-off", "Remove the hook")}</div>`
@@ -359,7 +365,7 @@ function textRow(S) {
     "Text",
     `<span class="cse-q">${list.length ? plural(list.length, "text") + " on screen" : "No text on screen"}</span>`,
     {
-      body: `${list.length ? `<div class="cse-list">${list.map((t) => `<button type="button" class="cse-li" data-se-text-pick="${t.id}"><span class="cse-q">${escapeHtml(t.text)}</span><span class="cse-li-t">${fmtS(t.startMs)} – ${fmtS(t.endMs)}</span></button>`).join("")}</div>` : ""}
+      body: `${list.length ? `<div class="cse-list">${list.map((t) => `<button type="button" class="cse-li" data-se-text-pick="${t.id}"><span class="cse-q" title="${escapeHtml(t.text)}">${escapeHtml(t.text)}</span><span class="cse-li-t">${fmtS(t.startMs)} – ${fmtS(t.endMs)}</span></button>`).join("")}</div>` : ""}
       <div class="cse-btns">${btn("add-title", "Add the clip title", "stroked grey")}${btn("add-text", "Add text")}</div>`,
     },
   );
@@ -367,7 +373,7 @@ function textRow(S) {
 
 function teaserRow(S) {
   const tz = S.w.teaser;
-  const toggle = `<label class="ap-toggle-container" aria-label="Open with a teaser"><input type="checkbox" data-se-teaser ${tz.on ? "checked" : ""} /><i></i></label>`;
+  const toggle = `<label class="ap-toggle-container"><input type="checkbox" aria-label="Open with a teaser" data-se-teaser ${tz.on ? "checked" : ""} /><i></i></label>`;
   return row(
     S,
     "teaser",
@@ -423,7 +429,7 @@ function wordsPanel(S, info) {
                   ? `<div class="cse-btns">${btn("restore-words", "Restore", "primary blue")}${allCut ? "" : btn("cut-words", "Cut the rest", "stroked grey")}</div>`
                   : `<div class="cse-btns">${btn("cut-words", "Cut from clip", "primary blue")}${kbd("Delete")}</div>`
               }
-              <div class="cse-btns">${btn("hide-words", hidden ? "Show in captions" : "Hide from captions", "stroked grey")}${kbd("H")}</div>`,
+              <div class="cse-btns">${btn("hide-words", hidden ? "Show in subtitles" : "Hide from subtitles", "stroked grey")}${kbd("H")}</div>`,
             )
           : sec(
               "Outside the clip",
@@ -438,12 +444,12 @@ function wordsPanel(S, info) {
             )
           : ""
       }
-      ${inClip ? sec("Highlight in captions", `<div class="cse-swatches" role="radiogroup" aria-label="Highlight">${sw("", "None")}${sw("h1", "Highlight 1", st.highlight1Color)}${sw("h2", "Highlight 2", st.highlight2Color)}${sw("font", "Colored", st.manualFontColor)}</div>`) : ""}
+      ${inClip ? sec("Highlight in subtitles", `<div class="cse-swatches" role="radiogroup" aria-label="Highlight">${sw("", "None")}${sw("h1", "Highlight 1", st.highlight1Color)}${sw("h2", "Highlight 2", st.highlight2Color)}${sw("font", "Colored", st.manualFontColor)}</div>`) : ""}
       ${sec("Clip edges", `<div class="cse-btns">${btn("start-here", "Start the clip here")}${btn("end-here", "End it here")}</div>`)}
     </div>
     ${hint([
       ["Esc", "back to the clip"],
-      ["⇧ click", "select more"],
+      ["Shift click", "select more"],
     ])}`;
 }
 
@@ -456,7 +462,7 @@ function pausePanel(S, info) {
     <div class="cse-pn-bd">${sec(
       "",
       `<div class="cse-btns">${cut ? btn("restore-pause", "Restore", "primary blue") : btn("cut-pause", "Cut from clip", "primary blue") + kbd("Delete")}</div>
-       <div class="cse-btns">${btn("hide-pause", hid ? "Show in captions" : "Hide from captions", "stroked grey")}</div>
+       <div class="cse-btns">${btn("hide-pause", hid ? "Show in subtitles" : "Hide from subtitles", "stroked grey")}</div>
        <p class="cse-note">A cut keeps a breath at each end, so the speech doesn't clip.</p>`,
     )}</div>${hint([["Esc", "back to the clip"]])}`;
 }

@@ -131,8 +131,10 @@
   grid-template-columns: 26px 1fr;
   gap: 4px 10px;
 }
-.cse-turn.is-ctx {
-  opacity: 0.55;
+/* Context reads quieter by size, never by a lighter ink (house rule); the
+   blue edges say where the clip is. */
+.cse-turn.is-ctx .cse-av {
+  opacity: 0.6;
 }
 .cse-av {
   grid-row: 1 / 3;
@@ -162,6 +164,32 @@
 .cse-turn.is-ctx .cse-say {
   font-size: 13px;
   line-height: 1.6;
+  font-style: italic;
+}
+.cse-tx-bd:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: -2px;
+}
+.cse-handle:focus-visible,
+.cse-bound:focus-visible {
+  outline: 2px solid var(--ref-color-grey-100);
+  outline-offset: 2px;
+}
+.cse-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+.cse-legend[hidden] {
+  display: none;
+}
+.cse-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--ref-color-yellow-10);
+  box-shadow: inset 0 -2px 0 var(--ref-color-yellow-100);
 }
 .cse-w {
   border-radius: 3px;
@@ -1024,10 +1052,42 @@
   gap: 12px;
 }
 
-/* Under 1280 px the panel narrows; the rule doesn't change. */
-@media (max-width: 1280px) {
+/* The transcript and the panel share a column under 1180 px, as two tabs
+   (v5: « le transcript passe en onglet à côté du panneau ; la règle ne change pas »). */
+.cse-narrow {
+  display: none;
+}
+@media (max-width: 1180px) {
   .cse {
-    grid-template-columns: 260px minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .cse-narrow {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0 18px;
+    background: var(--ref-color-white);
+    border-left: 1px solid var(--ref-color-grey-20);
+  }
+  .cse-stage {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+  .cse-dock {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .cse-tx,
+  .cse-pn {
+    grid-column: 2;
+    grid-row: 2 / 4;
+    border-right: 0;
+    border-left: 1px solid var(--ref-color-grey-20);
+  }
+  .cse:not([data-pane="transcript"]) .cse-tx,
+  .cse[data-pane="transcript"] .cse-pn {
+    display: none;
   }
 }
 
