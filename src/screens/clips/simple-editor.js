@@ -2,7 +2,7 @@
 // direction Matt validated on 2026-12-01 (v5, « une seule maison pour les
 // actions »):
 //
-//   ┌ top bar: the file — back · clip · ‹ 1 of 10 › · Undo Redo · Save · Write a draft ┐
+//   ┌ top bar: the file — back · clip · ‹ 1 of 10 › · Undo Redo · Save ┐
 //   ┌ transcript ┐┌──── preview ────┐┌ panel: the ONLY place commands live ┐
 //   │ select words││ 9:16 on a stage ││ nothing selected: the clip's recipe   │
 //   └─────────────┘└─────────────────┘│ a word, a pause, the subtitles, a     │
@@ -21,17 +21,17 @@
 // box on the video, Presets / Font / Effects) fed with ce.load(). Undo covers
 // everything, subtitle style included. Flag OFF: editor.js, untouched.
 
-import { navigate } from "../../router.js?v=3025";
-import { parseHashParams } from "../../url-state.js?v=3025";
-import { setTopbarActions } from "../../components/topbar.js?v=3025";
-import { showToast } from "../../components/toast.js?v=3025";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3025";
-import { open as openRename } from "../../components/rename-modal.js?v=3025";
-import { getContextById } from "../../contexts-store.js?v=3025";
-import { plural } from "../../utils.js?v=3025";
-import * as ce from "../../caption-editor.js?v=3025";
-import { buildTranscript, detectFillers } from "../../clip-captions.js?v=3025";
-import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=3025";
+import { navigate } from "../../router.js?v=3026";
+import { parseHashParams } from "../../url-state.js?v=3026";
+import { setTopbarActions } from "../../components/topbar.js?v=3026";
+import { showToast } from "../../components/toast.js?v=3026";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3026";
+import { open as openRename } from "../../components/rename-modal.js?v=3026";
+import { getContextById } from "../../contexts-store.js?v=3026";
+import { plural } from "../../utils.js?v=3026";
+import * as ce from "../../caption-editor.js?v=3026";
+import { buildTranscript, detectFillers } from "../../clip-captions.js?v=3026";
+import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=3026";
 import {
   framingContext,
   initialSegments,
@@ -46,7 +46,7 @@ import {
   moveBoundary,
   settleBoundary,
   resetSegment,
-} from "../../clip-framing.js?v=3025";
+} from "../../clip-framing.js?v=3026";
 import {
   ratioOf,
   formatLabel,
@@ -56,9 +56,8 @@ import {
   fmtMs,
   bindSelectDismiss,
   presetLabel,
-} from "./shared.js?v=3025";
-import { writePostsInChat } from "../../clips-chat.js?v=3025";
-import { shellHTML, topbarLeftHTML, topbarRightHTML, transcriptHTML, panelHTML } from "./simple-editor-view.js?v=3025";
+} from "./shared.js?v=3026";
+import { shellHTML, topbarLeftHTML, topbarRightHTML, transcriptHTML, panelHTML } from "./simple-editor-view.js?v=3026";
 
 const WINDOW_MS = 120000; // prod's trim window: ±2 min around the clip
 const MIN_CLIP_MS = 3000;
@@ -1334,9 +1333,6 @@ function act(name) {
       return redo();
     case "save":
       return S.dirty && save();
-    case "draft":
-      if (S.dirty) save();
-      return writePostsInChat(S.video, [S.clip.id]);
     case "play":
       return togglePlay();
     case "back5":

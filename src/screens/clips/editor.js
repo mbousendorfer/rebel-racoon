@@ -24,19 +24,19 @@
 // ponytail: subtitle style edits are outside the undo stack — caption-editor
 // keeps its own state; fold them in if undoing a font change is asked for.
 
-import { navigate } from "../../router.js?v=3025";
-import { parseHashParams } from "../../url-state.js?v=3025";
-import { renderTopbar, setTopbarActions } from "../../components/topbar.js?v=3025";
-import { showToast } from "../../components/toast.js?v=3025";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3025";
-import { open as openRename } from "../../components/rename-modal.js?v=3025";
-import { getContextById } from "../../contexts-store.js?v=3025";
-import { escapeHtml, plural } from "../../utils.js?v=3025";
-import { isFlagOn } from "../../feature-flags.js?v=3025";
-import * as ce from "../../caption-editor.js?v=3025";
-import { DEAD_ZONES } from "../../clip-captions.js?v=3025";
-import { NETWORK_ICON_BY_PLATFORM } from "../../social-profiles.js?v=3025";
-import { getVideo, getClip, updateClip, clipLookOf, renderClip } from "../../videos-store.js?v=3025";
+import { navigate } from "../../router.js?v=3026";
+import { parseHashParams } from "../../url-state.js?v=3026";
+import { renderTopbar, setTopbarActions } from "../../components/topbar.js?v=3026";
+import { showToast } from "../../components/toast.js?v=3026";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3026";
+import { open as openRename } from "../../components/rename-modal.js?v=3026";
+import { getContextById } from "../../contexts-store.js?v=3026";
+import { escapeHtml, plural } from "../../utils.js?v=3026";
+import { isFlagOn } from "../../feature-flags.js?v=3026";
+import * as ce from "../../caption-editor.js?v=3026";
+import { DEAD_ZONES } from "../../clip-captions.js?v=3026";
+import { NETWORK_ICON_BY_PLATFORM } from "../../social-profiles.js?v=3026";
+import { getVideo, getClip, updateClip, clipLookOf, renderClip } from "../../videos-store.js?v=3026";
 import {
   framingContext,
   initialSegments,
@@ -50,7 +50,7 @@ import {
   merge,
   snapMs,
   resetSegment,
-} from "../../clip-framing.js?v=3025";
+} from "../../clip-framing.js?v=3026";
 import {
   ratioOf,
   formatLabel,
@@ -62,8 +62,7 @@ import {
   dsSelect,
   bindSelectDismiss,
   RATIO_IDS,
-} from "./shared.js?v=3025";
-import { writePostsInChat } from "../../clips-chat.js?v=3025";
+} from "./shared.js?v=3026";
 import {
   timelineShellHTML,
   paintTimeline,
@@ -78,9 +77,9 @@ import {
   timelineWheel,
   timelineDrop,
   revealPlayhead,
-} from "./editor-timeline.js?v=3025";
-import { libraryHTML, inspectorHTML, TEXT_PRESETS, GLYPH } from "./editor-panels.js?v=3025";
-import { renderSimpleEditor } from "./simple-editor.js?v=3025";
+} from "./editor-timeline.js?v=3026";
+import { libraryHTML, inspectorHTML, TEXT_PRESETS, GLYPH } from "./editor-panels.js?v=3026";
+import { renderSimpleEditor } from "./simple-editor.js?v=3026";
 
 const FPS = 25;
 const FRAME_MS = 1000 / FPS;
@@ -307,7 +306,6 @@ function paintTopbar() {
   const right = `
     <button type="button" class="ap-button ghost grey" data-nle="undo" data-tooltip="⌘Z" ${ed.undo.length ? "" : "disabled"}><span>Undo</span></button>
     <button type="button" class="ap-button ghost grey" data-nle="redo" data-tooltip="⇧⌘Z" ${ed.redo.length ? "" : "disabled"}><span>Redo</span></button>
-    <button type="button" class="ap-button stroked grey" data-nle="draft"><i class="ap-icon-archie-official" aria-hidden="true"></i><span>Write a draft</span></button>
     <button type="button" class="ap-button primary blue" data-nle="save" data-tooltip="⌘S" ${ed.dirty ? "" : "disabled"}>${saveHTML()}</button>`;
   setTopbarActions(`/clips/${ed.video.id}/edit/${ed.clip.id}`, `<div class="nle-topbar-actions">${right}</div>`, {
     left,
@@ -1590,9 +1588,6 @@ function handleClick(e) {
       return redo();
     case "save":
       return ed.dirty ? save() : undefined;
-    case "draft":
-      if (ed.dirty) save();
-      return writePostsInChat(ed.video, [ed.clip.id]);
     case "play":
       return togglePlay();
     case "to-start":
