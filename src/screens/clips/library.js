@@ -9,12 +9,13 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3024";
-import { renderTopbar } from "../../components/topbar.js?v=3024";
-import { playbookForNewWork } from "../../active-playbook.js?v=3024";
-import { getPosts } from "../../posts-store.js?v=3024";
-import { escapeHtml, plural } from "../../utils.js?v=3024";
-import { renderAvatar } from "../../social-profiles.js?v=3024";
+import { navigate } from "../../router.js?v=3028";
+import { renderTopbar } from "../../components/topbar.js?v=3028";
+import { playbookForNewWork } from "../../active-playbook.js?v=3028";
+import { getPosts } from "../../posts-store.js?v=3028";
+import { escapeHtml, plural } from "../../utils.js?v=3028";
+import { isFlagOn } from "../../feature-flags.js?v=3028";
+import { renderAvatar } from "../../social-profiles.js?v=3028";
 import {
   getVideos,
   exampleVideo,
@@ -24,7 +25,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3024";
+} from "../../videos-store.js?v=3028";
 import {
   fmtMs,
   previewMarkup,
@@ -37,7 +38,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3024";
+} from "./shared.js?v=3028";
 
 let target = null;
 let disposeShowcase = null;
@@ -102,7 +103,7 @@ function paint() {
   signature = sig(videos);
   const showcase = videos.length ? null : exampleVideo();
   target.innerHTML = `
-    <div class="clips-view">
+    <div class="clips-view${isFlagOn("clipFreeExplo") ? " clips-view--explo" : ""}">
       <div class="clips-view__page clips-library-page">
         ${
           showcase
