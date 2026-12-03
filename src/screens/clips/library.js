@@ -9,12 +9,12 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3010";
-import { renderTopbar } from "../../components/topbar.js?v=3010";
-import { playbookForNewWork } from "../../active-playbook.js?v=3010";
-import { getPosts } from "../../posts-store.js?v=3010";
-import { escapeHtml, plural } from "../../utils.js?v=3010";
-import { renderAvatar } from "../../social-profiles.js?v=3010";
+import { navigate } from "../../router.js?v=3011";
+import { renderTopbar } from "../../components/topbar.js?v=3011";
+import { playbookForNewWork } from "../../active-playbook.js?v=3011";
+import { getPosts } from "../../posts-store.js?v=3011";
+import { escapeHtml, plural } from "../../utils.js?v=3011";
+import { renderAvatar } from "../../social-profiles.js?v=3011";
 import {
   getVideos,
   exampleVideo,
@@ -24,7 +24,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3010";
+} from "../../videos-store.js?v=3011";
 import {
   fmtMs,
   previewMarkup,
@@ -37,7 +37,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3010";
+} from "./shared.js?v=3011";
 
 let target = null;
 let disposeShowcase = null;
@@ -179,10 +179,6 @@ function renderAddBox() {
     ? `<div class="clips-box__ask">
         <div class="session__composer-card">
           <div class="session__composer-input-row">
-            <div class="session__composer-connector">
-              <span class="ap-tag grey"><span>Specific moments</span><button type="button" data-clips-specific="off"
-                aria-label="Back to the best moments" title="Back to the best moments"><i class="ap-icon-close" aria-hidden="true"></i></button></span>
-            </div>
             <textarea class="session__composer-input-field" id="clipsFocus" data-clips-focus rows="2" aria-label="What should the clips be about?"
               placeholder="What should the clips be about? A topic, a person, a part of the video, a length…">${escapeHtml(add.focus)}</textarea>
           </div>
