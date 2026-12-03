@@ -9,13 +9,13 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3028";
-import { renderTopbar } from "../../components/topbar.js?v=3028";
-import { playbookForNewWork } from "../../active-playbook.js?v=3028";
-import { getPosts } from "../../posts-store.js?v=3028";
-import { escapeHtml, plural } from "../../utils.js?v=3028";
-import { isFlagOn } from "../../feature-flags.js?v=3028";
-import { renderAvatar } from "../../social-profiles.js?v=3028";
+import { navigate } from "../../router.js?v=3032";
+import { renderTopbar } from "../../components/topbar.js?v=3032";
+import { playbookForNewWork } from "../../active-playbook.js?v=3032";
+import { getPosts } from "../../posts-store.js?v=3032";
+import { escapeHtml, plural } from "../../utils.js?v=3032";
+import { isFlagOn } from "../../feature-flags.js?v=3032";
+import { renderAvatar } from "../../social-profiles.js?v=3032";
 import {
   getVideos,
   exampleVideo,
@@ -25,7 +25,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3028";
+} from "../../videos-store.js?v=3032";
 import {
   fmtMs,
   previewMarkup,
@@ -38,7 +38,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3028";
+} from "./shared.js?v=3032";
 
 let target = null;
 let disposeShowcase = null;
@@ -572,6 +572,20 @@ function renderFailedCard(v) {
 }
 
 const ORIGIN = { upload: "Uploaded", url: "From YouTube", chat: "From a chat", seed: "Uploaded" };
+// Its first three clips by title and length (the hook when it has one), then
+// how many more: the card says what is inside before it's opened.
+function clipsPeek(v) {
+  const rows = v.clips
+    .slice(0, 3)
+    .map(
+      (c) =>
+        `<span class="clips-peek__row"><span class="clips-peek__name">${escapeHtml(c.hook || c.title)}</span><span class="clips-peek__len">${fmtMs(c.endMs - c.startMs)}</span></span>`,
+    )
+    .join("");
+  const more = v.clips.length - 3;
+  return `<span class="clips-peek">${rows}${more > 0 ? `<span class="clips-peek__more">${v.clips.length} clips in all</span>` : ""}</span>`;
+}
+
 const addedOn = (v) => new Date(v.addedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 // A source video's format, named like a clip's (« Landscape 16:9 »).
 function sourceFormat(v) {
@@ -627,10 +641,14 @@ function renderCard(v) {
     title: escapeHtml(v.name),
     titleTip: v.name,
     meta: [`Added ${addedOn(v)}`, ORIGIN[v.origin] || "Uploaded"],
+    // FS clipFreeExplo (2026-12-03): what the video gave, read on its card —
+    // its first clips by name, not a number to open.
+    desc: isFlagOn("clipFreeExplo") && v.status === "ready" && n ? clipsPeek(v) : "",
     facts:
       v.status === "ready"
         ? [
-            fact("video", `<b>${n}</b> ${n === 1 ? "clip" : "clips"}`),
+            // Under the flag the peek names them: the count would say it twice.
+            isFlagOn("clipFreeExplo") && n ? "" : fact("video", `<b>${n}</b> ${n === 1 ? "clip" : "clips"}`),
             posts.length ? fact("file--text", `<b>${posts.length}</b> ${posts.length === 1 ? "draft" : "drafts"}`) : "",
             scheduled ? fact("calendar", `<b>${scheduled}</b> scheduled`) : "",
           ]

@@ -2030,7 +2030,7 @@ body.clips-editing .app-content {
   pointer-events: none;
 }
 
-.clips-opens {
+.clips-why {
   font-weight: 700;
   color: var(--ref-color-grey-100);
 }
@@ -2038,70 +2038,6 @@ body.clips-editing .app-content {
 .media-card__desc b {
   font-weight: 700;
   color: var(--ref-color-grey-100);
-}
-
-/* The transcript: over the card's lower part, so the grid never moves. A
-   hairline, no shadow (the card already has its level). */
-/* The panel sits on the card. */
-.media-card.is-readable {
-  position: relative;
-}
-
-.clips-transcript {
-  position: static;
-}
-
-.clips-transcript > summary {
-  list-style: none;
-}
-
-.clips-transcript > summary::-webkit-details-marker {
-  display: none;
-}
-
-/* « Read transcript »: a link (it opens something), the body's last line. */
-.clips-transcript__open {
-  font-weight: 700;
-  color: var(--ref-color-electric-blue-100);
-  cursor: pointer;
-}
-
-.clips-transcript__open:hover {
-  text-decoration: underline;
-}
-
-.clips-transcript__panel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  max-height: 78%;
-  border-radius: 0 0 var(--app-radius-lg) var(--app-radius-lg);
-  border-top: 1px solid var(--ref-color-grey-20);
-  background: var(--ref-color-white);
-}
-
-.clips-transcript__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs) 0 var(--ref-spacing-sm);
-}
-
-.clips-transcript__title {
-  font-weight: 700;
-  color: var(--ref-color-grey-100);
-}
-
-.clips-transcript__why {
-  margin: 0;
-  padding: 0 var(--ref-spacing-sm) var(--ref-spacing-xxs);
-  font-size: var(--sys-text-style-caption-size);
-  line-height: 1.4;
-  color: var(--ref-color-grey-80);
 }
 
 .clips-transcript__lines {
@@ -2175,20 +2111,13 @@ body.clips-editing .app-content {
   border-color: var(--ref-color-electric-blue-100);
 }
 
-/* Kept is a selected state, not a hover: the house's selected fill on the
-   card's body, so ten kept clips read apart from the one under the pointer. */
-.clips-view--explo .media-card.is-kept {
-  background: var(--ref-color-electric-blue-05);
-}
-
 /* A click anywhere on a clip's card keeps it: the pointer says so. */
 .clips-view--explo .media-card:has(.media-card__keep) {
   cursor: pointer;
 }
 
-/* …but not inside what opens over it (the transcript, the ⋯ menu): a click
-   there doesn't keep the clip. */
-.clips-view--explo .media-card .clips-transcript__panel,
+/* …but not on what doesn't keep it (a transcript line plays, the ⋯ menu). */
+.clips-view--explo .media-card .clips-script,
 .clips-view--explo .media-card .clips-more__menu {
   cursor: auto;
 }
@@ -2217,4 +2146,113 @@ body.clips-editing .app-content {
    column until two fit. */
 .clips-view--explo .clips-drafts {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr));
+}
+
+/* ── FS clipFreeExplo: the clips page, redesigned (2026-12-03, « t'as genre
+   rien changé ? aucun redesign ») ─────────────────────────────────────
+   A clip card lies on its side: the clip on the left, in one fixed well for
+   every format (mixed formats still line up), and on the right what it says,
+   read on the card — title, where it runs, why I picked it, then the whole
+   transcript, scrolling inside the card (a line plays the clip from there).
+   Two to a row from 1280; the cards still to come take the same shape, so nothing
+   jumps when the analysis ends. */
+.clips-project.clips-view--explo .media-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  gap: var(--ref-spacing-md);
+}
+
+.clips-project.clips-view--explo .media-card {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 344px;
+}
+
+.clips-project.clips-view--explo .media-card__stage {
+  grid-row: 1 / 3;
+  aspect-ratio: auto;
+  height: 100%;
+  border-radius: var(--app-radius-lg) 0 0 var(--app-radius-lg);
+}
+
+.clips-project.clips-view--explo .media-card__body {
+  gap: var(--ref-spacing-xxs);
+  min-height: 0;
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md) 0;
+}
+
+.clips-project.clips-view--explo .media-card__title {
+  font-size: var(--sys-text-style-h3-size);
+  line-height: 1.3;
+}
+
+.clips-project.clips-view--explo .media-card__desc {
+  margin-top: var(--ref-spacing-xxxs);
+}
+
+/* The transcript takes what is left of the card and scrolls in it; it is
+   the body's last part, so its column fills to the foot. */
+.clips-project.clips-view--explo .media-card__facts {
+  flex: 1;
+  min-height: 0;
+  margin-top: var(--ref-spacing-xxs);
+  font-size: inherit;
+}
+
+.clips-project.clips-view--explo .clips-script {
+  height: 100%;
+  margin: 0 calc(-1 * var(--ref-spacing-xxs));
+  padding: 0 0 var(--ref-spacing-xs);
+  border-top: 1px solid var(--ref-color-grey-20);
+  padding-top: var(--ref-spacing-xxs);
+  overflow-y: auto;
+  list-style: none;
+  /* The last line fades out: there is more to scroll. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+}
+
+.clips-project.clips-view--explo .media-card__foot {
+  padding-inline: var(--ref-spacing-sm);
+}
+
+/* The cards still to come: the same shape, two lines shimmering. */
+.clips-project.clips-view--explo .media-card.is-waiting .media-card__body {
+  padding-bottom: var(--ref-spacing-sm);
+}
+
+/* ── FS clipFreeExplo: the library's video card names its clips ───── */
+.clips-view--explo:not(.clips-project) .media-card__desc:has(.clips-peek) {
+  display: block;
+  -webkit-line-clamp: unset;
+  margin-top: var(--ref-spacing-xs);
+}
+
+.clips-peek {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+  padding-top: var(--ref-spacing-xs);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.clips-peek__row {
+  display: flex;
+  gap: var(--ref-spacing-xs);
+  align-items: baseline;
+}
+
+.clips-peek__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ref-color-grey-100);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.clips-peek__len,
+.clips-peek__more {
+  font-size: var(--sys-text-style-caption-size);
+  color: var(--ref-color-grey-80);
+  font-variant-numeric: tabular-nums;
 }
