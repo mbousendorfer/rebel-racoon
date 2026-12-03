@@ -9,13 +9,13 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3032";
-import { renderTopbar } from "../../components/topbar.js?v=3032";
-import { playbookForNewWork } from "../../active-playbook.js?v=3032";
-import { getPosts } from "../../posts-store.js?v=3032";
-import { escapeHtml, plural } from "../../utils.js?v=3032";
-import { isFlagOn } from "../../feature-flags.js?v=3032";
-import { renderAvatar } from "../../social-profiles.js?v=3032";
+import { navigate } from "../../router.js?v=3033";
+import { renderTopbar } from "../../components/topbar.js?v=3033";
+import { playbookForNewWork } from "../../active-playbook.js?v=3033";
+import { getPosts } from "../../posts-store.js?v=3033";
+import { escapeHtml, plural } from "../../utils.js?v=3033";
+import { isFlagOn } from "../../feature-flags.js?v=3033";
+import { renderAvatar } from "../../social-profiles.js?v=3033";
 import {
   getVideos,
   exampleVideo,
@@ -25,7 +25,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3032";
+} from "../../videos-store.js?v=3033";
 import {
   fmtMs,
   previewMarkup,
@@ -38,7 +38,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3032";
+} from "./shared.js?v=3033";
 
 let target = null;
 let disposeShowcase = null;
@@ -560,8 +560,8 @@ function renderFailedCard(v) {
       crash ? `Stopped at ${escapeHtml((v.failure?.stage || "the analysis").toLowerCase())}` : "No clips found",
       { running: false, warn: true },
     ),
-    bl: chip(sourceFormat(v)),
-    br: chip(fmtMs(v.durationMs)),
+    bl: chip(sourceFormat(v), "ap-icon-cropper"),
+    br: chip(fmtMs(v.durationMs), "ap-icon-clock"),
     title: escapeHtml(v.name),
     titleTip: v.name,
     meta: [`Added ${addedOn(v)}`, ORIGIN[v.origin] || "Uploaded"],
@@ -636,8 +636,8 @@ function renderCard(v) {
             attrs: `data-clips-progress="${escapeHtml(v.id)}"`,
           })
         : "",
-    bl: chip(sourceFormat(v)),
-    br: chip(fmtMs(v.durationMs)),
+    bl: chip(sourceFormat(v), "ap-icon-cropper"),
+    br: chip(fmtMs(v.durationMs), "ap-icon-clock"),
     title: escapeHtml(v.name),
     titleTip: v.name,
     meta: [`Added ${addedOn(v)}`, ORIGIN[v.origin] || "Uploaded"],

@@ -749,8 +749,14 @@
 .nle:not([data-sel="captions"]) .cap-ed-frame {
   display: none;
 }
+/* The subtitles move anywhere on the frame (caption-editor.js: drag the box),
+   so the hand says so: a pointer read as « click to select » only
+   (2026-12-03, « on peut drag & drop des sous-titres ? »). */
 .nle .cap-ed-box {
-  cursor: pointer;
+  cursor: grab;
+}
+.nle .cap-ed-box.is-dragging {
+  cursor: grabbing;
 }
 .nle[data-phase="intro"] .cap-ed-box,
 .nle[data-phase="outro"] .cap-ed-box,

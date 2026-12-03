@@ -4,10 +4,10 @@
 // the time dock and the preview only SELECT; every command lives in the right
 // panel, whose header names the selection; the file lives in the top bar.
 
-import { escapeHtml, plural } from "../../utils.js?v=3032";
-import { LAYOUTS, twoBlockedReason, cameraName, segmentAt, resolve } from "../../clip-framing.js?v=3032";
-import { fmtMs, RATIO_IDS, bestFor, formatLabel, ratioOf, presetLabel, dsSelect } from "./shared.js?v=3032";
-import * as ce from "../../caption-editor.js?v=3032";
+import { escapeHtml, plural } from "../../utils.js?v=3033";
+import { LAYOUTS, twoBlockedReason, cameraName, segmentAt, resolve } from "../../clip-framing.js?v=3033";
+import { fmtMs, RATIO_IDS, bestFor, formatLabel, ratioOf, presetLabel, dsSelect } from "./shared.js?v=3033";
+import * as ce from "../../caption-editor.js?v=3033";
 
 // m:ss.s for a range edge or a word.
 const fmtS = (ms) => {
@@ -47,8 +47,7 @@ export function topbarRightHTML(S) {
       <button type="button" class="ap-button ghost grey" data-se="undo" data-tooltip="⌘Z" ${S.undo.length ? "" : "disabled"}><span>Undo</span></button>
       <button type="button" class="ap-button ghost grey" data-se="redo" data-tooltip="⇧⌘Z" ${S.redo.length ? "" : "disabled"}><span>Redo</span></button>
     </div>
-    <button type="button" class="ap-button stroked grey" data-se="save" data-tooltip="⌘S" ${S.dirty ? "" : "disabled"}>${saved ? `<i class="ap-icon-check" aria-hidden="true"></i><span>Saved</span>` : "<span>Save changes</span>"}</button>
-    <button type="button" class="ap-button primary orange" data-se="draft"><i class="ap-icon-sparkles" aria-hidden="true"></i><span>Write a draft</span></button>
+    <button type="button" class="ap-button primary blue" data-se="save" data-tooltip="⌘S" ${S.dirty ? "" : "disabled"}>${saved ? `<i class="ap-icon-check" aria-hidden="true"></i><span>Saved</span>` : "<span>Save changes</span>"}</button>
   </div>`;
 }
 
