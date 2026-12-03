@@ -9,12 +9,12 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3015";
-import { renderTopbar } from "../../components/topbar.js?v=3015";
-import { playbookForNewWork } from "../../active-playbook.js?v=3015";
-import { getPosts } from "../../posts-store.js?v=3015";
-import { escapeHtml, plural } from "../../utils.js?v=3015";
-import { renderAvatar } from "../../social-profiles.js?v=3015";
+import { navigate } from "../../router.js?v=3016";
+import { renderTopbar } from "../../components/topbar.js?v=3016";
+import { playbookForNewWork } from "../../active-playbook.js?v=3016";
+import { getPosts } from "../../posts-store.js?v=3016";
+import { escapeHtml, plural } from "../../utils.js?v=3016";
+import { renderAvatar } from "../../social-profiles.js?v=3016";
 import {
   getVideos,
   exampleVideo,
@@ -24,7 +24,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3015";
+} from "../../videos-store.js?v=3016";
 import {
   fmtMs,
   previewMarkup,
@@ -37,7 +37,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3015";
+} from "./shared.js?v=3016";
 
 let target = null;
 let disposeShowcase = null;
@@ -127,7 +127,14 @@ function paint() {
 // ── The add box ──────────────────────────────────────────────────────
 
 const RULES = "MP4, MOV, or WebM · 30s to 2h · up to 5 GB";
-const FOCUS_EXAMPLES = ["About pricing", "With a guest", "In the first 10 minutes", "Under 30 seconds"];
+// Said the way someone asks, one per kind of focus prod understands: a topic, a
+// person, a part of the video, a length.
+const FOCUS_EXAMPLES = [
+  "Find the moments where we talk about pricing",
+  "Cut the parts where the guest tells a story",
+  "Give me the best clips from the first 10 minutes",
+  "Make short clips, under 30 seconds each",
+];
 // What the box holds until Find: a staged file, a YouTube link, a request.
 const add = { file: null, url: "", specific: false, focus: "" };
 const ready = () => !!add.file || !!add.url.trim();

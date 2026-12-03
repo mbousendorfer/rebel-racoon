@@ -2150,6 +2150,6 @@ body.clips-editing .app-content {
 /* The examples on two columns: four short requests, not a tall list. */
 .clips-box__asks {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, max-content));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--ref-spacing-xl);
 }
