@@ -9,12 +9,12 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3006";
-import { renderTopbar } from "../../components/topbar.js?v=3006";
-import { playbookForNewWork } from "../../active-playbook.js?v=3006";
-import { getPosts } from "../../posts-store.js?v=3006";
-import { escapeHtml, plural } from "../../utils.js?v=3006";
-import { renderAvatar } from "../../social-profiles.js?v=3006";
+import { navigate } from "../../router.js?v=3007";
+import { renderTopbar } from "../../components/topbar.js?v=3007";
+import { playbookForNewWork } from "../../active-playbook.js?v=3007";
+import { getPosts } from "../../posts-store.js?v=3007";
+import { escapeHtml, plural } from "../../utils.js?v=3007";
+import { renderAvatar } from "../../social-profiles.js?v=3007";
 import {
   getVideos,
   exampleVideo,
@@ -24,7 +24,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3006";
+} from "../../videos-store.js?v=3007";
 import {
   fmtMs,
   previewMarkup,
@@ -37,7 +37,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3006";
+} from "./shared.js?v=3007";
 
 let target = null;
 let disposeShowcase = null;
@@ -192,7 +192,7 @@ function renderAddBox() {
             </button>
           </div>
         </div>
-        <p class="session__composer-hint clips-box__ask-hint">For example: ${FOCUS_EXAMPLES.map(
+        <p class="session__composer-hint clips-box__ask-hint"><button type="button" class="ap-link small" data-clips-specific="off">Back to the best moments</button><span aria-hidden="true">·</span>For example: ${FOCUS_EXAMPLES.map(
           (x) =>
             `<button type="button" class="ap-link small" data-clips-focus-try="${escapeHtml(x)}">${escapeHtml(x)}</button>`,
         ).join(`<span aria-hidden="true">·</span>`)}</p>
@@ -214,7 +214,7 @@ function renderAddBox() {
           : `<footer class="clips-box__foot">
         <span class="clips-box__hint">One clip per 2 minutes of video, 3 to 10 clips.</span>
         <span class="clips-box__foot-end">
-          <button type="button" class="ap-button stroked grey" data-clips-specific="on"><i class="ap-icon-sparkles" aria-hidden="true"></i><span>Find specific moments</span></button>
+          <button type="button" class="ap-button ghost grey" data-clips-specific="on"><i class="ap-icon-sparkles" aria-hidden="true"></i><span>Ask for something specific</span></button>
           <button type="button" class="ap-button primary orange" data-clips-start>
             <i class="ap-icon-archie-official" aria-hidden="true"></i><span>Find the best moments</span></button>
         </span>
@@ -757,6 +757,10 @@ function onInput(e) {
 
 // The request's composer: Enter finds, Shift+Enter a new line (the chat's keys).
 function onKeyDown(e) {
+  if (e.key === "Escape" && add.specific && e.target.matches("[data-clips-focus]")) {
+    add.specific = false;
+    return paintBox();
+  }
   if (e.key !== "Enter" || e.shiftKey || e.isComposing || !e.target.matches("[data-clips-focus]")) return;
   e.preventDefault();
   start();

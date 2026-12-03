@@ -26,16 +26,16 @@
 // now does — and a row cannot without turning the list into a form. No save bar:
 // every control commits immediately through updateFeed.
 
-import { html, raw } from "../utils.js?v=3006";
-import { navigate } from "../router.js?v=3006";
-import { parseHashParams } from "../url-state.js?v=3006";
-import { renderTopbar } from "../components/topbar.js?v=3006";
-import { renderEmptyState } from "../components/empty-state.js?v=3006";
-import { getContextById, getDefaultContext } from "../contexts-store.js?v=3006";
-import { editableContexts, visibleContexts, canEdit } from "../playbook-access.js?v=3006";
-import { getFeedForPlaybook, updateFeed, subscribe as subscribeFeeds } from "../topic-feeds-store.js?v=3006";
-import { TOPIC_SOURCES, CADENCES, findTopicSource, findCadence, isLiveSource } from "../topics-catalog.js?v=3006";
-import { open as openFeedback } from "../components/feedback-modal.js?v=3006";
+import { html, raw } from "../utils.js?v=3007";
+import { navigate } from "../router.js?v=3007";
+import { parseHashParams } from "../url-state.js?v=3007";
+import { renderTopbar } from "../components/topbar.js?v=3007";
+import { renderEmptyState } from "../components/empty-state.js?v=3007";
+import { getContextById, getDefaultContext } from "../contexts-store.js?v=3007";
+import { editableContexts, visibleContexts, canEdit } from "../playbook-access.js?v=3007";
+import { getFeedForPlaybook, updateFeed, subscribe as subscribeFeeds } from "../topic-feeds-store.js?v=3007";
+import { TOPIC_SOURCES, CADENCES, findTopicSource, findCadence, isLiveSource } from "../topics-catalog.js?v=3007";
+import { open as openFeedback } from "../components/feedback-modal.js?v=3007";
 
 // Above this many Playbooks the picker earns a search field. Below it, a search
 // box over four rows is just noise.
