@@ -1,4 +1,4 @@
-import { TOP_POST_IMAGES } from "./top-posts.js?v=3021";
+import { TOP_POST_IMAGES } from "./top-posts.js?v=3023";
 
 // ---- Objectives — the data an objective is read from (Insights) -------------
 //

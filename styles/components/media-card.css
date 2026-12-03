@@ -126,8 +126,10 @@
    of the DS checkbox's hover square (grey, or light blue once ticked), which
    no other surface shows (2026-12-03, « le bleu clair au hover n'est pas un
    élément qu'on a ailleurs »). */
-.media-card__tl .ap-checkbox-container.ap-checkbox-container:not(.x):hover {
-  background: transparent;
+/* !important: the DS's hover square is a chain of :not() / :has() the app can't
+   outrank by selector (it also colours the ticked state). */
+.media-card__tl .ap-checkbox-container:hover {
+  background: transparent !important;
 }
 
 .media-card__keep {

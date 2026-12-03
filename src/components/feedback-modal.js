@@ -9,7 +9,7 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3021";
+} from "../modal-coordinator.js?v=3023";
 
 const MODAL_ID = "feedback";
 
