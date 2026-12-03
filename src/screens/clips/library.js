@@ -9,12 +9,12 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3023";
-import { renderTopbar } from "../../components/topbar.js?v=3023";
-import { playbookForNewWork } from "../../active-playbook.js?v=3023";
-import { getPosts } from "../../posts-store.js?v=3023";
-import { escapeHtml, plural } from "../../utils.js?v=3023";
-import { renderAvatar } from "../../social-profiles.js?v=3023";
+import { navigate } from "../../router.js?v=3024";
+import { renderTopbar } from "../../components/topbar.js?v=3024";
+import { playbookForNewWork } from "../../active-playbook.js?v=3024";
+import { getPosts } from "../../posts-store.js?v=3024";
+import { escapeHtml, plural } from "../../utils.js?v=3024";
+import { renderAvatar } from "../../social-profiles.js?v=3024";
 import {
   getVideos,
   exampleVideo,
@@ -24,7 +24,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3023";
+} from "../../videos-store.js?v=3024";
 import {
   fmtMs,
   previewMarkup,
@@ -37,7 +37,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3023";
+} from "./shared.js?v=3024";
 
 let target = null;
 let disposeShowcase = null;
@@ -608,16 +608,6 @@ function renderCard(v) {
   if (v.status === "failed") return renderFailedCard(v);
   const posts = getPosts(draftKey(v.id));
   const scheduled = posts.filter((p) => p.status === "scheduled").length;
-  // Where the clips sit in the video, along the stage's foot.
-  const map =
-    v.status === "ready" && v.clips.length
-      ? `<span class="media-card__map">${v.clips
-          .map(
-            (c) =>
-              `<span style="left:${(c.startMs / v.durationMs) * 100}%;width:max(3px, ${((c.endMs - c.startMs) / v.durationMs) * 100}%)"></span>`,
-          )
-          .join("")}</span>`
-      : "";
   const next = nextOf(v);
   const n = v.clips.length;
   const href = `#/clips/${encodeURIComponent(v.id)}${next?.tab || ""}`;
@@ -626,12 +616,11 @@ function renderCard(v) {
     attrs: `data-clips-card data-state="${stateOf(v)}" data-name="${escapeHtml(v.name.toLowerCase())}"`,
     stage: thumb(v),
     over:
-      map +
-      (v.status === "analyzing"
+      v.status === "analyzing"
         ? veil(`<span data-clips-stage-of="${escapeHtml(v.id)}">${escapeHtml(stageLabel(v))}</span>`, {
             attrs: `data-clips-progress="${escapeHtml(v.id)}"`,
           })
-        : ""),
+        : "",
     bl: chip(sourceFormat(v)),
     br: chip(fmtMs(v.durationMs)),
     title: escapeHtml(v.name),

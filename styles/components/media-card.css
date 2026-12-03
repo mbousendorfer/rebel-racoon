@@ -161,23 +161,6 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
-/* Where the clips sit in the video, along the stage's foot. */
-.media-card__map {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.media-card__map span {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: rgba(255, 255, 255, 0.85);
-}
-
 /* ── The body ── */
 .media-card__body {
   display: flex;
