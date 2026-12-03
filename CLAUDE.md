@@ -6,11 +6,11 @@ Guidance for Claude Code in this repository. This file holds the rules and the m
 
 Interactive prototype for exploring and validating Agorapulse UI redesigns — specifically **Archie**, an AI content assistant (sources → ideas → drafts → schedule). Static ES modules, no build step. Code and UI copy are in English, some comments and most docs in French. Archie speaks in the first person ("I", "Let's") — never third-person "Archie" — in user-facing copy.
 
-## Before you build a feature — read the docs
+## Before you build a feature, read the docs
 
 `docs/` records decisions that were argued, shipped, and in several cases **reverted**. Designing without reading it means re-proposing something already tried and removed — the most common failure mode on this repo.
 
-**Whenever a request adds, moves, or changes a feature** (a screen, a section, a field, a control, a flow), read BEFORE proposing anything:
+**Whenever a request adds, moves, or changes a feature** (a screen, a section, a field, a control, a flow), read these before proposing anything:
 
 1. **[`CONCEPTS.md`](docs/reference/CONCEPTS.md)** — what each object IS and where its boundary sits (_"which entity does this belong to?"_, the question most rejected designs got wrong).
 2. **[`FEATURES.md`](docs/reference/FEATURES.md)** — the § for the surface you touch, so you extend what exists instead of building a parallel version.
@@ -48,34 +48,13 @@ In Claude Code, `preview_start {name: "archie"}` runs `scripts/dev-server.py` on
 
 ## Architecture
 
-Full source tree and lifecycle: [`ARCHITECTURE.md`](docs/reference/ARCHITECTURE.md).
+Vanilla JS only: no bundler, no framework, no runtime deps. A hash router renders each route into `#app`; screens and components own their DOM and use event delegation on `data-*`. Source tree, lifecycle and shell: [`ARCHITECTURE.md`](docs/reference/ARCHITECTURE.md). Routes and URL state: [`ROUTES.md`](docs/reference/ROUTES.md). Every store and persisted key: [`STORES.md`](docs/reference/STORES.md), updated in the same commit as any new state.
 
-**Vanilla JS only** — no bundler, no framework, no runtime deps. `index.html` is the one HTML entry point, markup only: it mounts the shell (`#sidebar`, `#topbar`, `#app`, `#toastRegion`) and loads every stylesheet + `src/app.js`. `app.js` registers the routes, calls each component's `init()` (which injects its DOM into `<body>` once), and calls `start()`. A hash router (`src/router.js`) renders the matched route into `#app` on **every** `hashchange`, query-only changes included; a screen's `render(params, target)` may return a cleanup the router runs before the next render. `setAfterRender` (in `app.js`) re-renders the sidebar + status card after each route change and toggles `body.onboarding` for the welcome-alt flow. Each screen, modal and component owns its DOM and uses **pure event delegation** on `data-*` attributes.
+There is no `/settings` route. The prototype controls live in the hidden Admin panel, ⇧D only (`admin-panel.js`); nothing in the UI points at it.
 
-### Routes (declared in `src/app.js`; chrome levels and URL state in [`ROUTES.md`](docs/reference/ROUTES.md))
+Vocabulary: a Playbook in the UI is a **Context** in code (`contexts-store`, `contextId`). A **Topic** is its own object; `topic` is never a synonym for **Idea**.
 
-| Route                                     | Screen                            | In one line                                                                                       |
-| ----------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `/`                                       | `dashboard.js`                    | A redirect only: the active brand's most recent chat in scope, else a new one                     |
-| `/session/:id`                            | `session.js` + `session/`         | The chat: thread, composer, per-session flows, the studios                                        |
-| `/contexts`                               | `home.js`                         | The Playbooks catalogue                                                                           |
-| `/playbook/:id`                           | `playbook.js`                     | A Playbook's fiche (`?tab=`)                                                                      |
-| `/playbook/:id/styles/new`, `…/:styleId`  | `modules/image-studio/`           | The brand's image-style creator                                                                   |
-| `/insights` (`/insights/:tab` → redirect) | `insights/shell.js`               | The active Playbook's objectives (flag `insightsHub`)                                             |
-| `/connectors`                             | `connectors.js`                   | Connectors gallery, detail in a modal (flag `connectors`)                                         |
-| `/topics`, `/topics/settings`             | `topics.js`, `topics-settings.js` | The Topic Feed and its listening config, one Playbook at a time                                   |
-| `/clips`, `/clips/:id`, `…/edit/:clipId`  | `screens/clips/`                  | The Clips space: library, one video's project, the clip editor                                    |
-| `/welcome-alt/*`                          | `welcome-alt*.js`                 | First-time onboarding as screens: `intro` → `brand` → … → `ready` → `recap` (the Brief) → `voice` |
-
-There is **no `/settings` route**. The prototype controls live in the hidden **Admin** panel, ⇧D only (`admin-panel.js`): a Settings tab (`admin-menu.js` — user mode, feature flags) and a Preview in chat tab (`chat-gallery.js`). Nothing in the UI points at it.
-
-> **Vocabulary:** a saved AI context is a **Playbook** in the UI but a **Context** in code (`contexts-store`, `contextId`). Source → Idea → Draft (post) → Schedule is the pipeline; a **Topic** (`topics-store`) is an optional step upstream. `topic` is never a synonym for **Idea**.
-
-### State
-
-No store library. A store is a module-level `Map(sessionId → state)` (or one array for a catalog) plus subscribers from `createNotifier()` (`store-utils.js`), seeded lazily from `mocks.js` — or left empty in `new-alt` mode (`isNewUser()`). **Per-session**: what a user brings into a chat belongs to that chat (`sources-stream`, `library`, `posts-store`, `post-plan-store`, `assistant`, `composer-mentions`; [`CONCEPTS.md`](docs/reference/CONCEPTS.md) §3). **Global**: the catalogs that pre-exist any chat (`contexts`, `topics`, `videos-store`…). Almost no persistence: a few `localStorage` preferences, `sessionStorage` handoffs, and the Image Generator (`localStorage` + IndexedDB). Every store, its API and every persisted key: [`STORES.md`](docs/reference/STORES.md) — read it before adding state, update it in the same commit.
-
-URL state is hash query params (`#/session/:id?panel=drafts`): read with `parseHashParams()`, write with `setHashQuery(path, params)`. Cross-navigation one-shots go through `handoff.js` (`setHandoff` / `consumeHandoff`, over `sessionStorage`); live keys in [`ROUTES.md` § Handoffs](docs/reference/ROUTES.md#handoffs-entre-routes). A key is added with both ends or not at all — one consumed but never set is dead code that reads as an entry point.
+A handoff key (`setHandoff` / `consumeHandoff`) is added with both ends or not at all: one consumed but never set is dead code that reads as an entry point.
 
 ### Module loading — one `?v=` for the whole app
 
@@ -132,9 +111,9 @@ User mode (`user-mode.js`): `"returning"` (populated mocks, default) or `"new-al
 | `newStart4`              | OFF     | a first-time user with no Playbook lands on a chat that introduces Archie (`session/new-start.js`)                                                                     |
 | `newChatHero`            | OFF     | a first-time user's new chat (switches to new-alt): pixel field, example requests, a warning row (no Playbook / voices) that opens the fix in the chat, the clips door |
 
-## Design System — read first before UI/CSS work
+## Design System
 
-Built on the official Agorapulse DS (`@agorapulse/ui-theme` + `@agorapulse/ui-symbol`), **loaded from jsDelivr `@latest`** in `index.html`, nothing vendored. Ad-hoc CSS overriding DS tokens is the #1 source of bugs here.
+Built on the official Agorapulse DS (`@agorapulse/ui-theme` + `@agorapulse/ui-symbol`), **loaded from jsDelivr `@latest`** in `index.html`, nothing vendored.
 
 **All DS work goes through the `/design-guidelines` skill** (`mode: html-prototype`): it reads the specs and the CDN packages and carries the house rules. Generic design skills are a review checklist only. Never the `ds-css` MCP.
 
