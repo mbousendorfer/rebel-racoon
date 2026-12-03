@@ -234,13 +234,14 @@
 }
 
 /* The request, asked: the chat's composer card as is (session.css), in place
-   of the footer; its hint line under it, left-aligned like the box, holds
-   the examples as links. */
-.clips-box__ask-hint {
-  justify-content: flex-start;
-  margin: var(--ref-spacing-xxs) 0 0;
-  padding: 0;
-  gap: var(--ref-spacing-xxs);
+   of the footer; under it the examples, as the new chat's requests are
+   (ns-suggest: a tone tile, the quoted request, the pen on the one you point
+   at), « Or ask me something like: » as their lead line. */
+.clips-box__ask-lead {
+  margin: var(--ref-spacing-sm) 0 0;
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
 }
 
 /* The footer: the hint left, the request + the CTA grouped right. No

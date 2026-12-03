@@ -9,12 +9,12 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3012";
-import { renderTopbar } from "../../components/topbar.js?v=3012";
-import { playbookForNewWork } from "../../active-playbook.js?v=3012";
-import { getPosts } from "../../posts-store.js?v=3012";
-import { escapeHtml, plural } from "../../utils.js?v=3012";
-import { renderAvatar } from "../../social-profiles.js?v=3012";
+import { navigate } from "../../router.js?v=3013";
+import { renderTopbar } from "../../components/topbar.js?v=3013";
+import { playbookForNewWork } from "../../active-playbook.js?v=3013";
+import { getPosts } from "../../posts-store.js?v=3013";
+import { escapeHtml, plural } from "../../utils.js?v=3013";
+import { renderAvatar } from "../../social-profiles.js?v=3013";
 import {
   getVideos,
   exampleVideo,
@@ -24,7 +24,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3012";
+} from "../../videos-store.js?v=3013";
 import {
   fmtMs,
   previewMarkup,
@@ -37,7 +37,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3012";
+} from "./shared.js?v=3013";
 
 let target = null;
 let disposeShowcase = null;
@@ -189,10 +189,15 @@ function renderAddBox() {
             </button>
           </div>
         </div>
-        <p class="session__composer-hint clips-box__ask-hint">For example: ${FOCUS_EXAMPLES.map(
-          (x) =>
-            `<button type="button" class="ap-link small" data-clips-focus-try="${escapeHtml(x)}">${escapeHtml(x)}</button>`,
-        ).join(`<span aria-hidden="true">·</span>`)}</p>
+        <p class="clips-box__ask-lead">Or ask me something like:</p>
+        <ul class="ns-suggests__set clips-box__asks" aria-label="Examples">${FOCUS_EXAMPLES.map(
+          (
+            x,
+          ) => `<li><button type="button" class="ns-suggest" data-clips-focus-try="${escapeHtml(x)}" title="Put it in the box">
+            <span class="ns-tile ns-tile--sm ns-tone--clip" aria-hidden="true"><i class="ap-icon-video"></i></span>
+            <span class="ns-suggest__text">"${escapeHtml(x)}"</span>
+            <i class="ap-icon-pen ns-suggest__go" aria-hidden="true"></i></button></li>`,
+        ).join("")}</ul>
       </div>`
     : "";
   return `
