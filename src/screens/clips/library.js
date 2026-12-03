@@ -9,12 +9,12 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3016";
-import { renderTopbar } from "../../components/topbar.js?v=3016";
-import { playbookForNewWork } from "../../active-playbook.js?v=3016";
-import { getPosts } from "../../posts-store.js?v=3016";
-import { escapeHtml, plural } from "../../utils.js?v=3016";
-import { renderAvatar } from "../../social-profiles.js?v=3016";
+import { navigate } from "../../router.js?v=3021";
+import { renderTopbar } from "../../components/topbar.js?v=3021";
+import { playbookForNewWork } from "../../active-playbook.js?v=3021";
+import { getPosts } from "../../posts-store.js?v=3021";
+import { escapeHtml, plural } from "../../utils.js?v=3021";
+import { renderAvatar } from "../../social-profiles.js?v=3021";
 import {
   getVideos,
   exampleVideo,
@@ -24,7 +24,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3016";
+} from "../../videos-store.js?v=3021";
 import {
   fmtMs,
   previewMarkup,
@@ -37,7 +37,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3016";
+} from "./shared.js?v=3021";
 
 let target = null;
 let disposeShowcase = null;
@@ -214,9 +214,9 @@ function renderAddBox() {
         <p class="clips-box__sub">I'll find its strongest moments and cut them into short clips, framed and subtitled for each network.</p>
       </header>
       ${body}
+      <p class="ap-form-message error clips-hero__error" id="clipsAddError" role="alert" hidden></p>
       <input type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" data-clips-file hidden />
       ${specific}
-      <p class="ap-form-message error clips-hero__error" id="clipsAddError" role="alert" hidden></p>
       ${
         add.specific
           ? ""

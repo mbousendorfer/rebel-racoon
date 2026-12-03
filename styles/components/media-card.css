@@ -122,11 +122,12 @@
   white-space: nowrap;
 }
 
-/* A box on the stage (keep): on white, so it reads on any frame. */
-.media-card__tl .ap-checkbox-container {
-  padding: 2px;
-  border-radius: var(--app-radius-sm);
-  background: var(--ref-color-white);
+/* A box on the stage (keep), straight on the footage: no white plate, and none
+   of the DS checkbox's hover square (grey, or light blue once ticked), which
+   no other surface shows (2026-12-03, « le bleu clair au hover n'est pas un
+   élément qu'on a ailleurs »). */
+.media-card__tl .ap-checkbox-container.ap-checkbox-container:not(.x):hover {
+  background: transparent;
 }
 
 .media-card__keep {

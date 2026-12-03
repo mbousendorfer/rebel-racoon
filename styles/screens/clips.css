@@ -1314,6 +1314,8 @@ body.clips-editing .app-content {
   min-width: 200px;
 }
 
+/* Under the ways in (renderAddBox), where the file or the link was given: an
+   error at the card's foot, past the request, went unseen (2026-12-03). */
 .clips-hero__error {
   flex-basis: 100%;
   margin: 0;

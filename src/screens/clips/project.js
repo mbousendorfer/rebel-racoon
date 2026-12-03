@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3016";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3016";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3016";
-import { showToast } from "../../components/toast.js?v=3016";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3016";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3016";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3016";
-import { startRewrite } from "../../draft-rewrite.js?v=3016";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3016";
-import { renderPostCard } from "../../components/post-card.js?v=3016";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3016";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3016";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3016";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3016";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3016";
-import { open as openRename } from "../../components/rename-modal.js?v=3016";
-import { writePostsInChat } from "../../clips-chat.js?v=3016";
+import { navigate } from "../../router.js?v=3021";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3021";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3021";
+import { showToast } from "../../components/toast.js?v=3021";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3021";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3021";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3021";
+import { startRewrite } from "../../draft-rewrite.js?v=3021";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3021";
+import { renderPostCard } from "../../components/post-card.js?v=3021";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3021";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3021";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3021";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3021";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3021";
+import { open as openRename } from "../../components/rename-modal.js?v=3021";
+import { writePostsInChat } from "../../clips-chat.js?v=3021";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3016";
-import { escapeHtml, plural } from "../../utils.js?v=3016";
+} from "../../posts-store.js?v=3021";
+import { escapeHtml, plural } from "../../utils.js?v=3021";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3016";
-import { isFlagOn } from "../../feature-flags.js?v=3016";
+} from "../../videos-store.js?v=3021";
+import { isFlagOn } from "../../feature-flags.js?v=3021";
 import {
   fmtMs,
   clipSentences,
@@ -70,7 +70,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3016";
+} from "./shared.js?v=3021";
 
 let target = null;
 let videoId = null;
@@ -979,6 +979,11 @@ function onClick(e) {
 
   const keep = t.closest("[data-clips-keep]");
   if (keep) return reviewClip(v.id, keep.dataset.clipsKeep, keep.checked);
+  // The card is the target, not just its box: a click anywhere on it that is not
+  // a control keeps or drops the clip (2026-12-03, « le clic qui sélectionne »).
+  const card = t.closest("[data-clips-card]");
+  if (card && !t.closest("button, a, input, label, details, summary, [data-clips-seek], [role=menuitem]"))
+    return card.querySelector("[data-clips-keep]")?.click();
   if (t.closest("[data-clips-select-all]"))
     return setSelection(
       v.id,
