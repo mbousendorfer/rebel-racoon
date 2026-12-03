@@ -9,12 +9,12 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3014";
-import { renderTopbar } from "../../components/topbar.js?v=3014";
-import { playbookForNewWork } from "../../active-playbook.js?v=3014";
-import { getPosts } from "../../posts-store.js?v=3014";
-import { escapeHtml, plural } from "../../utils.js?v=3014";
-import { renderAvatar } from "../../social-profiles.js?v=3014";
+import { navigate } from "../../router.js?v=3015";
+import { renderTopbar } from "../../components/topbar.js?v=3015";
+import { playbookForNewWork } from "../../active-playbook.js?v=3015";
+import { getPosts } from "../../posts-store.js?v=3015";
+import { escapeHtml, plural } from "../../utils.js?v=3015";
+import { renderAvatar } from "../../social-profiles.js?v=3015";
 import {
   getVideos,
   exampleVideo,
@@ -24,7 +24,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3014";
+} from "../../videos-store.js?v=3015";
 import {
   fmtMs,
   previewMarkup,
@@ -37,7 +37,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3014";
+} from "./shared.js?v=3015";
 
 let target = null;
 let disposeShowcase = null;
