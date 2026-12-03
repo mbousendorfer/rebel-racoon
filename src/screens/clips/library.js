@@ -9,12 +9,12 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3011";
-import { renderTopbar } from "../../components/topbar.js?v=3011";
-import { playbookForNewWork } from "../../active-playbook.js?v=3011";
-import { getPosts } from "../../posts-store.js?v=3011";
-import { escapeHtml, plural } from "../../utils.js?v=3011";
-import { renderAvatar } from "../../social-profiles.js?v=3011";
+import { navigate } from "../../router.js?v=3012";
+import { renderTopbar } from "../../components/topbar.js?v=3012";
+import { playbookForNewWork } from "../../active-playbook.js?v=3012";
+import { getPosts } from "../../posts-store.js?v=3012";
+import { escapeHtml, plural } from "../../utils.js?v=3012";
+import { renderAvatar } from "../../social-profiles.js?v=3012";
 import {
   getVideos,
   exampleVideo,
@@ -24,7 +24,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3011";
+} from "../../videos-store.js?v=3012";
 import {
   fmtMs,
   previewMarkup,
@@ -37,7 +37,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3011";
+} from "./shared.js?v=3012";
 
 let target = null;
 let disposeShowcase = null;
@@ -211,7 +211,7 @@ function renderAddBox() {
           : `<footer class="clips-box__foot">
         <span class="clips-box__hint">By default I pick 3 to 10 clips, about one per 2 minutes. Want a topic, a person or a length? Ask for it.</span>
         <span class="clips-box__foot-end">
-          <button type="button" class="ap-button ghost grey" data-clips-specific="on"><i class="ap-icon-sparkles" aria-hidden="true"></i><span>Ask for something specific</span></button>
+          <button type="button" class="ap-button stroked grey" data-clips-specific="on"><i class="ap-icon-sparkles" aria-hidden="true"></i><span>Ask for something specific</span></button>
           <button type="button" class="ap-button primary orange" data-clips-start>
             <i class="ap-icon-archie-official" aria-hidden="true"></i><span>Find the best moments</span></button>
         </span>
