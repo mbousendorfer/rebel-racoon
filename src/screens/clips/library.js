@@ -9,13 +9,13 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3033";
-import { renderTopbar } from "../../components/topbar.js?v=3033";
-import { playbookForNewWork } from "../../active-playbook.js?v=3033";
-import { getPosts } from "../../posts-store.js?v=3033";
-import { escapeHtml, plural } from "../../utils.js?v=3033";
-import { isFlagOn } from "../../feature-flags.js?v=3033";
-import { renderAvatar } from "../../social-profiles.js?v=3033";
+import { navigate } from "../../router.js?v=3035";
+import { renderTopbar } from "../../components/topbar.js?v=3035";
+import { playbookForNewWork } from "../../active-playbook.js?v=3035";
+import { getPosts } from "../../posts-store.js?v=3035";
+import { escapeHtml, plural } from "../../utils.js?v=3035";
+import { isFlagOn } from "../../feature-flags.js?v=3035";
+import { renderAvatar } from "../../social-profiles.js?v=3035";
 import {
   getVideos,
   exampleVideo,
@@ -25,7 +25,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3033";
+} from "../../videos-store.js?v=3035";
 import {
   fmtMs,
   previewMarkup,
@@ -38,7 +38,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3033";
+} from "./shared.js?v=3035";
 
 let target = null;
 let disposeShowcase = null;
@@ -572,18 +572,24 @@ function renderFailedCard(v) {
 }
 
 const ORIGIN = { upload: "Uploaded", url: "From YouTube", chat: "From a chat", seed: "Uploaded" };
-// Its first three clips by title and length (the hook when it has one), then
-// how many more: the card says what is inside before it's opened.
+// Its clips, named: a head that counts them (« 10 clips », the icon the
+// count had), then its first three by hook (else title) with their length,
+// then how many more — the head says what the lines are (2026-12-03, « difficile
+// à comprendre qu'il s'agit des clips en dessous avec leur temps »).
 function clipsPeek(v) {
+  const n = v.clips.length;
   const rows = v.clips
     .slice(0, 3)
     .map(
       (c) =>
-        `<span class="clips-peek__row"><span class="clips-peek__name">${escapeHtml(c.hook || c.title)}</span><span class="clips-peek__len">${fmtMs(c.endMs - c.startMs)}</span></span>`,
+        `<li class="clips-peek__row"><span class="clips-peek__name">${escapeHtml(c.hook || c.title)}</span><span class="clips-peek__len" aria-label="${fmtMs(c.endMs - c.startMs)} long">${fmtMs(c.endMs - c.startMs)}</span></li>`,
     )
     .join("");
-  const more = v.clips.length - 3;
-  return `<span class="clips-peek">${rows}${more > 0 ? `<span class="clips-peek__more">${v.clips.length} clips in all</span>` : ""}</span>`;
+  return `<span class="clips-peek">
+    <span class="clips-peek__head">${fact("video", `<b>${n}</b> ${n === 1 ? "clip" : "clips"}`)}<span class="clips-peek__unit">Length</span></span>
+    <ol class="clips-peek__list">${rows}</ol>
+    ${n > 3 ? `<span class="clips-peek__more">+ ${n - 3} more</span>` : ""}
+  </span>`;
 }
 
 const addedOn = (v) => new Date(v.addedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" });

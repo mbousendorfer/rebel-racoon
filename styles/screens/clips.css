@@ -2150,28 +2150,30 @@ body.clips-editing .app-content {
 
 /* ── FS clipFreeExplo: the clips page, redesigned (2026-12-03, « t'as genre
    rien changé ? aucun redesign ») ─────────────────────────────────────
-   A clip card lies on its side: the clip on the left, in one fixed well for
-   every format (mixed formats still line up), and on the right what it says,
-   read on the card — title, where it runs, why I picked it, then the whole
-   transcript, scrolling inside the card (a line plays the clip from there).
-   Two to a row from 1280; the cards still to come take the same shape, so nothing
-   jumps when the analysis ends. */
+   A clip card lies on its side: the clip on the left, on the house's 4:3
+   stage — the one shape that holds every format (9:16, 4:5, 1:1, 4:3, 16:9)
+   at a fair size, so mixed formats line up (a tall well, tried the same day,
+   was built for 9:16 and shrank the landscape clips: « tu te focus beaucoup
+   trop sur le format vertical »); on the right what it says, read on the
+   card — title, where it runs, why I picked it, then the whole transcript,
+   scrolling inside the card (a line plays the clip from there). One to a row
+   at 1280, two on wide screens; the cards still to come take the same shape,
+   so nothing jumps when the analysis ends. */
 .clips-project.clips-view--explo .media-cards {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 860px), 1fr));
   gap: var(--ref-spacing-md);
 }
 
 .clips-project.clips-view--explo .media-card {
   display: grid;
-  grid-template-columns: 184px minmax(0, 1fr);
+  grid-template-columns: 352px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
-  height: 344px;
+  /* The stage sets the height (352 wide at 4:3); the transcript scrolls. */
+  height: 266px;
 }
 
 .clips-project.clips-view--explo .media-card__stage {
   grid-row: 1 / 3;
-  aspect-ratio: auto;
-  height: 100%;
   border-radius: var(--app-radius-lg) 0 0 var(--app-radius-lg);
 }
 
@@ -2190,21 +2192,38 @@ body.clips-editing .app-content {
   margin-top: var(--ref-spacing-xxxs);
 }
 
-/* The transcript takes what is left of the card and scrolls in it; it is
-   the body's last part, so its column fills to the foot. */
+/* The body in two columns: what the clip is (title, where, why) on the left,
+   what it says on the right, the transcript on the card's whole height and
+   scrolling in it. */
+.clips-project.clips-view--explo .media-card__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  column-gap: var(--ref-spacing-md);
+}
+
+.clips-project.clips-view--explo .media-card__body > :not(.media-card__facts) {
+  grid-column: 1;
+}
+
+.clips-project.clips-view--explo .media-card__desc {
+  -webkit-line-clamp: 4;
+  align-self: start;
+}
+
 .clips-project.clips-view--explo .media-card__facts {
-  flex: 1;
+  grid-column: 2;
+  grid-row: 1 / 4;
   min-height: 0;
-  margin-top: var(--ref-spacing-xxs);
+  margin: 0;
   font-size: inherit;
 }
 
 .clips-project.clips-view--explo .clips-script {
   height: 100%;
   margin: 0 calc(-1 * var(--ref-spacing-xxs));
-  padding: 0 0 var(--ref-spacing-xs);
-  border-top: 1px solid var(--ref-color-grey-20);
-  padding-top: var(--ref-spacing-xxs);
+  padding: 0 0 var(--ref-spacing-md);
   overflow-y: auto;
   list-style: none;
   /* The last line fades out: there is more to scroll. */
@@ -2230,9 +2249,28 @@ body.clips-editing .app-content {
 .clips-peek {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xxxs);
+  gap: var(--ref-spacing-xxs);
   padding-top: var(--ref-spacing-xs);
   border-top: 1px solid var(--ref-color-grey-20);
+}
+
+/* The head names the list: « 10 clips » on the left, « Length » over the
+   durations on the right. */
+.clips-peek__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--sys-text-style-caption-size);
+  color: var(--ref-color-grey-80);
+}
+
+.clips-peek__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+  margin: 0;
+  padding: 0 0 0 var(--ref-spacing-sm);
+  list-style: none;
 }
 
 .clips-peek__row {
@@ -2255,4 +2293,8 @@ body.clips-editing .app-content {
   font-size: var(--sys-text-style-caption-size);
   color: var(--ref-color-grey-80);
   font-variant-numeric: tabular-nums;
+}
+
+.clips-peek__more {
+  padding-left: var(--ref-spacing-sm);
 }
