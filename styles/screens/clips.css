@@ -238,10 +238,7 @@
    (ns-suggest: a tone tile, the quoted request, the pen on the one you point
    at), « Or ask me something like: » as their lead line. */
 .clips-box__ask-lead {
-  margin: var(--ref-spacing-sm) 0 0;
-  color: var(--ref-color-grey-100);
-  font-size: var(--sys-text-style-body-size);
-  line-height: var(--sys-text-style-body-line-height);
+  margin-top: var(--ref-spacing-sm);
 }
 
 /* The footer: the hint left, the request + the CTA grouped right. No

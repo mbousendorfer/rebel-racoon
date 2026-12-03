@@ -1299,9 +1299,10 @@ body.playbook-revoked .session__composer-card {
   }
 }
 
-/* The hero's requests read as plain lines, not New Start's bold quotes
+/* The hero's requests (and the Clips request's examples) read as plain lines, not New Start's bold quotes
    (2026-11-27, « pas besoin de mettre ça en bold »). */
-.empty-chat__asks .ns-suggest__text {
+.empty-chat__asks .ns-suggest__text,
+.clips-box__asks .ns-suggest__text {
   font-weight: var(--sys-text-style-body-weight);
 }
 

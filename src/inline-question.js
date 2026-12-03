@@ -92,10 +92,10 @@
 //   blocking          bool    — keeps the composer's place under chatSuggestions (a step
 //                               of a run the user started, e.g. the clip run)
 
-import { chatTurn } from "./screens/_analyse-common.js?v=3013";
-import { createSessionNotifier } from "./store-utils.js?v=3013";
-import { getThread, postAssistantMessage, postVoiceTurn, refreshThread } from "./assistant.js?v=3013";
-import { isFlagOn } from "./feature-flags.js?v=3013";
+import { chatTurn } from "./screens/_analyse-common.js?v=3014";
+import { createSessionNotifier } from "./store-utils.js?v=3014";
+import { getThread, postAssistantMessage, postVoiceTurn, refreshThread } from "./assistant.js?v=3014";
+import { isFlagOn } from "./feature-flags.js?v=3014";
 
 const states = new Map(); // sessionId → opts
 const sessionNotifier = createSessionNotifier("inline-question");
