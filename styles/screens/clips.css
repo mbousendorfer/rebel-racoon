@@ -2149,94 +2149,140 @@ body.clips-editing .app-content {
 }
 
 /* ── FS clipFreeExplo: the clips page, redesigned (2026-12-03, « t'as genre
-   rien changé ? aucun redesign ») ─────────────────────────────────────
-   A clip card lies on its side: the clip on the left, on the house's 4:3
-   stage — the one shape that holds every format (9:16, 4:5, 1:1, 4:3, 16:9)
-   at a fair size, so mixed formats line up (a tall well, tried the same day,
-   was built for 9:16 and shrank the landscape clips: « tu te focus beaucoup
-   trop sur le format vertical »); on the right what it says, read on the
-   card — title, where it runs, why I picked it, then the whole transcript,
-   scrolling inside the card (a line plays the clip from there). One to a row
-   at 1280, two on wide screens; the cards still to come take the same shape,
-   so nothing jumps when the analysis ends. */
-.clips-project.clips-view--explo .media-cards {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 860px), 1fr));
+   rien changé ? aucun redesign », « tu te focus beaucoup trop sur le format
+   vertical », « l'ui est vraiment pas ouf ») ───────────────────────────
+   One media column down the page: the recap's player and every clip's stage
+   share a width (--clips-media-w) and a left edge. A clip card is three
+   columns: the clip on the house's 4:3 stage (the one shape that holds the
+   five formats at a fair size, so mixed formats line up), what it is (title,
+   where it runs, why I picked it, then its actions), and what it says (its
+   transcript, named, on the card's height; a line plays the clip from
+   there). The cards still to come keep the stage and two shimmering lines. */
+.clips-project.clips-view--explo {
+  --clips-media-w: 320px;
+}
+
+.clips-project.clips-view--explo .clips-recap__main {
+  grid-template-columns: var(--clips-media-w) minmax(0, 1fr);
   gap: var(--ref-spacing-md);
+}
+
+.clips-project.clips-view--explo .media-cards {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ref-spacing-sm);
 }
 
 .clips-project.clips-view--explo .media-card {
   display: grid;
-  grid-template-columns: 352px minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
-  /* The stage sets the height (352 wide at 4:3); the transcript scrolls. */
-  height: 266px;
+  grid-template-columns: var(--clips-media-w) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "stage title  script"
+    "stage meta   script"
+    "stage desc   script"
+    "stage .      script"
+    "stage foot   script";
+  column-gap: var(--ref-spacing-md);
+  padding: var(--ref-spacing-sm);
 }
 
-.clips-project.clips-view--explo .media-card__stage {
-  grid-row: 1 / 3;
-  border-radius: var(--app-radius-lg) 0 0 var(--app-radius-lg);
+.clips-project.clips-view--explo .media-card .media-card__stage {
+  grid-area: stage;
+  align-self: start;
+  border-radius: var(--app-radius-md);
 }
 
-.clips-project.clips-view--explo .media-card__body {
-  gap: var(--ref-spacing-xxs);
-  min-height: 0;
-  padding: var(--ref-spacing-sm) var(--ref-spacing-md) 0;
+/* The body's parts sit in the card's own grid. */
+.clips-project.clips-view--explo .media-card:not(.is-waiting) .media-card__body {
+  display: contents;
 }
 
-.clips-project.clips-view--explo .media-card__title {
+.clips-project.clips-view--explo .media-card .media-card__title {
+  grid-area: title;
   font-size: var(--sys-text-style-h3-size);
   line-height: 1.3;
 }
 
-.clips-project.clips-view--explo .media-card__desc {
+.clips-project.clips-view--explo .media-card .media-card__meta {
+  grid-area: meta;
   margin-top: var(--ref-spacing-xxxs);
 }
 
-/* The body in two columns: what the clip is (title, where, why) on the left,
-   what it says on the right, the transcript on the card's whole height and
-   scrolling in it. */
-.clips-project.clips-view--explo .media-card__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr;
-  align-content: start;
-  column-gap: var(--ref-spacing-md);
+.clips-project.clips-view--explo .media-card .media-card__desc {
+  grid-area: desc;
+  margin-top: var(--ref-spacing-sm);
+  line-height: 1.5;
+  -webkit-line-clamp: 5;
 }
 
-.clips-project.clips-view--explo .media-card__body > :not(.media-card__facts) {
-  grid-column: 1;
+/* « Why I picked it » heads its sentence, on its own line. */
+.clips-project.clips-view--explo .clips-why {
+  display: block;
+  margin-bottom: var(--ref-spacing-xxxs);
 }
 
-.clips-project.clips-view--explo .media-card__desc {
-  -webkit-line-clamp: 4;
-  align-self: start;
+/* The actions close the « what it is » column; the ghost buttons' own inset
+   is taken back so their labels start on the title's edge. */
+.clips-project.clips-view--explo .media-card .media-card__foot {
+  grid-area: foot;
+  min-height: 0;
+  margin-left: calc(-1 * var(--ref-spacing-xs));
+  padding: 0;
+  border-top: 0;
 }
 
-.clips-project.clips-view--explo .media-card__facts {
-  grid-column: 2;
-  grid-row: 1 / 4;
+/* What it says: the transcript, named like the library's list of clips, on
+   the stage's height, scrolling only past it. A hairline parts it from the
+   clip's facts. */
+.clips-project.clips-view--explo .media-card .media-card__facts {
+  grid-area: script;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  height: calc(var(--clips-media-w) * 3 / 4);
   min-height: 0;
   margin: 0;
+  padding-left: var(--ref-spacing-md);
+  border-left: 1px solid var(--ref-color-grey-20);
   font-size: inherit;
 }
 
+.clips-script__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--sys-text-style-caption-size);
+  color: var(--ref-color-grey-80);
+}
+
 .clips-project.clips-view--explo .clips-script {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   margin: 0 calc(-1 * var(--ref-spacing-xxs));
   padding: 0 0 var(--ref-spacing-md);
   overflow-y: auto;
+  overscroll-behavior: auto;
   list-style: none;
-  /* The last line fades out: there is more to scroll. */
+  /* The last line fades out when there is more to scroll. */
   mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
 }
 
-.clips-project.clips-view--explo .media-card__foot {
-  padding-inline: var(--ref-spacing-sm);
+/* The cards still to come: the same stage, two lines shimmering beside it. */
+.clips-project.clips-view--explo .media-card.is-waiting {
+  grid-template-columns: var(--clips-media-w) minmax(0, 1fr);
+  grid-template-rows: auto;
+  grid-template-areas: "stage body";
 }
 
-/* The cards still to come: the same shape, two lines shimmering. */
 .clips-project.clips-view--explo .media-card.is-waiting .media-card__body {
-  padding-bottom: var(--ref-spacing-sm);
+  grid-area: body;
+  padding: 0;
+}
+
+@media (max-width: 1360px) {
+  .clips-project.clips-view--explo {
+    --clips-media-w: 288px;
+  }
 }
 
 /* ── FS clipFreeExplo: the library's video card names its clips ───── */
@@ -2297,4 +2343,11 @@ body.clips-editing .app-content {
 
 .clips-peek__more {
   padding-left: var(--ref-spacing-sm);
+}
+
+/* FS clipFreeExplo: the floating composer keeps its examples for when it is
+   used — at rest it is the field and its send, so it covers less of the
+   clips scrolling under it. */
+.clips-project.clips-view--explo .clips-ask:not(:focus-within) [data-clips-ask-try] {
+  display: none;
 }

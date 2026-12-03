@@ -9,10 +9,10 @@
 //                                             accepts a negative n for Undo)
 //   subscribe(fn)             → unsubscribe
 
-import { newId } from "./utils.js?v=3035";
-import { draftFolders as seed } from "./mocks.js?v=3035";
-import { isNewUser } from "./user-mode.js?v=3035";
-import { createNotifier } from "./store-utils.js?v=3035";
+import { newId } from "./utils.js?v=3038";
+import { draftFolders as seed } from "./mocks.js?v=3038";
+import { isNewUser } from "./user-mode.js?v=3038";
+import { createNotifier } from "./store-utils.js?v=3038";
 
 const folders = isNewUser() ? [] : seed.map((f) => ({ ...f }));
 const notifier = createNotifier("folders-store");

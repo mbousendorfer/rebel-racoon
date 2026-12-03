@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3035";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3035";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3035";
-import { showToast } from "../../components/toast.js?v=3035";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3035";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3035";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3035";
-import { startRewrite } from "../../draft-rewrite.js?v=3035";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3035";
-import { renderPostCard } from "../../components/post-card.js?v=3035";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3035";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3035";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3035";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3035";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3035";
-import { open as openRename } from "../../components/rename-modal.js?v=3035";
-import { writePostsInChat } from "../../clips-chat.js?v=3035";
+import { navigate } from "../../router.js?v=3038";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3038";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3038";
+import { showToast } from "../../components/toast.js?v=3038";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3038";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3038";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3038";
+import { startRewrite } from "../../draft-rewrite.js?v=3038";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3038";
+import { renderPostCard } from "../../components/post-card.js?v=3038";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3038";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3038";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3038";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3038";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3038";
+import { open as openRename } from "../../components/rename-modal.js?v=3038";
+import { writePostsInChat } from "../../clips-chat.js?v=3038";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3035";
-import { escapeHtml, plural } from "../../utils.js?v=3035";
+} from "../../posts-store.js?v=3038";
+import { escapeHtml, plural } from "../../utils.js?v=3038";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3035";
-import { isFlagOn } from "../../feature-flags.js?v=3035";
+} from "../../videos-store.js?v=3038";
+import { isFlagOn } from "../../feature-flags.js?v=3038";
 import {
   fmtMs,
   clipSentences,
@@ -70,7 +70,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3035";
+} from "./shared.js?v=3038";
 
 let target = null;
 let videoId = null;
@@ -554,7 +554,8 @@ function renderReadableCard(v, c) {
     desc: c.why ? `<span class="clips-why">Why I picked it</span> ${escapeHtml(c.why)}` : "",
     facts: lines.length
       ? [
-          `<ol class="clips-transcript__lines clips-script" aria-label="Transcript of &quot;${title}&quot;">
+          `<span class="clips-script__head"><b>Transcript</b><span>Click a line to play from there</span></span>
+          <ol class="clips-transcript__lines clips-script" aria-label="Transcript of &quot;${title}&quot;">
             ${lines
               .map(
                 (l) =>
