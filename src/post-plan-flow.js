@@ -21,16 +21,16 @@ import {
   postActivity,
   postDraftResult,
   GENERATION_TOOLS,
-} from "./assistant.js?v=3027";
-import * as inlineQuestion from "./inline-question.js?v=3027";
-import { addPostDraft } from "./posts-store.js?v=3027";
-import { getSessionById } from "./sessions-store.js?v=3027";
-import { getContextById } from "./contexts-store.js?v=3027";
-import { playbookForNewWork } from "./active-playbook.js?v=3027";
-import { getConnectedProfiles, buildConnectedProfileItems } from "./social-profiles.js?v=3027";
-import { requireConnectedProfiles } from "./connect-profiles-flow.js?v=3027";
-import { requireNetworkVoices } from "./network-voice-flow.js?v=3027";
-import { createPlan, updatePlan, getPlans } from "./post-plan-store.js?v=3027";
+} from "./assistant.js?v=3029";
+import * as inlineQuestion from "./inline-question.js?v=3029";
+import { addPostDraft } from "./posts-store.js?v=3029";
+import { getSessionById } from "./sessions-store.js?v=3029";
+import { getContextById } from "./contexts-store.js?v=3029";
+import { playbookForNewWork } from "./active-playbook.js?v=3029";
+import { getConnectedProfiles, buildConnectedProfileItems } from "./social-profiles.js?v=3029";
+import { requireConnectedProfiles } from "./connect-profiles-flow.js?v=3029";
+import { requireNetworkVoices } from "./network-voice-flow.js?v=3029";
+import { createPlan, updatePlan, getPlans } from "./post-plan-store.js?v=3029";
 
 // "write / draft / create a post about X" — the ask this flow answers. The
 // topic is everything after "about".

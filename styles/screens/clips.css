@@ -2155,3 +2155,66 @@ body.clips-editing .app-content {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--ref-spacing-xl);
 }
+
+/* ── FS clipFreeExplo: the library and the clips page, polished ──────
+   (2026-12-03, « review UI de la partie clip… passe au niveau supérieur »,
+   then « tu me mets tout ce taff dans le FS Clips Explo »). Every rule hangs
+   on .clips-view--explo, set on the screen's root under the flag
+   (library.js · project.js); OFF, the two screens are as they were. */
+
+/* The blue border follows the pointer and the keyboard, not a focus the
+   pointer left behind: a box just unticked, a menu just closed kept the card
+   lit as if it were kept. */
+.clips-view--explo .media-card:focus-within {
+  border-color: var(--ref-color-grey-20);
+}
+
+.clips-view--explo .media-card:hover,
+.clips-view--explo .media-card:has(:focus-visible),
+.clips-view--explo .media-card.is-kept {
+  border-color: var(--ref-color-electric-blue-100);
+}
+
+/* Kept is a selected state, not a hover: the house's selected fill on the
+   card's body, so ten kept clips read apart from the one under the pointer. */
+.clips-view--explo .media-card.is-kept {
+  background: var(--ref-color-electric-blue-05);
+}
+
+/* A click anywhere on a clip's card keeps it: the pointer says so. */
+.clips-view--explo .media-card:has(.media-card__keep) {
+  cursor: pointer;
+}
+
+/* …but not inside what opens over it (the transcript, the ⋯ menu): a click
+   there doesn't keep the clip. */
+.clips-view--explo .media-card .clips-transcript__panel,
+.clips-view--explo .media-card .clips-more__menu {
+  cursor: auto;
+}
+
+/* The cards still to come can't be acted on: no hover edge. */
+.clips-view--explo .media-card.is-waiting:hover {
+  border-color: var(--ref-color-grey-20);
+}
+
+/* What a video card leads to starts on the title's inset (16px), not 4px
+   past it: the foot's 12px, then 4px. */
+.clips-view--explo .media-card__next {
+  padding-left: var(--ref-spacing-xxxs);
+}
+
+/* The add box's foot and the drafts' head: the sentence shares the row with
+   the actions and wraps beside them, instead of the actions dropping under
+   it on their own line at 1280. */
+.clips-view--explo .clips-box__hint,
+.clips-view--explo .clips-toolbar__head {
+  flex: 1 1 280px;
+}
+
+/* The drafts: a post card is 500px with its actions rail beside it (≈550px);
+   at 1280 two 458px columns put each card's rail over its neighbour. One
+   column until two fit. */
+.clips-view--explo .clips-drafts {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr));
+}

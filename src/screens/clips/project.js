@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3027";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3027";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3027";
-import { showToast } from "../../components/toast.js?v=3027";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3027";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3027";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3027";
-import { startRewrite } from "../../draft-rewrite.js?v=3027";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3027";
-import { renderPostCard } from "../../components/post-card.js?v=3027";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3027";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3027";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3027";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3027";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3027";
-import { open as openRename } from "../../components/rename-modal.js?v=3027";
-import { writePostsInChat } from "../../clips-chat.js?v=3027";
+import { navigate } from "../../router.js?v=3029";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3029";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3029";
+import { showToast } from "../../components/toast.js?v=3029";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3029";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3029";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3029";
+import { startRewrite } from "../../draft-rewrite.js?v=3029";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3029";
+import { renderPostCard } from "../../components/post-card.js?v=3029";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3029";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3029";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3029";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3029";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3029";
+import { open as openRename } from "../../components/rename-modal.js?v=3029";
+import { writePostsInChat } from "../../clips-chat.js?v=3029";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3027";
-import { escapeHtml, plural } from "../../utils.js?v=3027";
+} from "../../posts-store.js?v=3029";
+import { escapeHtml, plural } from "../../utils.js?v=3029";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3027";
-import { isFlagOn } from "../../feature-flags.js?v=3027";
+} from "../../videos-store.js?v=3029";
+import { isFlagOn } from "../../feature-flags.js?v=3029";
 import {
   fmtMs,
   clipSentences,
@@ -70,7 +70,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3027";
+} from "./shared.js?v=3029";
 
 let target = null;
 let videoId = null;
@@ -130,6 +130,9 @@ export function renderClipsProject(params, el) {
   };
 }
 
+// FS clipFreeExplo: the screen's polish (clips.css « .clips-view--explo »)
+// hangs on one class on its root; OFF, the screen stays as prod can back it.
+const explo = () => (isFlagOn("clipFreeExplo") ? " clips-view--explo" : "");
 const tab = () => (parseHashParams().get("tab") === "drafts" ? "drafts" : "clips");
 const path = () => `/clips/${videoId}`;
 const sig = (v) =>
@@ -198,7 +201,7 @@ function paint() {
   // The analysis is the clips page's first state (2026-11-20): the recap
   // already there, the clips to come as waiting fiches.
   if (v.status !== "ready") {
-    target.innerHTML = `<div class="clips-view clips-project"><div class="clips-view__page clips-page">
+    target.innerHTML = `<div class="clips-view clips-project${explo()}"><div class="clips-view__page clips-page">
       ${renderRecap(v)}${v.status === "analyzing" ? renderComing(v) : ""}
     </div></div>`;
     return;
@@ -208,7 +211,7 @@ function paint() {
   // for a video whose drafts were written here before (2026-11-20).
   const t = posts.length ? tab() : "clips";
   target.innerHTML = `
-    <div class="clips-view clips-project">
+    <div class="clips-view clips-project${explo()}">
       <div class="clips-bar"${posts.length ? "" : " hidden"}>
         <nav class="ap-stepper clips-bar__steps" aria-label="Steps">
           ${stepButton("clips", 1, "Review the clips", `<span data-clips-step-count>${v.clips.filter((c) => c.selected).length} kept</span>`, t)}

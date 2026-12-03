@@ -1,7 +1,7 @@
 // Image Generator — a dropzone that really accepts a drop (DS port .ap-dropzone,
 // from ds-patches). Markup + binding; the module's own copy of the pattern.
 
-import { html } from "../lib/html.js?v=3027";
+import { html } from "../lib/html.js?v=3029";
 
 export function dropzone({
   id,
