@@ -9,12 +9,12 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3009";
-import { renderTopbar } from "../../components/topbar.js?v=3009";
-import { playbookForNewWork } from "../../active-playbook.js?v=3009";
-import { getPosts } from "../../posts-store.js?v=3009";
-import { escapeHtml, plural } from "../../utils.js?v=3009";
-import { renderAvatar } from "../../social-profiles.js?v=3009";
+import { navigate } from "../../router.js?v=3010";
+import { renderTopbar } from "../../components/topbar.js?v=3010";
+import { playbookForNewWork } from "../../active-playbook.js?v=3010";
+import { getPosts } from "../../posts-store.js?v=3010";
+import { escapeHtml, plural } from "../../utils.js?v=3010";
+import { renderAvatar } from "../../social-profiles.js?v=3010";
 import {
   getVideos,
   exampleVideo,
@@ -24,7 +24,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3009";
+} from "../../videos-store.js?v=3010";
 import {
   fmtMs,
   previewMarkup,
@@ -37,7 +37,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3009";
+} from "./shared.js?v=3010";
 
 let target = null;
 let disposeShowcase = null;
@@ -187,12 +187,13 @@ function renderAddBox() {
               placeholder="What should the clips be about? A topic, a person, a part of the video, a length…">${escapeHtml(add.focus)}</textarea>
           </div>
           <div class="session__composer-toolbar">
+            <button type="button" class="ap-button ghost grey" data-clips-specific="off"><i class="ap-icon-arrow-left" aria-hidden="true"></i><span>Back to the best moments</span></button>
             <button type="button" class="ap-button primary orange session__composer-send" data-clips-start aria-label="Find these moments" title="Find these moments (Enter)">
               <i class="ap-icon-arrow-up" aria-hidden="true"></i>
             </button>
           </div>
         </div>
-        <p class="session__composer-hint clips-box__ask-hint"><button type="button" class="ap-link small" data-clips-specific="off">Back to the best moments</button><span aria-hidden="true">·</span>For example: ${FOCUS_EXAMPLES.map(
+        <p class="session__composer-hint clips-box__ask-hint">For example: ${FOCUS_EXAMPLES.map(
           (x) =>
             `<button type="button" class="ap-link small" data-clips-focus-try="${escapeHtml(x)}">${escapeHtml(x)}</button>`,
         ).join(`<span aria-hidden="true">·</span>`)}</p>
