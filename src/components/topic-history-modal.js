@@ -22,10 +22,10 @@
 // trail says one thing in two places; only the placement differs, which is the
 // same split the article's identity and verbs already use.
 
-import { requestOpen, notifyClose, showOverlay, hideOverlay } from "../modal-coordinator.js?v=3007";
-import { escapeHtml } from "../utils.js?v=3007";
-import { getTopicById, topicTitle } from "../topics-store.js?v=3007";
-import { renderTopicTrail } from "../topic-article.js?v=3007";
+import { requestOpen, notifyClose, showOverlay, hideOverlay } from "../modal-coordinator.js?v=3009";
+import { escapeHtml } from "../utils.js?v=3009";
+import { getTopicById, topicTitle } from "../topics-store.js?v=3009";
+import { renderTopicTrail } from "../topic-article.js?v=3009";
 
 const MODAL_ID = "topic-history";
 

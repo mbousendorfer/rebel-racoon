@@ -68,7 +68,9 @@ export function framingContext(video) {
     cuts: analysis.cutsMs || [],
     cameras,
     analysis,
-    fallback: video.fallback || { mode: "CROP", layout: "ONE", one: { x: 0.34, y: 0, w: 0.32, h: 1 } },
+    // No analysis (an upload): the whole frame on a blurred fill. A centred crop cut
+    // anyone off-centre in half (2026-12-03).
+    fallback: video.fallback || { mode: "CROP", layout: "FIT" },
   };
   contexts.set(video, ctx);
   return ctx;

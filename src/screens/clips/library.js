@@ -9,12 +9,12 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3007";
-import { renderTopbar } from "../../components/topbar.js?v=3007";
-import { playbookForNewWork } from "../../active-playbook.js?v=3007";
-import { getPosts } from "../../posts-store.js?v=3007";
-import { escapeHtml, plural } from "../../utils.js?v=3007";
-import { renderAvatar } from "../../social-profiles.js?v=3007";
+import { navigate } from "../../router.js?v=3009";
+import { renderTopbar } from "../../components/topbar.js?v=3009";
+import { playbookForNewWork } from "../../active-playbook.js?v=3009";
+import { getPosts } from "../../posts-store.js?v=3009";
+import { escapeHtml, plural } from "../../utils.js?v=3009";
+import { renderAvatar } from "../../social-profiles.js?v=3009";
 import {
   getVideos,
   exampleVideo,
@@ -24,7 +24,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3007";
+} from "../../videos-store.js?v=3009";
 import {
   fmtMs,
   previewMarkup,
@@ -37,7 +37,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3007";
+} from "./shared.js?v=3009";
 
 let target = null;
 let disposeShowcase = null;
@@ -212,7 +212,7 @@ function renderAddBox() {
         add.specific
           ? ""
           : `<footer class="clips-box__foot">
-        <span class="clips-box__hint">One clip per 2 minutes of video, 3 to 10 clips.</span>
+        <span class="clips-box__hint">By default I pick 3 to 10 clips, about one per 2 minutes. Want a topic, a person or a length? Ask for it.</span>
         <span class="clips-box__foot-end">
           <button type="button" class="ap-button ghost grey" data-clips-specific="on"><i class="ap-icon-sparkles" aria-hidden="true"></i><span>Ask for something specific</span></button>
           <button type="button" class="ap-button primary orange" data-clips-start>

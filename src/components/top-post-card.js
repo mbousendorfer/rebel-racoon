@@ -6,14 +6,14 @@
 //   renderPostEchoRow / renderTopPostEcho → one quoted post
 //   renderTopPostsWidget({ … }) → the single-select winners widget
 
-import { compactNumber, html, raw } from "../utils.js?v=3007";
+import { compactNumber, html, raw } from "../utils.js?v=3009";
 import {
   profileForNetwork,
   NETWORK_ICON_BY_PLATFORM,
   BRAND_INITIALS,
   networkLabel,
   networkMeta,
-} from "../social-profiles.js?v=3007";
+} from "../social-profiles.js?v=3009";
 
 // Ranking criteria the flow asks for (askRankCriterion). `compare` sorts descending by the decision-useful value (recent sorts
 // ascending by age). Always sorted so the strongest option for that lens is

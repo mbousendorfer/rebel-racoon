@@ -31,12 +31,12 @@
 //             (seeded from mocks/clip-hooks.js), cuts[] ({ startMs, endMs } in
 //             video time, inside the range: cut out of the clip) }
 
-import { newId } from "./utils.js?v=3007";
-import { seedVideos, clipHooks } from "./mocks.js?v=3007";
-import { isFlagOn } from "./feature-flags.js?v=3007";
-import { isNewUser } from "./user-mode.js?v=3007";
-import { createNotifier } from "./store-utils.js?v=3007";
-import { getDefaultContext, getContextById } from "./contexts-store.js?v=3007";
+import { newId } from "./utils.js?v=3009";
+import { seedVideos, clipHooks } from "./mocks.js?v=3009";
+import { isFlagOn } from "./feature-flags.js?v=3009";
+import { isNewUser } from "./user-mode.js?v=3009";
+import { createNotifier } from "./store-utils.js?v=3009";
+import { getDefaultContext, getContextById } from "./contexts-store.js?v=3009";
 
 const MIN_VIDEO_MS = 30 * 1000;
 const MAX_VIDEO_MS = 2 * 60 * 60 * 1000;
@@ -167,7 +167,7 @@ export function lengthProblem(durationMs) {
 
 // Add a video and start its analysis right away (prod: extract_video_clips
 // fires as soon as the upload mints its key). `analysis` / `fallback` come with
-// a known video; an upload has neither, so its framing is a centred crop.
+// a known video; an upload has neither, so its framing is Fit (the whole frame, no crop).
 export function addVideo({
   name,
   url,
