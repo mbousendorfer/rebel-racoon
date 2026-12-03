@@ -8,10 +8,10 @@
 //   hashtags({ brand, brief, network }) → Promise<string[]>
 //   promptFromImages({ colors, look }) → Promise<string>   (a style prompt read from reference images)
 
-import { MOCK } from "../../config/mock.js?v=3026";
-import { COPY_LIMITS } from "../../config/copy-limits.js?v=3026";
-import { hashString, prng, shuffle } from "../../lib/prng.js?v=3026";
-import { wait } from "../../lib/delegate.js?v=3026";
+import { MOCK } from "../../config/mock.js?v=3027";
+import { COPY_LIMITS } from "../../config/copy-limits.js?v=3027";
+import { hashString, prng, shuffle } from "../../lib/prng.js?v=3027";
+import { wait } from "../../lib/delegate.js?v=3027";
 
 function delay(signal, [min, max] = MOCK.copy.delayMs) {
   return wait(min + Math.random() * (max - min), signal);
