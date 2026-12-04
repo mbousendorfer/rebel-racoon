@@ -23,7 +23,7 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3039";
+} from "../modal-coordinator.js?v=3040";
 
 const MODAL_ID = "confirm";
 

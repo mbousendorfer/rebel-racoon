@@ -23,10 +23,10 @@
 //   playbookForNewWork()   → the Playbook new work is born under
 //   sessionPlaybookId(id)  → the Playbook a chat writes for
 
-import { getContexts, getContextById, getDefaultContext } from "./contexts-store.js?v=3039";
-import { createNotifier } from "./store-utils.js?v=3039";
-import { getSessionById } from "./sessions-store.js?v=3039";
-import { parseHashParams } from "./url-state.js?v=3039";
+import { getContexts, getContextById, getDefaultContext } from "./contexts-store.js?v=3040";
+import { createNotifier } from "./store-utils.js?v=3040";
+import { getSessionById } from "./sessions-store.js?v=3040";
+import { parseHashParams } from "./url-state.js?v=3040";
 
 const KEY = "archie-active-playbook";
 

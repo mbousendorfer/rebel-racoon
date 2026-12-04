@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3039";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3039";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3039";
-import { showToast } from "../../components/toast.js?v=3039";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3039";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3039";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3039";
-import { startRewrite } from "../../draft-rewrite.js?v=3039";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3039";
-import { renderPostCard } from "../../components/post-card.js?v=3039";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3039";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3039";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3039";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3039";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3039";
-import { open as openRename } from "../../components/rename-modal.js?v=3039";
-import { writePostsInChat } from "../../clips-chat.js?v=3039";
+import { navigate } from "../../router.js?v=3040";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3040";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3040";
+import { showToast } from "../../components/toast.js?v=3040";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3040";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3040";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3040";
+import { startRewrite } from "../../draft-rewrite.js?v=3040";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3040";
+import { renderPostCard } from "../../components/post-card.js?v=3040";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3040";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3040";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3040";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3040";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3040";
+import { open as openRename } from "../../components/rename-modal.js?v=3040";
+import { writePostsInChat } from "../../clips-chat.js?v=3040";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3039";
-import { escapeHtml, plural } from "../../utils.js?v=3039";
+} from "../../posts-store.js?v=3040";
+import { escapeHtml, plural } from "../../utils.js?v=3040";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3039";
-import { isFlagOn } from "../../feature-flags.js?v=3039";
+} from "../../videos-store.js?v=3040";
+import { isFlagOn } from "../../feature-flags.js?v=3040";
 import {
   fmtMs,
   clipSentences,
@@ -70,7 +70,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3039";
+} from "./shared.js?v=3040";
 
 let target = null;
 let videoId = null;
@@ -346,7 +346,7 @@ function renderPage(v) {
           : `<section class="clips-group-sec" aria-labelledby="clips-best-title">
         <header class="clips-group-sec__head">
           <h2 class="clips-group-sec__title" id="clips-best-title">The best moments</h2>
-          <span class="clips-group-sec__meta">${plural(best.length, "clip")} · in video order</span>
+          <span class="clips-group-sec__meta">${isFlagOn("clipFreeExplo") && !requests.length ? "" : `${plural(best.length, "clip")} · `}in video order</span>
           ${tools}
         </header>
         ${best.length ? `<div class="media-cards">${best.map((c) => renderCard(v, c)).join("")}</div>` : `<p class="clips-group-sec__none">No clips left. Add one, or ask for other clips.</p>`}
