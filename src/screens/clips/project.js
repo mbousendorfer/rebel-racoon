@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3038";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3038";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3038";
-import { showToast } from "../../components/toast.js?v=3038";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3038";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3038";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3038";
-import { startRewrite } from "../../draft-rewrite.js?v=3038";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3038";
-import { renderPostCard } from "../../components/post-card.js?v=3038";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3038";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3038";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3038";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3038";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3038";
-import { open as openRename } from "../../components/rename-modal.js?v=3038";
-import { writePostsInChat } from "../../clips-chat.js?v=3038";
+import { navigate } from "../../router.js?v=3039";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3039";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3039";
+import { showToast } from "../../components/toast.js?v=3039";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3039";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3039";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3039";
+import { startRewrite } from "../../draft-rewrite.js?v=3039";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3039";
+import { renderPostCard } from "../../components/post-card.js?v=3039";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3039";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3039";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3039";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3039";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3039";
+import { open as openRename } from "../../components/rename-modal.js?v=3039";
+import { writePostsInChat } from "../../clips-chat.js?v=3039";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3038";
-import { escapeHtml, plural } from "../../utils.js?v=3038";
+} from "../../posts-store.js?v=3039";
+import { escapeHtml, plural } from "../../utils.js?v=3039";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3038";
-import { isFlagOn } from "../../feature-flags.js?v=3038";
+} from "../../videos-store.js?v=3039";
+import { isFlagOn } from "../../feature-flags.js?v=3039";
 import {
   fmtMs,
   clipSentences,
@@ -70,7 +70,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3038";
+} from "./shared.js?v=3039";
 
 let target = null;
 let videoId = null;
@@ -338,6 +338,7 @@ function renderPage(v) {
   return `
     <div class="clips-view__page clips-page">
       ${renderRecap(v)}
+      ${isFlagOn("clipFreeExplo") ? renderClipsSet(v) : ""}
       ${groups}
       ${
         noBest
@@ -366,6 +367,12 @@ const ORIGIN = { upload: "Uploaded", url: "From YouTube", chat: "From a chat", s
 // The recap: what the video is before what was cut from it.
 function renderRecap(v) {
   const k = kept(v);
+  // FS clipFreeExplo (2026-12-03, « regroupe les éléments en fonction des
+  // relations »): once there are clips, the recap holds only the video; what
+  // belongs to the set of clips (count, length, kept, the look, the band)
+  // moves to the clips' own head (renderClipsSet). While it analyzes, the look
+  // stays here, by « Set the look now ».
+  const split = isFlagOn("clipFreeExplo") && v.status === "ready";
   const band = v.clips
     .map(
       (c) =>
@@ -381,15 +388,18 @@ function renderRecap(v) {
       <div class="clips-recap__body">
         <div class="clips-recap__head">
           <h2 class="clips-recap__title" id="clips-recap-title">About this video</h2>
-          ${lookSelect(v.settings.ratio, v.settings.subtitlePreset)}
+          ${split ? "" : lookSelect(v.settings.ratio, v.settings.subtitlePreset)}
           <details class="clips-more">
             <summary class="ap-icon-button stroked grey" aria-label="More actions for this video" data-tooltip="More"><i class="ap-icon-more" aria-hidden="true"></i></summary>
             <div class="ap-action-dropdown clips-more__menu" role="menu">${menuItem("Delete video", "trash", "data-clips-remove-video", true)}</div>
           </details>
         </div>
-        <p class="media-card__meta clips-recap__meta">Added ${added(v.addedAt)} · ${ORIGIN[v.origin] || "Uploaded"} · ${v.width}×${v.height}</p>
+        <p class="media-card__meta clips-recap__meta">Added ${added(v.addedAt)} · ${ORIGIN[v.origin] || "Uploaded"} · ${v.width}×${v.height}${split ? ` · ${fmtMs(v.durationMs)} long` : ""}</p>
         ${v.summary ? `<p class="clips-recap__summary">${escapeHtml(v.summary)}</p>` : ""}
-        <p class="media-card__facts">
+        ${
+          split
+            ? ""
+            : `<p class="media-card__facts">
           ${fact("clock", `<b>${fmtMs(v.durationMs)}</b> long`)}
           ${
             v.status === "ready"
@@ -399,18 +409,43 @@ function renderRecap(v) {
                   `<b>${v.status === "analyzing" ? comingCount(v) : 0}</b> ${v.status === "analyzing" ? "clips coming" : "clips"}`,
                 )
           }
-        </p>
-        ${
-          v.status === "ready"
-            ? `<div class="clips-recap__map">
+        </p>`
+        }
+        ${v.status === "ready" ? (split ? "" : clipsMap(v, band)) : renderRunStatus(v)}
+      </div>
+      </div>
+    </section>`;
+}
+
+// Where the clips fall in the video, kept in blue: the band and its key.
+function clipsMap(v, band) {
+  return `<div class="clips-recap__map">
           <span class="clips-recap__map-label">Where the clips are <span class="clips-recap__key"><i class="is-kept"></i>Kept <i></i>Not kept</span></span>
           <div class="clips-recap__band" aria-hidden="true">${band}</div>
           <div class="clips-recap__ends"><span>0:00</span><span>${fmtMs(v.durationMs)}</span></div>
-        </div>`
-            : renderRunStatus(v)
-        }
-      </div>
-      </div>
+        </div>`;
+}
+
+// FS clipFreeExplo: the set of clips, one head over all its groups (a
+// request's clips count in it too): how many, how long, how many kept, the
+// look they all come out in, and where they fall in the video.
+function renderClipsSet(v) {
+  const k = kept(v);
+  const band = v.clips
+    .map(
+      (c) =>
+        `<span class="${c.selected ? "is-kept" : ""}" data-clips-band="${escapeHtml(c.id)}" style="left:${(c.startMs / v.durationMs) * 100}%;width:max(3px, ${((c.endMs - c.startMs) / v.durationMs) * 100}%)"></span>`,
+    )
+    .join("");
+  return `<section class="clips-set" aria-labelledby="clips-set-title">
+      <header class="clips-set__head">
+        <h2 class="clips-set__title" id="clips-set-title">Clips</h2>
+        <p class="media-card__facts clips-set__facts">
+          ${fact("video", `<b>${v.clips.length}</b> ${v.clips.length === 1 ? "clip" : "clips"}`)}${fact("hourglass", `<b>${fmtMs(totalMs(v.clips))}</b> of clips`)}${fact("check", `<b data-clips-kept-n>${k.length}</b> of ${v.clips.length} kept`)}
+        </p>
+        ${lookSelect(v.settings.ratio, v.settings.subtitlePreset)}
+      </header>
+      ${clipsMap(v, band)}
     </section>`;
 }
 

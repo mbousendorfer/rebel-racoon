@@ -2351,3 +2351,80 @@ body.clips-editing .app-content {
 .clips-project.clips-view--explo .clips-ask:not(:focus-within) [data-clips-ask-try] {
   display: none;
 }
+
+/* ── FS clipFreeExplo: grouped by what each thing belongs to (2026-12-04,
+   « améliore la hiérarchie visuelle et regroupe les éléments en fonction des
+   relations qu'ils entretiennent entre eux ») ───────────────────────────
+   Two blocks down the page: the video (its recap) and its clips. The clips
+   open on their set's head (how many, how long, how many kept, the look they
+   all come out in, where they fall in the video), then their groups; more
+   space parts the two blocks than parts a group from the next. */
+.clips-set {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+  margin-top: var(--ref-spacing-md);
+  padding-bottom: var(--ref-spacing-xs);
+}
+
+.clips-set__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xs) var(--ref-spacing-md);
+}
+
+.clips-set__title {
+  margin: 0;
+  font-size: var(--sys-text-style-h2-size);
+  font-weight: var(--sys-text-style-h2-weight);
+  color: var(--ref-color-grey-100);
+}
+
+.clips-set__facts {
+  flex: 1;
+  margin: 0;
+}
+
+.clips-set__head .ap-select {
+  width: auto;
+  flex: none;
+}
+
+/* In a clip card, its two labels — « Why I picked it », « Transcript » —
+   share one style, under the title: caption, bold, the second ink. */
+.clips-project.clips-view--explo .media-card .clips-why,
+.clips-project.clips-view--explo .clips-script__head b {
+  font-size: var(--sys-text-style-caption-size);
+  font-weight: 700;
+  color: var(--ref-color-grey-80);
+}
+
+/* Narrow cards (under ~820px): the transcript goes under the clip and what
+   it is, full width, instead of a column too thin to read. */
+.clips-project.clips-view--explo .media-cards {
+  container-type: inline-size;
+}
+
+@container (max-width: 820px) {
+  .clips-project.clips-view--explo .media-card:not(.is-waiting) {
+    grid-template-columns: var(--clips-media-w) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "stage title"
+      "stage meta"
+      "stage desc"
+      "stage ."
+      "stage foot"
+      "script script";
+  }
+
+  .clips-project.clips-view--explo .media-card .media-card__facts {
+    height: auto;
+    max-height: 200px;
+    margin-top: var(--ref-spacing-sm);
+    padding: var(--ref-spacing-sm) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--ref-color-grey-20);
+  }
+}
