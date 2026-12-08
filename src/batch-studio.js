@@ -15,9 +15,9 @@
 // in-memory `pendingBatch` slot — the SPA never reloads between the two
 // navigations, so a module-level variable is the safe bridge.
 
-import { prettyUrl } from "./utils.js?v=3138";
-import { pastedTextName } from "./sources-stream.js?v=3138";
-import { createSessionNotifier } from "./store-utils.js?v=3138";
+import { prettyUrl } from "./utils.js?v=3140";
+import { pastedTextName } from "./sources-stream.js?v=3140";
+import { createSessionNotifier } from "./store-utils.js?v=3140";
 
 const states = new Map(); // sessionId → state
 const notifier = createSessionNotifier("batch-studio");

@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3138";
+} from "../../mocks.js?v=3140";
 import {
   AG,
   S,
@@ -32,7 +32,7 @@ import {
   actions,
   afActive,
   afCount,
-} from "./state.js?v=3138";
+} from "./state.js?v=3140";
 import {
   DONE,
   KIND,
@@ -59,7 +59,7 @@ import {
   byWho,
   doneStatus,
   viewTabs,
-} from "./ui.js?v=3138";
+} from "./ui.js?v=3140";
 
 // ---------- Overview: a grid of agents, the picked one in a panel on the right
 const netIcon = (p) => `<i class="ap-icon-${NETI[PROF[p].net]}" title="${esc(PROF[p].label)}" aria-hidden="true"></i>`;
@@ -868,11 +868,13 @@ export function actDetail(e) {
           </div>
         </div>
       </section>
+      <div class="ai-ctx">
       ${e.post && POSTS[e.post] ? `<section aria-label="Post"><h3>Post</h3>${postRow(e.post)}</section>` : ""}
       <section class="ai-act__why" aria-label="Why it could"><h3>Why it could<button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${e.ag}">Edit</button></h3>
         <div class="ai-act__decided">${byWho(e)}<p>${e.by === "auto" ? `${a.name} was in Auto: it acted without asking you.` : e.act === "edit" ? "You edited its suggestion, then approved it." : "You approved its suggestion as is."}</p></div>
         <div class="ai-ovpanel__guide"><p>${esc(S.guide[e.ag])}</p></div>
       </section>
+      </div>
     </div>
   </aside>`;
 }

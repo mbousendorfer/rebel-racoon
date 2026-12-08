@@ -2034,12 +2034,13 @@
   transform: none;
 }
 
-/* The item panel, three levels, shared with Activity's detail:
-   1. the head: what the item is and its state (h2);
-   2. what you decide on, untitled and first: the message, what leads to it, the
-      agent's suggestion right under it (the only framed thing);
-   3. titled sections (h3) behind a grey-20 hairline each: the post as one row,
-      then the other comments. The actions stay in the fixed footer. */
+/* The item panel, three levels, shared with Activity's detail, each split by its
+   own device: the head (who, state, kind · profile · when) behind a hairline; what
+   you decide on, on white (their message as a bubble, the suggestion under it);
+   the context in .ai-ctx, a grey-05 zone running to the footer (the ground changes).
+   Inside it, sections split by space and a title; rows by a hairline. One scale:
+   24 around a zone, 24 between sections, 12 inside one. Ink ranks: the message and
+   the suggestion grey-100; the context's words grey-80. */
 .ai-panel__head {
   display: flex;
   align-items: center;
@@ -2050,6 +2051,7 @@
 
 .ai-panel__head > div {
   flex: 1;
+  gap: var(--ref-spacing-xxxs);
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -2084,27 +2086,44 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--ref-spacing-lg);
-  padding: var(--ref-spacing-md);
   background: var(--app-surface);
 }
 
-.ai-panel__body > section {
+.ai-panel__item {
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-lg) var(--ref-spacing-md);
+}
+
+/* The context: the ground changes, full bleed, down to the footer. Never a card. */
+.ai-ctx {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-lg);
+  padding: var(--ref-spacing-lg) var(--ref-spacing-md);
+  background: var(--ref-color-grey-05);
+  border-top: 1px solid var(--ref-color-grey-20);
+  color: var(--ref-color-grey-80);
+}
+
+.ai-ctx > section {
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-sm);
 }
 
-.ai-panel__body > section + section {
-  padding-top: var(--ref-spacing-lg);
-  border-top: 1px solid var(--ref-color-grey-20);
+.ai-ctx h3 {
+  margin: 0;
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
 }
 
-.ai-panel__body h3 {
-  margin: 0;
-  font-size: var(--sys-text-style-h3-size);
-  line-height: var(--sys-text-style-h3-line-height);
+.ai-ctx b {
+  color: var(--ref-color-grey-100);
 }
 
 .ai-panel__foot {
@@ -2125,40 +2144,9 @@
   color: var(--ref-color-grey-80);
 }
 
-/* One message: no frame, the group holds it. Who, when and how it reads; then the
-   text, aligned on the name (avatar 32 + gap xs), as the suggestion under it.
-   Rhythm: 8 inside a message, 16 between theirs and ours, 8 from the bubble to its reason. */
-.ai-pc {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xs);
-}
-
-.ai-pc > p,
-.ai-pc > .ai-stars {
-  margin: 0;
-  padding-left: calc(32px + var(--ref-spacing-xs));
-}
-
-.ai-pc__head {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-}
-
-.ai-pc__head .ai-card__who {
-  flex: 1;
-  min-width: 0;
-}
-
-.ai-pc .ai-meta i {
-  width: 16px;
-  height: 16px;
-}
-
 /* A reply sits a step in under the comment it answers, its suggestion with it. */
-.ai-pc.is-child,
-.ai-pc.is-child ~ .ai-panel__sug {
+.ai-thread__msg.is-child,
+.ai-thread__msg.is-child ~ .ai-panel__sug {
   margin-left: var(--ref-spacing-lg);
 }
 
@@ -2170,18 +2158,8 @@
   padding-left: calc(32px + var(--ref-spacing-xs));
 }
 
-/* The earlier messages of a DM, in one grey-05 inset above the one to answer. */
-.ai-panel__band {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
-  background: var(--ref-color-grey-05);
-  border-radius: var(--app-radius-card);
-}
-
 /* The rest of the post's comments: rows, not cards. */
-.ai-panel__body > section.ai-panel__more {
+.ai-ctx > section.ai-panel__more {
   gap: var(--ref-spacing-xs);
 }
 
@@ -2281,10 +2259,6 @@
   overflow-wrap: anywhere;
 }
 
-.ai-orow__txt {
-  color: var(--ref-color-grey-100);
-}
-
 .ai-orow__note {
   display: flex;
   align-items: center;
@@ -2325,7 +2299,7 @@
   color: var(--ref-color-grey-100);
 }
 
-/* Earlier messages: theirs white in the band, ours grey-10. */
+/* A DM's earlier messages, above the one to answer: theirs grey-05, ours grey-10 on the right. */
 .ai-panel .ai-thread {
   gap: var(--ref-spacing-xxs);
 }
@@ -2335,7 +2309,7 @@
   max-width: 80%;
   padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
   border-radius: var(--app-radius-card);
-  background: var(--ref-color-white);
+  background: var(--ref-color-grey-05);
 }
 
 .ai-panel .ai-dm small {
@@ -2591,21 +2565,14 @@
 }
 
 .ai-act__detail .ai-ovpanel__body {
-  gap: var(--ref-spacing-lg);
+  gap: 0;
+  padding: 0;
 }
 
-.ai-act__detail .ai-ovpanel__body > section + section {
-  padding-top: var(--ref-spacing-lg);
-}
-
-.ai-act__detail .ai-ovpanel__body > section > h3 {
-  font-size: var(--sys-text-style-h3-size);
-  line-height: var(--sys-text-style-h3-line-height);
-}
-
-/* Their message, then what the agent did with it. */
+/* Their message, then what the agent did with it, on white; the context below in .ai-ctx. */
 .ai-act__detail .ai-ovpanel__body > section.ai-act__focus {
   gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-lg) var(--ref-spacing-md);
 }
 
 .ai-act__detail .ai-meta i {
@@ -2686,9 +2653,6 @@
 }
 
 /* Who decided and why: who, the mode in a sentence, the guidelines it followed. */
-.ai-act__detail .ai-ovpanel__body > section.ai-act__why {
-  gap: var(--ref-spacing-sm);
-}
 
 .ai-act__decided {
   display: flex;
@@ -2700,10 +2664,14 @@
   color: var(--ref-color-grey-80);
 }
 
+/* On the context's grey, the agent's card keeps its own gap. */
+.ai-act__why .ai-act__decided {
+  gap: var(--ref-spacing-xs);
+}
+
+/* The guidelines, quoted on white on the context's grey. */
 .ai-act__detail .ai-ovpanel__guide {
-  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  background: var(--ref-color-grey-05);
-  border: 0;
+  color: var(--ref-color-grey-100);
 }
 
 /* The conversation: their message on the left, the agent's reply on the right in its colour. */
@@ -2733,6 +2701,16 @@
   gap: var(--ref-spacing-xxs);
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
+}
+
+.ai-thread__who {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ai-thread__who i {
+  width: 16px;
+  height: 16px;
 }
 
 .ai-thread__who b {

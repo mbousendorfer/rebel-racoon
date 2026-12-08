@@ -21,12 +21,12 @@
 // Replaces objective-editor-modal (the field-stack editor): the sentence form
 // is the editor now. Body-level, modal-coordinator, closes on route change.
 
-import { escapeHtml as esc, newId } from "../utils.js?v=3138";
-import { requestOpen, notifyClose } from "../modal-coordinator.js?v=3138";
-import { getContexts } from "../contexts-store.js?v=3138";
-import { getActivePlaybookId } from "../active-playbook.js?v=3138";
-import { createCatalogFlow, searchSelectorFor } from "./objective-catalog-panel.js?v=3138";
-import { renderScopeField, scopeFromClick } from "./measure-scope-field.js?v=3138";
+import { escapeHtml as esc, newId } from "../utils.js?v=3140";
+import { requestOpen, notifyClose } from "../modal-coordinator.js?v=3140";
+import { getContexts } from "../contexts-store.js?v=3140";
+import { getActivePlaybookId } from "../active-playbook.js?v=3140";
+import { createCatalogFlow, searchSelectorFor } from "./objective-catalog-panel.js?v=3140";
+import { renderScopeField, scopeFromClick } from "./measure-scope-field.js?v=3140";
 import {
   resolveObjectives,
   materializeMeasureEntries,
@@ -35,7 +35,7 @@ import {
   scopedBaselineFor,
   proposeTargetFrom,
   WINDOWS,
-} from "../objective-measures.js?v=3138";
+} from "../objective-measures.js?v=3140";
 
 const MODAL_ID = "objectiveModal";
 

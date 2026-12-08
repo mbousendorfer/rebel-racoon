@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3138";
+import { escapeHtml as esc } from "../../utils.js?v=3140";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,10 +11,10 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3138";
-import { AG, MIN, S, agOf, items, queue } from "./state.js?v=3138";
-import { renderAvatar } from "../../social-profiles.js?v=3138";
-import { renderEmptyState } from "../../components/empty-state.js?v=3138";
+} from "../../mocks.js?v=3140";
+import { AG, MIN, S, agOf, items, queue } from "./state.js?v=3140";
+import { renderAvatar } from "../../social-profiles.js?v=3140";
+import { renderEmptyState } from "../../components/empty-state.js?v=3140";
 
 export { esc };
 export const ME = TEAM.me.i;
@@ -348,11 +348,12 @@ export function whyPopover(x) {
 
 // ---------- side panel: the item first (message, then the agent's suggestion),
 // then what came before it, then the rest of the post. Three levels, shared with
-// Activity's detail: the head says what it is and its state; what you decide on
-// leads, untitled; then titled sections (the post, as one compact row; the other
-// comments), each behind a grey-20 hairline. Nothing framed but the suggestion.
-const viewOn = (net) =>
-  `<button type="button" class="ap-link standalone" data-ai-ext="${NETN[net]}">View on ${NETN[net]}<i class="ap-icon-external-link"></i></button>`;
+// Activity's detail: the head names the person, the state, kind · profile · when;
+// on white, what you decide on (their message as a bubble, the suggestion under
+// it); then, in a grey-05 zone to the footer, the context in titled sections
+// (the post as one row, the other comments as rows split by hairlines).
+const viewOn = (net, what = "") =>
+  `<button type="button" class="ap-icon-button transparent" data-ai-ext="${NETN[net]}" aria-label="View${what} on ${NETN[net]}" data-tooltip="View on ${NETN[net]}"><i class="ap-icon-external-link"></i></button>`;
 // The post an item sits on, as one row: its thumb, who and when, the caption, the
 // counts, and a quiet link out (the item above carries the loud one). Both panels.
 export const postRow = (pid) => {
@@ -373,19 +374,16 @@ const statusPill = (i) => {
   const e = S.log.find((l) => l.id === i.id);
   return e ? doneStatus(e) : "";
 };
-// One message: who, when and how it reads, its state (a row of the post's other
-// comments; the item's is the panel's) and where to see it; then what it says.
-// meta: the caption parts after the name; lead: above the text (the stars).
-function comment(o) {
-  const meta = [
-    ...(o.meta || [o.date]),
-    ...(o.senti ? [`<i class="ap-icon-sentiment-${o.senti}" aria-hidden="true"></i>${SENT[o.senti]}`] : []),
-  ];
-  return `<div class="ai-pc ${o.cur ? "is-current" : ""} ${o.child ? "is-child" : ""}">
-    <div class="ai-pc__head">${avatar(o.a, o.net, 32)}<div class="ai-card__who"><b>${esc(o.a)}</b><span class="ai-meta">${meta.map((m) => `<span>${m}</span>`).join("")}</span></div>${o.pill || ""}${viewOn(o.net)}</div>
-    ${o.lead || ""}<p>${esc(o.txt)}</p>
-  </div>`;
-}
+// One message, as Activity shows it: the avatar, who and what, the words in a bubble.
+// lead: inside the bubble, above the words (the stars); child: a step in under its parent.
+// The caption of the message: when, and how it reads (neutral says nothing, so it isn't shown).
+const when = (t, senti) =>
+  fdate(t) +
+  (senti && senti !== "neutral"
+    ? ` · <i class="ap-icon-sentiment-${senti}" aria-hidden="true"></i>${SENT[senti]}`
+    : "");
+const msg = (o) =>
+  `<div class="ai-thread__msg ${o.child ? "is-child" : ""}">${avatar(o.a, o.net, 32)}<div class="ai-thread__body"><span class="ai-thread__who"><b>${esc(o.a)}</b>${o.who}</span><p class="ai-thread__bubble">${o.lead || ""}${esc(o.txt)}</p></div></div>`;
 // A row of the post's other comments: the text leads, the state sits beside the
 // name, and what was done follows (our reply under it, or why it was hidden).
 // Where to see it is a quiet icon (the post above carries the link); one to
@@ -463,10 +461,10 @@ export function panel(x) {
     const shown = S.pmore ? others : others.slice(0, 3);
     // The comment it answers reads right before it; the item sits a step in under it.
     before = x.par
-      ? comment({ a: x.par.a, net: x.net, txt: x.par.t, date: fdate(x.at - 3 * 3600000), senti: "positive" })
+      ? msg({ a: x.par.a, net: x.net, txt: x.par.t, who: `${KIND.comment} · ${fdate(x.at - 3 * 3600000)}` })
       : "";
-    item = comment({ a: x.a, net: x.net, txt: x.t, date: fdate(x.at), senti, cur: true, child: !!x.par });
-    after = `<section class="ai-panel__ctx" aria-label="${PTITLE[x.k]}"><h3>${PTITLE[x.k]}</h3>${postRow(x.post)}</section>
+    item = msg({ a: x.a, net: x.net, txt: x.t, who: when(x.at, senti), child: !!x.par });
+    after = `<section aria-label="${PTITLE[x.k]}"><h3>${PTITLE[x.k]}</h3>${postRow(x.post)}</section>
       ${
         others.length
           ? `<section class="ai-panel__more" aria-label="Comments"><h3>Latest comments</h3>
@@ -478,18 +476,23 @@ export function panel(x) {
   } else if (x.k === "dm") {
     const th = x.thread || [];
     // A conversation reads in order: what was said before, then the message to answer.
-    before = th.length ? `<div class="ai-panel__band"><div class="ai-thread">${thread(th)}</div></div>` : "";
-    item = comment({
+    before = th.length ? `<div class="ai-thread">${thread(th)}</div>` : "";
+    item = msg({ a: x.a, net: x.net, txt: x.t, who: `${kf(x.f)} followers · ${fdate(x.at)}` });
+  } else {
+    const where = x.k === "mention" ? `${x.where === "story" ? "Story" : "Post"} mention · ` : "";
+    item = msg({
       a: x.a,
       net: x.net,
       txt: x.t,
-      meta: [`${kf(x.f)} followers`, `${th.length + 1} messages`, fdate(x.at)],
-      cur: true,
+      who: where + when(x.at, senti),
+      lead: x.stars ? stars(x.stars) + "<br>" : "",
     });
-  } else {
-    const date = fdate(x.at) + (x.k === "mention" ? ` · ${x.where === "story" ? "Story" : "Post"} mention` : "");
-    item = comment({ a: x.a, net: x.net, txt: x.t, date, senti, cur: true, lead: x.stars ? stars(x.stars) : "" });
   }
+  // The head: who and the state, then kind · profile. When and how it reads sit on the message.
+  const meta = [
+    `<i class="ap-icon-${(TYI[x.k] || TYI.comment)[0]}" aria-hidden="true"></i>${KIND[x.k]}`,
+    `<i class="ap-icon-${NETI[x.net]}" aria-hidden="true"></i>${esc(PROF[x.prof].label.split(" · ")[1] || PROF[x.prof].label)}`,
+  ];
   const q = queue(),
     qi = q.findIndex((i) => i.id === x.id);
   const nav = qi >= 0 && q.length > 1 ? stackNav(q.length, qi, "data-ai-pnav") : "";
@@ -498,10 +501,10 @@ export function panel(x) {
       ? refusePanel(x, refuseSet(x))
       : `<div class="ai-panel__acts">${pt.actsEnd}</div>`
     : `<span class="ai-panel__done">Already handled.</span>`;
-  return `<header class="ai-panel__head"><div><div class="ai-panel__title"><h2>${KIND[x.k]}</h2>${statusPill(x)}</div><span class="ai-panel__sub">${esc(PROF[x.prof].label)}</span></div>${nav}<button type="button" class="ap-icon-button transparent" data-ai-pclose aria-label="Close"><i class="ap-icon-close"></i></button></header>
+  return `<header class="ai-panel__head">${avatar(x.a, x.net, 40)}<div><div class="ai-panel__title"><h2>${esc(x.a)}</h2>${statusPill(x)}</div><span class="ai-meta">${meta.map((m) => `<span>${m}</span>`).join("")}</span></div>${nav}${viewOn(x.net, ` this ${KIND[x.k].toLowerCase()}`)}<button type="button" class="ap-icon-button transparent" data-ai-pclose aria-label="Close"><i class="ap-icon-close"></i></button></header>
     <div class="ai-panel__body">
       <section class="ai-panel__item" aria-label="${KIND[x.k]}">${before}${item}${sug}</section>
-      ${after}
+      ${after ? `<div class="ai-ctx">${after}</div>` : ""}
     </div>
     <footer class="ai-panel__foot">${foot}</footer>`;
 }
