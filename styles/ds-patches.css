@@ -1087,8 +1087,7 @@ button.ap-link {
 .search-modal__kbd,
 .search-modal__result-kbd,
 .shortcut-legend__row kbd,
-.session__composer-hint kbd,
-.ai-kbd {
+.session__composer-hint kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3120";
+} from "../../mocks.js?v=3121";
 import {
   AG,
   S,
@@ -31,7 +31,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3120";
+} from "./state.js?v=3121";
 import {
   DONE,
   KIND,
@@ -57,7 +57,7 @@ import {
   byWho,
   doneStatus,
   viewTabs,
-} from "./ui.js?v=3120";
+} from "./ui.js?v=3121";
 
 // ---------- Overview: a grid of agents, the picked one in a panel on the right
 const netIcon = (p) => `<i class="ap-icon-${NETI[PROF[p].net]}" title="${esc(PROF[p].label)}" aria-hidden="true"></i>`;
@@ -364,13 +364,11 @@ function queueHead(q) {
   return `<div class="ai-review__head">${pick}${mid}<span class="ai-bar__end">${viewTabs()}</span></div>`;
 }
 // Under the pile: pass it or bring the last one back.
-const kbd = (k) => `<kbd class="ai-kbd">${k}</kbd>`;
 function pileNav(n, attr = "data-ai-skip") {
   const off = n < 2 ? "disabled" : "";
   return `<nav class="ai-review__nav" aria-label="Move through the items">
     <button type="button" class="ap-button ghost blue" ${attr}="-1" ${off}><i class="ap-icon-arrow-left"></i>Previous</button>
     <button type="button" class="ap-button ghost blue" ${attr}="1" ${off}>Skip</button>
-    ${attr === "data-ai-skip" ? `<span class="ai-review__hint">${kbd("A")} takes the first decision</span>` : ""}
   </nav>`;
 }
 function bulkPanel() {
@@ -529,24 +527,22 @@ export function agentPage() {
 }
 
 // ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,
-// :key = an agent or "red-lines"; none = the first agent). One column: the
-// identity, Autonomy (three options on one track, in a card like the others),
+// :key = an agent or "red-lines"; none = the first agent). One column: what
+// the tab's agent is for (the tab names it), Autonomy (three options on one track, in a card like the others),
 // then one card per setting. Never a card in a card.
-const MODEN = (m) => Object.values(S.mode).filter((v) => v === m).length;
 const pcard = (title, hint, body) =>
   `<section class="ai-panelcard ai-pcard" aria-label="${title}"><header><h3>${title}</h3>${hint ? `<p>${hint}</p>` : ""}</header>${body}</section>`;
-function permTab(key, label, icon) {
+function permTab(key, label) {
   const on = S.permTab === key;
-  return `<button type="button" role="tab" class="ap-tabs-tab ${on ? "active" : ""}" aria-selected="${on}" data-ai-go="/inbox/permissions/${key}">${icon}${label}</button>`;
+  return `<button type="button" role="tab" class="ap-tabs-tab ${on ? "active" : ""}" aria-selected="${on}" data-ai-go="/inbox/permissions/${key}">${label}</button>`;
 }
 export function permsPage() {
   const t = S.permTab;
   const tabs = Object.entries(AG)
-    .map(([k, a]) => permTab(k, a.name, `<i class="${a.icon}" aria-hidden="true"></i>`))
+    .map(([k, a]) => permTab(k, a.name))
     .join("");
   return `<div class="ai-page">
-    <p class="ai-lede">What your agents may do without asking you first. <b>${MODEN("auto")}</b> in Auto · <b>${MODEN("suggest")}</b> in Suggest · <b>${MODEN("off")}</b> off.</p>
-    <div class="ap-tabs ai-perms__tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Permissions">${tabs}${permTab("red-lines", "Red lines", `<i class="ap-icon-flag" aria-hidden="true"></i>`)}</div></div>
+    <div class="ap-tabs ai-perms__tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Permissions">${tabs}${permTab("red-lines", "Red lines")}</div></div>
     <div class="ai-perms" role="tabpanel" aria-label="${AG[t] ? AG[t].name : "Red lines"}">${AG[t] ? agentConfig(t) : escConfig()}</div>
   </div>`;
 }
@@ -597,7 +593,7 @@ function agentConfig(k) {
   const learned = S.log.filter((e) => e.ag === k && e.why && e.act !== "resolved").sort((x, y) => y.t - x.t);
   const srcIcon = (x) => (/\.\w+\//.test(x) ? "link" : "file--text");
   return `
-    <header class="ai-perms__id">${agAvatar(k, 40)}<div><h2>${a.name}</h2><p>${esc(a.role)}</p></div><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review<i class="ap-icon-arrow-right"></i></button></header>
+    <header class="ai-perms__id"><h2 class="ai-perms__name">${a.name}</h2><p>${esc(a.role)}</p><button type="button" class="ap-link standalone" data-ai-go="/inbox/review/${k}">Review<i class="ap-icon-arrow-right"></i></button></header>
     <section class="ai-panelcard ai-pcard ai-auto" aria-label="Autonomy">
       <header><h3>Autonomy</h3><p>How much ${a.name} does without asking you</p></header>
       ${autonomyBody(k, m)}
@@ -637,7 +633,7 @@ function escConfig() {
   const C = S.escCfg,
     on = Object.values(C.on).filter(Boolean).length;
   return `
-    <header class="ai-perms__id"><span class="ai-case ai-case--lg" aria-hidden="true"><i class="ap-icon-flag"></i></span><div><h2>Red lines</h2><p>What makes an agent stop and send an item to a person, whatever its autonomy</p></div></header>
+    <header class="ai-perms__id"><h2 class="ai-perms__name">Red lines</h2><p>What makes an agent stop and send an item to a person, whatever its autonomy.</p></header>
     ${pcard(
       "When to escalate",
       `${on} of ${Object.keys(ECASE).length} cases on`,
@@ -792,6 +788,13 @@ function onPost(pid) {
 // state, kind · profile · when), then the agent's card, one grey-05 band: its tile and
 // what it did, the reply in its tint, the outcome, then what you can still do behind the
 // card's only hairline. Below, on white: the conversation it answered, then why it could.
+// Up and down walk the list as it's filtered; disabled at either end.
+function step(e, d, icon, label) {
+  const rows = activityRows(),
+    i = rows.findIndex((r) => r.lid === e.lid);
+  const off = i < 0 || !rows[i + d];
+  return `<button type="button" class="ap-icon-button transparent" data-ai-actstep="${d}" aria-label="${label}" data-tooltip="${label}" ${off ? "disabled" : ""}><i class="ap-icon-chevron-${icon}"></i></button>`;
+}
 function actDetail(e) {
   const a = AG[e.ag],
     canUndo = !e.undone && REVERSIBLE.has(e.act),
@@ -807,7 +810,7 @@ function actDetail(e) {
   return `<aside class="ai-ovpanel ai-act__detail" style="--c: ${a.color}" aria-label="What ${a.name} did">
     <header class="ai-ovpanel__head">${avatar(e.a, e.net, 40)}<div class="ai-agent__name"><div class="ai-agent__title"><h2>${esc(e.a)}</h2>${doneStatus(e)}</div>
       <span class="ai-meta"><span><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${KIND[e.kind]}</span><span>${netIco(e)}${handle(e)}</span><span>${day(e.t)} ${hhmm(e.t)}</span></span></div>
-      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
+      <span class="ai-ovpanel__tools">${step(e, -1, "up", "Previous")}${step(e, 1, "down", "Next")}<button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
     <div class="ai-ovpanel__body">
       <section class="ai-act__card" aria-label="What ${a.name} did">
         <div class="ai-act__cardhead">${agAvatar(e.ag, 32)}<div><h3>${did(e)}</h3><span class="ai-meta"><span>${a.name}</span><span>${by(e)}</span><span>${hhmm(e.t)}</span></span></div></div>

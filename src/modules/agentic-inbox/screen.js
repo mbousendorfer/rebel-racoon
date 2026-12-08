@@ -5,18 +5,19 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3120";
-import { isFlagOn } from "../../feature-flags.js?v=3120";
-import { setTopbarActions } from "../../components/topbar.js?v=3120";
-import { renderSidebar } from "../../components/sidebar.js?v=3120";
-import { reviewCount } from "../../components/sidebar/new-nav.js?v=3120";
-import { showToast } from "../../components/toast.js?v=3120";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3120";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3120";
+import { navigate, getPath } from "../../router.js?v=3121";
+import { isFlagOn } from "../../feature-flags.js?v=3121";
+import { setTopbarActions } from "../../components/topbar.js?v=3121";
+import { renderSidebar } from "../../components/sidebar.js?v=3121";
+import { reviewCount } from "../../components/sidebar/new-nav.js?v=3121";
+import { showToast } from "../../components/toast.js?v=3121";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3121";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3121";
 import {
   AG,
   S,
   agOf,
+  activityRows,
   agStats,
   commit,
   escalations,
@@ -26,9 +27,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3120";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3120";
-import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3120";
+} from "./state.js?v=3121";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3121";
+import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3121";
 
 let target = null;
 let pageKey = "";
@@ -395,6 +396,14 @@ function onClick(ev) {
   if (d.aiActf) {
     S.actF = d.aiActf;
     return commit();
+  }
+  if (d.aiActstep) {
+    const rows = activityRows(),
+      next = rows[rows.findIndex((r) => r.lid === S.actSel) + +d.aiActstep];
+    if (!next) return;
+    S.actSel = next.lid;
+    commit();
+    return target.querySelector(`[data-ai-actsel="${next.lid}"]`)?.scrollIntoView({ block: "nearest" });
   }
   if (d.aiActclose !== undefined) {
     const lid = S.actSel;

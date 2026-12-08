@@ -1181,22 +1181,6 @@
   gap: var(--ref-spacing-xs);
 }
 
-.ai-review__hint {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-}
-
-@media (hover: none) {
-  .ai-kbd,
-  .ai-review__hint {
-    display: none;
-  }
-}
-
 /* Escalations: why the agents stopped, one quiet line above the brief card. */
 .ai-eswhy {
   display: flex;
@@ -1632,9 +1616,8 @@
   color: var(--ref-color-grey-100);
 }
 
-/* Red marks an item that did escalate, and the Red lines page's own mark. */
-.ai-esc-why .ai-case,
-.ai-case--lg {
+/* Red marks an item that did escalate. */
+.ai-esc-why .ai-case {
   background: color-mix(in srgb, var(--ref-color-red-100) 14%, var(--ref-color-white));
   color: var(--ref-color-red-100);
 }
@@ -2632,41 +2615,38 @@
   flex: none;
 }
 
-.ai-perms__tabs .ap-tabs-tab i {
-  margin-right: var(--ref-spacing-xxs);
-}
-
 .ai-perms {
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-md);
 }
 
+/* Under the tabs, what the tab's agent is for and the way to its queue. The tab
+   already names it: the h2 is there for the outline, not drawn. */
 .ai-perms__id {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--ref-spacing-sm);
 }
 
-.ai-perms__id > div {
+.ai-perms__id p {
   flex: 1;
   min-width: 0;
-}
-
-.ai-perms__id h2 {
-  margin: 0;
-  font-size: var(--sys-text-style-h2-size);
-  line-height: var(--sys-text-style-h2-line-height);
-}
-
-.ai-perms__id p {
   margin: 0;
   color: var(--ref-color-grey-80);
 }
 
-.ai-case--lg {
-  width: 40px;
-  height: 40px;
+.ai-perms__id .ap-link {
+  flex: none;
+}
+
+.ai-perms__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Autonomy: one grey track of three options straight in the card, the picked

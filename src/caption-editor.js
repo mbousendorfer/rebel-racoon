@@ -28,7 +28,7 @@
 // are pure DOM/CSS. Karaoke word-sweep is intentionally omitted; emphasis is
 // per-word marks + an optional static "phrase" highlight under the playhead.
 
-import { escapeHtml, formatClock, plural } from "./utils.js?v=3120";
+import { escapeHtml, formatClock, plural } from "./utils.js?v=3121";
 import {
   PRESETS,
   presetById,
@@ -43,7 +43,7 @@ import {
   detectFillers,
   detectPauses,
   videoForClip,
-} from "./clip-captions.js?v=3120";
+} from "./clip-captions.js?v=3121";
 
 const FONT_FAMILIES = [
   "Montserrat, Roboto, sans-serif",
