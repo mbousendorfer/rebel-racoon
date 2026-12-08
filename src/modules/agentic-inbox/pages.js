@@ -6,16 +6,13 @@
 
 import {
   INBOX_ESCALATION_CASES as ECASE,
-  INBOX_INTENTS as INTENT,
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3089";
+} from "../../mocks.js?v=3090";
 import {
   AG,
   S,
-  agOf,
-  items,
   agDaily,
   agProfiles,
   agStats,
@@ -32,7 +29,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3089";
+} from "./state.js?v=3090";
 import {
   DONE,
   DONEC,
@@ -60,7 +57,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3089";
+} from "./ui.js?v=3090";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -470,8 +467,7 @@ export function agentPage() {
 
 // ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,
 // :key = an agent or "red-lines"; none = the first agent). One column: the
-// identity, Autonomy as the hero (a DS radio list beside one real item and
-// what happens to it in the chosen mode),
+// identity, Autonomy as the hero (three DS radio cards side by side),
 // then one card per setting. Never a card in a card.
 const MODEN = (m) => Object.values(S.mode).filter((v) => v === m).length;
 const pcard = (icon, title, hint, body) =>
@@ -492,35 +488,8 @@ export function permsPage() {
   </div>`;
 }
 
-// Autonomy: DS radio cards (icon, name, hint) beside one real item of this agent and what
-// happens to it in the chosen mode (the setting applies on click, so each option
-// keeps its one-line hint and the preview shows the live mode, not a what-if).
+// Autonomy: three DS radio cards side by side (icon, name, one-line hint).
 const MODE_ICON = { off: "user", suggest: "pen", auto: "paper-plane" };
-const LIKE = { like: "Like it", hide: "Hide it", delete: "Delete it" };
-function preview(k) {
-  const a = AG[k],
-    m = S.mode[k],
-    x = items.find((i) => agOf(i) === k);
-  if (!x) return "";
-  const act = INTENT[x.th].act;
-  const them = `<div class="ai-thread__msg">${avatar(x.a, x.net, 32)}<div class="ai-thread__body"><span class="ai-thread__who"><b>${esc(x.a)}</b>${KIND[x.k]}</span><p class="ai-thread__bubble">${esc(x.t)}</p></div></div>`;
-  const line = (icon, txt) =>
-    `<div class="ai-thread__done"><i class="ap-icon-${icon}" aria-hidden="true"></i>${txt}</div>`;
-  const out = (who, cls = "") =>
-    `<div class="ai-thread__msg ai-thread__msg--out ${cls}" style="--c: ${a.color}"><div class="ai-thread__body"><span class="ai-thread__who">${who}</span><p class="ai-thread__bubble">${esc(x.d)}</p></div>${agAvatar(k)}</div>`;
-  const next =
-    m === "off"
-      ? line("user", `${a.name} doesn't read it. It waits in your inbox for you.`)
-      : act === "reply" && x.d
-        ? m === "suggest"
-          ? out(`Drafted by ${a.name} · waits for you to send it`, "is-draft")
-          : out(`Sent by ${a.name} on its own`)
-        : m === "suggest"
-          ? line("clock", `${a.name} suggests: ${LIKE[act] || "Reply"}. Waits for you.`)
-          : line(OUTCOME[act]?.[0] || "check", `${a.name} · ${OUTCOME[act]?.[1] || "Handled it"}, on its own`);
-  const foot = m === "auto" ? `<p class="ai-auto__foot">Not sure about one? It comes to you instead.</p>` : "";
-  return `<div class="ai-panelcard ai-auto__preview" aria-live="polite"><p class="ai-auto__eyebrow">What happens to a new item</p><div class="ai-thread">${them}${next}</div>${foot}</div>`;
-}
 
 // ---------- an agent's configuration (its Permissions tab)
 function agentConfig(k) {
@@ -536,11 +505,7 @@ function agentConfig(k) {
     <header class="ai-perms__id">${agAvatar(k, 40)}<div><h2>${a.name}</h2><p>${esc(a.role)}</p></div><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review<i class="ap-icon-arrow-right"></i></button></header>
     <section class="ai-auto" aria-label="Autonomy">
       <header><h3>Autonomy</h3><p>How much ${a.name} does without asking you</p></header>
-      <div class="ai-auto__box"><div class="ai-auto__opts" role="radiogroup" aria-label="${a.name} autonomy">${[
-        "off",
-        "suggest",
-        "auto",
-      ]
+      <div class="ai-radios ai-radios--3" role="radiogroup" aria-label="${a.name} autonomy">${["off", "suggest", "auto"]
         .map(
           (v) => `<label class="ap-radio-card card">
           <input type="radio" name="ai-mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-ai-modeset="${k}:${v}">
@@ -548,7 +513,7 @@ function agentConfig(k) {
           <span>${MODES[v][1]}</span></div>
         </label>`,
         )
-        .join("")}</div>${preview(k)}</div>
+        .join("")}</div>
       ${rec ? note("info", `<b>${a.name} is ready for Auto.</b> You accepted ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`, `<button type="button" class="ap-link standalone" data-ai-agact="${k}:you">See what it would have done</button>`) : ""}
     </section>
     ${pcard(

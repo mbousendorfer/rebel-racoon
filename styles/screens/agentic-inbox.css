@@ -2327,7 +2327,7 @@
   height: 40px;
 }
 
-/* Autonomy: the options beside what happens to a real item. */
+/* Autonomy: three DS radio cards side by side. */
 .ai-auto {
   display: flex;
   flex-direction: column;
@@ -2342,42 +2342,6 @@
 .ai-auto > header p {
   margin: var(--ref-spacing-xxxs) 0 0;
   color: var(--ref-color-grey-80);
-}
-
-/* Two columns, no wrapping card (the options are cards themselves): the DS
-   radio cards on the left, on the right one real item and what happens to it. */
-.ai-auto__box {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: var(--ref-spacing-md);
-  align-items: start;
-}
-
-.ai-auto__opts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xs);
-}
-
-.ai-auto__opts .ap-radio-card-header .ap-status {
-  margin-left: var(--ref-spacing-xxs);
-}
-
-.ai-auto__preview {
-  align-self: stretch;
-}
-
-.ai-auto__eyebrow,
-.ai-auto__foot {
-  margin: 0;
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-}
-
-/* A draft is not sent yet: its bubble is dashed. */
-.ai-thread__msg.is-draft .ai-thread__bubble {
-  border-style: dashed;
-  background: var(--ref-color-white);
 }
 
 /* One card per setting, an icon tile leading its title. */
@@ -2397,10 +2361,6 @@
 }
 
 @container (max-width: 760px) {
-  .ai-auto__box {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .ai-perms .ai-radios--3 {
     grid-template-columns: minmax(0, 1fr);
   }
