@@ -5,14 +5,14 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3077";
-import { isFlagOn } from "../../feature-flags.js?v=3077";
-import { setTopbarActions } from "../../components/topbar.js?v=3077";
-import { renderSidebar } from "../../components/sidebar.js?v=3077";
-import { reviewCount } from "../../components/sidebar/new-nav.js?v=3077";
-import { showToast } from "../../components/toast.js?v=3077";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3077";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3077";
+import { navigate, getPath } from "../../router.js?v=3078";
+import { isFlagOn } from "../../feature-flags.js?v=3078";
+import { setTopbarActions } from "../../components/topbar.js?v=3078";
+import { renderSidebar } from "../../components/sidebar.js?v=3078";
+import { reviewCount } from "../../components/sidebar/new-nav.js?v=3078";
+import { showToast } from "../../components/toast.js?v=3078";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3078";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3078";
 import {
   AG,
   S,
@@ -26,9 +26,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3077";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3077";
-import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3077";
+} from "./state.js?v=3078";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3078";
+import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3078";
 
 let target = null;
 let pageKey = "";
@@ -433,9 +433,11 @@ function onClick(ev) {
   }
   if (d.aiSetmode) {
     const [k, v] = d.aiSetmode.split(":");
+    const fromCard = !!b.closest(".ai-agent");
     setMode(k, v, d.aiUndoable !== undefined);
     // The card's strip goes away with the switch: keep focus on the card.
-    return target.querySelector(`[data-ai-ovsel="${k}"]`)?.focus();
+    if (fromCard) target.querySelector(`[data-ai-ovsel="${k}"]`)?.focus();
+    return;
   }
   // « See X's activity » and its two readings: Inbox › Activity, filtered to that
   // agent (and to « On its own » / « You approved »), through `pending`.
