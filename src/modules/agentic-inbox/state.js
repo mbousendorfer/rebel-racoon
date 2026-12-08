@@ -3,7 +3,7 @@
 // One module-level state: the data (items, the activity log, escalations, each
 // agent's mode and guidelines) and the view's own UI state (filters, selection,
 // stack cursor, open panel). In memory only: a reload re-seeds from the mocks,
-// like every flag toggle. `commit()` repaints the screen and the nav column.
+// like every flag toggle. `commit()` repaints the screen.
 
 import {
   INBOX_AGENTS,
@@ -17,8 +17,8 @@ import {
   INBOX_ITEMS,
   INBOX_RESOLVED,
   INBOX_SENT,
-} from "../../mocks.js?v=3055";
-import { createNotifier } from "../../store-utils.js?v=3055";
+} from "../../mocks.js?v=3059";
+import { createNotifier } from "../../store-utils.js?v=3059";
 
 export const AG = INBOX_AGENTS;
 export const MIN = 60000;
@@ -206,21 +206,6 @@ export const agDaily = (k) =>
     )
     .reverse();
 export const autoReady = (k) => S.mode[k] === "suggest" && !S.paused[k] && agStats(k).ready;
-
-// The nav column's counts (sidebar/new-nav.js).
-export function inboxNav() {
-  return {
-    agents: Object.entries(AG).map(([key, a]) => ({
-      key,
-      name: a.name,
-      icon: a.icon,
-      color: a.color,
-      count: pendingOf(key).length,
-      auto: S.mode[key] === "auto",
-      off: S.mode[key] === "off",
-    })),
-  };
-}
 
 // ---------- Activity (/inbox/activity): what the agents did, on their own or
 // approved by you. A refused or kept suggestion did nothing, a resolved
