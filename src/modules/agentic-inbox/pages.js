@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3111";
+} from "../../mocks.js?v=3112";
 import {
   AG,
   S,
@@ -31,7 +31,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3111";
+} from "./state.js?v=3112";
 import {
   DONE,
   KIND,
@@ -57,9 +57,8 @@ import {
   meAvatar,
   byWho,
   doneStatus,
-  toggle,
   viewTabs,
-} from "./ui.js?v=3111";
+} from "./ui.js?v=3112";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -273,8 +272,9 @@ export const filterOptions = (f) => FOPTS[f]();
 export const filterSet = () => (S.page === "activity" ? S.af : S.f);
 function multiSelect(f) {
   const inAct = S.page === "activity",
-    opts = FOPTS[f](),
     sel = filterSet()[f],
+    // On an agent's queue, only what it has waiting (or what's picked).
+    opts = FOPTS[f]().filter((o) => inAct || sel.has(o.v) || countBy((x) => x[f] === o.v)),
     chosen = opts.filter((o) => sel.has(o.v));
   const allOn = opts.every((o) => sel.has(o.v));
   const val = !chosen.length
@@ -341,9 +341,10 @@ const BULK = {
   ],
 };
 const bulkSet = (k) => (k === "moderation" ? "mod" : k === "engagement" ? "like" : "reply");
-// The queue's own head, no band of its own: where you are (« 1 of N »), the
-// filters, the view. In the list, picking items swaps the filters for the
-// group actions.
+// The queue's own head, no band of its own: where you are (« 1 of N ») and the
+// view. One at a time, you go through the pile: no filters. The list is where
+// you sort and act in bulk: Profile / Type / Post there, and picking items
+// swaps them for the group actions.
 function queueHead(q) {
   const n = q.filter((x) => S.sel.has(x.id)).length,
     all = q.length && n === q.length,
@@ -362,7 +363,7 @@ function queueHead(q) {
     : "";
   const mid = n
     ? `<span class="ai-bar__count">${n} selected</span>${BULK[bulkSet(S.agSel)].map(([k, icn, l, prim]) => `<button type="button" class="ap-button ${prim ? "primary blue" : "stroked grey"}" data-ai-bulk="${k}"><i class="ap-icon-${icn}"></i>${l}</button>`).join("")}<button type="button" class="ap-link standalone" data-ai-selnone>Clear</button>`
-    : `${where}<span class="ai-review__filters">${["prof", "kind"].map(multiSelect).join("")}${postFilter()}${isUnfiltered() ? "" : `<button type="button" class="ap-link standalone" data-ai-clear>Clear filters</button>`}</span>`;
+    : `${where}<span class="ai-review__filters">${list ? ["prof", "kind"].map(multiSelect).join("") + postFilter() : ""}${isUnfiltered() ? "" : `<button type="button" class="ap-link standalone" data-ai-clear>Clear filters</button>`}</span>`;
   return `<div class="ai-review__head">${pick}${mid}<span class="ai-bar__end">${viewTabs()}</span></div>`;
 }
 // Under the pile: pass it or bring the last one back, and the keys that do it.
@@ -391,7 +392,8 @@ function emptyQueue(k) {
     return empty(
       "pause",
       `${a.name} is off`,
-      "It doesn't read new items. They stay in your regular inbox. Turn it on with the toggle above.",
+      "It doesn't read new items. They stay in your regular inbox.",
+      `<button type="button" class="ap-button stroked grey" data-ai-go="/inbox/permissions/${k}">Turn it on in Permissions</button>`,
     );
   if (!isUnfiltered())
     return empty(
@@ -426,7 +428,7 @@ const note = (variant, html, actions, close) =>
       : ""
   }</div>`;
 // Above the agent's card, its name (the switcher: it never comes first), its
-// mode and toggle, its activity and config. The card is what it has to say:
+// mode, its activity and config. Turning it off lives in Permissions › Autonomy. The card is what it has to say:
 // one sentence that names who needs you first, then three named figures.
 function agentPicker(k) {
   const opt = (j) => {
@@ -457,7 +459,7 @@ function briefSay(k, st, q) {
 }
 function agentHead(k) {
   const a = AG[k];
-  return `<header class="ai-agenthead">${agentPicker(k)}<span class="ai-agenthead__mode">${modePill(k)}${toggle(k)}</span>
+  return `<header class="ai-agenthead">${agentPicker(k)}${modePill(k)}
     <span class="ai-agenthead__tools"><button type="button" class="ap-link standalone" data-ai-agact="${k}">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></span></header>`;
 }
 // The agent's figures ignore the queue's filters: they say what waits, not what shows.

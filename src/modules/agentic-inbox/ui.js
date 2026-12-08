@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3111";
+import { escapeHtml as esc } from "../../utils.js?v=3112";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,10 +11,10 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3111";
-import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3111";
-import { renderAvatar } from "../../social-profiles.js?v=3111";
-import { renderEmptyState } from "../../components/empty-state.js?v=3111";
+} from "../../mocks.js?v=3112";
+import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3112";
+import { renderAvatar } from "../../social-profiles.js?v=3112";
+import { renderEmptyState } from "../../components/empty-state.js?v=3112";
 
 export { esc };
 export const ME = TEAM.me.i;
@@ -117,12 +117,6 @@ const stars = (n) =>
 export const modePill = (k) => {
   const m = S.mode[k];
   return `<span class="ap-status ${m === "auto" ? "green" : "grey"}">${MODES[m][0]}</span>`;
-};
-export const toggle = (k) => {
-  const n = AG[k].name,
-    isOn = S.mode[k] !== "off",
-    back = MODES[S.paused[k] || "suggest"][0];
-  return `<label class="ap-toggle-container" data-tooltip="${isOn ? `Turn off ${n}. New items stay in your regular inbox` : `Turn on ${n}. It goes back to ${back}`}"><input type="checkbox" role="switch" data-ai-onoff="${k}" ${isOn ? "checked" : ""} aria-label="${n} on"><i></i></label>`;
 };
 // The repo's empty state, its icon saying the state: rounded-check (caught up),
 // pause (off), filter (nothing matches), history (nothing done yet).

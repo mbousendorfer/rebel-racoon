@@ -987,12 +987,6 @@
   gap: var(--ref-spacing-xs) var(--ref-spacing-sm);
 }
 
-.ai-agenthead__mode {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-}
-
 .ai-agenthead__tools {
   margin-left: auto;
   display: inline-flex;

@@ -5,14 +5,14 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3111";
-import { isFlagOn } from "../../feature-flags.js?v=3111";
-import { setTopbarActions } from "../../components/topbar.js?v=3111";
-import { renderSidebar } from "../../components/sidebar.js?v=3111";
-import { reviewCount } from "../../components/sidebar/new-nav.js?v=3111";
-import { showToast } from "../../components/toast.js?v=3111";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3111";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3111";
+import { navigate, getPath } from "../../router.js?v=3112";
+import { isFlagOn } from "../../feature-flags.js?v=3112";
+import { setTopbarActions } from "../../components/topbar.js?v=3112";
+import { renderSidebar } from "../../components/sidebar.js?v=3112";
+import { reviewCount } from "../../components/sidebar/new-nav.js?v=3112";
+import { showToast } from "../../components/toast.js?v=3112";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3112";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3112";
 import {
   AG,
   S,
@@ -26,9 +26,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3111";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3111";
-import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3111";
+} from "./state.js?v=3112";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3112";
+import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3112";
 
 let target = null;
 let pageKey = "";
@@ -294,7 +294,7 @@ function setMode(k, v, undoable) {
   if (S.mode[k] === v) return;
   const prev = S.mode[k];
   S.mode[k] = v;
-  // Turned off, it remembers the mode the toggle brings it back to.
+  // Turned off, it remembers the mode it was in.
   if (v === "off") S.paused[k] = prev;
   else delete S.paused[k];
   S.cur = null;
@@ -657,29 +657,10 @@ function onChange(ev) {
   const t = ev.target,
     d = t.dataset;
   if (!t.closest(".ai-page, .ai-act, .ai-ovpanel, .ai-panel")) return;
-  if (d.aiOnoff) {
-    const k = d.aiOnoff,
-      n = AG[k].name;
-    S.cur = null;
-    if (t.checked) {
-      S.mode[k] = S.paused[k] || "suggest";
-      delete S.paused[k];
-      commit();
-      return toast(`${n} is on, in ${MODES[S.mode[k]][0]}`);
-    }
-    S.paused[k] = S.mode[k];
-    S.mode[k] = "off";
-    commit();
-    return toast(`${n} is off. New items stay in your regular inbox`, () => {
-      S.mode[k] = S.paused[k];
-      delete S.paused[k];
-      commit();
-    });
-  }
   if (d.aiModeset) {
     const [k, v] = d.aiModeset.split(":");
-    // Off is one of the three options: it keeps the mode to come back to (the
-    // agent head's toggle restores it), and Suggest / Auto turn the agent on.
+    // Off is one of the three options (Permissions › Autonomy, the only place
+    // to turn an agent off): it keeps the mode to come back to.
     return setMode(k, v, true);
   }
   if (d.aiSel) {
