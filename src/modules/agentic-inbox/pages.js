@@ -129,6 +129,17 @@ const VERB = {
   keep: "kept",
   refuse: "refused the suggestion for",
 };
+// Prod's history badges (BADGE_BY_TYPE): the action's symbol, on its tone.
+const HIST = {
+  edit: ["paper-plane", "success"],
+  reply: ["paper-plane", "success"],
+  likerep: ["paper-plane", "success"],
+  like: ["heart", "success"],
+  hide: ["eye-off", "neutral"],
+  delete: ["trash", "danger"],
+  keep: ["eye-on", "info"],
+  refuse: ["thumb-down", "warning"],
+};
 function panelAsk(k, st) {
   const a = AG[k];
   // What waits on you is an infobox, like every other status line of the module.
@@ -163,11 +174,14 @@ function agentPanel(k) {
       .sort((x, y) => y.t - x.t)
       .slice(0, 5),
     total = agDaily(k).reduce((x, y) => x + y, 0);
+  // One line of history, as prod's post history: a badge toned by the action, the
+  // sentence (who, the verb in that tone, whose item), the time on the right, their words.
   const line = (e) => {
-    const auto = e.by === "auto";
-    return `<li>${auto ? agAvatar(k, 24) : meAvatar(24)}<div class="ai-feed__main">
-      <p><b>${auto ? a.name : "You"}</b> ${VERB[e.act] || DONE[e.act].toLowerCase()} ${esc(e.a)}'s ${KIND[e.kind].toLowerCase()}${e.act === "keep" ? " visible" : ""}<time>${rel(e.t)}</time></p>
-      <p class="ai-feed__said">${esc(e.txt)}</p></div></li>`;
+    const auto = e.by === "auto",
+      [icon, tone] = HIST[e.act] || ["pen", "neutral"];
+    return `<li class="ai-hist__row" data-tone="${tone}"><span class="ai-hist__badge"><i class="ap-icon-${icon}" aria-hidden="true"></i></span><div class="ai-hist__body">
+      <div class="ai-hist__head"><p class="ai-hist__sentence"><span class="ai-hist__who">${auto ? agAvatar(k, 16) : meAvatar(16)}${auto ? a.name : "You"}</span> <span class="ai-hist__verb">${VERB[e.act] || DONE[e.act].toLowerCase()}</span> <span class="ai-hist__who ai-hist__entity">${avatar(e.a, e.net, 16)}${esc(e.a)}'s ${KIND[e.kind].toLowerCase()}</span>${e.act === "keep" ? " visible" : ""}</p><time>${rel(e.t)}</time></div>
+      <blockquote class="ai-hist__quote">${esc(e.txt)}</blockquote></div></li>`;
   };
   const fact = (l, v, cls = "") => `<div class="${cls}"><dt>${l}</dt><dd>${v}</dd></div>`;
   const fig = (v, l) => `<span class="ai-agent__fig"><b>${v}</b><span>${l}</span></span>`;
@@ -198,7 +212,7 @@ function agentPanel(k) {
       </section>
       <section class="ai-ovpanel__hist" aria-label="Last actions"><h3>Last actions<button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See all</button></h3>${
         recent.length
-          ? `<ol class="ai-feed">${recent.map(line).join("")}</ol>`
+          ? `<ol class="ai-hist">${recent.map(line).join("")}</ol>`
           : `<p class="ai-hint">Nothing handled yet.</p>`
       }</section>
     </div>
