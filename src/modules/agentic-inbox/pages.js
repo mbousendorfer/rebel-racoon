@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3115";
+} from "../../mocks.js?v=3116";
 import {
   AG,
   S,
@@ -31,7 +31,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3115";
+} from "./state.js?v=3116";
 import {
   DONE,
   KIND,
@@ -59,7 +59,7 @@ import {
   byWho,
   doneStatus,
   viewTabs,
-} from "./ui.js?v=3115";
+} from "./ui.js?v=3116";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -367,13 +367,13 @@ function queueHead(q) {
     : `${where}<span class="ai-review__filters">${list ? ["prof", "kind"].map(multiSelect).join("") + postFilter() : ""}${isUnfiltered() ? "" : `<button type="button" class="ap-link standalone" data-ai-clear>Clear filters</button>`}</span>`;
   return `<div class="ai-review__head">${pick}${mid}<span class="ai-bar__end">${viewTabs()}</span></div>`;
 }
-// Under the pile: pass it or bring the last one back, and the keys that do it.
+// Under the pile: pass it or bring the last one back.
 const kbd = (k) => `<kbd class="ai-kbd">${k}</kbd>`;
 function pileNav(n) {
   const off = n < 2 ? "disabled" : "";
   return `<nav class="ai-review__nav" aria-label="Move through the items">
-    <button type="button" class="ap-button ghost blue" data-ai-skip="-1" ${off}><i class="ap-icon-arrow-left"></i>Previous${kbd("K")}</button>
-    <button type="button" class="ap-button ghost blue" data-ai-skip="1" ${off}>Skip${kbd("J")}</button>
+    <button type="button" class="ap-button ghost blue" data-ai-skip="-1" ${off}><i class="ap-icon-arrow-left"></i>Previous</button>
+    <button type="button" class="ap-button ghost blue" data-ai-skip="1" ${off}>Skip</button>
     <span class="ai-review__hint">${kbd("A")} takes the first decision</span>
   </nav>`;
 }

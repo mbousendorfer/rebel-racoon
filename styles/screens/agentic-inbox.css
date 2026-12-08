@@ -1210,10 +1210,6 @@
   font-size: var(--sys-text-style-caption-size);
 }
 
-.ai-review__nav .ap-button .ai-kbd {
-  margin-left: var(--ref-spacing-xxs);
-}
-
 @media (hover: none) {
   .ai-kbd,
   .ai-review__hint {
