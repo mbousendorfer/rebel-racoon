@@ -1278,10 +1278,19 @@
   gap: var(--ref-spacing-xs);
 }
 
-/* Escalations: why the agents stopped, one quiet line in the queue's head. */
-.ai-eswhy {
-  order: 1;
-  flex-basis: 100%;
+/* Escalations: why the agents stopped, a full-width row across the bottom of
+   the brief card, the whole page's figures together. */
+.ai-brief > .ai-eswhy {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-md);
+  border-left: 0;
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-eswhy ul {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ref-spacing-xxs) var(--ref-spacing-md);
