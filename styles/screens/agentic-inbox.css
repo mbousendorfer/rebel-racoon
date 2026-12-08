@@ -1436,14 +1436,6 @@
   font-weight: var(--sys-text-style-body-bold-weight);
 }
 
-.ai-radio__why {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  margin-top: var(--ref-spacing-xxs);
-  color: var(--ref-color-grey-100);
-}
-
 .ai-radio__who {
   display: flex;
   align-items: center;
@@ -1468,13 +1460,6 @@
 .ai-checks {
   display: flex;
   gap: var(--ref-spacing-md);
-}
-
-.ai-srcs {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xxs);
 }
 
 .ai-rows {
@@ -2189,45 +2174,160 @@
   }
 }
 
-/* ── Permissions: one DS tab per agent, then Red lines. The tab's settings sit in
-   one card, split by grey-20 hairlines: never a card in a card. */
+/* ── Permissions: one DS tab per agent, then Red lines. One column: the identity,
+   Autonomy as the hero (on the page, no wrapper card), then one card per
+   setting. Never a card in a card; hairlines and borders are grey-20. */
+
+/* Six tabs: on a narrow pane the row scrolls rather than hiding Red lines. */
+.ai-perms__tabs {
+  overflow-x: auto;
+}
+
+.ai-perms__tabs .ap-tabs-tab {
+  flex: none;
+}
 
 .ai-perms__tabs .ap-tabs-tab i {
   margin-right: var(--ref-spacing-xxs);
 }
 
-.ai-perms__head {
+.ai-perms {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: var(--ref-spacing-md);
+}
+
+.ai-perms__id {
+  display: flex;
+  align-items: center;
   gap: var(--ref-spacing-sm);
 }
 
-.ai-perms__head p {
+.ai-perms__id > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-perms__id h2 {
+  margin: 0;
+  font-size: var(--sys-text-style-h2-size);
+  line-height: var(--sys-text-style-h2-line-height);
+}
+
+.ai-perms__id p {
   margin: 0;
   color: var(--ref-color-grey-80);
 }
 
-.ai-block {
+.ai-case--lg {
+  width: 40px;
+  height: 40px;
+}
+
+/* Autonomy: the three options side by side, each led by its strip. */
+.ai-auto {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xs);
-  padding-top: var(--ref-spacing-sm);
-  border-top: 1px solid var(--ref-color-grey-20);
+  gap: var(--ref-spacing-sm);
 }
 
-.ai-block header h4 {
+.ai-auto > header h3 {
   margin: 0;
-  font-size: var(--sys-text-style-body-bold-size);
+  font-size: var(--sys-text-style-h3-size);
 }
 
-.ai-block header p {
-  margin: 0;
+.ai-auto > header p {
+  margin: var(--ref-spacing-xxxs) 0 0;
+  color: var(--ref-color-grey-80);
+}
+
+.ai-mode {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  padding: var(--ref-spacing-sm);
+}
+
+.ai-mode .ai-radio__text {
+  flex: 1;
+}
+
+.ai-flow {
+  order: -1;
+  flex-basis: 100%;
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-md) var(--ref-spacing-xs);
+  border-radius: var(--app-radius-md);
+  background: var(--ref-color-grey-05);
+}
+
+.ai-flow__step {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  text-align: center;
 }
 
-@container (max-width: 640px) {
+.ai-flow__dot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-circle);
+  background: var(--ref-color-white);
+  color: var(--ref-color-grey-100);
+}
+
+/* Who acts: the step that does the work is drawn heavier, the idle one fades. */
+.ai-flow__step.is-strong {
+  color: var(--ref-color-grey-100);
+  font-weight: var(--sys-text-style-body-bold-weight);
+}
+
+.ai-flow__step.is-strong .ai-flow__dot {
+  border: 2px solid var(--ref-color-grey-100);
+}
+
+.ai-flow__step.is-dim > :first-child {
+  opacity: 0.4;
+}
+
+.ai-flow__step > .ai-agav {
+  width: 40px;
+  height: 40px;
+}
+
+.ai-flow__arrow {
+  flex: none;
+  margin-top: 12px;
+  color: var(--ref-color-grey-80);
+}
+
+/* One card per setting, an icon tile leading its title. */
+.ai-pcard__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--app-radius-md);
+  background: var(--ref-color-grey-05);
+  color: var(--ref-color-grey-100);
+}
+
+.ai-pcard > header h3 {
+  gap: var(--ref-spacing-sm);
+}
+
+@container (max-width: 760px) {
   .ai-perms .ai-radios--3 {
     grid-template-columns: minmax(0, 1fr);
   }
