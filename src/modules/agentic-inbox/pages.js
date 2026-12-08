@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3098";
+} from "../../mocks.js?v=3101";
 import {
   AG,
   S,
@@ -30,7 +30,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3098";
+} from "./state.js?v=3101";
 import {
   DONE,
   KIND,
@@ -58,7 +58,7 @@ import {
   doneStatus,
   toggle,
   viewTabs,
-} from "./ui.js?v=3098";
+} from "./ui.js?v=3101";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -131,8 +131,8 @@ const VERB = {
 };
 function panelAsk(k, st) {
   const a = AG[k];
-  const ask = (title, body) =>
-    `<section class="ai-ask" aria-label="Waiting on you"><h3>${title}</h3><p>${body}</p></section>`;
+  // What waits on you is an infobox, like every other status line of the module.
+  const ask = (title, body) => note("info", `<b>${title}</b> ${body}`);
   if (autoReady(k))
     return `<section class="ai-ask ai-ask--ready" aria-label="Waiting on you"><h3>${a.name} is ready to work on its own</h3>
       ${readyMeter(st)}
