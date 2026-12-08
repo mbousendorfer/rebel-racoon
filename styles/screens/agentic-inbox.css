@@ -2327,21 +2327,19 @@
   height: 40px;
 }
 
-/* Autonomy: three DS radio cards side by side. */
-.ai-auto {
+/* Autonomy: a card like its siblings, the segmented control at the end of its
+   head, the picked mode said in one sentence under it. */
+.ai-auto__head {
   display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-sm);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ref-spacing-md);
+  flex-wrap: wrap;
 }
 
-.ai-auto > header h3 {
+.ai-auto__now {
   margin: 0;
-  font-size: var(--sys-text-style-h3-size);
-}
-
-.ai-auto > header p {
-  margin: var(--ref-spacing-xxxs) 0 0;
-  color: var(--ref-color-grey-80);
+  color: var(--ref-color-grey-100);
 }
 
 /* One card per setting, an icon tile leading its title. */

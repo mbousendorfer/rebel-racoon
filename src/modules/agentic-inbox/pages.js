@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3090";
+} from "../../mocks.js?v=3092";
 import {
   AG,
   S,
@@ -29,7 +29,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3090";
+} from "./state.js?v=3092";
 import {
   DONE,
   DONEC,
@@ -57,7 +57,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3090";
+} from "./ui.js?v=3092";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -467,7 +467,7 @@ export function agentPage() {
 
 // ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,
 // :key = an agent or "red-lines"; none = the first agent). One column: the
-// identity, Autonomy as the hero (three DS radio cards side by side),
+// identity, Autonomy (the DS segmented control in a card like the others),
 // then one card per setting. Never a card in a card.
 const MODEN = (m) => Object.values(S.mode).filter((v) => v === m).length;
 const pcard = (icon, title, hint, body) =>
@@ -488,8 +488,9 @@ export function permsPage() {
   </div>`;
 }
 
-// Autonomy: three DS radio cards side by side (icon, name, one-line hint).
-const MODE_ICON = { off: "user", suggest: "pen", auto: "paper-plane" };
+// Autonomy: a card like its siblings, the DS segmented control (Off · Suggest ·
+// Auto, ordered by how much the agent does) in its head, and under it what the
+// picked mode means, in one sentence.
 
 // ---------- an agent's configuration (its Permissions tab)
 function agentConfig(k) {
@@ -503,17 +504,15 @@ function agentConfig(k) {
   const srcIcon = (x) => (/\.\w+\//.test(x) ? "link" : "file--text");
   return `
     <header class="ai-perms__id">${agAvatar(k, 40)}<div><h2>${a.name}</h2><p>${esc(a.role)}</p></div><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review<i class="ap-icon-arrow-right"></i></button></header>
-    <section class="ai-auto" aria-label="Autonomy">
-      <header><h3>Autonomy</h3><p>How much ${a.name} does without asking you</p></header>
-      <div class="ai-radios ai-radios--3" role="radiogroup" aria-label="${a.name} autonomy">${["off", "suggest", "auto"]
-        .map(
-          (v) => `<label class="ap-radio-card card">
-          <input type="radio" name="ai-mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-ai-modeset="${k}:${v}">
-          <div><div class="ap-radio-card-header"><i class="ap-icon-${MODE_ICON[v]}" aria-hidden="true"></i><span class="ap-radio-card-title">${MODES[v][0]}</span>${v === "auto" && rec ? `<span class="ap-status blue">Recommended</span>` : ""}</div>
-          <span>${MODES[v][1]}</span></div>
-        </label>`,
-        )
-        .join("")}</div>
+    <section class="ai-panelcard ai-pcard ai-auto" aria-label="Autonomy">
+      <header class="ai-auto__head"><div><h3><span class="ai-pcard__icon" aria-hidden="true"><i class="ap-icon-cog"></i></span>Autonomy</h3><p>How much ${a.name} does without asking you</p></div>
+        <div class="ap-segmented-control" role="radiogroup" aria-label="${a.name} autonomy">${["off", "suggest", "auto"]
+          .map(
+            (v) =>
+              `<button type="button" role="radio" aria-checked="${m === v}" class="ap-segmented-control__segment${m === v ? " ap-segmented-control__segment--selected" : ""}" data-ai-modeset="${k}:${v}"><span class="ap-segmented-control__label">${MODES[v][0]}</span></button>`,
+          )
+          .join("")}</div></header>
+      <p class="ai-auto__now"><b>${MODES[m][0]}.</b> ${MODES[m][1]}</p>
       ${rec ? note("info", `<b>${a.name} is ready for Auto.</b> You accepted ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`, `<button type="button" class="ap-link standalone" data-ai-agact="${k}:you">See what it would have done</button>`) : ""}
     </section>
     ${pcard(

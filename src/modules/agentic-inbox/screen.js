@@ -5,14 +5,14 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3090";
-import { isFlagOn } from "../../feature-flags.js?v=3090";
-import { setTopbarActions } from "../../components/topbar.js?v=3090";
-import { renderSidebar } from "../../components/sidebar.js?v=3090";
-import { reviewCount } from "../../components/sidebar/new-nav.js?v=3090";
-import { showToast } from "../../components/toast.js?v=3090";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3090";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3090";
+import { navigate, getPath } from "../../router.js?v=3092";
+import { isFlagOn } from "../../feature-flags.js?v=3092";
+import { setTopbarActions } from "../../components/topbar.js?v=3092";
+import { renderSidebar } from "../../components/sidebar.js?v=3092";
+import { reviewCount } from "../../components/sidebar/new-nav.js?v=3092";
+import { showToast } from "../../components/toast.js?v=3092";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3092";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3092";
 import {
   AG,
   S,
@@ -26,9 +26,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3090";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3090";
-import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3090";
+} from "./state.js?v=3092";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3092";
+import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3092";
 
 let target = null;
 let pageKey = "";
@@ -370,6 +370,11 @@ function onClick(ev) {
   const b = t.closest("button, [data-ai-go], [data-ai-actsel]");
   if (!b) return;
   const d = b.dataset;
+  // Autonomy's segmented control (Permissions): a segment is a button.
+  if (d.aiModeset) {
+    const [k, v] = d.aiModeset.split(":");
+    return setMode(k, v, true);
+  }
 
   if (d.aiGo) return go(d.aiGo);
   if (d.aiActsel) {
