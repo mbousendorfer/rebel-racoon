@@ -3,16 +3,16 @@
 // the panel shell (open / close / resize / URL state / delegated listeners)
 // stays there.
 
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3104";
-import { isFlagOn } from "../../feature-flags.js?v=3104";
-import { getConnectedConnectors } from "../../connectors-store.js?v=3104";
-import { escapeAttr, escapeText } from "../../utils.js?v=3104";
-import { iconFor } from "../../file-kinds.js?v=3104";
-import { IDEA_KIND_TAG } from "../idea-card-compact.js?v=3104";
-import { conceptText } from "../../concepts.js?v=3104";
-import { renderConnectorLogo } from "../../connectors-view.js?v=3104";
-import { renderTopPostEcho } from "../top-post-card.js?v=3104";
-import { closeInline, activeSessionId, sessionIdeas } from "../right-panel.js?v=3104";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3106";
+import { isFlagOn } from "../../feature-flags.js?v=3106";
+import { getConnectedConnectors } from "../../connectors-store.js?v=3106";
+import { escapeAttr, escapeText } from "../../utils.js?v=3106";
+import { iconFor } from "../../file-kinds.js?v=3106";
+import { IDEA_KIND_TAG } from "../idea-card-compact.js?v=3106";
+import { conceptText } from "../../concepts.js?v=3106";
+import { renderConnectorLogo } from "../../connectors-view.js?v=3106";
+import { renderTopPostEcho } from "../top-post-card.js?v=3106";
+import { closeInline, activeSessionId, sessionIdeas } from "../right-panel.js?v=3106";
 
 // Sources mode view — list of source rows for the active session + a
 // trailing "+ Attach" button. Each row carries kind icon, filename,

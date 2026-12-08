@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3104";
+} from "../../mocks.js?v=3106";
 import {
   AG,
   S,
@@ -30,7 +30,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3104";
+} from "./state.js?v=3106";
 import {
   DONE,
   KIND,
@@ -58,7 +58,7 @@ import {
   doneStatus,
   toggle,
   viewTabs,
-} from "./ui.js?v=3104";
+} from "./ui.js?v=3106";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -340,20 +340,39 @@ const BULK = {
   ],
 };
 const bulkSet = (k) => (k === "moderation" ? "mod" : k === "engagement" ? "like" : "reply");
-function filterBar(q) {
+// The queue's own head, no band of its own: where you are (« 1 of N »), the
+// filters, the view. In the list, picking items swaps the filters for the
+// group actions.
+function queueHead(q) {
   const n = q.filter((x) => S.sel.has(x.id)).length,
-    all = q.length && n === q.length;
+    all = q.length && n === q.length,
+    list = S.view === "list";
   const cur = Math.max(
     0,
     q.findIndex((x) => x.id === S.cur),
   );
-  const left = n
+  const where = !q.length
+    ? ""
+    : list
+      ? `<span class="ai-review__count"><b>${q.length}</b> to review</span>`
+      : `<span class="ai-review__count" aria-live="polite"><b>${cur + 1}</b> of ${q.length}</span>`;
+  const pick = list
+    ? `<label class="ap-checkbox-container" data-tooltip="Select all"><input type="checkbox" data-ai-selall ${all ? "checked" : ""} ${q.length ? "" : "disabled"} aria-label="Select all ${q.length} items"><i></i></label>`
+    : "";
+  const mid = n
     ? `<span class="ai-bar__count">${n} selected</span>${BULK[bulkSet(S.agSel)].map(([k, icn, l, prim]) => `<button type="button" class="ap-button ${prim ? "primary blue" : "stroked grey"}" data-ai-bulk="${k}"><i class="ap-icon-${icn}"></i>${l}</button>`).join("")}<button type="button" class="ap-link standalone" data-ai-selnone>Clear</button>`
-    : `${["prof", "kind"].map(multiSelect).join("")}${postFilter()}${isUnfiltered() ? "" : `<button type="button" class="ap-link standalone" data-ai-clear>Clear filters</button>`}`;
-  return `<div class="ai-bar ai-bar--sticky">
-    <label class="ap-checkbox-container" data-tooltip="Select all"><input type="checkbox" data-ai-selall ${all ? "checked" : ""} ${q.length ? "" : "disabled"} aria-label="Select all ${q.length} items"><i></i></label>
-    ${left}<span class="ai-bar__end">${S.view === "stack" ? stackNav(q.length, cur, "data-ai-skip") : ""}${viewTabs()}</span>
-  </div>`;
+    : `${where}<span class="ai-review__filters">${["prof", "kind"].map(multiSelect).join("")}${postFilter()}${isUnfiltered() ? "" : `<button type="button" class="ap-link standalone" data-ai-clear>Clear filters</button>`}</span>`;
+  return `<div class="ai-review__head">${pick}${mid}<span class="ai-bar__end">${viewTabs()}</span></div>`;
+}
+// Under the pile: pass it or bring the last one back, and the keys that do it.
+const kbd = (k) => `<kbd class="ai-kbd">${k}</kbd>`;
+function pileNav(n) {
+  const off = n < 2 ? "disabled" : "";
+  return `<nav class="ai-review__nav" aria-label="Move through the items">
+    <button type="button" class="ap-button ghost blue" data-ai-skip="-1" ${off}><i class="ap-icon-arrow-left"></i>Previous${kbd("K")}</button>
+    <button type="button" class="ap-button ghost blue" data-ai-skip="1" ${off}>Skip${kbd("J")}</button>
+    <span class="ai-review__hint">${kbd("A")} takes the first decision</span>
+  </nav>`;
 }
 function bulkPanel() {
   const keep = S.bulkRf === "keep",
@@ -405,40 +424,64 @@ const note = (variant, html, actions, close) =>
       ? `<button type="button" class="ap-infobox-close" data-ai-autohide="${close}" aria-label="Dismiss"><i class="ap-icon-close" aria-hidden="true"></i></button>`
       : ""
   }</div>`;
-// The agent tabs: one per agent, its count to review, the way to switch agent
-// without leaving the page (the nav names the page, never an agent).
-function agentTabs() {
-  const tab = (k) => {
-    const a = AG[k],
-      on = S.agSel === k,
-      n = S.mode[k] === "off" ? 0 : agStats(k).todo;
-    return `<button type="button" role="tab" class="ap-tabs-tab ${on ? "active" : ""}" aria-selected="${on}" data-ai-go="/inbox/review/${k}"><i class="${a.icon}" aria-hidden="true"></i>${a.name}${n ? `<span class="ap-counter normal ${on ? "blue" : "grey"}">${n}</span>` : ""}</button>`;
+// The agent's card: who you review for (its name switches agent, it never
+// comes first), what waits on you in one sentence, then its three figures,
+// named and large. Mode, activity and config sit under the sentence.
+function agentPicker(k) {
+  const opt = (j) => {
+    const n = S.mode[j] === "off" ? 0 : agStats(j).todo;
+    return `<button type="button" class="ap-action-dropdown-item ${j === k ? "selected" : ""}" role="menuitem" data-ai-go="/inbox/review/${j}"><i class="${AG[j].icon}" aria-hidden="true"></i><span class="ap-action-dropdown-item-label">${AG[j].name}</span>${n ? `<span class="ap-counter normal grey">${n}</span>` : ""}</button>`;
   };
-  return `<div class="ap-tabs ai-perms__tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Agents">${Object.keys(AG).map(tab).join("")}</div></div>`;
+  return `<div class="ai-brief__pick"><button type="button" class="ai-brief__name" data-ai-agpick aria-haspopup="menu" aria-expanded="${!!S.agPick}" aria-label="Review another agent">${AG[k].name}<i class="ap-icon-chevron-down" aria-hidden="true"></i></button>${
+    S.agPick
+      ? `<div class="ap-action-dropdown ai-brief__menu" role="menu">${Object.keys(AG).map(opt).join("")}</div>`
+      : ""
+  }</div>`;
 }
-// Under the tabs, one line on the agent: what it does, its mode, how it's doing.
-function agentHead(k) {
+function briefSay(k, st, q) {
+  const a = AG[k],
+    m = S.mode[k],
+    n = q.length;
+  if (m === "off") return `${a.name} is off. New items stay in your regular inbox.`;
+  if (!n)
+    return m === "auto"
+      ? `${a.name} handles new items on its own. Nothing waits on you.`
+      : "Nothing waits on you. New suggestions land here.";
+  return m === "auto"
+    ? `${a.name} handled ${st.handled} on its own since Sunday. ${n} it wasn't sure about ${n > 1 ? "wait" : "waits"} on you.`
+    : `${n} suggestion${n > 1 ? "s wait" : " waits"} on you. Nothing goes out until you decide.`;
+}
+function agentBrief(k, q) {
   const a = AG[k],
     st = agStats(k),
-    fact = (v, l) => `<span><b>${v}</b> ${l}</span>`;
-  return `<section class="ai-head" aria-label="${a.name}">
-    <div class="ai-head__title"><p>${esc(a.role)}</p><span class="ai-head__mode">${modePill(k)}${toggle(k)}</span></div>
-    <div class="ai-head__row"><p class="ai-head__facts">${fact(st.rate + "%", "accepted as is")}${fact(st.handled, "handled since Sunday")}${fact(st.refused, "refused by you")}</p>
-      <span class="ai-head__tools"><button type="button" class="ap-link standalone" data-ai-agact="${k}">See ${a.name}'s activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></span></div>
+    oldest = q.length ? Math.min(...q.map((x) => x.at)) : 0;
+  const fig = (label, value, sub) =>
+    `<div class="ai-brief__fig"><span class="ai-brief__k">${label}</span><b class="ai-brief__v">${value}</b><span class="ai-brief__sub">${sub}</span></div>`;
+  return `<section class="ai-brief" aria-label="${a.name}">
+    <div class="ai-brief__say">
+      ${agAvatar(k, 40)}
+      <div class="ai-brief__who">
+        ${agentPicker(k)}
+        <p class="ai-brief__line">${briefSay(k, st, q)}</p>
+        <p class="ai-brief__role">${esc(a.role)}</p>
+        <div class="ai-brief__tools">${modePill(k)}${toggle(k)}<button type="button" class="ap-link standalone" data-ai-agact="${k}">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></div>
+      </div>
+    </div>
+    ${fig("Waiting on you", q.length, q.length ? `Oldest ${ago(oldest)}` : S.mode[k] === "off" ? "Reads nothing while off" : "All caught up")}
+    ${fig("Accepted as is", st.rate + "%", `${st.acc} of ${st.rev} suggestions`)}
+    ${fig("Handled since Sunday", st.handled, `${st.refused} refused by you`)}
   </section>`;
 }
 export function agentPage() {
   const k = S.agSel,
     a = AG[k],
-    st = agStats(k),
     m = S.mode[k];
-  const top = agentTabs() + agentHead(k);
-  const q = queue();
+  const q = m === "off" ? [] : queue();
   const nEsc = escOpen().filter((e) => e.ag === k).length;
   const escNote = nEsc
     ? note(
         "warning",
-        `<b>${nEsc} item${nEsc > 1 ? "s" : ""} escalated by ${a.name}.</b> ${nEsc > 1 ? "They're" : "It's"} with a person, not in this feed.`,
+        `<b>${nEsc} item${nEsc > 1 ? "s" : ""} escalated by ${a.name}.</b> ${nEsc > 1 ? "They're" : "It's"} with a person, not in this queue.`,
         `<button type="button" class="ap-link standalone" data-ai-go="/inbox/escalations">See escalations</button>`,
       )
     : "";
@@ -446,7 +489,7 @@ export function agentPage() {
     q.length && autoReady(k) && !S.autoHide.has(k)
       ? note(
           "info",
-          `<b>${a.name} is ready for Auto.</b> You accepted ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`,
+          `<b>${a.name} is ready for Auto.</b> It can send what it's sure about on its own and leave you the rest.`,
           `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>`,
           k,
         )
@@ -465,19 +508,19 @@ export function agentPage() {
         `<button type="button" class="ap-link standalone" data-ai-postclear>Clear</button>`,
       )
     : "";
-  let feed;
-  if (m === "off") feed = emptyQueue(k);
+  let queueHtml;
+  if (m === "off") queueHtml = emptyQueue(k);
   else {
     const cur = q.find((x) => x.id === S.cur) || q[0];
     if (cur) S.cur = cur.id;
-    const list = !q.length
+    const body = !q.length
       ? emptyQueue(k)
       : S.view === "stack"
-        ? stack(card(cur), q.length - 1)
+        ? stack(card(cur), q.length - 1) + pileNav(q.length)
         : `<div class="ai-list">${q.map((x) => card(x)).join("")}</div>`;
-    feed = `${filterBar(q)}${S.bulkRf ? bulkPanel() : ""}<section class="ai-feed" aria-label="To review">${escNote}${nudge}${postNote}${list}</section>`;
+    queueHtml = `${queueHead(q)}${S.bulkRf ? bulkPanel() : ""}${postNote}${body}`;
   }
-  return `<div class="ai-page">${top}${feed}</div>`;
+  return `<div class="ai-page ai-review">${agentBrief(k, q)}${escNote}${nudge}<section class="ai-review__queue" aria-label="To review">${queueHtml}</section></div>`;
 }
 
 // ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,

@@ -22,10 +22,10 @@
 // surface asks here, and `revokedContextFor()` is the one place allowed to look
 // past the gate.
 
-import { getContexts, getContextById } from "./contexts-store.js?v=3104";
-import { isFlagOn } from "./feature-flags.js?v=3104";
-import { CURRENT_USER, ORG, isManager, memberName, getMember, hasProfileAccess } from "./org.js?v=3104";
-import { getConnectedProfileById } from "./social-profiles.js?v=3104";
+import { getContexts, getContextById } from "./contexts-store.js?v=3106";
+import { isFlagOn } from "./feature-flags.js?v=3106";
+import { CURRENT_USER, ORG, isManager, memberName, getMember, hasProfileAccess } from "./org.js?v=3106";
+import { getConnectedProfileById } from "./social-profiles.js?v=3106";
 
 // Single choke point. Flag OFF ⇒ the app behaves exactly as it did before
 // sharing existed: one implicit user, everything visible, everything editable.

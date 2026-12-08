@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3104";
+import { escapeHtml as esc } from "../../utils.js?v=3106";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,10 +11,10 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3104";
-import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3104";
-import { renderAvatar } from "../../social-profiles.js?v=3104";
-import { renderEmptyState } from "../../components/empty-state.js?v=3104";
+} from "../../mocks.js?v=3106";
+import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3106";
+import { renderAvatar } from "../../social-profiles.js?v=3106";
+import { renderEmptyState } from "../../components/empty-state.js?v=3106";
 
 export { esc };
 export const ME = TEAM.me.i;
@@ -150,16 +150,16 @@ function parts(x) {
   if (reply || like) {
     if (editing) {
       bub = `<textarea class="ai-bubble ai-bubble--edit" rows="2" data-ai-draft="${x.id}" aria-label="Your reply" placeholder="${blank ? `${a.name} has no suggestion for this one. Write your reply…` : "Write your reply…"}">${esc(draft)}</textarea>`;
-      acts = `${blank ? "" : `<button type="button" class="ap-button ghost grey" data-ai-ecancel="${x.id}">Cancel</button>`}<button type="button" class="ap-button primary blue" data-ai-do="${x.id}:${blank ? "reply" : "edit"}" data-ai-acc="${x.id}" ${String(draft).trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send</button>`;
+      acts = `<button type="button" class="ap-button primary blue" data-ai-do="${x.id}:${blank ? "reply" : "edit"}" data-ai-acc="${x.id}" ${String(draft).trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send</button>${blank ? "" : `<button type="button" class="ap-button ghost grey" data-ai-ecancel="${x.id}">Cancel</button>`}`;
     } else {
       bub = `<div class="ai-bubble" style="--c: ${a.color}" data-ai-bubedit="${x.id}" title="Click to edit"><span class="ai-bubble__text">${esc(draft)}</span><button type="button" class="ap-icon-button transparent" data-ai-edit="${x.id}" aria-label="Edit the suggestion" data-tooltip="Edit"><i class="ap-icon-pen"></i></button></div>`;
-      acts = `${like ? `<button type="button" class="ap-button ghost grey" data-ai-do="${x.id}:like"><i class="ap-icon-heart"></i>Like only</button>` : ""}<button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:refuse"><i class="ap-icon-close"></i>Refuse</button><button type="button" class="ap-button primary blue" data-ai-do="${x.id}:${like ? "likerep" : "reply"}"><i class="ap-icon-check"></i>${like ? "Approve" : "Approve and send"}</button>`;
+      acts = `<button type="button" class="ap-button primary blue" data-ai-do="${x.id}:${like ? "likerep" : "reply"}"><i class="ap-icon-check"></i>${like ? "Approve" : "Approve and send"}</button><button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:refuse"><i class="ap-icon-close"></i>Refuse</button>${like ? `<button type="button" class="ap-button ghost grey" data-ai-do="${x.id}:like"><i class="ap-icon-heart"></i>Like only</button>` : ""}`;
     }
   } else {
     const alt = t.act === "hide" ? "delete" : "hide",
       ic = t.act === "hide" ? "eye-off" : "trash";
     bub = `<div class="ai-bubble ai-bubble--action" style="--c: ${a.color}"><i class="ap-icon-${ic}" aria-hidden="true"></i><span class="ai-bubble__text">${t.act === "hide" ? "Hide" : "Delete"} this ${x.k === "dm" ? "message" : "comment"} · ${t.tag}</span></div>`;
-    acts = `<button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:keep"><i class="ap-icon-eye-on"></i>Keep visible</button><button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:${alt}"><i class="ap-icon-${alt === "hide" ? "eye-off" : "trash"}"></i>${alt === "hide" ? "Hide" : "Delete"}</button><button type="button" class="ap-button primary blue" data-ai-do="${x.id}:${t.act}"><i class="ap-icon-${ic}"></i>${t.act === "hide" ? "Hide" : "Delete"}</button>`;
+    acts = `<button type="button" class="ap-button primary blue" data-ai-do="${x.id}:${t.act}"><i class="ap-icon-${ic}"></i>${t.act === "hide" ? "Hide" : "Delete"}</button><button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:${alt}"><i class="ap-icon-${alt === "hide" ? "eye-off" : "trash"}"></i>${alt === "hide" ? "Hide" : "Delete"}</button><button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:keep"><i class="ap-icon-eye-on"></i>Keep visible</button>`;
   }
   // Why, said under the answer rather than behind an icon: the agent's one-line
   // reason, « Check before sending » when it isn't sure; Sources opens the popover.
@@ -195,7 +195,6 @@ export function card(x, { overview = false } = {}) {
   return `<article class="ai-card ${S.sel.has(x.id) ? "is-selected" : ""} ${S.sel.size ? "is-picking" : ""}" id="ai-it-${x.id}">
     <header class="ai-card__head">${lead}
       <div class="ai-card__who"><b>${esc(x.a)}</b><span class="ai-meta"><span><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${ty[1]}</span><span>${kf(x.f)} followers</span><span>${ago(x.at)}</span></span></div>
-      <button type="button" class="ap-link standalone" data-ai-panel="${x.id}" aria-haspopup="dialog">${VIEWL[x.k]}<i class="ap-icon-arrow-right"></i></button>
       ${overview ? agBadge(aid) : ""}
       <div class="ai-overflow"><button type="button" class="ap-icon-button transparent" data-ai-menu="${x.id}" aria-haspopup="menu" aria-expanded="${S.menu === x.id}" aria-label="More actions"><i class="ap-icon-more"></i></button>${menu}</div>
     </header>
@@ -207,7 +206,7 @@ export function card(x, { overview = false } = {}) {
       </div>
       <div class="ai-rthread__out">${pt.sug}</div>
     </div>
-    <footer class="ai-card__tray">${S.refusing === x.id ? refusePanel(x, refuseSet(x)) : pt.acts}</footer>
+    <footer class="ai-card__tray">${S.refusing === x.id ? refusePanel(x, refuseSet(x)) : `${pt.acts}<button type="button" class="ap-link standalone ai-card__open" data-ai-panel="${x.id}" aria-haspopup="dialog">${VIEWL[x.k]}<i class="ap-icon-arrow-right"></i></button>`}</footer>
   </article>`;
 }
 
