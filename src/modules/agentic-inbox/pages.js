@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3128";
+} from "../../mocks.js?v=3129";
 import {
   AG,
   S,
@@ -29,9 +29,10 @@ import {
   REVERSIBLE,
   actCount,
   activityRows,
+  actions,
   afActive,
   afCount,
-} from "./state.js?v=3128";
+} from "./state.js?v=3129";
 import {
   DONE,
   KIND,
@@ -57,7 +58,7 @@ import {
   byWho,
   doneStatus,
   viewTabs,
-} from "./ui.js?v=3128";
+} from "./ui.js?v=3129";
 
 // ---------- Overview: a grid of agents, the picked one in a panel on the right
 const netIcon = (p) => `<i class="ap-icon-${NETI[PROF[p].net]}" title="${esc(PROF[p].label)}" aria-hidden="true"></i>`;
@@ -161,6 +162,33 @@ function panelAsk(k, st) {
         );
   return "";
 }
+// One line of history, as prod's post history: a badge toned by the action, the
+// sentence (who, the verb in that tone, whose item), the time on the right, their words.
+// The agent panel's last actions and the activity drawer.
+function histLine(e) {
+  const auto = e.by === "auto",
+    [icon, tone] = HIST[e.act] || ["pen", "neutral"];
+  return `<li class="ai-hist__row" data-tone="${tone}"><span class="ai-hist__badge"><i class="ap-icon-${icon}" aria-hidden="true"></i></span><div class="ai-hist__body">
+      <div class="ai-hist__head"><p class="ai-hist__sentence"><span class="ai-hist__who">${auto ? agAvatar(e.ag, 16) : meAvatar(16)}${auto ? AG[e.ag].name : "You"}</span> <span class="ai-hist__verb">${VERB[e.act] || DONE[e.act].toLowerCase()}</span> <span class="ai-hist__who ai-hist__entity">${avatar(e.a, e.net, 16)}${esc(e.a)}'s ${KIND[e.kind].toLowerCase()}</span>${e.act === "keep" ? " visible" : ""}</p><time>${rel(e.t)}</time></div>
+      <blockquote class="ai-hist__quote">${esc(e.txt)}</blockquote></div></li>`;
+}
+// « See activity » on a page: the last actions in the side drawer, scoped as the
+// page is (one agent on To review, every agent elsewhere), and the way to Activity.
+// The same rows as Activity (actions()), never its filters: those are the page's.
+export function activityDrawer(scope) {
+  const one = AG[scope],
+    rows = actions()
+      .filter((e) => !e.undone && (!one || e.ag === scope))
+      .slice(0, 20);
+  const link = one ? `data-ai-agact="${scope}"` : `data-ai-go="/inbox/activity"`;
+  return `<header class="ai-panel__head"><div><div class="ai-panel__title"><h2>Activity</h2></div><span class="ai-panel__sub">${one ? `What ${one.name} did lately` : "What your agents did lately"}</span></div><button type="button" class="ap-icon-button transparent" data-ai-logclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></header>
+    <div class="ai-panel__body">${
+      rows.length
+        ? `<ol class="ai-hist">${rows.map(histLine).join("")}</ol>`
+        : `<p class="ai-hint">${one ? `${one.name} hasn't done anything yet.` : "Your agents haven't done anything yet."}</p>`
+    }</div>
+    <footer class="ai-panel__foot"><button type="button" class="ap-link standalone" ${link}>Open Activity<i class="ap-icon-arrow-right"></i></button></footer>`;
+}
 function agentPanel(k) {
   const a = AG[k],
     st = agStats(k),
@@ -170,15 +198,6 @@ function agentPanel(k) {
       .sort((x, y) => y.t - x.t)
       .slice(0, 5),
     total = agDaily(k).reduce((x, y) => x + y, 0);
-  // One line of history, as prod's post history: a badge toned by the action, the
-  // sentence (who, the verb in that tone, whose item), the time on the right, their words.
-  const line = (e) => {
-    const auto = e.by === "auto",
-      [icon, tone] = HIST[e.act] || ["pen", "neutral"];
-    return `<li class="ai-hist__row" data-tone="${tone}"><span class="ai-hist__badge"><i class="ap-icon-${icon}" aria-hidden="true"></i></span><div class="ai-hist__body">
-      <div class="ai-hist__head"><p class="ai-hist__sentence"><span class="ai-hist__who">${auto ? agAvatar(k, 16) : meAvatar(16)}${auto ? a.name : "You"}</span> <span class="ai-hist__verb">${VERB[e.act] || DONE[e.act].toLowerCase()}</span> <span class="ai-hist__who ai-hist__entity">${avatar(e.a, e.net, 16)}${esc(e.a)}'s ${KIND[e.kind].toLowerCase()}</span>${e.act === "keep" ? " visible" : ""}</p><time>${rel(e.t)}</time></div>
-      <blockquote class="ai-hist__quote">${esc(e.txt)}</blockquote></div></li>`;
-  };
   const fact = (l, v, cls = "") => `<div class="${cls}"><dt>${l}</dt><dd>${v}</dd></div>`;
   const fig = (v, l) => `<span class="ai-agent__fig"><b>${v}</b><span>${l}</span></span>`;
   // Four groups, by the question each answers: its state (head + ask), how it does
@@ -208,7 +227,7 @@ function agentPanel(k) {
       </section>
       <section class="ai-ovpanel__hist" aria-label="Last actions"><h3>Last actions<button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See all</button></h3>${
         recent.length
-          ? `<ol class="ai-hist">${recent.map(line).join("")}</ol>`
+          ? `<ol class="ai-hist">${recent.map(histLine).join("")}</ol>`
           : `<p class="ai-hint">Nothing handled yet.</p>`
       }</section>
     </div>
@@ -239,7 +258,7 @@ function activityBand() {
     <div class="ai-band__sum">
       <span class="ai-agent__fig"><b>${kf(total)}</b><span>handled in 14 days</span></span>
       <span class="ai-agent__fig"><b>${today}</b><span>today</span></span>
-      <button type="button" class="ap-button stroked grey" data-ai-go="/inbox/activity">See activity</button>
+      <button type="button" class="ap-button stroked grey" data-ai-actlog="all" aria-haspopup="dialog">See activity</button>
     </div>
     <div class="ai-band__grid">${rows.map(row).join("")}
       <span class="ai-chart__axis ai-band__axis"><span>2 weeks ago</span><span>Today</span></span>
@@ -488,7 +507,7 @@ function briefSay(k, st, q) {
 function agentHead(k) {
   const a = AG[k];
   return `<header class="ai-agenthead">${agentPicker(k)}${modePill(k)}
-    <span class="ai-agenthead__tools"><button type="button" class="ap-link standalone" data-ai-agact="${k}">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></span></header>`;
+    <span class="ai-agenthead__tools"><button type="button" class="ap-link standalone" data-ai-actlog="${k}" aria-haspopup="dialog">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></span></header>`;
 }
 // One named figure of a brief card, large, in its own cell.
 const briefFig = (label, value, { unit = "", sub = "", viz = "" } = {}) =>
@@ -703,7 +722,7 @@ export function escPage() {
   const whyList = why.length
     ? `<div class="ai-eswhy"><span class="ai-brief__k">Why they stopped</span><ul>${why.map(([c, n]) => `<li><i class="ap-icon-${ECASE[c].i}" aria-hidden="true"></i>${ECASE[c].l}<b>${n}</b></li>`).join("")}</ul></div>`
     : "";
-  const head = `<header class="ai-agenthead"><span class="ai-agenthead__tools"><button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/red-lines" aria-label="When to escalate" data-tooltip="When to escalate"><i class="ap-icon-cog"></i></button></span></header>`;
+  const head = `<header class="ai-agenthead"><span class="ai-agenthead__tools"><button type="button" class="ap-link standalone" data-ai-actlog="all" aria-haspopup="dialog">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/red-lines" aria-label="When to escalate" data-tooltip="When to escalate"><i class="ap-icon-cog"></i></button></span></header>`;
   const brief = `<section class="ai-brief" aria-label="Escalations">
     <div class="ai-brief__say"><span class="ai-brief__mark ai-brief__mark--esc" aria-hidden="true"><i class="ap-icon-flag"></i></span><p class="ai-brief__line">${
       o.length

@@ -5,14 +5,14 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3128";
-import { isFlagOn } from "../../feature-flags.js?v=3128";
-import { setTopbarActions } from "../../components/topbar.js?v=3128";
-import { renderSidebar } from "../../components/sidebar.js?v=3128";
-import { reviewCount } from "../../components/sidebar/new-nav.js?v=3128";
-import { showToast } from "../../components/toast.js?v=3128";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3128";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3128";
+import { navigate, getPath } from "../../router.js?v=3129";
+import { isFlagOn } from "../../feature-flags.js?v=3129";
+import { setTopbarActions } from "../../components/topbar.js?v=3129";
+import { renderSidebar } from "../../components/sidebar.js?v=3129";
+import { reviewCount } from "../../components/sidebar/new-nav.js?v=3129";
+import { showToast } from "../../components/toast.js?v=3129";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3129";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3129";
 import {
   AG,
   S,
@@ -27,9 +27,18 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3128";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3128";
-import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3128";
+} from "./state.js?v=3129";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3129";
+import {
+  activityDrawer,
+  activityPage,
+  agentPage,
+  escPage,
+  filterOptions,
+  filterSet,
+  overview,
+  permsPage,
+} from "./pages.js?v=3129";
 
 let target = null;
 let pageKey = "";
@@ -159,15 +168,24 @@ function lockStack() {
   cur.style.minHeight = stackH.h + "px";
 }
 
+// One drawer, two contents: an item (S.panel) or the activity log (S.actLog).
 function drawPanel() {
   const x = S.panel && items.find((i) => i.id === S.panel);
-  panelEl.classList.toggle("is-open", !!x);
-  scrimEl.classList.toggle("is-open", !!x);
-  panelEl.setAttribute("aria-hidden", x ? "false" : "true");
+  const open = !!x || !!S.actLog;
+  panelEl.classList.toggle("is-open", open);
+  scrimEl.classList.toggle("is-open", open);
+  panelEl.setAttribute("aria-hidden", open ? "false" : "true");
+  panelEl.setAttribute("aria-label", x ? "Item" : "Activity");
   if (x) {
     panelEl.innerHTML = panel(x);
     panelEl.querySelectorAll("textarea.ai-bubble--edit").forEach(fit);
-  }
+  } else if (S.actLog) panelEl.innerHTML = activityDrawer(S.actLog);
+}
+function closeActLog() {
+  const scope = S.actLog;
+  S.actLog = null;
+  commit();
+  target.querySelector(`[data-ai-actlog="${scope}"]`)?.focus();
 }
 function placeWhy() {
   const x = S.why && items.find((i) => i.id === S.why);
@@ -362,6 +380,7 @@ function onClick(ev) {
   }
   if (!t.closest(".ai-page, .ai-ovpanel, .ai-act, .ai-panel, .ai-whypop, .ai-scrim")) return;
   if (t.closest(".ai-scrim")) {
+    if (S.actLog) return closeActLog();
     S.panel = null;
     S.refusing = null;
     commit();
@@ -544,7 +563,15 @@ function onClick(ev) {
     delete S.ed[d.aiEcancel];
     return commit();
   }
+  if (d.aiActlog) {
+    S.panel = null;
+    S.actLog = d.aiActlog;
+    commit();
+    return panelEl.querySelector("[data-ai-logclose]")?.focus();
+  }
+  if (d.aiLogclose !== undefined) return closeActLog();
   if (d.aiPanel) {
+    S.actLog = null;
     S.pmore = false;
     S.panel = d.aiPanel;
     S.menu = null;
@@ -803,7 +830,8 @@ function reviewKey(ev) {
   if (!["j", "k", "a"].includes(k) || S.page !== "agent" || S.view !== "stack") return false;
   if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.defaultPrevented) return false;
   if (ev.target.closest?.("input, textarea, select, [contenteditable='true'], details[open]")) return false;
-  if (S.panel || S.why || S.menu || S.agPick || S.pvOpen || S.refusing || S.editing || S.bulkRf) return false;
+  if (S.panel || S.actLog || S.why || S.menu || S.agPick || S.pvOpen || S.refusing || S.editing || S.bulkRf)
+    return false;
   const btn =
     k === "a"
       ? target.querySelector(".ai-stack .ai-card__tray .ap-button.primary:not(:disabled)")
@@ -835,6 +863,7 @@ function onKey(ev) {
     S.refusing = null;
     return commit();
   }
+  if (S.actLog) return closeActLog();
   if (S.ovSel && S.page === "overview") return closeOverviewPanel();
   if (S.actSel) {
     const lid = S.actSel;
