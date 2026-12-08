@@ -196,7 +196,7 @@
   gap: var(--ref-spacing-md);
   width: 100%;
   margin: 0;
-  padding: var(--ref-spacing-md);
+  padding: var(--ref-spacing-md) var(--ref-spacing-md) var(--ref-spacing-sm);
   font: inherit;
   text-align: left;
   color: inherit;
@@ -223,13 +223,35 @@
 
 /* Ready for Auto: the card's one spotlight. Orange is the AI colour, so the
    strip takes its tint and the switch its primary. */
-/* The card's way into its queue, labelled with the count. */
+/* The card's foot: where it works on the left, its way into the queue on the right. */
 .ai-agent__foot {
   grid-row: 2;
-  padding: 0 var(--ref-spacing-md) var(--ref-spacing-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ref-spacing-xs);
+  min-height: 36px;
+  padding: var(--ref-spacing-xs) var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+/* The figures and their 14 days read as one block. */
+.ai-agent__perf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
 }
 
 .ai-agent > .ai-ready {
+  grid-row: 3;
+}
+
+/* Without the strip the foot drops to the card's bottom edge; the room goes above it. */
+.ai-agent:not(.is-ready) > .ai-agent__sel {
+  grid-row: 1 / span 2;
+}
+
+.ai-agent:not(.is-ready) > .ai-agent__foot {
   grid-row: 3;
 }
 
@@ -274,8 +296,8 @@
 
 .ai-agent__head {
   display: flex;
-  align-items: flex-start;
-  gap: var(--ref-spacing-sm);
+  align-items: center;
+  gap: var(--ref-spacing-xs);
 }
 
 .ai-agent__title b {
@@ -351,10 +373,6 @@
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
   line-height: var(--sys-text-style-caption-line-height);
-}
-
-.ai-agent__profs {
-  margin-top: auto;
 }
 
 .ai-agent__nets {
@@ -472,9 +490,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ref-spacing-xs);
-  margin-top: var(--ref-spacing-xs);
-  padding-top: var(--ref-spacing-sm);
-  border-top: 1px solid var(--ref-color-grey-20);
+  margin-top: var(--ref-spacing-xxs);
 }
 
 /* Ready: the evidence. The rate on a track, a tick where Auto opens. */
@@ -778,8 +794,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-xs) 0;
-  background: var(--app-surface);
+  padding: var(--ref-spacing-xxs) 0;
+  background: var(--app-bg);
 }
 
 .ai-bar--sticky {
@@ -1047,10 +1063,6 @@
 }
 
 /* The queue bar names the queue on the left; its pager lines up with the tabs. */
-.ai-bar--esc {
-  background: var(--app-bg);
-}
-
 .ai-bar--esc h2 {
   font-size: var(--sys-text-style-h3-size);
   line-height: var(--sys-text-style-h3-line-height);
@@ -1105,12 +1117,13 @@
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-sm) var(--ref-spacing-sm) 0;
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md) 0;
 }
 
 .ai-card__pick {
   flex: none;
   display: inline-grid;
+  place-items: center;
 }
 
 .ai-card__pick > * {
@@ -1163,7 +1176,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md) var(--ref-spacing-md);
 }
 
 .ai-rthread__in {
@@ -1300,11 +1313,10 @@
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-md);
   border-top: 1px solid var(--ref-color-grey-20);
   border-radius: 0 0 var(--app-radius-card) var(--app-radius-card);
-  background: var(--ref-color-grey-05);
 }
 
 /* The stack: one card, two ghost layers behind it. */
@@ -1377,7 +1389,7 @@
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-md);
   border-bottom: 1px solid var(--ref-color-grey-20);
   border-radius: var(--app-radius-card) var(--app-radius-card) 0 0;
   background: var(--ref-color-grey-05);
@@ -1391,7 +1403,7 @@
 }
 
 .ai-esc-why b {
-  color: var(--ref-color-red-100);
+  color: var(--ref-color-grey-100);
 }
 
 .ai-esc-why > div > span {
@@ -2152,11 +2164,35 @@
 }
 
 .ai-act__c-end {
-  width: 104px;
+  width: 120px;
 }
 
 .ai-act__table td {
   height: 60px;
+}
+
+/* A narrow list keeps the message readable: the agent says itself by its avatar
+   (its name stays for screen readers), the fixed columns give back their spare room. */
+@container ai-act (max-width: 1100px) {
+  .ai-act__c-time {
+    width: 56px;
+  }
+  .ai-act__c-ag {
+    width: 48px;
+  }
+  .ai-act__c-act {
+    width: 20%;
+  }
+  .ai-act__c-prof {
+    width: 136px;
+  }
+  .ai-act__agname {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 .ai-act__table tbody tr.selected,
@@ -2200,6 +2236,7 @@
 }
 
 .ai-act__table .ap-table-cell-text {
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2511,16 +2548,10 @@
   height: 40px;
 }
 
-/* Autonomy: a box (grey-20) holding one grey track of three options, the
-   picked one lifting white, then what that mode does with the agent's volume.
-   The lift is a white fill and a grey-20 edge, no shadow: no elevation inside a
-   card. Blue stays interactive (the picked icon); the bar's "on its own" is the
-   agent's own colour. */
-.ai-auto__box {
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-lg);
-  padding: var(--ref-spacing-xs);
-}
+/* Autonomy: one grey track of three options straight in the card, the picked
+   one lifting white, then what that mode does with the agent's volume. The lift
+   is a white fill and a grey-20 edge, no shadow: no elevation inside a card. Blue
+   stays interactive (the picked icon); the bar's "on its own" is the agent's own colour. */
 
 .ai-auto__track {
   display: grid;
@@ -2592,9 +2623,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xs);
-  margin-top: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-sm) var(--ref-spacing-xs) var(--ref-spacing-xxs);
-  border-top: 1px solid var(--ref-color-grey-20);
+  margin-top: var(--ref-spacing-sm);
 }
 
 .ai-auto__sum p {
@@ -2636,7 +2665,7 @@
   }
 }
 
-/* One card per setting, an icon tile leading its title. */
+/* A source row's icon tile. */
 .ai-pcard__icon {
   flex: none;
   display: grid;
@@ -2646,10 +2675,6 @@
   border-radius: var(--app-radius-md);
   background: var(--ref-color-grey-05);
   color: var(--ref-color-grey-100);
-}
-
-.ai-pcard > header h3 {
-  gap: var(--ref-spacing-sm);
 }
 
 @container (max-width: 760px) {

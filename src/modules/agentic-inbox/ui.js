@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3096";
+import { escapeHtml as esc } from "../../utils.js?v=3102";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,10 +11,10 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3096";
-import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3096";
-import { renderAvatar } from "../../social-profiles.js?v=3096";
-import { renderEmptyState } from "../../components/empty-state.js?v=3096";
+} from "../../mocks.js?v=3102";
+import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3102";
+import { renderAvatar } from "../../social-profiles.js?v=3102";
+import { renderEmptyState } from "../../components/empty-state.js?v=3102";
 
 export { esc };
 export const ME = TEAM.me.i;
@@ -186,8 +186,8 @@ export function card(x, { overview = false } = {}) {
     ty = TYI[x.k];
   const selectable = S.page === "agent";
   const lead = selectable
-    ? `<span class="ai-card__pick"><label class="ap-checkbox-container" data-tooltip="Select"><input type="checkbox" data-ai-sel="${x.id}" ${S.sel.has(x.id) ? "checked" : ""} aria-label="Select ${esc(x.a)}"><i></i></label>${avatar(x.a, x.net)}</span>`
-    : `<span class="ai-card__pick">${avatar(x.a, x.net)}</span>`;
+    ? `<span class="ai-card__pick"><label class="ap-checkbox-container" data-tooltip="Select"><input type="checkbox" data-ai-sel="${x.id}" ${S.sel.has(x.id) ? "checked" : ""} aria-label="Select ${esc(x.a)}"><i></i></label>${avatar(x.a, x.net, 32)}</span>`
+    : `<span class="ai-card__pick">${avatar(x.a, x.net, 32)}</span>`;
   const menu =
     S.menu === x.id
       ? `<div class="ap-action-dropdown ai-menu" role="menu"><button type="button" class="ap-action-dropdown-item" role="menuitem" data-ai-agset="${aid}"><i class="ap-icon-cog"></i><span class="ap-action-dropdown-item-label">Go to ${a.name} configuration</span></button></div>`

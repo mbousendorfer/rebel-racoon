@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3096";
+} from "../../mocks.js?v=3102";
 import {
   AG,
   S,
@@ -30,7 +30,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3096";
+} from "./state.js?v=3102";
 import {
   DONE,
   KIND,
@@ -58,7 +58,7 @@ import {
   doneStatus,
   toggle,
   viewTabs,
-} from "./ui.js?v=3096";
+} from "./ui.js?v=3102";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -75,11 +75,10 @@ function agentCard(k) {
   return `<article class="ai-agent ${m === "off" ? "is-off" : ""} ${S.ovSel === k ? "is-sel" : ""} ${autoReady(k) ? "is-ready" : ""}" style="--c: ${a.color}">
   <button type="button" class="ai-agent__sel" data-ai-ovsel="${k}" aria-pressed="${S.ovSel === k}">
     <span class="ai-agent__head">${agAvatar(k, 40)}<span class="ai-agent__name"><span class="ai-agent__title"><b>${a.name}</b>${modePill(k)}</span><span>${a.role}</span></span></span>
-    <span class="ai-agent__figs">${fig(m === "off" ? "–" : st.todo, m === "off" ? "not running" : "to review")}${fig(st.rate + "%", "accepted as is")}${fig(total, "handled in 14 days")}</span>
-    ${chart(k, true)}
-    <span class="ai-agent__profs"><span class="ai-agent__nets">${profs.map(netIcon).join("")}</span>Works on ${profs.length} profile${profs.length > 1 ? "s" : ""}</span>
+    <span class="ai-agent__perf"><span class="ai-agent__figs">${fig(m === "off" ? "–" : st.todo, m === "off" ? "not running" : "to review")}${fig(st.rate + "%", "accepted as is")}${fig(total, "handled in 14 days")}</span>
+    ${chart(k, true)}</span>
   </button>
-  ${m !== "off" && st.todo ? `<div class="ai-agent__foot"><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review ${st.todo} ${m === "auto" ? "item" : "suggestion"}${st.todo > 1 ? "s" : ""}</button></div>` : ""}
+  <div class="ai-agent__foot"><span class="ai-agent__profs"><span class="ai-agent__nets">${profs.map(netIcon).join("")}</span>Works on ${profs.length} profile${profs.length > 1 ? "s" : ""}</span>${m !== "off" && st.todo ? `<button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review ${st.todo} ${m === "auto" ? "item" : "suggestion"}${st.todo > 1 ? "s" : ""}</button>` : ""}</div>
   ${autoReady(k) ? readyStrip(k) : ""}
   </article>`;
 }
@@ -408,7 +407,7 @@ function agentTabs() {
     const a = AG[k],
       on = S.agSel === k,
       n = S.mode[k] === "off" ? 0 : agStats(k).todo;
-    return `<button type="button" role="tab" class="ap-tabs-tab ${on ? "active" : ""}" aria-selected="${on}" data-ai-go="/inbox/review/${k}"><i class="${a.icon}" style="color: ${a.color}" aria-hidden="true"></i>${a.name}${n ? `<span class="ap-counter normal ${on ? "blue" : "grey"}">${n}</span>` : ""}</button>`;
+    return `<button type="button" role="tab" class="ap-tabs-tab ${on ? "active" : ""}" aria-selected="${on}" data-ai-go="/inbox/review/${k}"><i class="${a.icon}" aria-hidden="true"></i>${a.name}${n ? `<span class="ap-counter normal ${on ? "blue" : "grey"}">${n}</span>` : ""}</button>`;
   };
   return `<div class="ap-tabs ai-perms__tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Agents">${Object.keys(AG).map(tab).join("")}</div></div>`;
 }
@@ -481,8 +480,8 @@ export function agentPage() {
 // identity, Autonomy (three options on one track, in a card like the others),
 // then one card per setting. Never a card in a card.
 const MODEN = (m) => Object.values(S.mode).filter((v) => v === m).length;
-const pcard = (icon, title, hint, body) =>
-  `<section class="ai-panelcard ai-pcard" aria-label="${title}"><header><h3><span class="ai-pcard__icon" aria-hidden="true"><i class="ap-icon-${icon}"></i></span>${title}</h3>${hint ? `<p>${hint}</p>` : ""}</header>${body}</section>`;
+const pcard = (title, hint, body) =>
+  `<section class="ai-panelcard ai-pcard" aria-label="${title}"><header><h3>${title}</h3>${hint ? `<p>${hint}</p>` : ""}</header>${body}</section>`;
 function permTab(key, label, icon) {
   const on = S.permTab === key;
   return `<button type="button" role="tab" class="ap-tabs-tab ${on ? "active" : ""}" aria-selected="${on}" data-ai-go="/inbox/permissions/${key}">${icon}${label}</button>`;
@@ -490,7 +489,7 @@ function permTab(key, label, icon) {
 export function permsPage() {
   const t = S.permTab;
   const tabs = Object.entries(AG)
-    .map(([k, a]) => permTab(k, a.name, `<i class="${a.icon}" style="color: ${a.color}" aria-hidden="true"></i>`))
+    .map(([k, a]) => permTab(k, a.name, `<i class="${a.icon}" aria-hidden="true"></i>`))
     .join("");
   return `<div class="ai-page">
     <p class="ai-lede">What your agents may do without asking you first. <b>${MODEN("auto")}</b> in Auto · <b>${MODEN("suggest")}</b> in Suggest · <b>${MODEN("off")}</b> off.</p>
@@ -531,7 +530,7 @@ function autonomyBody(k, m) {
         <div class="ai-auto__bar" style="--ag: ${a.color}" aria-hidden="true">${seg(sp.alone, "alone")}${seg(sp.you, "you")}${seg(sp.never, "never")}</div>
       </div>`
     : `<div class="ai-auto__sum"><p>No items in the last 14 days yet.</p></div>`;
-  return `<div class="ai-auto__box"><div class="ai-auto__track" role="radiogroup" aria-label="${a.name} autonomy">${opts}</div>${sum}</div>`;
+  return `<div class="ai-auto__track" role="radiogroup" aria-label="${a.name} autonomy">${opts}</div>${sum}`;
 }
 
 // ---------- an agent's configuration (its Permissions tab)
@@ -547,12 +546,11 @@ function agentConfig(k) {
   return `
     <header class="ai-perms__id">${agAvatar(k, 40)}<div><h2>${a.name}</h2><p>${esc(a.role)}</p></div><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review<i class="ap-icon-arrow-right"></i></button></header>
     <section class="ai-panelcard ai-pcard ai-auto" aria-label="Autonomy">
-      <header><h3><span class="ai-pcard__icon" aria-hidden="true"><i class="ap-icon-cog"></i></span>Autonomy</h3><p>How much ${a.name} does without asking you</p></header>
+      <header><h3>Autonomy</h3><p>How much ${a.name} does without asking you</p></header>
       ${autonomyBody(k, m)}
       ${rec ? note("info", `<b>${a.name} is ready for Auto.</b> You accepted ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`, `<button type="button" class="ap-link standalone" data-ai-agact="${k}:you">See what it would have done</button>`) : ""}
     </section>
     ${pcard(
-      "pen",
       "Guidelines",
       `${a.name} follows these on every item. Brief it like a teammate: what to say, what never to say, when to leave it to you.`,
       `<div class="ap-textarea-field"><textarea rows="4" data-ai-guide="${k}" aria-label="${a.name} guidelines">${esc(g)}</textarea></div>
@@ -561,7 +559,6 @@ function agentConfig(k) {
     ${
       learned.length
         ? pcard(
-            "thumb-down",
             "From your feedback",
             "Reasons you gave when you refused a suggestion. Add one to the guidelines so it sticks.",
             `<div class="ai-rows">${learned
@@ -575,7 +572,6 @@ function agentConfig(k) {
         : ""
     }
     ${pcard(
-      "link",
       "Sources",
       `What ${a.name} reads to answer`,
       `<div class="ai-rows">${a.sources.map((x) => `<div class="ai-row"><span class="ai-pcard__icon" aria-hidden="true"><i class="ap-icon-${srcIcon(x)}"></i></span><div><b>${esc(x)}</b></div></div>`).join("")}</div>
@@ -590,7 +586,6 @@ function escConfig() {
   return `
     <header class="ai-perms__id"><span class="ai-case ai-case--lg" aria-hidden="true"><i class="ap-icon-flag"></i></span><div><h2>Red lines</h2><p>What makes an agent stop and send an item to a person, whatever its autonomy</p></div></header>
     ${pcard(
-      "flag",
       "When to escalate",
       `${on} of ${Object.keys(ECASE).length} cases on`,
       `<div class="ai-rows">${Object.entries(ECASE)
@@ -601,7 +596,6 @@ function escConfig() {
         .join("")}</div>`,
     )}
     ${pcard(
-      "user",
       "Who gets them",
       "One person for every case. They can assign each item to someone else.",
       `<div class="ai-radios ai-radios--3">${Object.entries(TEAM)
@@ -611,7 +605,7 @@ function escConfig() {
         )
         .join("")}</div>`,
     )}
-    ${pcard("bell", "Notify them by", "", `<div class="ai-checks"><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="email" ${C.email ? "checked" : ""}><i></i><span>Email</span></label><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="slack" ${C.slack ? "checked" : ""}><i></i><span>Slack · #customer-care</span></label></div>`)}`;
+    ${pcard("Notify them by", "", `<div class="ai-checks"><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="email" ${C.email ? "checked" : ""}><i></i><span>Email</span></label><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="slack" ${C.slack ? "checked" : ""}><i></i><span>Slack · #customer-care</span></label></div>`)}`;
 }
 export function escPage() {
   const o = escOpen(),
@@ -711,7 +705,7 @@ function actRow(e, wide) {
   const on = S.actSel === e.lid;
   return `<tr class="${on ? "selected" : ""} ${e.undone ? "is-undone" : ""}" data-ai-actsel="${e.lid}" tabindex="0" aria-selected="${on}">
     <td class="ai-act__time">${hhmm(e.t)}</td>
-    <td><div class="ap-table-cell-content">${agAvatar(e.ag, 24)}${wide ? `<span class="ap-table-cell-text">${AG[e.ag].name}</span>` : `<span class="ai-sr">${AG[e.ag].name}</span>`}</div></td>
+    <td><div class="ap-table-cell-content">${agAvatar(e.ag, 24)}${wide ? `<span class="ap-table-cell-text ai-act__agname">${AG[e.ag].name}</span>` : `<span class="ai-sr">${AG[e.ag].name}</span>`}</div></td>
     <td class="ai-act__msgcell"><div class="ap-table-cell-content">${avatar(e.a, e.net, 32)}<div class="ap-table-cell-text-container"><span class="ap-table-cell-text bold">${esc(e.a)}</span><span class="ap-table-cell-description ai-act__clip">${KIND[e.kind]} · “${esc(e.txt)}”</span></div></div></td>
     <td class="ai-act__outcell"><div class="ap-table-cell-text-container">${doneStatus(e)}${e.out ? `<span class="ap-table-cell-description ai-act__clip">“${esc(e.out)}”</span>` : ""}</div></td>
     ${wide ? `<td><div class="ap-table-cell-content ai-act__prof">${netIco(e)}<span class="ap-table-cell-text">${handle(e)}</span></div></td><td>${byWho(e)}</td>` : ""}
