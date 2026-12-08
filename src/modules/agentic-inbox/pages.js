@@ -51,7 +51,8 @@ import {
   modePill,
   rel,
   stack,
-  stackNav,
+  queuePos,
+  stackFoot,
   teamAvatar,
   toggle,
   viewTabs,
@@ -318,7 +319,7 @@ function filterBar(q) {
     : `${["prof", "kind"].map(multiSelect).join("")}${postFilter()}${S.wa ? `<button type="button" class="ap-filter-chip" aria-pressed="true" data-ai-waclear aria-label="Remove filter Accepted by you">Accepted by you<i class="ap-icon-close" aria-hidden="true"></i></button>` : ""}${isUnfiltered() ? "" : `<button type="button" class="ap-link standalone" data-ai-clear>Clear filters</button>`}`;
   return `<div class="ai-bar ai-bar--sticky">
     <label class="ap-checkbox-container" data-tooltip="Select all"><input type="checkbox" data-ai-selall ${all ? "checked" : ""} ${q.length ? "" : "disabled"} aria-label="Select all ${q.length} items"><i></i></label>
-    ${left}<span class="ai-bar__end">${S.view === "stack" ? stackNav(q.length, cur, "data-ai-skip") : ""}${viewTabs(q.length)}</span>
+    ${left}<span class="ai-bar__end">${S.view === "stack" ? queuePos(q.length, cur) : ""}${viewTabs()}</span>
   </div>`;
 }
 function bulkPanel() {
@@ -426,7 +427,7 @@ export function agentPage() {
     const list = !q.length
       ? emptyQueue(k)
       : S.view === "stack"
-        ? stack(card(cur), q.length - 1)
+        ? stack(card(cur), q.length - 1) + stackFoot(q.length, "data-ai-skip")
         : `<div class="ai-list">${q.map((x) => card(x)).join("")}</div>`;
     feed = `${filterBar(q)}${S.bulkRf ? bulkPanel() : ""}<section class="ai-feed" aria-label="To review">${escNote}${nudge}${postNote}${list}</section>`;
   }
@@ -568,10 +569,10 @@ export function escPage() {
   const list = !o.length
     ? none
     : S.view === "stack"
-      ? stack(escCard(cur), o.length - 1)
+      ? stack(escCard(cur), o.length - 1) + stackFoot(o.length, "data-ai-escskip")
       : `<div class="ai-list">${o.map(escCard).join("")}</div>`;
   return `<div class="ai-page">${head}
-    <div class="ai-bar ai-bar--sticky ai-bar--esc"><h2>To handle</h2><span class="ai-bar__end">${S.view === "stack" ? stackNav(o.length, Math.max(0, o.indexOf(cur)), "data-ai-escskip") : ""}${viewTabs(o.length)}</span></div>
+    <div class="ai-bar ai-bar--sticky ai-bar--esc"><h2>To handle</h2>${S.view === "stack" ? queuePos(o.length, Math.max(0, o.indexOf(cur))) : ""}<span class="ai-bar__end">${viewTabs()}</span></div>
     <section class="ai-feed" aria-label="To handle">${list}</section>
     <section class="ai-section" aria-label="Activity" id="ai-log"><header class="ai-section__head"><h2>Activity</h2><p>Escalations resolved by your team</p></header>${logTable(logRows())}</section>
   </div>`;
