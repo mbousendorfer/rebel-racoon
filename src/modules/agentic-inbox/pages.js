@@ -1,5 +1,5 @@
-// Agentic Inbox — the four pages: the Overview (/inbox/agents), an agent's feed
-// (/inbox/agents/:key), Escalations (/inbox/escalations) and Permissions
+// Agentic Inbox — the pages: the Overview (/inbox/agents), To review, an agent's
+// feed under one tab per agent (/inbox/review[/:key]), Activity, Escalations (/inbox/escalations) and Permissions
 // (/inbox/permissions[/:key]). Every agent's config and the escalation rules
 // live on Permissions only: scoped to the Inbox agents, never a global page
 // (DECISIONS « A settings surface must not aggregate »).
@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3074";
+} from "../../mocks.js?v=3077";
 import {
   AG,
   S,
@@ -29,7 +29,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3074";
+} from "./state.js?v=3077";
 import {
   DONE,
   DONEC,
@@ -57,7 +57,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3074";
+} from "./ui.js?v=3077";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -78,6 +78,7 @@ function agentCard(k) {
     ${chart(k, true)}
     <span class="ai-agent__profs"><span class="ai-agent__nets">${profs.map(netIcon).join("")}</span>Works on ${profs.length} profile${profs.length > 1 ? "s" : ""}</span>
   </button>
+  ${m !== "off" && st.todo ? `<div class="ai-agent__foot"><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review ${st.todo} ${m === "auto" ? "waiting for you" : st.todo > 1 ? "suggestions" : "suggestion"}</button></div>` : ""}
   ${autoReady(k) ? readyStrip(k) : ""}
   </article>`;
 }
@@ -129,7 +130,7 @@ const VERB = {
 };
 function panelAsk(k, st) {
   const a = AG[k],
-    feed = (cls) => `<button type="button" class="ap-button ${cls}" data-ai-go="/inbox/agents/${k}">Open feed</button>`;
+    feed = (cls) => `<button type="button" class="ap-button ${cls}" data-ai-go="/inbox/review/${k}">Review</button>`;
   const ask = (title, body, acts) =>
     `<section class="ai-ask" aria-label="Waiting on you"><h3>${title}</h3><p>${body}</p><div class="ai-ask__acts">${acts}</div></section>`;
   if (autoReady(k))
@@ -175,7 +176,7 @@ function agentPanel(k) {
   };
   return `<aside class="ai-ovpanel" style="--c: ${a.color}" aria-label="${a.name}">
     <header class="ai-ovpanel__head">${agAvatar(k, 40)}<div class="ai-agent__name"><h2>${a.name}</h2><span>${a.role}</span></div>
-      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/agents/${k}" aria-label="Open ${a.name}'s feed" data-tooltip="Open feed"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-ovclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
+      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/review/${k}" aria-label="Review ${a.name}'s suggestions" data-tooltip="Review"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-ovclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
     <div class="ai-ovpanel__body">
       ${panelAsk(k, st)}
       <section aria-label="Details"><h3>Details</h3><dl class="ai-props">
@@ -337,7 +338,7 @@ function filterBar(q) {
   );
   const left = n
     ? `<span class="ai-bar__count">${n} selected</span>${BULK[bulkSet(S.agSel)].map(([k, icn, l, prim]) => `<button type="button" class="ap-button ${prim ? "primary blue" : "stroked grey"}" data-ai-bulk="${k}"><i class="ap-icon-${icn}"></i>${l}</button>`).join("")}<button type="button" class="ap-link standalone" data-ai-selnone>Clear</button>`
-    : `${["prof", "kind"].map(multiSelect).join("")}${postFilter()}${S.wa ? `<button type="button" class="ap-filter-chip" aria-pressed="true" data-ai-waclear aria-label="Remove filter Accepted by you">Accepted by you<i class="ap-icon-close" aria-hidden="true"></i></button>` : ""}${isUnfiltered() ? "" : `<button type="button" class="ap-link standalone" data-ai-clear>Clear filters</button>`}`;
+    : `${["prof", "kind"].map(multiSelect).join("")}${postFilter()}${isUnfiltered() ? "" : `<button type="button" class="ap-link standalone" data-ai-clear>Clear filters</button>`}`;
   return `<div class="ai-bar ai-bar--sticky">
     <label class="ap-checkbox-container" data-tooltip="Select all"><input type="checkbox" data-ai-selall ${all ? "checked" : ""} ${q.length ? "" : "disabled"} aria-label="Select all ${q.length} items"><i></i></label>
     ${left}<span class="ai-bar__end">${S.view === "stack" ? queuePos(q.length, cur) : ""}${viewTabs()}</span>
@@ -371,7 +372,7 @@ function emptyQueue(k) {
     return empty(
       "All caught up",
       `You approved ${st.rate}% of ${a.name}'s suggestions as is. Let it handle the next ones on its own.`,
-      `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Turn on Auto</button><button type="button" class="ap-link standalone" data-ai-wa="${k}">See what it would have done</button>`,
+      `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Turn on Auto</button><button type="button" class="ap-link standalone" data-ai-agact="${k}:you">See what it would have done</button>`,
     );
   }
   return empty(
@@ -389,14 +390,26 @@ const note = (variant, html, actions, close) =>
       ? `<button type="button" class="ap-infobox-close" data-ai-autohide="${close}" aria-label="Dismiss"><i class="ap-icon-close" aria-hidden="true"></i></button>`
       : ""
   }</div>`;
+// The agent tabs: one per agent, its count to review, the way to switch agent
+// without leaving the page (the nav names the page, never an agent).
+function agentTabs() {
+  const tab = (k) => {
+    const a = AG[k],
+      on = S.agSel === k,
+      n = S.mode[k] === "off" ? 0 : agStats(k).todo;
+    return `<button type="button" role="tab" class="ap-tabs-tab ${on ? "active" : ""}" aria-selected="${on}" data-ai-go="/inbox/review/${k}"><i class="${a.icon}" style="color: ${a.color}" aria-hidden="true"></i>${a.name}${n ? `<span class="ap-counter normal ${on ? "blue" : "grey"}">${n}</span>` : ""}</button>`;
+  };
+  return `<div class="ap-tabs ai-perms__tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Agents">${Object.keys(AG).map(tab).join("")}</div></div>`;
+}
+// Under the tabs, one line on the agent: what it does, its mode, how it's doing.
 function agentHead(k) {
   const a = AG[k],
     st = agStats(k),
-    m = S.mode[k];
+    fact = (v, l) => `<span><b>${v}</b> ${l}</span>`;
   return `<section class="ai-head" aria-label="${a.name}">
-    <div class="ai-head__title">${agAvatar(k, 40)}<h1>${a.name}</h1>${modePill(k)}${toggle(k)}<button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></div>
-    <p>${esc(a.role)}</p>
-    <dl class="ai-stats ${m === "off" ? "is-off" : ""}">${stat("To review", m === "off" ? "–" : st.todo)}${stat("Accepted as is", st.rate + "%")}${stat("Handled since Sunday", st.handled)}${stat("Refused by you", st.refused)}</dl>
+    <div class="ai-head__title"><p>${esc(a.role)}</p><span class="ai-head__mode">${modePill(k)}${toggle(k)}</span></div>
+    <div class="ai-head__row"><p class="ai-head__facts">${fact(st.rate + "%", "accepted as is")}${fact(st.handled, "handled since Sunday")}${fact(st.refused, "refused by you")}</p>
+      <span class="ai-head__tools"><button type="button" class="ap-link standalone" data-ai-agact="${k}">See ${a.name}'s activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></span></div>
   </section>`;
 }
 export function agentPage() {
@@ -404,7 +417,7 @@ export function agentPage() {
     a = AG[k],
     st = agStats(k),
     m = S.mode[k];
-  const top = agentHead(k);
+  const top = agentTabs() + agentHead(k);
   const q = queue();
   const nEsc = escOpen().filter((e) => e.ag === k).length;
   const escNote = nEsc
@@ -426,7 +439,7 @@ export function agentPage() {
         ? note(
             "success",
             `<b>${a.name} is in Auto.</b> Only the items it couldn't handle on its own land here.`,
-            `<button type="button" class="ap-link standalone" data-ai-tolog>See what it handled</button>`,
+            `<button type="button" class="ap-link standalone" data-ai-agact="${k}:auto">See what it handled</button>`,
             k + ":auto",
           )
         : "";
@@ -449,9 +462,7 @@ export function agentPage() {
         : `<div class="ai-list">${q.map((x) => card(x)).join("")}</div>`;
     feed = `${filterBar(q)}${S.bulkRf ? bulkPanel() : ""}<section class="ai-feed" aria-label="To review">${escNote}${nudge}${postNote}${list}</section>`;
   }
-  return `<div class="ai-page">${top}${feed}
-    <section class="ai-section" aria-label="Activity" id="ai-log"><header class="ai-section__head"><h2>Activity</h2><p>Everything ${a.name} did, on its own or with you</p></header>${logTable(logRows())}</section>
-  </div>`;
+  return `<div class="ai-page">${top}${feed}</div>`;
 }
 
 // ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,
@@ -471,7 +482,7 @@ export function permsPage() {
     .map(([k, a]) => permTab(k, a.name, `<i class="${a.icon}" style="color: ${a.color}" aria-hidden="true"></i>`))
     .join("");
   const body = agent
-    ? `<header class="ai-perms__head"><p>${esc(agent.role)}</p><button type="button" class="ap-link standalone" data-ai-go="/inbox/agents/${t}">Open ${agent.name}'s feed</button></header>${agentConfig(t)}`
+    ? `<header class="ai-perms__head"><p>${esc(agent.role)}</p><button type="button" class="ap-link standalone" data-ai-go="/inbox/review/${t}">Review ${agent.name}'s suggestions</button></header>${agentConfig(t)}`
     : `<header class="ai-perms__head"><p>What makes an agent stop and send an item to a person. These apply whatever each agent's autonomy.</p></header>${escConfig()}`;
   return `<div class="ai-page">
     <p class="ai-lede">What your agents may do without asking you first. <b>${MODEN("auto")}</b> in Auto · <b>${MODEN("suggest")}</b> in Suggest · <b>${MODEN("off")}</b> off.</p>
@@ -493,7 +504,7 @@ function agentConfig(k) {
       <input type="radio" name="ai-mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-ai-modeset="${k}:${v}">
       <span class="ai-radio__text"><span class="ai-radio__title">${MODES[v][0]}${v === "auto" && rec ? `<span class="ap-status blue">Recommended</span>` : ""}</span>
         <span>${MODES[v][1]}</span>
-        ${v === "auto" && rec ? `<span class="ai-radio__why">You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).</span><button type="button" class="ap-link standalone" data-ai-wa="${k}">See what it would have done</button>` : ""}
+        ${v === "auto" && rec ? `<span class="ai-radio__why">You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).</span><button type="button" class="ap-link standalone" data-ai-agact="${k}:you">See what it would have done</button>` : ""}
       </span></label>`;
   return `
     ${block("Autonomy", "", `<div class="ai-radios ai-radios--3" role="radiogroup" aria-label="${a.name} autonomy">${radio("off")}${radio("suggest")}${radio("auto")}</div>`)}
@@ -698,7 +709,7 @@ function actDetail(e) {
     : "";
   return `<aside class="ai-ovpanel ai-act__detail" style="--c: ${a.color}" aria-label="What ${a.name} did">
     <header class="ai-ovpanel__head">${agAvatar(e.ag, 40)}<div class="ai-agent__name"><h2>${esc(did(e))}</h2><span>${a.name} · ${day(e.t)} ${hhmm(e.t)}</span></div>
-      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/agents/${e.ag}" aria-label="Open ${a.name}'s feed" data-tooltip="Open feed"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${e.ag}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
+      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/review/${e.ag}" aria-label="Review ${a.name}'s suggestions" data-tooltip="Review"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${e.ag}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
     <div class="ai-ovpanel__body">
       ${ask}
       <section aria-label="Details"><h3>Details</h3><dl class="ai-props">

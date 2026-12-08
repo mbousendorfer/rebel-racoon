@@ -1,7 +1,7 @@
 // Flag newNav — the two-level navigation. Column 1 is the product's Left Nav
 // (Figma V2 Molecules « Left Nav », Archie variant, node 6824:63288; recipe in
 // design-guidelines organisms O5): Chats · Publishing › Clips, Calendar, Drafts ·
-// Inbox › Agents, Activity, Escalations, Permissions (the last ones under flag agenticInbox), then Notifications, Add user/profile, Help &
+// Inbox › Agents, To review, Activity, Escalations, Permissions (all but Agents and Escalations under flag agenticInbox), then Notifications, Add user/profile, Help &
 // resources and the user. Column 2, on Archie surfaces only, is what the old
 // sidebar held for the chats: New chat, Search, the list, Playbooks at the foot.
 //
@@ -10,7 +10,11 @@
 // the accordion). Collapse (⌘B, the slip, the R9 auto-collapse) minifies column 1
 // only; column 2 stays.
 
-import { isFlagOn } from "../../feature-flags.js?v=3074";
+import { isFlagOn } from "../../feature-flags.js?v=3077";
+import { allPending } from "../../modules/agentic-inbox/state.js?v=3077";
+
+// What the Inbox agents wait on you for, across agents (flag agenticInbox).
+export const reviewCount = () => allPending().length;
 
 const GROUPS = [
   {
@@ -28,7 +32,14 @@ const GROUPS = [
     icon: "ap-icon-feature-inbox",
     label: "Inbox",
     children: [
-      { path: "/inbox/agents", label: "Agents", match: (p) => p === "/inbox/agents" || p.startsWith("/inbox/agents/") },
+      { path: "/inbox/agents", label: "Agents" },
+      {
+        path: "/inbox/review",
+        label: "To review",
+        match: (p) => p === "/inbox/review" || p.startsWith("/inbox/review/"),
+        flag: "agenticInbox",
+        count: reviewCount,
+      },
       { path: "/inbox/activity", label: "Activity", flag: "agenticInbox" },
       { path: "/inbox/escalations", label: "Escalations" },
       {
@@ -81,9 +92,10 @@ function group(g, path, collapsed) {
   const subs = isOpen
     ? g.children
         .map((c) => {
-          const on = childActive(c, path);
+          const on = childActive(c, path),
+            n = c.count?.();
           return `<button type="button" class="new-nav__item new-nav__sub ${on ? "is-active" : ""}"
-            data-sidebar-nav="${c.path}" ${on ? 'aria-current="page"' : ""}>${c.label}</button>`;
+            data-sidebar-nav="${c.path}" ${on ? 'aria-current="page"' : ""}${n ? ` aria-label="${c.label}, ${n}"` : ""}>${c.label}${n ? `<span class="ap-counter normal ${on ? "blue" : "grey"} new-nav__counter" aria-hidden="true">${n}</span>` : ""}</button>`;
         })
         .join("")
     : "";
