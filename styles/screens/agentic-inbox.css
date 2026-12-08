@@ -553,34 +553,6 @@
   color: var(--ref-color-grey-100);
 }
 
-.ai-props {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-}
-
-.ai-props > div {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: var(--ref-spacing-sm);
-  align-items: center;
-  min-height: 32px;
-  padding: var(--ref-spacing-xxxs) 0;
-}
-
-.ai-props dt {
-  color: var(--ref-color-grey-80);
-}
-
-.ai-props dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ref-spacing-xxs) var(--ref-spacing-xs);
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
 .ai-ovpanel__inline {
   display: inline-flex;
   align-items: center;
@@ -2251,10 +2223,111 @@
   text-decoration: line-through;
 }
 
-/* ── The detail: the Overview's panel (.ai-ovpanel), docked; the list stays usable beside it ── */
+/* ── The detail: the agent panel's family (.ai-ovpanel), docked; the list stays usable beside it.
+   Same values as .ai-ovpanel--agent, rewritten here (that block is the agent's only):
+   the head says what happened and its state, then four groups by question. What you
+   can still do (the ask, or a quiet line), what happened (post + conversation, one
+   grey-05 band), who decided and why (the guidelines in a grey-05 well), the details
+   (facts in one row, behind the only hairline between groups). 32px between groups, small inside. */
 
 .ai-act__detail .ai-ovpanel__body p {
   margin: 0;
+}
+
+.ai-act__detail h2 {
+  min-width: 0;
+  font-size: var(--sys-text-style-h2-size);
+  line-height: var(--sys-text-style-h2-line-height);
+}
+
+.ai-act__detail .ai-agent__title {
+  justify-content: flex-start;
+}
+
+.ai-act__detail .ai-agent__title .ap-status {
+  flex: none;
+}
+
+.ai-act__detail .ai-ovpanel__body {
+  gap: var(--ref-spacing-lg);
+}
+
+.ai-act__detail .ai-ovpanel__body > section + section {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ai-act__detail .ai-ovpanel__body > section.ai-act__facts {
+  gap: var(--ref-spacing-sm);
+  padding-top: var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+/* Three short facts: one row when they fit, wrapping when a profile name is long. */
+.ai-act__detail .ai-ovpanel__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-sm) var(--ref-spacing-lg);
+}
+
+.ai-act__back p {
+  color: var(--ref-color-grey-80);
+}
+
+/* What happened: the post, then the conversation on it, in one band. The bubbles
+   and the post lose their frames here (a fill holds them, no card in a card). */
+.ai-act__detail .ai-ovpanel__body > section.ai-act__happened {
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  background: var(--ref-color-grey-05);
+  border-radius: var(--app-radius-card);
+}
+
+.ai-act__happened .ai-thread__msg:not(.ai-thread__msg--out) .ai-thread__bubble {
+  background: var(--ref-color-white);
+}
+
+.ai-act__on {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  padding-bottom: var(--ref-spacing-sm);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-act__on h4 {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  font-weight: var(--sys-text-style-caption-weight);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.ai-act__detail .ai-act__on .ai-act__post {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Who decided and why: who, the mode in a sentence, the guidelines it followed. */
+.ai-act__detail .ai-ovpanel__body > section.ai-act__why {
+  gap: var(--ref-spacing-sm);
+}
+
+.ai-act__decided {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+}
+
+.ai-act__decided p {
+  color: var(--ref-color-grey-80);
+}
+
+.ai-act__detail .ai-ovpanel__guide {
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  background: var(--ref-color-grey-05);
+  border: 0;
 }
 
 /* The conversation: their message on the left, the agent's reply on the right in its colour. */
