@@ -1,7 +1,7 @@
-import { getSessions } from "../sessions-store.js?v=3045";
-import { getContexts } from "../contexts-store.js?v=3045";
-import { isNewUser } from "../user-mode.js?v=3045";
-import { isFlagOn, isNewStartOn } from "../feature-flags.js?v=3045";
+import { getSessions } from "../sessions-store.js?v=3046";
+import { getContexts } from "../contexts-store.js?v=3046";
+import { isNewUser } from "../user-mode.js?v=3046";
+import { isFlagOn, isNewStartOn } from "../feature-flags.js?v=3046";
 
 // Dashboard route — pure redirect surface.
 //
@@ -24,15 +24,8 @@ export function renderDashboard(_params, _target) {
   // ALT mode lands on /welcome-alt (visual profile picker → conversational
   // Playbook builder).
   // Flag newStart: no run first — the new chat introduces Archie and offers it.
-  // Flag newChatHero: the same, the hero's « Sound like your Brand » door offers it.
   // Flag interactivePlaybook OFF: no run forced at all.
-  if (
-    isNewUser() &&
-    getContexts().length === 0 &&
-    isFlagOn("interactivePlaybook") &&
-    !isNewStartOn() &&
-    !isFlagOn("newChatHero")
-  ) {
+  if (isNewUser() && getContexts().length === 0 && isFlagOn("interactivePlaybook") && !isNewStartOn()) {
     window.location.replace(window.location.href.split("#")[0] + "#/welcome-alt");
     return;
   }

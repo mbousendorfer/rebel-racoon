@@ -21,12 +21,12 @@
 // module instances are shared — each holds per-session state in a module-local
 // Map, and a second copy at a different URL would hold its own.
 
-import { newChatPath } from "./utils.js?v=3045";
-import { navigate } from "./router.js?v=3045";
-import { setHandoff } from "./handoff.js?v=3045";
-import { postAssistantMessage, sendMessage } from "./assistant.js?v=3045";
-import * as inlineQuestion from "./inline-question.js?v=3045";
-import { objectiveNextMoves } from "./mocks.js?v=3045";
+import { newChatPath } from "./utils.js?v=3046";
+import { navigate } from "./router.js?v=3046";
+import { setHandoff } from "./handoff.js?v=3046";
+import { postAssistantMessage, sendMessage } from "./assistant.js?v=3046";
+import * as inlineQuestion from "./inline-question.js?v=3046";
+import { objectiveNextMoves } from "./mocks.js?v=3046";
 
 export const OBJECTIVE_CHAT_HANDOFF = "pendingObjectiveChat";
 

@@ -202,7 +202,7 @@ connect screen (`/welcome-alt/connect`), a « Where do you post » screen (`/wel
 the Skip dialog (`skip-connect-modal.js`: three guarantees, then « Why not now? »), the review as a stack of
 cards with a per-card « Looks good », and a wall of blocks under a Confirm head.
 
-**One exception, flagged (2026-11-27):** under `newChatHero`, the hero's « No Playbook yet » card
+**One exception (2026-11-27, flag `newChatHero` baked ON 2026-12-08):** the new chat's hero's « No Playbook yet » card
 makes the Playbook in the chat ([`playbook-chat-flow.js`](../../src/playbook-chat-flow.js)). It is the run,
 not the deleted chat onboarding: the same steps in the same order (`flowSteps()`), the same words
 (`STEP_TEXT`, `OTHER_WAYS`, `VOICE_WAYS`, exported from the run's screens), the same draft and save
