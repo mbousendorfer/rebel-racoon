@@ -58,32 +58,13 @@
 
 /* ── Agent avatar, badge, meta line ─────────────────────────────────── */
 
+/* An agent is a DS avatar (.ap-avatar sizes its symbol) on its own tint. */
 .ai-agav {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--app-radius-circle);
   background: color-mix(in srgb, var(--c) 16%, var(--ref-color-white));
+}
+
+.ai-agav > i {
   color: var(--c);
-  font-size: var(--sys-text-style-caption-size);
-  font-weight: var(--ref-font-weight-bold);
-}
-
-.ai-agav.s24 {
-  width: 24px;
-  height: 24px;
-}
-
-.ai-agav.s40 {
-  width: 40px;
-  height: 40px;
-}
-
-.ai-agav--me {
-  --c: var(--ref-color-grey-100);
-  background: var(--ref-color-grey-10);
 }
 
 .ai-agb {
@@ -187,6 +168,16 @@
   gap: var(--ref-spacing-md);
 }
 
+/* Each card spans three rows of the grid (the agent, its way in, the ready
+   strip) and shares them with its neighbours: a row's Review buttons and
+   profiles sit on one line whether or not a card has the strip. */
+.ai-agents > .ai-agent {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+
 /* The card is a container: the select button fills it, the ready strip sits
    under it with its own CTA (a button can't hold a button). */
 .ai-agent {
@@ -234,7 +225,12 @@
    strip takes its tint and the switch its primary. */
 /* The card's way into its queue, labelled with the count. */
 .ai-agent__foot {
+  grid-row: 2;
   padding: 0 var(--ref-spacing-md) var(--ref-spacing-md);
+}
+
+.ai-agent > .ai-ready {
+  grid-row: 3;
 }
 
 .ai-ready {
@@ -602,11 +598,6 @@
   align-items: start;
 }
 
-.ai-feed .ai-agav.s24 {
-  width: 24px;
-  height: 24px;
-}
-
 .ai-feed__main {
   display: flex;
   flex-direction: column;
@@ -818,38 +809,6 @@
   gap: var(--ref-spacing-xxxs);
 }
 
-.ai-qpos {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  white-space: nowrap;
-  color: var(--ref-color-grey-80);
-  font-variant-numeric: tabular-nums;
-}
-
-.ai-qpos b {
-  color: var(--ref-color-grey-100);
-}
-
-.ai-qpos__bar {
-  width: 120px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--ref-color-grey-20);
-  overflow: hidden;
-}
-
-.ai-qpos__bar > span {
-  display: block;
-  height: 100%;
-  background: var(--ref-color-grey-80);
-}
-
-.ai-stackfoot {
-  display: flex;
-  gap: var(--ref-spacing-md);
-}
-
 .ai-snav {
   white-space: nowrap;
   display: inline-flex;
@@ -887,36 +846,17 @@
   color: var(--ref-color-grey-80);
 }
 
+/* The repo's empty state (.session__empty) lays it out; the page's own
+   margin, and its actions as a centred stack: the button, a link under it. */
 .ai-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  padding: var(--ref-spacing-xl) var(--ref-spacing-md);
-  text-align: center;
-}
-
-.ai-empty > i {
-  font-size: 32px;
-  color: var(--ref-color-grey-80);
-}
-
-.ai-empty h3 {
-  margin: 0;
-  font-size: var(--sys-text-style-h3-size);
-}
-
-.ai-empty p {
-  margin: 0;
-  max-width: 46ch;
-  color: var(--ref-color-grey-80);
+  margin: var(--ref-spacing-xl) auto;
 }
 
 .ai-empty__actions {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: var(--ref-spacing-sm);
-  margin-top: var(--ref-spacing-xs);
 }
 
 /* ── Agent / escalations page head ──────────────────────────────────── */
@@ -1558,8 +1498,7 @@
   margin-top: var(--ref-spacing-xxxs);
 }
 
-.ai-log__prof span,
-.ai-log__by {
+.ai-log__prof span {
   display: inline-flex;
   align-items: center;
   gap: var(--ref-spacing-xxs);
@@ -2193,6 +2132,11 @@
 
 .ai-act__c-ag {
   width: 160px;
+}
+
+/* With the detail open the agent says itself by its avatar: the message keeps the room. */
+.ai-act__c-ag.is-icon {
+  width: 48px;
 }
 
 .ai-act__c-act {

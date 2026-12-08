@@ -5,7 +5,7 @@
 // A text is a list of paragraphs. Tokens are its words plus a break between
 // paragraphs; spacing is not diffed (a post's paragraphs are plain sentences).
 
-import { escapeText } from "./utils.js?v=3095";
+import { escapeText } from "./utils.js?v=3096";
 
 const BREAK = "\n";
 

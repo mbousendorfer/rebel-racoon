@@ -68,7 +68,7 @@ for (const shot of shots) {
     if (!shot.liveClock) await page.clock.setFixedTime(new Date(config.fixedTime));
     await page.addInitScript(SEED_RANDOM);
     await page.addInitScript(
-      ({ mode, flags }) => {
+      ({ mode, flags, storage }) => {
         // Only on the first document of the context: a reload inside a shot keeps its state.
         if (sessionStorage.getItem("__ui_capture")) return;
         localStorage.clear();
@@ -76,8 +76,10 @@ for (const shot of shots) {
         sessionStorage.setItem("__ui_capture", "1");
         if (mode && mode !== "returning") localStorage.setItem("archie-user-mode", mode);
         if (flags) localStorage.setItem("archie-feature-flags", JSON.stringify(flags));
+        // storage: keys a shot needs set first (a one-time intro already seen).
+        for (const [k, v] of Object.entries(storage || {})) localStorage.setItem(k, v);
       },
-      { mode: shot.mode, flags: shot.flags },
+      { mode: shot.mode, flags: shot.flags, storage: shot.storage },
     );
     try {
       await page.goto(`${base}/${shot.url}`, { waitUntil: "networkidle" });

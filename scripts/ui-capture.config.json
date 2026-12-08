@@ -438,6 +438,312 @@
         [1440, 900],
         [1024, 768]
       ]
+    },
+    {
+      "id": "inbox-overview",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/agents",
+      "wait": ".ai-agents",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-overview-panel",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/agents",
+      "wait": ".ai-ovpanel",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "actions": [
+        {
+          "click": "[data-ai-ovsel=\"support\"]"
+        }
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-overview-ready",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/agents",
+      "wait": ".ai-ovpanel",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "actions": [
+        {
+          "click": "[data-ai-ovsel=\"lead\"]"
+        }
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-review",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/review/support",
+      "wait": ".ai-card",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-review-why",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/review/support",
+      "wait": ".ai-whypop:not([hidden])",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "actions": [
+        {
+          "click": ".ai-stack [data-ai-why]"
+        }
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-review-drawer",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/review/support",
+      "wait": ".ai-panel.is-open",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "actions": [
+        {
+          "click": ".ai-stack [data-ai-panel]"
+        }
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-review-list",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/review/support",
+      "wait": ".ai-list",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "actions": [
+        {
+          "click": "[data-ai-view=\"list\"]"
+        }
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-review-bulk",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/review/support",
+      "wait": ".ai-refuse--bulk",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "actions": [
+        {
+          "click": "label:has([data-ai-selall])"
+        },
+        {
+          "click": "[data-ai-bulk=\"refuse\"]"
+        }
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-review-off",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/review/partnerships",
+      "wait": ".ai-empty",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "actions": [
+        {
+          "click": "label:has([data-ai-onoff])"
+        }
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-review-moderation",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/review/moderation",
+      "wait": ".ai-page",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-review-lead",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/review/lead",
+      "wait": ".ai-page",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-activity",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/activity",
+      "wait": ".ai-act__table",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-activity-detail",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/activity",
+      "wait": ".ai-act__detail",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "actions": [
+        {
+          "click": "tr[data-ai-actsel]"
+        }
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-activity-empty",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/activity",
+      "wait": ".ai-empty",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "actions": [
+        {
+          "click": "[data-ai-actf=\"undone\"]"
+        }
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-activity-nomatch",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/activity",
+      "wait": ".ai-empty",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "actions": [
+        {
+          "click": "[data-ai-actq]"
+        },
+        {
+          "type": "zzqx"
+        },
+        {
+          "sleep": 400
+        }
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-escalations",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/escalations",
+      "wait": ".ai-eshead",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-permissions",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/permissions/support",
+      "wait": ".ai-perms",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-permissions-ready",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/permissions/lead",
+      "wait": ".ai-perms",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
+    },
+    {
+      "id": "inbox-redlines",
+      "surface": "inbox",
+      "url": "?ff=agenticInbox#/inbox/permissions/red-lines",
+      "wait": ".ai-perms",
+      "viewports": [
+        [1440, 900],
+        [1024, 768]
+      ],
+      "storage": {
+        "archie-voice-intro-seen": "1"
+      }
     }
   ]
 }
