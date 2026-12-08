@@ -2039,7 +2039,8 @@
    you decide on, on white (their message as a bubble, the suggestion under it);
    the context in .ai-ctx, a grey-05 zone running to the footer (the ground changes).
    Inside it, sections split by space and a title; rows by a hairline. One scale:
-   24 around a zone, 24 between sections, 12 inside one. Ink ranks: the message and
+   32 around a zone and between sections, 16 from a title to its content, 24 from
+   their message to our answer, 8 to 12 inside one. Ink ranks: the message and
    the suggestion grey-100; the context's words grey-80. */
 .ai-panel__head {
   display: flex;
@@ -2068,9 +2069,17 @@
 }
 
 .ai-panel__head h2 {
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--sys-text-style-h2-size);
   line-height: var(--sys-text-style-h2-line-height);
+}
+
+.ai-panel__head > .ap-avatar {
+  flex: none;
 }
 
 .ai-panel__sub,
@@ -2095,6 +2104,12 @@
   flex-direction: column;
   gap: var(--ref-spacing-sm);
   padding: var(--ref-spacing-lg) var(--ref-spacing-md);
+}
+
+/* The Activity drawer shares the panel: its list keeps the panel's inset. */
+.ai-panel__body > .ai-hist,
+.ai-panel__body > .ai-hint {
+  padding: var(--ref-spacing-md);
 }
 
 /* The context: the ground changes, full bleed, down to the footer. Never a card. */
@@ -2159,9 +2174,6 @@
 }
 
 /* The rest of the post's comments: rows, not cards. */
-.ai-ctx > section.ai-panel__more {
-  gap: var(--ref-spacing-xs);
-}
 
 /* The post an item sits on, one row in both panels: thumb, who · where · when,
    the caption on two lines, the counts; the link out is a quiet icon. Unframed. */
@@ -2227,6 +2239,15 @@
 
 .ai-orow + .ai-orow {
   border-top: 1px solid var(--ref-color-grey-20);
+}
+
+/* The title sits 12 above the first row, like the post's; no padding past the last. */
+.ai-orow:first-child {
+  padding-top: 0;
+}
+
+.ai-orow:last-child {
+  padding-bottom: 0;
 }
 
 .ai-orow__main {
@@ -2583,6 +2604,7 @@
 /* The agent's card, in the agent's tint so you see who did it: its tile and what it
    did, then the body indented under the title (the tile's 32px + the gap). */
 .ai-act__card {
+  margin-top: var(--ref-spacing-xxs); /* 16 from their message, as the suggestion in To review */
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-sm);

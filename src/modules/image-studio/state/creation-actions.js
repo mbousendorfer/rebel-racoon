@@ -2,9 +2,9 @@
 // as a creation straight away (that IS the history); opening a variation in the
 // editor gives it its layers.
 
-import { storageService as storage } from "../services/index.js?v=3140";
-import { createCreation, historyEntry } from "../model/schema.js?v=3140";
-import { uid } from "../lib/id.js?v=3140";
+import { storageService as storage } from "../services/index.js?v=3142";
+import { createCreation, historyEntry } from "../model/schema.js?v=3142";
+import { uid } from "../lib/id.js?v=3142";
 
 function get(id) {
   return storage.get("creations", id);

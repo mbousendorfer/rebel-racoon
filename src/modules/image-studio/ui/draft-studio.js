@@ -4,13 +4,13 @@
 // Playbook is the brand, the draft's network sets the shapes, and "Use in
 // draft" hands the finished PNG back to the caller — the draft.
 
-import { html } from "../lib/html.js?v=3140";
-import { openDialog } from "./dialog.js?v=3140";
-import { installMenus } from "./menu.js?v=3140";
-import { toast } from "./toast.js?v=3140";
-import { mountStudio } from "../views/studio.js?v=3140";
-import { DRAFT_NETWORK } from "../config/formats.js?v=3140";
-import { getActiveBrandId } from "../state/store.js?v=3140";
+import { html } from "../lib/html.js?v=3142";
+import { openDialog } from "./dialog.js?v=3142";
+import { installMenus } from "./menu.js?v=3142";
+import { toast } from "./toast.js?v=3142";
+import { mountStudio } from "../views/studio.js?v=3142";
+import { DRAFT_NETWORK } from "../config/formats.js?v=3142";
+import { getActiveBrandId } from "../state/store.js?v=3142";
 
 /**
  * @param {{ brandId?: string, network?: string, text?: string, imageUrl?: string,

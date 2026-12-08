@@ -21,17 +21,17 @@
 // box on the video, Presets / Font / Effects) fed with ce.load(). Undo covers
 // everything, subtitle style included. Flag OFF: editor.js, untouched.
 
-import { navigate } from "../../router.js?v=3140";
-import { parseHashParams } from "../../url-state.js?v=3140";
-import { setTopbarActions } from "../../components/topbar.js?v=3140";
-import { showToast } from "../../components/toast.js?v=3140";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3140";
-import { open as openRename } from "../../components/rename-modal.js?v=3140";
-import { getContextById } from "../../contexts-store.js?v=3140";
-import { plural } from "../../utils.js?v=3140";
-import * as ce from "../../caption-editor.js?v=3140";
-import { buildTranscript, detectFillers } from "../../clip-captions.js?v=3140";
-import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=3140";
+import { navigate } from "../../router.js?v=3142";
+import { parseHashParams } from "../../url-state.js?v=3142";
+import { setTopbarActions } from "../../components/topbar.js?v=3142";
+import { showToast } from "../../components/toast.js?v=3142";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3142";
+import { open as openRename } from "../../components/rename-modal.js?v=3142";
+import { getContextById } from "../../contexts-store.js?v=3142";
+import { plural } from "../../utils.js?v=3142";
+import * as ce from "../../caption-editor.js?v=3142";
+import { buildTranscript, detectFillers } from "../../clip-captions.js?v=3142";
+import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=3142";
 import {
   framingContext,
   initialSegments,
@@ -46,7 +46,7 @@ import {
   moveBoundary,
   settleBoundary,
   resetSegment,
-} from "../../clip-framing.js?v=3140";
+} from "../../clip-framing.js?v=3142";
 import {
   ratioOf,
   formatLabel,
@@ -56,8 +56,8 @@ import {
   fmtMs,
   bindSelectDismiss,
   presetLabel,
-} from "./shared.js?v=3140";
-import { shellHTML, topbarLeftHTML, topbarRightHTML, transcriptHTML, panelHTML } from "./simple-editor-view.js?v=3140";
+} from "./shared.js?v=3142";
+import { shellHTML, topbarLeftHTML, topbarRightHTML, transcriptHTML, panelHTML } from "./simple-editor-view.js?v=3142";
 
 const WINDOW_MS = 120000; // prod's trim window: ±2 min around the clip
 const MIN_CLIP_MS = 3000;

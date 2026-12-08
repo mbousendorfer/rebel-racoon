@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3140";
+import { escapeHtml as esc } from "../../utils.js?v=3142";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,10 +11,10 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3140";
-import { AG, MIN, S, agOf, items, queue } from "./state.js?v=3140";
-import { renderAvatar } from "../../social-profiles.js?v=3140";
-import { renderEmptyState } from "../../components/empty-state.js?v=3140";
+} from "../../mocks.js?v=3142";
+import { AG, MIN, S, agOf, items, queue } from "./state.js?v=3142";
+import { renderAvatar } from "../../social-profiles.js?v=3142";
+import { renderEmptyState } from "../../components/empty-state.js?v=3142";
 
 export { esc };
 export const ME = TEAM.me.i;
@@ -477,7 +477,12 @@ export function panel(x) {
     const th = x.thread || [];
     // A conversation reads in order: what was said before, then the message to answer.
     before = th.length ? `<div class="ai-thread">${thread(th)}</div>` : "";
-    item = msg({ a: x.a, net: x.net, txt: x.t, who: `${kf(x.f)} followers · ${fdate(x.at)}` });
+    item = msg({
+      a: x.a,
+      net: x.net,
+      txt: x.t,
+      who: `${kf(x.f)} followers · ${th.length + 1} message${th.length ? "s" : ""} · ${fdate(x.at)}`,
+    });
   } else {
     const where = x.k === "mention" ? `${x.where === "story" ? "Story" : "Post"} mention · ` : "";
     item = msg({
