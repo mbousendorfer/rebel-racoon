@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3081";
+} from "../../mocks.js?v=3082";
 import {
   AG,
   S,
@@ -29,7 +29,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3081";
+} from "./state.js?v=3082";
 import {
   DONE,
   DONEC,
@@ -57,7 +57,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3081";
+} from "./ui.js?v=3082";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -78,7 +78,7 @@ function agentCard(k) {
     ${chart(k, true)}
     <span class="ai-agent__profs"><span class="ai-agent__nets">${profs.map(netIcon).join("")}</span>Works on ${profs.length} profile${profs.length > 1 ? "s" : ""}</span>
   </button>
-  ${m !== "off" && st.todo ? `<div class="ai-agent__foot"><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review ${st.todo} ${m === "auto" ? "waiting for you" : st.todo > 1 ? "suggestions" : "suggestion"}</button></div>` : ""}
+  ${m !== "off" && st.todo ? `<div class="ai-agent__foot"><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review ${st.todo} ${m === "auto" ? "item" : "suggestion"}${st.todo > 1 ? "s" : ""}</button></div>` : ""}
   ${autoReady(k) ? readyStrip(k) : ""}
   </article>`;
 }
@@ -359,7 +359,7 @@ function emptyQueue(k) {
   if (S.mode[k] === "off")
     return empty(
       `${a.name} is off`,
-      "It doesn't read new items. They stay in your regular inbox. Turn it on with the toggle next to its name.",
+      "It doesn't read new items. They stay in your regular inbox. Turn it on with the toggle above.",
     );
   if (!isUnfiltered())
     return empty(

@@ -6,12 +6,12 @@
 // the side-effecting actions wired by the panel's delegated listeners. Every
 // change reloads the app so the stores re-seed under the new mode / flag.
 
-import { html, raw, escapeHtml } from "./utils.js?v=3081";
-import { FLAGS, FLAG_GROUPS } from "./ff-catalog.js?v=3081";
-import { getFlags, setFlag, isFlagOn } from "./feature-flags.js?v=3081";
-import { getUserMode, setUserMode } from "./user-mode.js?v=3081";
-import { getRole, setRole, ORG } from "./org.js?v=3081";
-import { NETWORKS, isNetworkConnected, setNetworkConnected } from "./social-profiles.js?v=3081";
+import { html, raw, escapeHtml } from "./utils.js?v=3082";
+import { FLAGS, FLAG_GROUPS } from "./ff-catalog.js?v=3082";
+import { getFlags, setFlag, isFlagOn } from "./feature-flags.js?v=3082";
+import { getUserMode, setUserMode } from "./user-mode.js?v=3082";
+import { getRole, setRole, ORG } from "./org.js?v=3082";
+import { NETWORKS, isNetworkConnected, setNetworkConnected } from "./social-profiles.js?v=3082";
 
 // Which hat I'm wearing inside my organisation. Only meaningful once Playbooks
 // have owners, so the section only exists behind that flag.
