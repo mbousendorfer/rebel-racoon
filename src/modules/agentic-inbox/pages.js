@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3065";
+} from "../../mocks.js?v=3068";
 import {
   AG,
   S,
@@ -26,9 +26,12 @@ import {
   REVERSIBLE,
   actCount,
   activityRows,
-} from "./state.js?v=3065";
+  afActive,
+  afCount,
+} from "./state.js?v=3068";
 import {
   DONE,
+  DONEC,
   KIND,
   ME,
   NETI,
@@ -53,7 +56,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3065";
+} from "./ui.js?v=3068";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -192,7 +195,12 @@ export function overview() {
 }
 
 // ---------- the agent's feed
-const FLABEL = { prof: ["Profile", "All profiles"], kind: ["Type", "All types"] };
+const FLABEL = {
+  prof: ["Profile", "All profiles"],
+  kind: ["Type", "All types"],
+  ag: ["Agent", "All agents"],
+  act: ["Action", "All actions"],
+};
 const KICON = {
   comment: "single-chat-bubble",
   reply: "double-chat-bubbles",
@@ -217,10 +225,22 @@ const FOPTS = {
         lead: `<i class="ap-icon-${KICON[k]} ap-select-option-icon" aria-hidden="true"></i>`,
       })),
 };
+// Activity's own two: who did it, what it did. An edited reply counts as a reply.
+const AICON = { reply: "reply", likerep: "reply", like: "heart", hide: "eye-off", delete: "trash" };
+FOPTS.ag = () => Object.keys(AG).map((k) => ({ v: k, l: AG[k].name, lead: agAvatar(k, 24) }));
+FOPTS.act = () =>
+  Object.keys(AICON).map((k) => ({
+    v: k,
+    l: DONE[k],
+    lead: `<i class="ap-icon-${AICON[k]} ap-select-option-icon" aria-hidden="true"></i>`,
+  }));
 export const filterOptions = (f) => FOPTS[f]();
+// The feed of an agent filters its queue (S.f), Activity its log (S.af).
+export const filterSet = () => (S.page === "activity" ? S.af : S.f);
 function multiSelect(f) {
-  const opts = FOPTS[f](),
-    sel = S.f[f],
+  const inAct = S.page === "activity",
+    opts = FOPTS[f](),
+    sel = filterSet()[f],
     chosen = opts.filter((o) => sel.has(o.v));
   const allOn = opts.every((o) => sel.has(o.v));
   const val = !chosen.length
@@ -237,7 +257,7 @@ function multiSelect(f) {
           <span class="ap-checkbox-container"><input type="checkbox" class="ap-select-option-checkbox" data-ai-fopt="${f}:${o.v}" ${sel.has(o.v) ? "checked" : ""}><i></i></span>
           ${o.lead}
           ${o.cap ? `<span class="ap-select-option-content"><span class="ap-select-option-title">${esc(o.l)}</span><span class="ap-select-option-caption">${o.cap}</span></span>` : `<span class="ap-select-option-text">${esc(o.l)}</span>`}
-          <span class="ap-select-option-badge">${countBy((x) => x[f] === o.v)}</span>
+          <span class="ap-select-option-badge">${inAct ? afCount(f, o.v) : countBy((x) => x[f] === o.v)}</span>
         </label>`,
         )
         .join("")}</div>
@@ -416,32 +436,33 @@ export function agentPage() {
   </div>`;
 }
 
-// ---------- Permissions: one column. The agents, each opening in place
-// (/inbox/permissions/:key), then the red lines. Each setting has one control,
-// each fact shows once; sections inside a card are split by hairlines, never
-// nested cards.
+// ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,
+// :key = an agent or "red-lines"; none = the first agent). The tab holds the
+// settings of what it names, split by hairlines, never nested cards.
 const MODEN = (m) => Object.values(S.mode).filter((v) => v === m).length;
 const block = (title, hint, body) =>
   `<div class="ai-block"><header><h4>${title}</h4>${hint ? `<p>${hint}</p>` : ""}</header>${body}</div>`;
-function permRow(k) {
-  const a = AG[k],
-    open = k === S.permOpen;
-  return `<div class="ai-perm ${open ? "is-open" : ""}" id="perm-${k}">
-    <button type="button" class="ai-perm__head" data-ai-go="/inbox/permissions${open ? "" : "/" + k}" aria-expanded="${open}" aria-controls="perm-${k}-body">
-      ${agAvatar(k)}<span class="ai-perm__name"><b>${a.name}</b><span>${esc(a.role)}</span></span>${modePill(k)}<i class="ap-icon-chevron-down ai-perm__chev" aria-hidden="true"></i>
-    </button>
-    ${open ? `<div class="ai-perm__body" id="perm-${k}-body">${agentConfig(k)}</div>` : ""}
-  </div>`;
+function permTab(key, label, icon) {
+  const on = S.permTab === key;
+  return `<button type="button" role="tab" class="ap-tabs-tab ${on ? "active" : ""}" aria-selected="${on}" data-ai-go="/inbox/permissions/${key}">${icon}${label}</button>`;
 }
 export function permsPage() {
-  return `<div class="ai-page ai-page--narrow">
+  const t = S.permTab,
+    agent = AG[t];
+  const tabs = Object.entries(AG)
+    .map(([k, a]) => permTab(k, a.name, `<i class="${a.icon}" style="color: ${a.color}" aria-hidden="true"></i>`))
+    .join("");
+  const body = agent
+    ? `<header class="ai-perms__head"><p>${esc(agent.role)}</p><button type="button" class="ap-link standalone" data-ai-go="/inbox/agents/${t}">Open ${agent.name}'s feed</button></header>${agentConfig(t)}`
+    : `<header class="ai-perms__head"><p>What makes an agent stop and send an item to a person. These apply whatever each agent's autonomy.</p></header>${escConfig()}`;
+  return `<div class="ai-page">
     <p class="ai-lede">What your agents may do without asking you first. <b>${MODEN("auto")}</b> in Auto · <b>${MODEN("suggest")}</b> in Suggest · <b>${MODEN("off")}</b> off.</p>
-    <section class="ai-panelcard ai-perms" aria-label="Agents"><header><h3>Agents</h3><p>Open one to set how much it does on its own</p></header><div>${Object.keys(AG).map(permRow).join("")}</div></section>
-    <section class="ai-panelcard" id="red-lines" aria-label="Red lines"><header><h3>Red lines</h3><p>These always go to a person, whatever each agent's autonomy</p></header>${escConfig()}</section>
+    <div class="ap-tabs ai-perms__tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Permissions">${tabs}${permTab("red-lines", "Red lines", `<i class="ap-icon-flag" aria-hidden="true"></i>`)}</div></div>
+    <section class="ai-panelcard ai-perms" role="tabpanel" aria-label="${agent ? agent.name : "Red lines"}">${body}</section>
   </div>`;
 }
 
-// ---------- an agent's configuration (inside its open row)
+// ---------- an agent's configuration (its Permissions tab)
 function agentConfig(k) {
   const a = AG[k],
     st = agStats(k),
@@ -480,7 +501,7 @@ function agentConfig(k) {
         : ""
     }
     ${block("Sources", `What ${a.name} reads to answer`, `<div class="ai-srcs">${a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join("")}<button type="button" class="ap-button ghost grey" data-ai-addsrc><i class="ap-icon-plus"></i>Add source</button></div>`)}
-    <div class="ai-block ai-block--foot"><button type="button" class="ap-link standalone" data-ai-go="/inbox/agents/${k}">Open ${a.name}'s feed</button></div>`;
+`;
 }
 
 // ---------- Escalations' rules (the red lines)
@@ -500,7 +521,7 @@ function escConfig() {
     ${block("Notify them by", "", `<div class="ai-checks"><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="email" ${C.email ? "checked" : ""}><i></i><span>Email</span></label><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="slack" ${C.slack ? "checked" : ""}><i></i><span>Slack · #customer-care</span></label></div>`)}
     ${block(
       "When to escalate",
-      "What makes an agent stop and send an item to a person",
+      "",
       `<div class="ai-rows">${Object.entries(ECASE)
         .map(
           ([k, c]) =>
@@ -536,7 +557,7 @@ export function escPage() {
     </div>
     <div class="ai-eshead__foot">
       <dl class="ai-eshead__stats">${stat("Resolved this week", done)}${stat("Median time to resolve", "3 h")}</dl>
-      <button type="button" class="ap-button stroked grey" data-ai-redlines><i class="ap-icon-cog" aria-hidden="true"></i><span>When to escalate</span></button>
+      <button type="button" class="ap-button stroked grey" data-ai-go="/inbox/permissions/red-lines"><i class="ap-icon-cog" aria-hidden="true"></i><span>When to escalate</span></button>
     </div>
   </section>`;
   const cur = o.find((e) => e.id === S.escCur) || o[0];
@@ -595,49 +616,96 @@ const FINAL = {
 };
 const trailing = (e) =>
   e.undone
-    ? `<span class="ap-status grey">Undone</span>`
+    ? "" // the Action column already says Undone
     : REVERSIBLE.has(e.act)
       ? `<button type="button" class="ap-button stroked grey" data-ai-undo="${e.lid}"><i class="ap-icon-rotate-left" aria-hidden="true"></i><span>Undo</span></button>`
       : `<span class="ai-act__final" data-tooltip="${FINAL[e.act]}">Final</span>`;
-const prof = (e) => `<i class="ap-icon-${NETI[e.net]}" aria-hidden="true"></i>${esc(PROF[e.prof].label)}`;
+const handle = (e) => esc(PROF[e.prof].label.split(" · ")[1]);
+const netIco = (e) => `<i class="ap-icon-${NETI[e.net]}" aria-hidden="true"></i>`;
+const actStatus = (e) =>
+  e.undone
+    ? `<span class="ap-status grey">Undone</span>`
+    : `<span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>`;
+const decided = (e) =>
+  e.by === "auto"
+    ? `<span class="ai-act__by"><i class="ap-icon-sparkles" aria-hidden="true"></i>On its own</span>`
+    : `<span class="ai-act__by"><span class="ap-avatar size-24" aria-hidden="true">${ME}</span>${e.act === "edit" ? "You, edited" : "You"}</span>`;
 
-function actRow(e) {
+function actRow(e, wide) {
   const on = S.actSel === e.lid;
-  return `<div class="ai-act__row ${on ? "is-current" : ""} ${e.undone ? "is-undone" : ""}" data-ai-actsel="${e.lid}" role="button" tabindex="0" aria-pressed="${on}">
-    <span class="ai-act__time">${hhmm(e.t)}</span>${agAvatar(e.ag)}
-    <span class="ai-act__what"><b>${esc(did(e))}</b><span>${by(e)} · ${AG[e.ag].name} · ${NETN[e.net]}</span></span>
-    <span class="ai-act__end">${trailing(e)}</span>
-  </div>`;
+  return `<tr class="${on ? "selected" : ""} ${e.undone ? "is-undone" : ""}" data-ai-actsel="${e.lid}" tabindex="0" aria-selected="${on}">
+    <td class="ai-act__time">${hhmm(e.t)}</td>
+    <td><div class="ap-table-cell-content">${agAvatar(e.ag, 24)}<span class="ap-table-cell-text">${AG[e.ag].name}</span></div></td>
+    <td class="ai-act__msgcell"><div class="ap-table-cell-content">${avatar(e.a, e.net, 32)}<div class="ap-table-cell-text-container"><span class="ap-table-cell-text bold">${esc(e.a)}</span><span class="ap-table-cell-description ai-act__clip">${KIND[e.kind]} · “${esc(e.txt)}”</span></div></div></td>
+    <td class="ai-act__outcell"><div class="ap-table-cell-text-container">${actStatus(e)}${e.out ? `<span class="ap-table-cell-description ai-act__clip">“${esc(e.out)}”</span>` : ""}</div></td>
+    ${wide ? `<td><div class="ap-table-cell-content ai-act__prof">${netIco(e)}<span class="ap-table-cell-text">${handle(e)}</span></div></td><td>${decided(e)}</td>` : ""}
+    <td class="right">${trailing(e)}</td>
+  </tr>`;
+}
+
+// What it did, as the conversation: their message, then the reply or what happened to it.
+const OUTCOME = {
+  like: ["heart", "Liked it"],
+  hide: ["eye-off", "Hid it from the public. The author still sees it."],
+  delete: ["trash", "Deleted it"],
+};
+function thread(e) {
+  const a = AG[e.ag];
+  const them = `<div class="ai-thread__msg">${avatar(e.a, e.net, 32)}<div class="ai-thread__body"><span class="ai-thread__who"><b>${esc(e.a)}</b>${KIND[e.kind]} · ${handle(e)}</span><p class="ai-thread__bubble">${esc(e.txt)}</p></div></div>`;
+  const reply = e.out
+    ? `<div class="ai-thread__msg ai-thread__msg--out" style="--c: ${a.color}"><div class="ai-thread__body"><span class="ai-thread__who">${e.by === "auto" ? `Sent by ${a.name} on its own` : `Sent by ${a.name}, approved by you`} · ${hhmm(e.t)}</span><p class="ai-thread__bubble">${esc(e.out)}</p></div>${agAvatar(e.ag, 32)}</div>`
+    : "";
+  const done = OUTCOME[e.act]
+    ? `<div class="ai-thread__done"><i class="ap-icon-${OUTCOME[e.act][0]}" aria-hidden="true"></i>${a.name} · ${e.act === "delete" ? `Deleted it from ${NETN[e.net]}` : OUTCOME[e.act][1]} · ${hhmm(e.t)}</div>`
+    : "";
+  const liked =
+    e.act === "likerep"
+      ? `<div class="ai-thread__done"><i class="ap-icon-heart" aria-hidden="true"></i>${a.name} · Liked it</div>`
+      : "";
+  return `<div class="ai-thread">${them}${liked}${reply}${done}</div>`;
+}
+function onPost(pid) {
+  const p = POSTS[pid];
+  return `<div class="ai-act__post"><span class="ai-thumb">${art(pid)}</span><div><p>${esc(p.cap)}</p><span>${NETN[p.net]} · ${p.date} · ${kf(p.likes)} likes · ${p.comments} comments</span></div></div>`;
 }
 
 function actDetail(e) {
   const a = AG[e.ag];
-  const outcome = e.out
-    ? `<div class="ai-bubble ai-act__sent" style="--c: ${a.color}"><span class="ai-bubble__text">${esc(e.out)}</span></div>`
-    : `<p class="ai-act__note">${{ like: "Liked it.", hide: "Hidden from the public. The author still sees it.", delete: `Deleted from ${NETN[e.net]}.` }[e.act]}</p>`;
-  const why =
-    e.by === "auto"
-      ? `<p>${a.name} is in Auto: it acts on these without asking you.</p><button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${e.ag}">${a.name} permissions</button>`
-      : `<p>${e.act === "edit" ? "You edited its suggestion, then approved it." : "You approved its suggestion as is."}</p>`;
+  const acts = [
+    !e.undone && REVERSIBLE.has(e.act)
+      ? `<button type="button" class="ap-button primary blue" data-ai-undo="${e.lid}"><i class="ap-icon-rotate-left" aria-hidden="true"></i><span>Undo</span></button>`
+      : "",
+    `<button type="button" class="ap-button stroked grey" data-ai-go="/inbox/agents/${e.ag}">Open ${a.name}</button>`,
+    `<button type="button" class="ap-icon-button stroked grey" data-ai-go="/inbox/permissions/${e.ag}" aria-label="${a.name} permissions" data-tooltip="${a.name} permissions"><i class="ap-icon-cog"></i></button>`,
+  ].join("");
   const back = e.undone
-    ? `<p>Undone. ${e.id ? "The item is back in its agent's queue." : ""}</p>`
+    ? `Undone. ${e.id ? "The item is back in its agent's queue." : ""}`
     : REVERSIBLE.has(e.act)
-      ? `<div class="ai-act__back"><p>${e.act === "like" ? "Removes the like." : "Shows the comment again."}</p><button type="button" class="ap-button primary blue" data-ai-undo="${e.lid}"><i class="ap-icon-rotate-left" aria-hidden="true"></i><span>Undo</span></button></div>`
-      : `<p>${FINAL[e.act]}</p>`;
+      ? `${e.act === "like" ? "Undo removes the like." : "Undo shows the comment again."} Nothing else changes.`
+      : FINAL[e.act];
   return `<aside class="ai-act__detail" aria-label="What ${a.name} did">
-    <header class="ai-act__dhead">${agAvatar(e.ag, 40)}<div><h2>${esc(did(e))}</h2><span>${prof(e)}</span></div>
-      <button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></header>
-    <dl class="ai-act__props">
-      <dt>When</dt><dd>${day(e.t)} ${hhmm(e.t)} <span>· ${ago(e.t)}</span></dd>
-      <dt>Agent</dt><dd>${a.name} ${modePill(e.ag)}</dd>
-      <dt>Done</dt><dd>${by(e)}</dd>
-    </dl>
-    <section><h3>What happened</h3>
-      <div class="ai-act__msg">${avatar(e.a, e.net)}<div><b>${esc(e.a)}</b><span>${KIND[e.kind]}</span><p>“${esc(e.txt)}”</p></div></div>
-      ${outcome}
+    <header class="ai-act__dhead">
+      <div class="ai-act__dtitle">${actStatus(e)}<h2>${esc(did(e))}</h2>
+        <span class="ai-act__dmeta">${agAvatar(e.ag, 24)}<b>${a.name}</b>·${netIco(e)}${handle(e)}·<span>${day(e.t)} ${hhmm(e.t)}</span></span></div>
+      <button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button>
+    </header>
+    <div class="ai-act__dacts">${acts}</div>
+    <section aria-label="Conversation"><h3>Conversation</h3>${thread(e)}</section>
+    ${e.post && POSTS[e.post] ? `<section aria-label="On the post"><h3>On the post</h3>${onPost(e.post)}</section>` : ""}
+    <section aria-label="Why it could"><h3>Why it could</h3>
+      <p>${e.by === "auto" ? `${a.name} is in ${modePill(e.ag)}: it acts on these without asking you.` : e.act === "edit" ? "You edited its suggestion, then approved it." : "You approved its suggestion as is."}</p>
+      <div class="ai-act__guide"><span>Its guidelines</span><p>${esc(S.guide[e.ag])}</p></div>
+      <button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${e.ag}">Edit ${a.name}'s guidelines</button>
     </section>
-    <section><h3>Why it could</h3>${why}</section>
-    <section><h3>Taking it back</h3>${back}</section>
+    <section aria-label="Details"><h3>Details</h3>
+      <dl class="ai-act__props">
+        <div><dt>When</dt><dd>${day(e.t)}, ${hhmm(e.t)}<span>${ago(e.t)}</span></dd></div>
+        <div><dt>Decided by</dt><dd>${decided(e)}</dd></div>
+        <div><dt>Profile</dt><dd>${netIco(e)}${esc(PROF[e.prof].label)}</dd></div>
+        <div><dt>Type</dt><dd>${KIND[e.kind]}</dd></div>
+      </dl>
+    </section>
+    <section aria-label="Taking it back"><h3>Taking it back</h3><p>${back}</p></section>
   </aside>`;
 }
 
@@ -652,24 +720,34 @@ export function activityPage() {
     if (groups.at(-1)?.d !== d) groups.push({ d, rows: [] });
     groups.at(-1).rows.push(e);
   }
-  const list = groups.length
-    ? groups
-        .map(
-          (g) =>
-            `<section class="ai-act__day" aria-label="${g.d}"><h2>${g.d}<span class="ap-counter normal grey">${g.rows.length}</span></h2>${g.rows.map(actRow).join("")}</section>`,
-        )
-        .join("")
+  const filtered = afActive();
+  // With the detail open, Profile and Decided by leave the row: the detail says both.
+  const wide = !cur;
+  const table = groups.length
+    ? `<table class="ap-table outer-border header-background clickable-rows ai-act__table">
+        <colgroup><col class="ai-act__c-time"><col class="ai-act__c-ag"><col><col class="ai-act__c-act">${wide ? `<col class="ai-act__c-prof"><col class="ai-act__c-by">` : ""}<col class="ai-act__c-end"></colgroup>
+        <thead><tr><th>Time</th><th>Agent</th><th>Message</th><th>Action</th>${wide ? "<th>Profile</th><th>Decided by</th>" : ""}<th class="right"><span class="ai-sr">Undo</span></th></tr></thead>
+        ${groups.map((g) => `<tbody><tr class="ai-act__dayrow"><th colspan="${wide ? 7 : 5}" scope="colgroup">${g.d}<span class="ap-counter normal grey">${g.rows.length}</span></th></tr>${g.rows.map((e) => actRow(e, wide)).join("")}</tbody>`).join("")}
+      </table>`
     : empty(
         "No activity here",
-        S.actQ ? "Nothing matches your search." : "Your agents haven't done anything of this kind yet.",
+        filtered ? "Nothing matches these filters." : "Your agents haven't done anything of this kind yet.",
+        filtered ? `<button type="button" class="ap-button stroked grey" data-ai-clear>Clear filters</button>` : "",
       );
   return `<div class="ai-act ${cur ? "has-detail" : ""}">
     <div class="ai-act__list">
       <div class="ai-act__bar">
-        <div class="ap-tabs ai-tabs"><div class="ap-tabs-nav" role="tablist">${tab("all", "All")}${tab("auto", "On its own")}${tab("you", "You approved")}${tab("undone", "Undone")}</div></div>
-        <div class="ap-input-group ai-act__search"><i class="ap-icon-search" aria-hidden="true"></i><input type="text" data-ai-actq placeholder="Search activity" value="${esc(S.actQ)}" aria-label="Search activity"></div>
+        <div class="ai-act__barrow">
+          <div class="ap-tabs ai-tabs"><div class="ap-tabs-nav" role="tablist">${tab("all", "All")}${tab("auto", "On its own")}${tab("you", "You approved")}${tab("undone", "Undone")}</div></div>
+          <div class="ap-input-group ai-act__search"><i class="ap-icon-search" aria-hidden="true"></i><input type="text" data-ai-actq placeholder="Search people, messages, replies" value="${esc(S.actQ)}" aria-label="Search activity"></div>
+        </div>
+        <div class="ai-act__barrow">
+          ${["ag", "prof", "act", "kind"].map(multiSelect).join("")}
+          ${filtered ? `<button type="button" class="ap-link standalone" data-ai-clear>Clear filters</button>` : ""}
+          <span class="ai-act__count">${rows.length} action${rows.length === 1 ? "" : "s"}</span>
+        </div>
       </div>
-      ${list}
+      ${table}
     </div>
     ${cur ? actDetail(cur) : ""}
   </div>`;

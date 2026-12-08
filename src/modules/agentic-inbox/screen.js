@@ -5,12 +5,12 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3065";
-import { isFlagOn } from "../../feature-flags.js?v=3065";
-import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3065";
-import { showToast } from "../../components/toast.js?v=3065";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3065";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3065";
+import { navigate, getPath } from "../../router.js?v=3068";
+import { isFlagOn } from "../../feature-flags.js?v=3068";
+import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3068";
+import { showToast } from "../../components/toast.js?v=3068";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3068";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3068";
 import {
   AG,
   S,
@@ -23,9 +23,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3065";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3065";
-import { activityPage, agentPage, escPage, filterOptions, overview, permsPage } from "./pages.js?v=3065";
+} from "./state.js?v=3068";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3068";
+import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3068";
 
 let target = null;
 let pageKey = "";
@@ -49,32 +49,25 @@ export function renderAgenticInbox(page) {
       else renderPlaceholder(path)(params, el);
       return;
     }
-    if (params.key && !AG[params.key]) {
+    if (params.key && !AG[params.key] && !(page === "perms" && params.key === "red-lines")) {
       navigate(page === "perms" ? "/inbox/permissions" : "/inbox/agents");
       return;
     }
-    // Permissions: picking another agent keeps the page (and its scroll) as is.
-    const key = page + ":" + (page === "perms" ? "" : params.key || "");
+    const key = page + ":" + (params.key || "");
     if (key !== pageKey) resetView();
     const ask = pending;
     pending = null;
     if (ask?.wa) S.wa = ask.wa;
     pageKey = key;
     S.page = page;
-    if (params.key) S.agSel = params.key;
-    // Permissions: the open row is the URL's, nothing open without one.
-    if (page === "perms") S.permOpen = params.key || null;
+    if (AG[params.key]) S.agSel = params.key;
+    // Permissions: one tab per agent, then Red lines; the URL names it.
+    if (page === "perms") S.permTab = params.key || Object.keys(AG)[0];
     target = el;
     topbar(page);
     mount();
     paint();
-    const scroll = ask?.scroll || (page === "perms" && params.key && `perm-${params.key}`);
-    if (scroll)
-      setTimeout(() => {
-        const el = document.getElementById(scroll);
-        el?.scrollIntoView({ block: "start", behavior: "smooth" });
-        el?.querySelector(".ai-perm__head")?.focus({ preventScroll: true });
-      }, 50);
+    if (ask?.scroll) setTimeout(() => document.getElementById(ask.scroll)?.scrollIntoView({ block: "start" }), 50);
     return teardown;
   };
 }
@@ -315,6 +308,8 @@ const scrollToLog = () => document.getElementById("ai-log")?.scrollIntoView({ be
 const clearFilters = () =>
   Object.assign(S, {
     f: { prof: new Set(), kind: new Set() },
+    af: { ag: new Set(), prof: new Set(), act: new Set(), kind: new Set() },
+    actQ: "",
     post: null,
     wa: null,
     openSel: null,
@@ -362,12 +357,6 @@ function onClick(ev) {
   if (!b) return;
   const d = b.dataset;
 
-  if (d.aiRedlines !== undefined) {
-    pending = { scroll: "red-lines" };
-    return S.page === "perms"
-      ? document.getElementById("red-lines")?.scrollIntoView({ block: "start" })
-      : go("/inbox/permissions");
-  }
   if (d.aiGo) return go(d.aiGo);
   if (d.aiActsel) {
     S.actSel = S.actSel === +d.aiActsel ? null : +d.aiActsel;
@@ -640,7 +629,7 @@ function onClick(ev) {
 function onChange(ev) {
   const t = ev.target,
     d = t.dataset;
-  if (!t.closest(".ai-page, .ai-ovpanel, .ai-panel")) return;
+  if (!t.closest(".ai-page, .ai-act, .ai-ovpanel, .ai-panel")) return;
   if (d.aiOnoff) {
     const k = d.aiOnoff,
       n = AG[k].name;
@@ -680,7 +669,7 @@ function onChange(ev) {
   }
   if (d.aiFopt) {
     const [f, v] = d.aiFopt.split(":");
-    t.checked ? S.f[f].add(v) : S.f[f].delete(v);
+    t.checked ? filterSet()[f].add(v) : filterSet()[f].delete(v);
     S.openSel = f;
     S.cur = null;
     S.logN = 12;
@@ -688,7 +677,7 @@ function onChange(ev) {
   }
   if (d.aiFall) {
     const f = d.aiFall;
-    S.f[f] = t.checked ? new Set(filterOptions(f).map((o) => o.v)) : new Set();
+    filterSet()[f] = t.checked ? new Set(filterOptions(f).map((o) => o.v)) : new Set();
     S.openSel = f;
     S.cur = null;
     return commit();
