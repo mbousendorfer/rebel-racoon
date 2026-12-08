@@ -5,14 +5,14 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3130";
-import { isFlagOn } from "../../feature-flags.js?v=3130";
-import { setTopbarActions } from "../../components/topbar.js?v=3130";
-import { renderSidebar } from "../../components/sidebar.js?v=3130";
-import { reviewCount } from "../../components/sidebar/new-nav.js?v=3130";
-import { showToast } from "../../components/toast.js?v=3130";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3130";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3130";
+import { navigate, getPath } from "../../router.js?v=3134";
+import { isFlagOn } from "../../feature-flags.js?v=3134";
+import { setTopbarActions } from "../../components/topbar.js?v=3134";
+import { renderSidebar } from "../../components/sidebar.js?v=3134";
+import { reviewCount } from "../../components/sidebar/new-nav.js?v=3134";
+import { showToast } from "../../components/toast.js?v=3134";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3134";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3134";
 import {
   AG,
   S,
@@ -27,11 +27,12 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3130";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3130";
+} from "./state.js?v=3134";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3134";
 import {
   actDetail,
   actionsById,
+  activityDrawer,
   activityPage,
   agentPage,
   agentPanel,
@@ -40,7 +41,7 @@ import {
   filterSet,
   overview,
   permsPage,
-} from "./pages.js?v=3130";
+} from "./pages.js?v=3134";
 
 let target = null;
 let pageKey = "";
@@ -171,20 +172,28 @@ function lockStack() {
 }
 
 // One side panel for the whole Inbox, on <body> over a scrim: the item (To review,
-// Escalations), the agent (Agents), the action (Activity). Its content stays while it slides out.
+// Escalations), the activity log (« See activity »), the agent (Agents), the action
+// (Activity). Its content stays while it slides out.
 function drawPanel() {
   const x = S.panel && items.find((i) => i.id === S.panel);
-  const ag = !x && S.page === "overview" && S.ovSel;
-  const act = !x && !ag && S.page === "activity" && S.actSel && actionsById(S.actSel);
-  const html = x ? panel(x) : ag ? agentPanel(ag) : act ? actDetail(act) : "";
+  const log = !x && S.actLog;
+  const ag = !x && !log && S.page === "overview" && S.ovSel;
+  const act = !x && !log && !ag && S.page === "activity" && S.actSel && actionsById(S.actSel);
+  const html = x ? panel(x) : log ? activityDrawer(log) : ag ? agentPanel(ag) : act ? actDetail(act) : "";
   panelEl.classList.toggle("is-open", !!html);
   scrimEl.classList.toggle("is-open", !!html);
   panelEl.setAttribute("aria-hidden", html ? "false" : "true");
   if (html) {
     panelEl.innerHTML = html;
-    panelEl.setAttribute("aria-label", x ? "Item" : ag ? "Agent" : "Action");
+    panelEl.setAttribute("aria-label", x ? "Item" : log ? "Activity" : ag ? "Agent" : "Action");
     panelEl.querySelectorAll("textarea.ai-bubble--edit").forEach(fit);
   }
+}
+function closeActLog() {
+  const scope = S.actLog;
+  S.actLog = null;
+  commit();
+  target.querySelector(`[data-ai-actlog="${scope}"]`)?.focus();
 }
 const focusClose = () => panelEl.querySelector("[data-ai-pclose], [data-ai-ovclose], [data-ai-actclose]")?.focus();
 function placeWhy() {
@@ -385,6 +394,7 @@ function onClick(ev) {
       S.refusing = null;
       return commit();
     }
+    if (S.actLog) return closeActLog();
     if (S.ovSel) return closeOverviewPanel();
     if (S.actSel) return closeActivityPanel();
     return;
@@ -563,7 +573,15 @@ function onClick(ev) {
     delete S.ed[d.aiEcancel];
     return commit();
   }
+  if (d.aiActlog) {
+    S.panel = null;
+    S.actLog = d.aiActlog;
+    commit();
+    return panelEl.querySelector("[data-ai-logclose]")?.focus();
+  }
+  if (d.aiLogclose !== undefined) return closeActLog();
   if (d.aiPanel) {
+    S.actLog = null;
     S.pmore = false;
     S.panel = d.aiPanel;
     S.menu = null;
@@ -828,7 +846,8 @@ function reviewKey(ev) {
   if (!["j", "k", "a"].includes(k) || S.page !== "agent" || S.view !== "stack") return false;
   if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.defaultPrevented) return false;
   if (ev.target.closest?.("input, textarea, select, [contenteditable='true'], details[open]")) return false;
-  if (S.panel || S.why || S.menu || S.agPick || S.pvOpen || S.refusing || S.editing || S.bulkRf) return false;
+  if (S.panel || S.actLog || S.why || S.menu || S.agPick || S.pvOpen || S.refusing || S.editing || S.bulkRf)
+    return false;
   const btn =
     k === "a"
       ? target.querySelector(".ai-stack .ai-card__tray .ap-button.primary:not(:disabled)")
@@ -860,6 +879,7 @@ function onKey(ev) {
     S.refusing = null;
     return commit();
   }
+  if (S.actLog) return closeActLog();
   if (S.ovSel && S.page === "overview") return closeOverviewPanel();
   if (S.actSel && S.page === "activity") return closeActivityPanel();
   if (S.pvOpen || S.menu || S.agPick) {

@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3130";
+import { escapeHtml as esc } from "../../utils.js?v=3134";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,10 +11,10 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3130";
-import { AG, MIN, S, agOf, items, queue } from "./state.js?v=3130";
-import { renderAvatar } from "../../social-profiles.js?v=3130";
-import { renderEmptyState } from "../../components/empty-state.js?v=3130";
+} from "../../mocks.js?v=3134";
+import { AG, MIN, S, agOf, items, queue } from "./state.js?v=3134";
+import { renderAvatar } from "../../social-profiles.js?v=3134";
+import { renderEmptyState } from "../../components/empty-state.js?v=3134";
 
 export { esc };
 export const ME = TEAM.me.i;
@@ -380,6 +380,36 @@ function comment(o) {
     ${o.lead || ""}<p>${esc(o.txt)}</p>
   </div>`;
 }
+// A row of the post's other comments: the text leads, the state sits beside the
+// name, and what was done follows (our reply under it, or why it was hidden).
+// Where to see it is a quiet icon (the post above carries the link); one to
+// review opens in this panel. Neutral sentiment says nothing, so it isn't shown.
+function otherRow(o) {
+  const e = o.log;
+  const meta = [
+    fdate(o.t),
+    ...(o.senti !== "neutral"
+      ? [`<i class="ap-icon-sentiment-${o.senti}" aria-hidden="true"></i>${SENT[o.senti]}`]
+      : []),
+  ];
+  const sent =
+    e && e.out && !e.undone && /reply|edit|likerep/.test(e.act)
+      ? `<div class="ai-orow__reply">${brandAvatar(o.net, 24)}<div><span class="ai-orow__by"><b>Halden &amp; Co</b>${byWho(e)}</span><p>${esc(e.out)}</p></div></div>`
+      : "";
+  const hid =
+    e && !e.undone && (e.act === "hide" || e.act === "delete") && e.why
+      ? `<p class="ai-orow__note"><i class="ap-icon-${e.act === "hide" ? "eye-off" : "trash"}" aria-hidden="true"></i>${esc(e.why)}</p>`
+      : "";
+  return `<li class="ai-orow">
+    ${avatar(o.a, o.net, 32)}
+    <div class="ai-orow__main">
+      <div class="ai-orow__head"><div class="ai-card__who"><b>${esc(o.a)}</b><span class="ai-meta">${meta.map((m) => `<span>${m}</span>`).join("")}</span></div>${o.pill || ""}<button type="button" class="ap-icon-button transparent" data-ai-ext="${NETN[o.net]}" aria-label="View ${esc(o.a)}'s comment on ${NETN[o.net]}" title="View on ${NETN[o.net]}"><i class="ap-icon-external-link"></i></button></div>
+      <p class="ai-orow__txt">${esc(o.txt)}</p>
+      ${hid}${sent}
+      ${o.id ? `<button type="button" class="ap-link standalone" data-ai-panel="${o.id}">Review it<i class="ap-icon-arrow-right"></i></button>` : ""}
+    </div>
+  </li>`;
+}
 const thread = (th) =>
   th
     .map((m) =>
@@ -409,6 +439,8 @@ export function panel(x) {
           t: i.at,
           senti: sentiOf(i.th, i.t, i.stars),
           pill: statusPill(i),
+          id: i.status === "pending" ? i.id : null,
+          log: S.log.find((l) => l.id === i.id),
         })),
       ...S.log
         .filter((e) => e.post === x.post && !e.id)
@@ -419,6 +451,7 @@ export function panel(x) {
           t: e.t,
           senti: e.act === "like" || e.act === "likerep" ? "positive" : sentiOf("", e.txt),
           pill: doneStatus(e),
+          log: e,
         })),
     ].sort((a, b) => b.t - a.t);
     const shown = S.pmore ? others : others.slice(0, 3);
@@ -433,9 +466,9 @@ export function panel(x) {
       </section>
       ${
         others.length
-          ? `<section class="ai-panel__more" aria-label="Comments"><h3>${po.comments} comments</h3>
-        ${shown.map((o) => comment({ ...o, date: fdate(o.t) })).join("")}
-        ${others.length > 3 ? `<button type="button" class="ap-link standalone" data-ai-pmore>${S.pmore ? "Show less" : `Show all ${others.length} other comments`}<i class="ap-icon-chevron-${S.pmore ? "up" : "down"}"></i></button>` : ""}
+          ? `<section class="ai-panel__more" aria-label="Comments"><h3>Latest comments</h3>
+        <ul class="ai-orows">${shown.map(otherRow).join("")}</ul>
+        ${others.length > 3 ? `<button type="button" class="ap-link standalone" data-ai-pmore>${S.pmore ? "Show less" : `Show ${others.length - 3} more`}<i class="ap-icon-chevron-${S.pmore ? "up" : "down"}"></i></button>` : ""}
       </section>`
           : ""
       }`;

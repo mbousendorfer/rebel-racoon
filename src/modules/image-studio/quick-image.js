@@ -3,15 +3,15 @@
 // the network's shape — asked once, the first time, when the Playbook has no look. The studio stays one click away for
 // everything else. Headless, and the same services as the studio.
 
-import { CUSTOM_STYLE_LIMITS, QUICK_PRESETS } from "./config/style-presets.js?v=3130";
-import { MOCK } from "./config/mock.js?v=3130";
-import { DRAFT_NETWORK, formatById, shapesForBrand } from "./config/formats.js?v=3130";
-import { hashString } from "./lib/prng.js?v=3130";
-import { copyService, imageGenerationService } from "./services/index.js?v=3130";
-import { styleThumbUrl } from "./ui/style-thumb.js?v=3130";
-import { canEditBrand, getBrand, getStyle, getStylesForBrand, registerOneOffStyle } from "./state/store.js?v=3130";
-import { oneOffStyleFrom, saveStyle, uploadReference } from "./state/style-actions.js?v=3130";
-import { setPlaybookDefaultLook } from "./state/playbook-brand.js?v=3130";
+import { CUSTOM_STYLE_LIMITS, QUICK_PRESETS } from "./config/style-presets.js?v=3134";
+import { MOCK } from "./config/mock.js?v=3134";
+import { DRAFT_NETWORK, formatById, shapesForBrand } from "./config/formats.js?v=3134";
+import { hashString } from "./lib/prng.js?v=3134";
+import { copyService, imageGenerationService } from "./services/index.js?v=3134";
+import { styleThumbUrl } from "./ui/style-thumb.js?v=3134";
+import { canEditBrand, getBrand, getStyle, getStylesForBrand, registerOneOffStyle } from "./state/store.js?v=3134";
+import { oneOffStyleFrom, saveStyle, uploadReference } from "./state/style-actions.js?v=3134";
+import { setPlaybookDefaultLook } from "./state/playbook-brand.js?v=3134";
 
 /**
  * What the chat can offer: six styles (the Playbook's own first, then one

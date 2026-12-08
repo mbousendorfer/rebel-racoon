@@ -17,8 +17,8 @@ import {
   INBOX_ITEMS,
   INBOX_RESOLVED,
   INBOX_SENT,
-} from "../../mocks.js?v=3130";
-import { createNotifier } from "../../store-utils.js?v=3130";
+} from "../../mocks.js?v=3134";
+import { createNotifier } from "../../store-utils.js?v=3134";
 
 export const AG = INBOX_AGENTS;
 export const MIN = 60000;
@@ -123,6 +123,7 @@ export function resetView() {
     pvQ: "",
     pvRev: false,
     panel: null,
+    actLog: null,
     agPick: false,
     pmore: false,
     why: null,
