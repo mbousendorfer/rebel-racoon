@@ -5,12 +5,12 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3054";
-import { isFlagOn } from "../../feature-flags.js?v=3054";
-import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3054";
-import { showToast } from "../../components/toast.js?v=3054";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3054";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3054";
+import { navigate, getPath } from "../../router.js?v=3055";
+import { isFlagOn } from "../../feature-flags.js?v=3055";
+import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3055";
+import { showToast } from "../../components/toast.js?v=3055";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3055";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3055";
 import {
   AG,
   S,
@@ -23,9 +23,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3054";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3054";
-import { activityPage, agentPage, escPage, filterOptions, overview, permsPage } from "./pages.js?v=3054";
+} from "./state.js?v=3055";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3055";
+import { activityPage, agentPage, escPage, filterOptions, overview, permsPage } from "./pages.js?v=3055";
 
 let target = null;
 let pageKey = "";
@@ -395,10 +395,6 @@ function onClick(ev) {
     );
     S.escCur = o[(i + +d.aiEscskip + o.length) % o.length].id;
     S.escEd = null;
-    return commit();
-  }
-  if (d.aiOvmode) {
-    S.ovMode = d.aiOvmode;
     return commit();
   }
   if (d.aiOvsel) {
