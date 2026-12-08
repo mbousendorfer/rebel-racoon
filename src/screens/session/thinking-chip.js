@@ -8,8 +8,8 @@
 //   updateLoadingWatchdog(sessionId) — call after every thread change
 //   stopThinkingTimer()              — call on session unmount
 
-import { getThread } from "../../assistant.js?v=3113";
-import { showToast } from "../../components/toast.js?v=3113";
+import { getThread } from "../../assistant.js?v=3114";
+import { showToast } from "../../components/toast.js?v=3114";
 
 const THINKING_TIMEOUT_MS = 30000;
 const timedOutMessageIds = new Set();

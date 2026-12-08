@@ -586,15 +586,12 @@
   margin: 0;
 }
 
-/* The last actions, as prod's post history: a card of lines, each a badge toned by
-   the action, the sentence with the time on the right, then their words. */
+/* The last actions, as prod's post history: lines straight on the panel, each a badge
+   toned by the action, the sentence with the time on the right, then their words. */
 .ai-hist {
   margin: 0;
-  padding: var(--ref-spacing-xxxs) var(--ref-spacing-xs);
+  padding: 0;
   list-style: none;
-  background: var(--ref-color-white);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--ref-border-radius-md);
 }
 
 .ai-hist__row {
@@ -699,14 +696,10 @@
 }
 
 .ai-hist__quote {
-  margin: var(--ref-spacing-xxxs) 0 0;
-  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
-  color: var(--ref-color-grey-100);
+  margin: 0;
+  color: var(--ref-color-grey-80);
   font-size: var(--ref-font-size-sm);
   line-height: var(--ref-font-line-height-sm);
-  background: var(--ref-color-grey-bg);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--sys-border-radius-sm);
   font-style: normal;
   overflow-wrap: anywhere;
 }
@@ -762,7 +755,7 @@
   gap: var(--ref-spacing-lg);
 }
 
-/* Only the history sits behind a hairline; the band and the ask are their own edge. */
+/* Only the history sits behind a hairline; the ask is the one filled block. */
 .ai-ovpanel--agent .ai-ovpanel__body > section + section {
   padding-top: 0;
   border-top: 0;
@@ -775,9 +768,6 @@
 
 .ai-ovpanel--agent .ai-ovpanel__body > section.ai-ovpanel__perf {
   gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
-  background: var(--ref-color-grey-05);
-  border-radius: var(--app-radius-card);
 }
 
 .ai-ovpanel__figs {
@@ -843,11 +833,11 @@
   margin-left: auto;
 }
 
-/* The guidelines read as quoted text: a grey-05 well, no second frame. */
+/* The guidelines are plain text, like the other facts. */
 .ai-ovpanel--agent .ai-ovpanel__guide {
   align-self: stretch;
-  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  background: var(--ref-color-grey-05);
+  padding: 0;
+  background: none;
   border: 0;
 }
 

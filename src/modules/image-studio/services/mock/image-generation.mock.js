@@ -17,11 +17,11 @@
 // The mock returns SEEDS, not pixels: render/ draws them locally, on-style and
 // on-palette, so the same variation always looks the same.
 
-import { MOCK } from "../../config/mock.js?v=3113";
-import { createVariation } from "../../model/schema.js?v=3113";
-import { randomSeed } from "../../lib/prng.js?v=3113";
-import { wait } from "../../lib/delegate.js?v=3113";
-import { buildPrompt } from "../prompt.js?v=3113";
+import { MOCK } from "../../config/mock.js?v=3114";
+import { createVariation } from "../../model/schema.js?v=3114";
+import { randomSeed } from "../../lib/prng.js?v=3114";
+import { wait } from "../../lib/delegate.js?v=3114";
+import { buildPrompt } from "../prompt.js?v=3114";
 
 function delay(signal) {
   const [min, max] = MOCK.generation.delayMs;

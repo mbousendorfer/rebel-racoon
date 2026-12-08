@@ -4,8 +4,8 @@
 // staged loader, reload-rehydration, and the "Enter Archie" finish. The
 // actual rendering + per-card edit machine lives in ../playbook-view.js.
 
-import { newChatPath } from "../utils.js?v=3113";
-import { navigate } from "../router.js?v=3113";
+import { newChatPath } from "../utils.js?v=3114";
+import { navigate } from "../router.js?v=3114";
 import {
   getDraft,
   isAnalysisReady,
@@ -13,23 +13,23 @@ import {
   patchDraft,
   restoreDraft,
   sectionPatchFromAnalysis,
-} from "../context-builder.js?v=3113";
+} from "../context-builder.js?v=3114";
 import {
   RECAP_SECTIONS,
   editVoiceNetwork,
   networkVoiceFilled,
   setNetworkRules,
   proposeVoiceInline,
-} from "../playbook-view.js?v=3113";
-import { renderPageReview, renderReview } from "./welcome-alt-review.js?v=3113";
-import { open as openRenameModal } from "../components/rename-modal.js?v=3113";
+} from "../playbook-view.js?v=3114";
+import { renderPageReview, renderReview } from "./welcome-alt-review.js?v=3114";
+import { open as openRenameModal } from "../components/rename-modal.js?v=3114";
 import {
   getConnectedProfiles,
   networkIcon,
   networkLabel,
   normalizeNetwork,
   NETWORKS,
-} from "../social-profiles.js?v=3113";
+} from "../social-profiles.js?v=3114";
 import {
   canLearnFrom,
   learnNetworkVoice,
@@ -38,14 +38,14 @@ import {
   ownNetworkVoices,
   voiceNetworks,
   onlyNetwork,
-} from "../voice-parts.js?v=3113";
-import { analyzeDocument, analyzeSocialProfiles } from "../context-mock-analysis.js?v=3113";
-import { accountIdsForNetwork } from "../connect-profiles-flow.js?v=3113";
-import { open as openAnalyzeProfilesModal } from "../components/analyze-profiles-modal.js?v=3113";
-import { open as openFillDocumentModal } from "../components/fill-document-modal.js?v=3113";
-import { open as openConnectAccountModal } from "../components/connect-account-modal.js?v=3113";
-import { showToast } from "../components/toast.js?v=3113";
-import { open as openConfirm } from "../components/confirm-modal.js?v=3113";
+} from "../voice-parts.js?v=3114";
+import { analyzeDocument, analyzeSocialProfiles } from "../context-mock-analysis.js?v=3114";
+import { accountIdsForNetwork } from "../connect-profiles-flow.js?v=3114";
+import { open as openAnalyzeProfilesModal } from "../components/analyze-profiles-modal.js?v=3114";
+import { open as openFillDocumentModal } from "../components/fill-document-modal.js?v=3114";
+import { open as openConnectAccountModal } from "../components/connect-account-modal.js?v=3114";
+import { showToast } from "../components/toast.js?v=3114";
+import { open as openConfirm } from "../components/confirm-modal.js?v=3114";
 
 const WELCOME_ALT_KEY = "welcomeAltSessionId";
 const WELCOME_ALT_DRAFT_KEY = "welcomeAltDraft";
