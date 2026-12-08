@@ -1592,8 +1592,9 @@
 /* The stack: the card, and up to two cards behind it, each one step lower and
    narrower, the nearer one on top. Each is a whole card hidden behind the one
    in front, so when the top card is handled the others move up one step and
-   the next one lands exactly where the card was. The room under the card
-   doesn't change with what's left, so the nav never moves. */
+   the next one lands exactly where the card was. Depth reads by shadow and
+   tone: the card sits on the pile, each step back is greyer. The room under
+   the card doesn't change with what's left, so the nav never moves. */
 .ai-stack {
   --ai-peek: var(--ref-spacing-xs);
   --ai-tuck: var(--ref-spacing-sm);
@@ -1613,27 +1614,33 @@
   border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--app-radius-card);
   background: var(--ref-color-white);
+  box-shadow: var(--app-shadow-subtle);
   transition:
     left var(--ref-animation-short) var(--app-ease-out),
     right var(--ref-animation-short) var(--app-ease-out),
-    bottom var(--ref-animation-short) var(--app-ease-out);
+    bottom var(--ref-animation-short) var(--app-ease-out),
+    background-color var(--ref-animation-short) var(--app-ease-out);
 }
 
 .ai-stack__layer.l2 {
   --k: 2;
+  background: var(--ref-color-grey-05);
 }
 
 .ai-stack.is-advancing .ai-stack__layer.l1 {
   --k: 0;
 }
 
+/* Moving up a step, the back card takes the tone of the step it lands on. */
 .ai-stack.is-advancing .ai-stack__layer.l2 {
   --k: 1;
+  background: var(--ref-color-white);
 }
 
 .ai-stack > .ai-card {
   position: relative;
   z-index: 3;
+  box-shadow: var(--app-shadow-card);
 }
 
 /* The next card: its content comes in on the card that moved up. */

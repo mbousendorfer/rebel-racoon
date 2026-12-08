@@ -20,19 +20,19 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3120";
-import { getContextById } from "../contexts-store.js?v=3120";
-import { networkLabel, networkIcon } from "../social-profiles.js?v=3120";
+} from "../modal-coordinator.js?v=3122";
+import { getContextById } from "../contexts-store.js?v=3122";
+import { networkLabel, networkIcon } from "../social-profiles.js?v=3122";
 import {
   missingNetworkVoices,
   voiceChoices,
   useDefaultVoice,
   editNetworkVoiceInPlaybook,
   documentName,
-} from "../network-voice-flow.js?v=3120";
-import { open as openFillDocumentModal } from "./fill-document-modal.js?v=3120";
-import { openVoiceProposal } from "./voice-proposal-modal.js?v=3120";
-import { escapeHtml } from "../utils.js?v=3120";
+} from "../network-voice-flow.js?v=3122";
+import { open as openFillDocumentModal } from "./fill-document-modal.js?v=3122";
+import { openVoiceProposal } from "./voice-proposal-modal.js?v=3122";
+import { escapeHtml } from "../utils.js?v=3122";
 
 const MODAL_ID = "network-voice";
 
