@@ -17,8 +17,8 @@ import {
   INBOX_ITEMS,
   INBOX_RESOLVED,
   INBOX_SENT,
-} from "../../mocks.js?v=3055";
-import { createNotifier } from "../../store-utils.js?v=3055";
+} from "../../mocks.js?v=3056";
+import { createNotifier } from "../../store-utils.js?v=3056";
 
 export const AG = INBOX_AGENTS;
 export const MIN = 60000;
@@ -199,7 +199,10 @@ export const agProfiles = (k) => [
 export const agDaily = (k) =>
   INBOX_AGENT_DAILY[k]
     .map(
-      (n, d) => n + S.log.filter((e) => e.ag === k && !e.undone && Math.floor((NOW - e.t) / (1440 * MIN)) === d).length,
+      (n, d) =>
+        n +
+        S.log.filter((e) => e.ag === k && !e.undone && Math.max(0, Math.floor((NOW - e.t) / (1440 * MIN))) === d)
+          .length,
     )
     .reverse();
 export const autoReady = (k) => S.mode[k] === "suggest" && !S.paused[k] && agStats(k).ready;
