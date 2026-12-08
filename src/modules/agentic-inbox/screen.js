@@ -383,10 +383,6 @@ function onClick(ev) {
     S.menu = null;
     commit();
   }
-  if (S.agPick && !t.closest(".ai-brief__pick")) {
-    S.agPick = false;
-    commit();
-  }
   if (!t.closest(".ai-page, .ai-ovpanel, .ai-act, .ai-panel, .ai-whypop, .ai-scrim")) return;
   if (t.closest(".ai-scrim")) {
     if (S.panel) {
@@ -547,10 +543,6 @@ function onClick(ev) {
     S.cur = d.aiJump;
     commit();
     return document.getElementById("ai-it-" + d.aiJump)?.scrollIntoView({ block: "nearest" });
-  }
-  if ("aiAgpick" in d) {
-    S.agPick = !S.agPick;
-    return commit();
   }
   if (d.aiAgset) {
     S.menu = null;
@@ -846,8 +838,7 @@ function reviewKey(ev) {
   if (!["j", "k", "a"].includes(k) || S.page !== "agent" || S.view !== "stack") return false;
   if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.defaultPrevented) return false;
   if (ev.target.closest?.("input, textarea, select, [contenteditable='true'], details[open]")) return false;
-  if (S.panel || S.actLog || S.why || S.menu || S.agPick || S.pvOpen || S.refusing || S.editing || S.bulkRf)
-    return false;
+  if (S.panel || S.actLog || S.why || S.menu || S.pvOpen || S.refusing || S.editing || S.bulkRf) return false;
   const btn =
     k === "a"
       ? target.querySelector(".ai-stack .ai-card__tray .ap-button.primary:not(:disabled)")
@@ -882,10 +873,9 @@ function onKey(ev) {
   if (S.actLog) return closeActLog();
   if (S.ovSel && S.page === "overview") return closeOverviewPanel();
   if (S.actSel && S.page === "activity") return closeActivityPanel();
-  if (S.pvOpen || S.menu || S.agPick) {
+  if (S.pvOpen || S.menu) {
     S.pvOpen = false;
     S.menu = null;
-    S.agPick = false;
     return commit();
   }
   document.querySelectorAll(".ai-msel[open]").forEach((o) => (o.open = false));

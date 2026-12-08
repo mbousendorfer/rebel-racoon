@@ -124,7 +124,6 @@ export function resetView() {
     pvRev: false,
     panel: null,
     actLog: null,
-    agPick: false,
     pmore: false,
     why: null,
     actSel: null,
