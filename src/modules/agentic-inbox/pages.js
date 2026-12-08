@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3071";
+} from "../../mocks.js?v=3073";
 import {
   AG,
   S,
@@ -29,7 +29,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3071";
+} from "./state.js?v=3073";
 import {
   DONE,
   DONEC,
@@ -57,7 +57,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3071";
+} from "./ui.js?v=3073";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -135,7 +135,7 @@ function panelAsk(k, st) {
   if (autoReady(k))
     return `<section class="ai-ask ai-ask--ready" aria-label="Waiting on you"><h3>${a.name} is ready to work on its own</h3>
       ${readyMeter(st)}
-      <p>You sent ${st.acc} of its last ${st.rev} suggestions without changing a word.</p>
+      <p>You sent ${st.acc} of its ${st.rev} suggestions without changing a word.</p>
       <ul class="ai-ask__shift">
         <li><i class="ap-icon-sparkles" aria-hidden="true"></i><span><b>When it's sure</b>, it acts on its own.</span></li>
         <li><i class="ap-icon-user" aria-hidden="true"></i><span><b>When it's not</b>, it sends you the item, like today.</span></li>
@@ -370,8 +370,8 @@ function emptyQueue(k) {
     const st = agStats(k);
     return empty(
       "All caught up",
-      `You approved ${st.rate}% of ${a.name}'s suggestions as is. Let it handle the next ones on its own.`,
-      `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Turn on Auto</button><button type="button" class="ap-link standalone" data-ai-wa="${k}">See what it would have done</button>`,
+      `You accepted ${st.rate}% of ${a.name}'s suggestions as is. Let it handle the next ones on its own.`,
+      `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button><button type="button" class="ap-link standalone" data-ai-wa="${k}">See what it would have done</button>`,
     );
   }
   return empty(
@@ -418,8 +418,8 @@ export function agentPage() {
     q.length && autoReady(k) && !S.autoHide.has(k)
       ? note(
           "info",
-          `<b>${a.name} is ready for Auto.</b> You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`,
-          `<button type="button" class="ap-button stroked grey" data-ai-setmode="${k}:auto" data-ai-undoable>Turn on Auto</button>`,
+          `<b>${a.name} is ready for Auto.</b> You accepted ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`,
+          `<button type="button" class="ap-button stroked grey" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>`,
           k,
         )
       : q.length && m === "auto" && !S.autoHide.has(k + ":auto")
@@ -493,7 +493,7 @@ function agentConfig(k) {
       <input type="radio" name="ai-mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-ai-modeset="${k}:${v}">
       <span class="ai-radio__text"><span class="ai-radio__title">${MODES[v][0]}${v === "auto" && rec ? `<span class="ap-status blue">Recommended</span>` : ""}</span>
         <span>${MODES[v][1]}</span>
-        ${v === "auto" && rec ? `<span class="ai-radio__why">You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).</span><button type="button" class="ap-link standalone" data-ai-wa="${k}">See what it would have done</button>` : ""}
+        ${v === "auto" && rec ? `<span class="ai-radio__why">You accepted ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).</span><button type="button" class="ap-link standalone" data-ai-wa="${k}">See what it would have done</button>` : ""}
       </span></label>`;
   return `
     ${block("Autonomy", "", `<div class="ai-radios ai-radios--3" role="radiogroup" aria-label="${a.name} autonomy">${radio("off")}${radio("suggest")}${radio("auto")}</div>`)}

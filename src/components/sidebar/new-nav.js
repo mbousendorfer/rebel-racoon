@@ -10,7 +10,7 @@
 // the accordion). Collapse (⌘B, the slip, the R9 auto-collapse) minifies column 1
 // only; column 2 stays.
 
-import { isFlagOn } from "../../feature-flags.js?v=3071";
+import { isFlagOn } from "../../feature-flags.js?v=3073";
 
 const GROUPS = [
   {
