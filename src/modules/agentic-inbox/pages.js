@@ -100,7 +100,6 @@ function escBand() {
   if (!o.length) return "";
   return note(
     "warning",
-    "flag",
     `<b>${o.length} escalation${o.length > 1 ? "s" : ""} to handle</b> · the oldest is ${ECASE[o[0].c].l.toLowerCase()}, ${rel(o[0].at)} ago`,
     `<button type="button" class="ap-button stroked grey" data-ai-go="/inbox/escalations">Open escalations</button>`,
   );
@@ -382,9 +381,10 @@ function emptyQueue(k) {
       : "New items land here as they come in.",
   );
 }
-// The DS infobox; `close` is the autohide key of a dismissible one.
-const note = (variant, icon, html, actions, close) =>
-  `<div class="ap-infobox ${variant}" role="note"><i class="ap-icon-${icon}" aria-hidden="true"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-message">${html}</span></div>${actions}</div>${
+// The DS infobox, with its variant's own status icon, centered on the line (has-title); `close` is the autohide key of a dismissible one.
+const NOTE_ICON = { info: "info_fill", warning: "warning_fill", success: "rounded-check_fill", error: "error_fill" };
+const note = (variant, html, actions, close) =>
+  `<div class="ap-infobox ${variant} has-title" role="note"><i class="ap-icon-${NOTE_ICON[variant]}" aria-hidden="true"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-message">${html}</span></div>${actions}</div>${
     close
       ? `<button type="button" class="ap-infobox-close" data-ai-autohide="${close}" aria-label="Dismiss"><i class="ap-icon-close" aria-hidden="true"></i></button>`
       : ""
@@ -410,7 +410,6 @@ export function agentPage() {
   const escNote = nEsc
     ? note(
         "warning",
-        "flag",
         `<b>${nEsc} item${nEsc > 1 ? "s" : ""} escalated by ${a.name}.</b> ${nEsc > 1 ? "They're" : "It's"} with a person, not in this feed.`,
         `<button type="button" class="ap-link standalone" data-ai-go="/inbox/escalations">See escalations</button>`,
       )
@@ -419,7 +418,6 @@ export function agentPage() {
     q.length && autoReady(k) && !S.autoHide.has(k)
       ? note(
           "info",
-          "sparkles",
           `<b>${a.name} is ready for Auto.</b> You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`,
           `<button type="button" class="ap-button stroked grey" data-ai-setmode="${k}:auto" data-ai-undoable>Turn on Auto</button>`,
           k,
@@ -427,7 +425,6 @@ export function agentPage() {
       : q.length && m === "auto" && !S.autoHide.has(k + ":auto")
         ? note(
             "success",
-            "rounded-check",
             `<b>${a.name} is in Auto.</b> Only the items it couldn't handle on its own land here.`,
             `<button type="button" class="ap-link standalone" data-ai-tolog>See what it handled</button>`,
             k + ":auto",
@@ -436,7 +433,6 @@ export function agentPage() {
   const postNote = S.post
     ? note(
         "info",
-        "post",
         `Items from the post published <b>${POSTS[S.post].date}</b>`,
         `<button type="button" class="ap-link standalone" data-ai-postclear>Clear</button>`,
       )
@@ -715,7 +711,7 @@ function actDetail(e) {
     <section aria-label="Conversation"><h3>Conversation</h3>${thread(e)}</section>
     ${e.post && POSTS[e.post] ? `<section aria-label="On the post"><h3>On the post</h3>${onPost(e.post)}</section>` : ""}
     <section aria-label="Why it could"><h3>Why it could</h3>
-      <p>${e.by === "auto" ? `${a.name} is in ${modePill(e.ag)}: it acts on these without asking you.` : e.act === "edit" ? "You edited its suggestion, then approved it." : "You approved its suggestion as is."}</p>
+      <p>${e.by === "auto" ? `${a.name} was in Auto: it acted without asking you.` : e.act === "edit" ? "You edited its suggestion, then approved it." : "You approved its suggestion as is."}</p>
       <div class="ai-act__guide"><span>Its guidelines</span><p>${esc(S.guide[e.ag])}</p></div>
       <button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${e.ag}">Edit ${a.name}'s guidelines</button>
     </section>
@@ -759,11 +755,9 @@ export function activityPage() {
   return `<div class="ai-act ${cur ? "has-detail" : ""}">
     <div class="ai-act__list">
       <div class="ai-act__bar">
+        <div class="ap-tabs ai-tabs"><div class="ap-tabs-nav" role="tablist">${tab("all", "All")}${tab("auto", "On its own")}${tab("you", "You approved")}${tab("undone", "Undone")}</div></div>
         <div class="ai-act__barrow">
-          <div class="ap-tabs ai-tabs"><div class="ap-tabs-nav" role="tablist">${tab("all", "All")}${tab("auto", "On its own")}${tab("you", "You approved")}${tab("undone", "Undone")}</div></div>
-          <div class="ap-input-group ai-act__search"><i class="ap-icon-search" aria-hidden="true"></i><input type="text" data-ai-actq placeholder="Search people, messages, replies" value="${esc(S.actQ)}" aria-label="Search activity"></div>
-        </div>
-        <div class="ai-act__barrow">
+          <div class="ap-input-group ai-act__search"><i class="ap-icon-search" aria-hidden="true"></i><input type="text" data-ai-actq placeholder="Search activity" value="${esc(S.actQ)}" aria-label="Search people, messages and replies"></div>
           ${["ag", "prof", "act", "kind"].map(multiSelect).join("")}
           ${filtered ? `<button type="button" class="ap-link standalone" data-ai-clear>Clear filters</button>` : ""}
           <span class="ai-act__count">${rows.length} action${rows.length === 1 ? "" : "s"}</span>
