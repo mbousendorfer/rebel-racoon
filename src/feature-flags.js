@@ -1,4 +1,4 @@
-import { FLAGS } from "./ff-catalog.js?v=3103";
+import { FLAGS } from "./ff-catalog.js?v=3104";
 
 const KEY = "archie-feature-flags";
 

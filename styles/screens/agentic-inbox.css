@@ -168,9 +168,9 @@
   gap: var(--ref-spacing-md);
 }
 
-/* Each card spans three rows of the grid (the agent, its way in, the ready
-   strip) and shares them with its neighbours: a row's Review buttons and
-   profiles sit on one line whether or not a card has the strip. */
+/* Each card spans three rows of the grid (the agent, the ready strip, the foot)
+   and shares them with its neighbours: a row's figures, strips and feet sit on
+   one line, and every foot on the card's bottom edge. */
 .ai-agents > .ai-agent {
   display: grid;
   grid-row: span 3;
@@ -225,7 +225,7 @@
    strip takes its tint and the switch its primary. */
 /* The card's foot: where it works on the left, its way into the queue on the right. */
 .ai-agent__foot {
-  grid-row: 2;
+  grid-row: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -243,16 +243,12 @@
 }
 
 .ai-agent > .ai-ready {
-  grid-row: 3;
+  grid-row: 2;
 }
 
-/* Without the strip the foot drops to the card's bottom edge; the room goes above it. */
+/* Without the strip the room goes to the agent, above the foot. */
 .ai-agent:not(.is-ready) > .ai-agent__sel {
   grid-row: 1 / span 2;
-}
-
-.ai-agent:not(.is-ready) > .ai-agent__foot {
-  grid-row: 3;
 }
 
 .ai-ready {
