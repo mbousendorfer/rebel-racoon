@@ -15,15 +15,15 @@
 // Styles and reference images save as they change, like the styles always did:
 // no Edit. The Generate block's look and formats wait for its Save changes.
 
-import { html, raw, toString } from "../lib/html.js?v=3116";
-import { navigate } from "../../../router.js?v=3116";
-import { styleThumbUrl } from "../ui/style-thumb.js?v=3116";
-import { toast } from "../ui/toast.js?v=3116";
-import { renderEmpty } from "../ui/empty.js?v=3116";
-import { canEditBrand, getBrand, getStylesForBrand } from "../state/store.js?v=3116";
-import { shapesFor } from "../config/formats.js?v=3116";
-import { networkById } from "../config/networks.js?v=3116";
-import { STYLE_PRESETS } from "../config/style-presets.js?v=3116";
+import { html, raw, toString } from "../lib/html.js?v=3117";
+import { navigate } from "../../../router.js?v=3117";
+import { styleThumbUrl } from "../ui/style-thumb.js?v=3117";
+import { toast } from "../ui/toast.js?v=3117";
+import { renderEmpty } from "../ui/empty.js?v=3117";
+import { canEditBrand, getBrand, getStylesForBrand } from "../state/store.js?v=3117";
+import { shapesFor } from "../config/formats.js?v=3117";
+import { networkById } from "../config/networks.js?v=3117";
+import { STYLE_PRESETS } from "../config/style-presets.js?v=3117";
 import {
   addPlaybookReferences,
   deletePlaybookReference,
@@ -32,8 +32,8 @@ import {
   getPlaybookReferences,
   setPlaybookDefaultLook,
   setPlaybookFormat,
-} from "../state/playbook-brand.js?v=3116";
-import { handlePlaybookStylesClick, renderPlaybookStyles } from "./playbook-styles.js?v=3116";
+} from "../state/playbook-brand.js?v=3117";
+import { handlePlaybookStylesClick, renderPlaybookStyles } from "./playbook-styles.js?v=3117";
 
 const creatorPath = (playbookId, rest) => `/playbook/${encodeURIComponent(playbookId)}/styles/${rest}`;
 const ownStyles = (playbookId) => getStylesForBrand(playbookId).filter((s) => s.kind === "custom");
