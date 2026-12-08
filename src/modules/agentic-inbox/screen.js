@@ -5,14 +5,14 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3108";
-import { isFlagOn } from "../../feature-flags.js?v=3108";
-import { setTopbarActions } from "../../components/topbar.js?v=3108";
-import { renderSidebar } from "../../components/sidebar.js?v=3108";
-import { reviewCount } from "../../components/sidebar/new-nav.js?v=3108";
-import { showToast } from "../../components/toast.js?v=3108";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3108";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3108";
+import { navigate, getPath } from "../../router.js?v=3110";
+import { isFlagOn } from "../../feature-flags.js?v=3110";
+import { setTopbarActions } from "../../components/topbar.js?v=3110";
+import { renderSidebar } from "../../components/sidebar.js?v=3110";
+import { reviewCount } from "../../components/sidebar/new-nav.js?v=3110";
+import { showToast } from "../../components/toast.js?v=3110";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3110";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3110";
 import {
   AG,
   S,
@@ -26,9 +26,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3108";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3108";
-import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3108";
+} from "./state.js?v=3110";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3110";
+import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3110";
 
 let target = null;
 let pageKey = "";
@@ -491,6 +491,15 @@ function onClick(ev) {
   if (d.aiMenu) {
     S.menu = S.menu === d.aiMenu ? null : d.aiMenu;
     return commit();
+  }
+  // The brief's « who needs you first »: that item to the front, filters off.
+  if (d.aiJump) {
+    S.f = { prof: new Set(), kind: new Set() };
+    S.post = null;
+    S.view = "stack";
+    S.cur = d.aiJump;
+    commit();
+    return document.getElementById("ai-it-" + d.aiJump)?.scrollIntoView({ block: "nearest" });
   }
   if ("aiAgpick" in d) {
     S.agPick = !S.agPick;

@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3108";
+} from "../../mocks.js?v=3110";
 import {
   AG,
   S,
@@ -31,7 +31,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3108";
+} from "./state.js?v=3110";
 import {
   DONE,
   KIND,
@@ -59,7 +59,7 @@ import {
   doneStatus,
   toggle,
   viewTabs,
-} from "./ui.js?v=3108";
+} from "./ui.js?v=3110";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -425,9 +425,9 @@ const note = (variant, html, actions, close) =>
       ? `<button type="button" class="ap-infobox-close" data-ai-autohide="${close}" aria-label="Dismiss"><i class="ap-icon-close" aria-hidden="true"></i></button>`
       : ""
   }</div>`;
-// The agent's card: who you review for (its name switches agent, it never
-// comes first), what waits on you in one sentence, then its three figures,
-// named and large. Mode, activity and config sit under the sentence.
+// Above the agent's card, its name (the switcher: it never comes first), its
+// mode and toggle, its activity and config. The card is what it has to say:
+// one sentence that names who needs you first, then three named figures.
 function agentPicker(k) {
   const opt = (j) => {
     const n = S.mode[j] === "off" ? 0 : agStats(j).todo;
@@ -439,39 +439,41 @@ function agentPicker(k) {
       : ""
   }</div>`;
 }
-function briefSay(k, st, n) {
-  const a = AG[k],
-    m = S.mode[k];
-  if (m === "off") return `${a.name} is off. New items stay in your regular inbox.`;
+// The agent speaks: what it did, what waits, and who to start with (a link
+// that brings that item to the front).
+function briefSay(k, st, q) {
+  const m = S.mode[k],
+    n = q.length;
+  if (m === "off") return "I'm off. New items stay in your regular inbox.";
   if (!n)
     return m === "auto"
-      ? `${a.name} handles new items on its own. Nothing waits on you.`
-      : "Nothing waits on you. New suggestions land here.";
+      ? `I handled ${st.auto} on my own since Sunday. Nothing waits on you.`
+      : "Nothing waits on you. I'll put new suggestions here.";
+  const first = q.reduce((o, x) => (x.at < o.at ? x : o));
+  const who = `<button type="button" class="ap-link standalone" data-ai-jump="${first.id}">${esc(first.a)}</button>`;
   return m === "auto"
-    ? `${a.name} handled ${st.auto} on its own since Sunday. ${n} it wasn't sure about ${n > 1 ? "wait" : "waits"} on you.`
-    : `${n} suggestion${n > 1 ? "s wait" : " waits"} on you. Nothing goes out until you decide.`;
+    ? `I handled ${st.auto} on my own since Sunday; ${n} need${n > 1 ? "" : "s"} you, ${who} first.`
+    : `${k === "moderation" ? `I flagged ${n} item${n > 1 ? "s" : ""}` : `I drafted ${n} answer${n > 1 ? "s" : ""}`} for you; ${who} has waited longest.`;
+}
+function agentHead(k) {
+  const a = AG[k];
+  return `<header class="ai-agenthead">${agentPicker(k)}<span class="ai-agenthead__mode">${modePill(k)}${toggle(k)}</span>
+    <span class="ai-agenthead__tools"><button type="button" class="ap-link standalone" data-ai-agact="${k}">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></span></header>`;
 }
 // The agent's figures ignore the queue's filters: they say what waits, not what shows.
 function agentBrief(k) {
   const a = AG[k],
     st = agStats(k),
     q = S.mode[k] === "off" ? [] : allPending().filter((x) => agOf(x) === k),
-    oldest = q.length ? Math.min(...q.map((x) => x.at)) : 0;
-  const fig = (label, value, sub) =>
-    `<div class="ai-brief__fig"><span class="ai-brief__k">${label}</span><b class="ai-brief__v">${value}</b><span class="ai-brief__sub">${sub}</span></div>`;
+    oldest = q.length ? Math.min(...q.map((x) => x.at)) : 0,
+    days = agDaily(k).reduce((x, y) => x + y, 0);
+  const fig = (label, value, { unit = "", sub = "", viz = "" } = {}) =>
+    `<div class="ai-brief__fig"><span class="ai-brief__k">${label}</span><span class="ai-brief__val"><b class="ai-brief__v">${value}</b>${unit ? `<span class="ai-brief__unit">${unit}</span>` : ""}${viz}</span>${sub ? `<span class="ai-brief__sub">${sub}</span>` : ""}</div>`;
   return `<section class="ai-brief" aria-label="${a.name}">
-    <div class="ai-brief__say">
-      ${agAvatar(k, 40)}
-      <div class="ai-brief__who">
-        ${agentPicker(k)}
-        <p class="ai-brief__line">${briefSay(k, st, q.length)}</p>
-        <p class="ai-brief__role">${esc(a.role)}</p>
-        <div class="ai-brief__tools">${modePill(k)}${toggle(k)}<button type="button" class="ap-link standalone" data-ai-agact="${k}">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></div>
-      </div>
-    </div>
-    ${fig("Waiting on you", q.length, q.length ? `Oldest ${ago(oldest)}` : S.mode[k] === "off" ? "Reads nothing while off" : "All caught up")}
-    ${fig("Accepted as is", st.rate + "%", `${st.acc} of ${st.rev} suggestions`)}
-    ${fig("Handled since Sunday", st.handled, `${st.refused} refused by you`)}
+    <div class="ai-brief__say"><span class="ai-brief__mark" style="--c: ${a.color}" aria-hidden="true"><i class="${a.icon}"></i></span><p class="ai-brief__line">${briefSay(k, st, q)}</p></div>
+    ${fig("Waiting on you", q.length, { sub: q.length ? `Oldest ${ago(oldest)}` : S.mode[k] === "off" ? "Reads nothing while off" : "All caught up" })}
+    ${fig("Your approvals", st.rate + "%", { unit: "accepted as is", sub: `${st.acc} of ${st.rev} suggestions` })}
+    ${fig("Handled · 14 days", days, { viz: `<span class="ai-brief__viz" style="--c: ${a.color}">${chart(k, true)}</span>`, sub: `${st.handled} since Sunday · ${st.refused} refused by you` })}
   </section>`;
 }
 export function agentPage() {
@@ -522,7 +524,7 @@ export function agentPage() {
         : `<div class="ai-list">${q.map((x) => card(x)).join("")}</div>`;
     queueHtml = `${queueHead(q)}${S.bulkRf ? bulkPanel() : ""}${postNote}${body}`;
   }
-  return `<div class="ai-page ai-review">${agentBrief(k)}${escNote}${nudge}<div class="ai-review__band"><section class="ai-review__queue" aria-label="To review">${queueHtml}</section></div></div>`;
+  return `<div class="ai-page ai-review">${agentHead(k)}${agentBrief(k)}${escNote}${nudge}<div class="ai-review__band"><section class="ai-review__queue" aria-label="To review">${queueHtml}</section></div></div>`;
 }
 
 // ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,

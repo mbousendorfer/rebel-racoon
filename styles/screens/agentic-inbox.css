@@ -962,17 +962,42 @@
 
 .ai-brief__say {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--ref-spacing-sm);
 }
 
-.ai-brief__who {
-  flex: 1;
-  min-width: 0;
+/* The agent's mark: its icon on its tint, a rounded tile, as data colour. */
+.ai-brief__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--app-radius-card);
+  background: color-mix(in srgb, var(--c) 14%, var(--ref-color-white));
+  color: var(--c);
+  font-size: 24px;
+}
+
+/* Above the card: the agent's name (switcher), its mode, its ways out. */
+.ai-agenthead {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--ref-spacing-xxxs);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xs) var(--ref-spacing-sm);
+}
+
+.ai-agenthead__mode {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+}
+
+.ai-agenthead__tools {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
 }
 
 .ai-brief__pick {
@@ -1021,22 +1046,36 @@
 .ai-brief__line {
   margin: 0;
   color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-subtitle-size);
+  line-height: var(--sys-text-style-subtitle-line-height);
+}
+
+.ai-brief__line .ap-link {
+  font: inherit;
   font-weight: var(--sys-text-style-body-bold-weight);
 }
 
-.ai-brief__role {
-  margin: 0;
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
+.ai-brief__val {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-xs);
 }
 
-.ai-brief__tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  margin-top: var(--ref-spacing-xs);
+.ai-brief__unit {
+  color: var(--ref-color-grey-100);
+}
+
+.ai-brief__viz {
+  align-self: center;
+  display: block;
+  flex: none;
+  width: 112px;
+}
+
+.ai-brief__viz .ai-chart__bars {
+  height: 28px;
+  gap: 2px;
 }
 
 .ai-brief__fig {
@@ -1054,6 +1093,7 @@
 }
 
 .ai-brief__k {
+  color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-body-size);
   line-height: var(--sys-text-style-body-line-height);
 }
@@ -1083,14 +1123,6 @@
   /* Collapsed, the card stays short so the item's decision is on the first screen. */
   .ai-brief > * {
     padding: var(--ref-spacing-sm) var(--ref-spacing-md);
-  }
-
-  .ai-brief__role {
-    display: none;
-  }
-
-  .ai-brief__tools {
-    margin-top: var(--ref-spacing-xxs);
   }
 
   .ai-brief__v {

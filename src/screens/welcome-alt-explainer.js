@@ -16,14 +16,14 @@
 // The ready screen paints once and moves by attributes (`is-lit`, `is-done`)
 // so its stages light the parts one by one without replaying the scene.
 
-import { escapeHtml } from "../utils.js?v=3108";
-import { networkIcon, networkLabel } from "../social-profiles.js?v=3108";
-import { playbookNetworks } from "../voice-parts.js?v=3108";
-import { RECAP_SECTIONS } from "../playbook-view.js?v=3108";
-import { tint, domainOf } from "./welcome-alt-shell.js?v=3108";
-import { styleArtSvg } from "../modules/image-studio/render/style-art.js?v=3108";
-import { resolvePalette } from "../modules/image-studio/render/palette.js?v=3108";
-import { svgToDataUrl } from "../modules/image-studio/render/visual.js?v=3108";
+import { escapeHtml } from "../utils.js?v=3110";
+import { networkIcon, networkLabel } from "../social-profiles.js?v=3110";
+import { playbookNetworks } from "../voice-parts.js?v=3110";
+import { RECAP_SECTIONS } from "../playbook-view.js?v=3110";
+import { tint, domainOf } from "./welcome-alt-shell.js?v=3110";
+import { styleArtSvg } from "../modules/image-studio/render/style-art.js?v=3110";
+import { resolvePalette } from "../modules/image-studio/render/palette.js?v=3110";
+import { svgToDataUrl } from "../modules/image-studio/render/visual.js?v=3110";
 
 const W = 560;
 const H = 540;
