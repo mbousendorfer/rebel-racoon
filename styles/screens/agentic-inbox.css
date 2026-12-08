@@ -18,6 +18,14 @@
   container-type: inline-size;
 }
 
+/* The agent feed, Escalations and Permissions render .ai-page straight into
+   #app, which clips (layout.css); #app scrolls instead, so the position
+   survives paint() and the router resets it on a route change. The Overview
+   and Activity own their scrollports. */
+.app-content:has(> .ai-page) {
+  overflow-y: auto;
+}
+
 .ai-hint {
   margin: 0;
   color: var(--ref-color-grey-80);
@@ -209,6 +217,11 @@
 
 /* Ready for Auto: the card's one spotlight. Orange is the AI colour, so the
    strip takes its tint and the switch its primary. */
+/* The card's way into its queue, labelled with the count. */
+.ai-agent__foot {
+  padding: 0 var(--ref-spacing-md) var(--ref-spacing-md);
+}
+
 .ai-ready {
   display: flex;
   align-items: center;
@@ -824,56 +837,43 @@
   gap: var(--ref-spacing-xxs);
 }
 
-.ai-head__title {
+/* To review: under the agent tabs, its role and mode on one line, its figures
+   and the ways out (activity, permissions) on the next. */
+.ai-head__title,
+.ai-head__row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xs) var(--ref-spacing-sm);
+}
+
+.ai-head__title > p {
+  margin: 0;
+  color: var(--ref-color-grey-100);
+}
+
+.ai-head__mode,
+.ai-head__tools {
+  display: inline-flex;
   align-items: center;
   gap: var(--ref-spacing-xs);
 }
 
-.ai-head h1 {
-  margin: 0;
-  font-size: var(--sys-text-style-h2-size);
-  line-height: var(--sys-text-style-h2-line-height);
+.ai-head__tools {
+  margin-left: auto;
 }
 
-.ai-head > p,
-.ai-head__title > p {
-  margin: 0;
-  color: var(--ref-color-grey-80);
-}
-
-.ai-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  margin-top: var(--ref-spacing-xs);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-md);
-}
-
-.ai-stats > div {
+.ai-head__facts {
   display: flex;
-  flex-direction: column-reverse;
-  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-}
-
-.ai-stats > div + div {
-  border-left: 1px solid var(--ref-color-grey-20);
-}
-
-.ai-stats dt {
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-}
-
-.ai-stats dd {
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-md);
   margin: 0;
-  font-size: var(--sys-text-style-h3-size);
-  font-weight: var(--sys-text-style-h3-weight);
+  color: var(--ref-color-grey-80);
   font-variant-numeric: tabular-nums;
 }
 
-.ai-stats.is-off dd {
-  color: var(--ref-color-grey-80);
+.ai-head__facts b {
+  color: var(--ref-color-grey-100);
 }
 
 /* Escalations head: the queue in one white card. Left, how many wait and
