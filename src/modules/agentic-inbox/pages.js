@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3077";
+} from "../../mocks.js?v=3079";
 import {
   AG,
   S,
@@ -29,7 +29,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3077";
+} from "./state.js?v=3079";
 import {
   DONE,
   DONEC,
@@ -57,7 +57,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3077";
+} from "./ui.js?v=3079";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -115,8 +115,8 @@ function chart(k, compact = false) {
   </${compact ? "span" : "div"}>`;
 }
 // The agent's panel, on protopulse's object-panel anatomy: a fixed head (identity,
-// standing tools), then what waits on you (absent when nothing does), Details as
-// label │ value rows, the 14 days, the guidelines, the last actions as a feed.
+// mode and its switch, standing tools), then what waits on you (absent when nothing
+// does), how it does, how it's set up, the last actions as a feed.
 const VERB = {
   edit: "replied to",
   reply: "replied to",
@@ -166,38 +166,45 @@ function agentPanel(k) {
       .sort((x, y) => y.t - x.t)
       .slice(0, 5),
     total = agDaily(k).reduce((x, y) => x + y, 0);
-  const row = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
   const line = (e) => {
     const auto = e.by === "auto";
     return `<li>${auto ? agAvatar(k, 24) : `<span class="ap-avatar size-24" aria-hidden="true">${ME}</span>`}<div class="ai-feed__main">
       <p><b>${auto ? a.name : "You"}</b> ${VERB[e.act] || DONE[e.act].toLowerCase()} ${esc(e.a)}'s ${KIND[e.kind].toLowerCase()}${e.act === "keep" ? " visible" : ""}<time>${rel(e.t)}</time></p>
       <p class="ai-feed__said">${esc(e.txt)}</p></div></li>`;
   };
-  return `<aside class="ai-ovpanel" style="--c: ${a.color}" aria-label="${a.name}">
-    <header class="ai-ovpanel__head">${agAvatar(k, 40)}<div class="ai-agent__name"><h2>${a.name}</h2><span>${a.role}</span></div>
-      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/agents/${k}" aria-label="Open ${a.name}'s feed" data-tooltip="Open feed"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-ovclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
+  const fact = (l, v, cls = "") => `<div class="${cls}"><dt>${l}</dt><dd>${v}</dd></div>`;
+  const fig = (v, l) => `<span class="ai-agent__fig"><b>${v}</b><span>${l}</span></span>`;
+  // Four groups, by the question each answers: its state (head + ask), how it does
+  // (figures and the 14 days, one band), how it's set up (facts side by side, then
+  // the guidelines), what it did lately (the feed, last and quietest).
+  return `<aside class="ai-ovpanel ai-ovpanel--agent" style="--c: ${a.color}" aria-label="${a.name}">
+    <header class="ai-ovpanel__head">${agAvatar(k, 40)}<div class="ai-agent__name"><div class="ai-agent__title"><h2>${a.name}</h2>${modePill(k)}</div><span>${a.role}</span></div>
+      <span class="ai-ovpanel__tools">${toggle(k)}<span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/agents/${k}" aria-label="Open ${a.name}'s feed" data-tooltip="Open feed"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-ovclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
     <div class="ai-ovpanel__body">
       ${panelAsk(k, st)}
-      <section aria-label="Details"><h3>Details</h3><dl class="ai-props">
-        ${row("Mode", `<span class="ai-ovpanel__inline">${modePill(k)}${toggle(k)}</span>`)}
-        ${autoReady(k) ? "" : row("Accepted as is", `${st.rate}%<span class="ai-hint">${st.acc} of ${st.rev}</span>`)}
-        ${row("Escalates to", `<span class="ai-ovpanel__inline"><span class="ap-avatar size-24" aria-hidden="true">${owner.i}</span>${owner.n}</span>`)}
-        ${row(
-          "Profiles",
-          agProfiles(k)
-            .map((p) => `<span class="ai-ovpanel__inline">${netIcon(p)}${esc(PROF[p].label.split(" · ")[1])}</span>`)
-            .join(""),
-        )}
-        ${row("Sources", a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join(""))}
-      </dl></section>
-      <section aria-label="Handled"><h3>Handled<span class="ai-hint">${total} in the last 14 days</span></h3>${chart(k)}</section>
-      <section aria-label="Guidelines"><h3>Guidelines<button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${k}">Edit</button></h3><div class="ai-ovpanel__guide ${S.ovMore ? "is-open" : ""}"><p>${esc(S.guide[k])}</p></div>${
-        // ponytail: length stands in for "clamped"; measure the <p> if guidelines get short lines
-        S.guide[k].length > 140
-          ? `<button type="button" class="ap-link standalone" data-ai-ovmore>${S.ovMore ? "Show less" : "Show all"}</button>`
-          : ""
-      }</section>
-      <section aria-label="Last actions"><h3>Last actions<button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See all</button></h3>${
+      <section class="ai-ovpanel__perf" aria-label="Handled">
+        <div class="ai-ovpanel__figs">${autoReady(k) ? "" : fig(`${st.rate}%`, `accepted as is · ${st.acc} of ${st.rev}`)}${fig(total, "handled in 14 days")}</div>
+        ${chart(k)}
+      </section>
+      <section class="ai-ovpanel__setup" aria-label="Details"><h3>Details</h3>
+        <dl class="ai-ovpanel__facts">
+          ${fact("Escalates to", `<span class="ai-ovpanel__inline"><span class="ap-avatar size-24" aria-hidden="true">${owner.i}</span>${owner.n}</span>`)}
+          ${fact(
+            "Profiles",
+            agProfiles(k)
+              .map((p) => `<span class="ai-ovpanel__inline">${netIcon(p)}${esc(PROF[p].label.split(" · ")[1])}</span>`)
+              .join(""),
+          )}
+          ${fact("Sources", a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join(""), "is-wide")}
+        </dl>
+        <div class="ai-ovpanel__rules"><h4>Guidelines<button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${k}">Edit</button></h4><div class="ai-ovpanel__guide ${S.ovMore ? "is-open" : ""}"><p>${esc(S.guide[k])}</p></div>${
+          // ponytail: length stands in for "clamped"; measure the <p> if guidelines get short lines
+          S.guide[k].length > 140
+            ? `<button type="button" class="ap-link standalone" data-ai-ovmore>${S.ovMore ? "Show less" : "Show all"}</button>`
+            : ""
+        }</div>
+      </section>
+      <section class="ai-ovpanel__hist" aria-label="Last actions"><h3>Last actions<button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See all</button></h3>${
         recent.length
           ? `<ol class="ai-feed">${recent.map(line).join("")}</ol>`
           : `<p class="ai-hint">Nothing handled yet.</p>`

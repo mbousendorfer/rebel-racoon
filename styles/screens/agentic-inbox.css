@@ -690,6 +690,117 @@
   font-size: var(--sys-text-style-caption-size);
 }
 
+/* The Overview's agent panel only (Activity's detail shares .ai-ovpanel, not this).
+   Four groups by the question they answer: state (head: name, mode, switch; then
+   the ask), how it does (one grey-05 band: named figures over the 14 days), how
+   it's set up (short facts side by side, the guidelines under them), what it did
+   (the feed, behind the only hairline). Big gaps between groups, small inside. */
+.ai-ovpanel--agent h2 {
+  font-size: var(--sys-text-style-h2-size);
+  line-height: var(--sys-text-style-h2-line-height);
+}
+
+.ai-ovpanel--agent .ai-agent__title {
+  justify-content: flex-start;
+}
+
+.ai-ovpanel--agent .ai-ovpanel__tools .ap-toggle-container {
+  margin-right: var(--ref-spacing-xxs);
+}
+
+.ai-ovpanel--agent .ai-ovpanel__body {
+  gap: var(--ref-spacing-lg);
+}
+
+/* Only the history sits behind a hairline; the band and the ask are their own edge. */
+.ai-ovpanel--agent .ai-ovpanel__body > section + section {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ai-ovpanel--agent .ai-ovpanel__body > section.ai-ovpanel__hist {
+  padding-top: var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-ovpanel--agent .ai-ovpanel__body > section.ai-ovpanel__perf {
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  background: var(--ref-color-grey-05);
+  border-radius: var(--app-radius-card);
+}
+
+.ai-ovpanel__figs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--ref-spacing-sm);
+}
+
+.ai-ovpanel--agent .ai-ovpanel__body > section.ai-ovpanel__setup {
+  gap: var(--ref-spacing-sm);
+}
+
+.ai-ovpanel__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ref-spacing-sm) var(--ref-spacing-md);
+  margin: 0;
+}
+
+.ai-ovpanel__facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  min-width: 0;
+}
+
+.ai-ovpanel__facts > .is-wide {
+  grid-column: 1 / -1;
+}
+
+.ai-ovpanel__facts dt,
+.ai-ovpanel__rules h4 {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  font-weight: var(--sys-text-style-caption-weight);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.ai-ovpanel__facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  min-height: 24px;
+  margin: 0;
+}
+
+.ai-ovpanel__rules {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xxs);
+}
+
+.ai-ovpanel__rules h4 {
+  align-self: stretch;
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+}
+
+.ai-ovpanel__rules h4 .ap-link {
+  margin-left: auto;
+}
+
+/* The guidelines read as quoted text: a grey-05 well, no second frame. */
+.ai-ovpanel--agent .ai-ovpanel__guide {
+  align-self: stretch;
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  background: var(--ref-color-grey-05);
+  border: 0;
+}
+
 /* ── Bars, sections, notes ──────────────────────────────────────────── */
 
 .ai-bar {
