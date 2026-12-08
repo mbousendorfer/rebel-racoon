@@ -189,7 +189,7 @@ export function activityDrawer(scope) {
     }</div>
     <footer class="ai-panel__foot"><button type="button" class="ap-link standalone" ${link}>Open Activity<i class="ap-icon-arrow-right"></i></button></footer>`;
 }
-function agentPanel(k) {
+export function agentPanel(k) {
   const a = AG[k],
     st = agStats(k),
     owner = TEAM[S.escCfg.owner],
@@ -266,13 +266,12 @@ function activityBand() {
   </section>`;
 }
 export function overview() {
-  return `<div class="ai-ov ${S.ovSel ? "has-panel" : ""}">
+  return `<div class="ai-ov">
     <div class="ai-ov__main"><div class="ai-page">
       ${escBand()}
       ${activityBand()}
       <section class="ai-agents" aria-label="Agents">${Object.keys(AG).map(agentCard).join("")}</section>
     </div></div>
-    ${S.ovSel ? agentPanel(S.ovSel) : ""}
   </div>`;
 }
 
@@ -848,7 +847,7 @@ function step(e, d, icon, label) {
   const off = i < 0 || !rows[i + d];
   return `<button type="button" class="ap-icon-button transparent" data-ai-actstep="${d}" aria-label="${label}" data-tooltip="${label}" ${off ? "disabled" : ""}><i class="ap-icon-chevron-${icon}"></i></button>`;
 }
-function actDetail(e) {
+export function actDetail(e) {
   const a = AG[e.ag],
     canUndo = !e.undone && REVERSIBLE.has(e.act),
     ty = TYI[e.kind] || TYI.comment;
@@ -902,20 +901,18 @@ function actTable(rows, { wide = true, pick = true } = {}) {
 
 export function activityPage() {
   const rows = activityRows();
-  const cur = S.actSel && actionsById(S.actSel);
   const tab = (f, label) =>
     `<button type="button" role="tab" class="ap-tabs-tab ${S.actF === f ? "active" : ""}" aria-selected="${S.actF === f}" data-ai-actf="${f}">${label}<span class="ap-counter normal ${S.actF === f ? "blue" : "grey"}">${actCount(f)}</span></button>`;
   const filtered = afActive();
-  // With the detail open, Profile and Decided by leave the row: the detail says both.
   const table = rows.length
-    ? actTable(rows, { wide: !cur })
+    ? actTable(rows)
     : empty(
         filtered ? "filter" : "history",
         filtered ? "Nothing matches these filters" : "No activity here",
         filtered ? "Try another search, or clear the filters." : "Your agents haven't done anything of this kind yet.",
         filtered ? `<button type="button" class="ap-button stroked grey" data-ai-clear>Clear filters</button>` : "",
       );
-  return `<div class="ai-act ${cur ? "has-detail" : ""}">
+  return `<div class="ai-act">
     <div class="ai-act__list">
       <div class="ai-act__bar">
         <div class="ap-tabs ai-tabs"><div class="ap-tabs-nav" role="tablist">${tab("all", "All")}${tab("auto", "On its own")}${tab("you", "You approved")}${tab("undone", "Undone")}</div></div>
@@ -928,7 +925,6 @@ export function activityPage() {
       </div>
       ${table}
     </div>
-    ${cur ? actDetail(cur) : ""}
   </div>`;
 }
-const actionsById = (lid) => S.log.find((e) => e.lid === lid);
+export const actionsById = (lid) => S.log.find((e) => e.lid === lid);

@@ -30,9 +30,12 @@ import {
 } from "./state.js?v=3134";
 import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3134";
 import {
+  actDetail,
+  actionsById,
   activityDrawer,
   activityPage,
   agentPage,
+  agentPanel,
   escPage,
   filterOptions,
   filterSet,
@@ -168,18 +171,23 @@ function lockStack() {
   cur.style.minHeight = stackH.h + "px";
 }
 
-// One drawer, two contents: an item (S.panel) or the activity log (S.actLog).
+// One side panel for the whole Inbox, on <body> over a scrim: the item (To review,
+// Escalations), the activity log (« See activity »), the agent (Agents), the action
+// (Activity). Its content stays while it slides out.
 function drawPanel() {
   const x = S.panel && items.find((i) => i.id === S.panel);
-  const open = !!x || !!S.actLog;
-  panelEl.classList.toggle("is-open", open);
-  scrimEl.classList.toggle("is-open", open);
-  panelEl.setAttribute("aria-hidden", open ? "false" : "true");
-  panelEl.setAttribute("aria-label", x ? "Item" : "Activity");
-  if (x) {
-    panelEl.innerHTML = panel(x);
+  const log = !x && S.actLog;
+  const ag = !x && !log && S.page === "overview" && S.ovSel;
+  const act = !x && !log && !ag && S.page === "activity" && S.actSel && actionsById(S.actSel);
+  const html = x ? panel(x) : log ? activityDrawer(log) : ag ? agentPanel(ag) : act ? actDetail(act) : "";
+  panelEl.classList.toggle("is-open", !!html);
+  scrimEl.classList.toggle("is-open", !!html);
+  panelEl.setAttribute("aria-hidden", html ? "false" : "true");
+  if (html) {
+    panelEl.innerHTML = html;
+    panelEl.setAttribute("aria-label", x ? "Item" : log ? "Activity" : ag ? "Agent" : "Action");
     panelEl.querySelectorAll("textarea.ai-bubble--edit").forEach(fit);
-  } else if (S.actLog) panelEl.innerHTML = activityDrawer(S.actLog);
+  }
 }
 function closeActLog() {
   const scope = S.actLog;
@@ -187,6 +195,7 @@ function closeActLog() {
   commit();
   target.querySelector(`[data-ai-actlog="${scope}"]`)?.focus();
 }
+const focusClose = () => panelEl.querySelector("[data-ai-pclose], [data-ai-ovclose], [data-ai-actclose]")?.focus();
 function placeWhy() {
   const x = S.why && items.find((i) => i.id === S.why);
   const btn = x && [...document.querySelectorAll(`[data-ai-why="${S.why}"]`)].filter((b) => b.offsetParent).pop();
@@ -380,10 +389,14 @@ function onClick(ev) {
   }
   if (!t.closest(".ai-page, .ai-ovpanel, .ai-act, .ai-panel, .ai-whypop, .ai-scrim")) return;
   if (t.closest(".ai-scrim")) {
+    if (S.panel) {
+      S.panel = null;
+      S.refusing = null;
+      return commit();
+    }
     if (S.actLog) return closeActLog();
-    S.panel = null;
-    S.refusing = null;
-    commit();
+    if (S.ovSel) return closeOverviewPanel();
+    if (S.actSel) return closeActivityPanel();
     return;
   }
 
@@ -410,7 +423,8 @@ function onClick(ev) {
   if (d.aiGo) return go(d.aiGo);
   if (d.aiActsel) {
     S.actSel = S.actSel === +d.aiActsel ? null : +d.aiActsel;
-    return commit();
+    commit();
+    return S.actSel && focusClose();
   }
   if (d.aiActf) {
     S.actF = d.aiActf;
@@ -422,14 +436,10 @@ function onClick(ev) {
     if (!next) return;
     S.actSel = next.lid;
     commit();
+    panelEl.querySelector(`[data-ai-actstep="${d.aiActstep}"]:not(:disabled)`)?.focus();
     return target.querySelector(`[data-ai-actsel="${next.lid}"]`)?.scrollIntoView({ block: "nearest" });
   }
-  if (d.aiActclose !== undefined) {
-    const lid = S.actSel;
-    S.actSel = null;
-    commit();
-    return target.querySelector(`[data-ai-actsel="${lid}"]`)?.focus();
-  }
+  if (d.aiActclose !== undefined) return closeActivityPanel();
   if (d.aiView) {
     S.view = d.aiView;
     S.flash = null;
@@ -459,7 +469,7 @@ function onClick(ev) {
   if (d.aiOvsel) {
     S.ovSel = S.ovSel === d.aiOvsel ? null : d.aiOvsel;
     commit();
-    return target.querySelector(`[data-ai-ovsel="${d.aiOvsel}"]`)?.focus();
+    return S.ovSel ? focusClose() : target.querySelector(`[data-ai-ovsel="${d.aiOvsel}"]`)?.focus();
   }
   if (d.aiOvclose !== undefined) return closeOverviewPanel();
   if (d.aiLogmore !== undefined) {
@@ -810,6 +820,12 @@ function closeOverviewPanel() {
   commit();
   target.querySelector(`[data-ai-ovsel="${k}"]`)?.focus();
 }
+function closeActivityPanel() {
+  const lid = S.actSel;
+  S.actSel = null;
+  commit();
+  target.querySelector(`[data-ai-actsel="${lid}"]`)?.focus();
+}
 
 function onToggle(ev) {
   const dt = ev.target;
@@ -865,12 +881,7 @@ function onKey(ev) {
   }
   if (S.actLog) return closeActLog();
   if (S.ovSel && S.page === "overview") return closeOverviewPanel();
-  if (S.actSel) {
-    const lid = S.actSel;
-    S.actSel = null;
-    commit();
-    return target.querySelector(`[data-ai-actsel="${lid}"]`)?.focus();
-  }
+  if (S.actSel && S.page === "activity") return closeActivityPanel();
   if (S.pvOpen || S.menu || S.agPick) {
     S.pvOpen = false;
     S.menu = null;

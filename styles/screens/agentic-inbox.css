@@ -143,9 +143,8 @@
   color: var(--ref-color-grey-20);
 }
 
-/* ── Overview: a grid of agents, the picked one docked on the right ──
-   The grid fills what the panel leaves (auto-fill), so it shrinks instead of
-   pushing the panel under it. Selected = the hover's blue border, held. */
+/* ── Overview: a grid of agents, the picked one in the side panel ──
+   Selected = the hover's blue border, held. */
 
 .ai-ov {
   position: relative;
@@ -477,26 +476,15 @@
   gap: var(--ref-spacing-xxxs);
 }
 
+/* Fills the Inbox's one side panel (.ai-panel, on <body>), like the item does. */
 .ai-ovpanel {
-  flex: 0 0 var(--ai-panel-width);
+  flex: 1 1 auto;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   min-height: 0;
   background: var(--app-surface);
-  border-left: 1px solid var(--ref-color-grey-20);
   color: var(--ref-color-grey-100);
-}
-
-/* Same as Inbox › Activity's detail: below 1170px it overlays the grid. */
-@container ai-ov (max-width: 1170px) {
-  .ai-ovpanel {
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: min(var(--ai-panel-width), 100%);
-    z-index: 3;
-    box-shadow: var(--app-shadow-drawer-left);
-  }
 }
 
 /* Protopulse's sheet head: identity on the left, standing tools on the right, fixed above the scroll. */
@@ -2388,9 +2376,7 @@
 }
 
 /* ── Activity (/inbox/activity) ────────────────────────────────────────────
-   A list by day and, once a row is picked, its detail docked on the right.
-   Two scrollports at full height; below 1170px of content (a @container query,
-   the nav columns make the viewport meaningless) the detail covers the list. */
+   A list by day and, once a row is picked, its detail in the side panel. */
 .ai-act {
   position: relative;
   display: flex;
@@ -2805,16 +2791,6 @@
 .ai-act__post span {
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
-}
-
-@container ai-act (max-width: 1170px) {
-  .ai-act__detail {
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: min(var(--ai-panel-width), 100%);
-    z-index: 3;
-    box-shadow: var(--app-shadow-drawer-left);
-  }
 }
 
 /* ── Permissions: one DS tab per agent, then Red lines. One column: the identity,
