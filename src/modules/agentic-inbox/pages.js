@@ -698,11 +698,8 @@ export function escPage() {
   const who = S.escCfg.owner === "me" ? "You get" : `${TEAM[S.escCfg.owner].n} gets`;
   // Why the agents stopped: one entry per case that has items, most first.
   const why = Object.entries(o.reduce((m, e) => ((m[e.c] = (m[e.c] || 0) + 1), m), {})).sort((x, y) => y[1] - x[1]);
-  const head = `<header class="ai-agenthead">${
-    why.length
-      ? `<ul class="ai-eswhy" aria-label="Why they stopped">${why.map(([c, n]) => `<li><i class="ap-icon-${ECASE[c].i}" aria-hidden="true"></i>${ECASE[c].l}<b>${n}</b></li>`).join("")}</ul>`
-      : ""
-  }<span class="ai-agenthead__tools"><button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/red-lines" aria-label="When to escalate" data-tooltip="When to escalate"><i class="ap-icon-cog"></i></button></span></header>`;
+  const whyList = `<ul class="ai-eswhy" aria-label="Why they stopped">${why.map(([c, n]) => `<li><i class="ap-icon-${ECASE[c].i}" aria-hidden="true"></i>${ECASE[c].l}<b>${n}</b></li>`).join("")}</ul>`;
+  const head = `<header class="ai-agenthead"><span class="ai-agenthead__tools"><button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/red-lines" aria-label="When to escalate" data-tooltip="When to escalate"><i class="ap-icon-cog"></i></button></span></header>`;
   const brief = `<section class="ai-brief" aria-label="Escalations">
     <div class="ai-brief__say"><span class="ai-brief__mark ai-brief__mark--esc" aria-hidden="true"><i class="ap-icon-flag"></i></span><p class="ai-brief__line">${
       o.length
@@ -711,7 +708,7 @@ export function escPage() {
     }</p></div>
     ${briefFig("Waiting on a person", o.length, { sub: o.length ? `Oldest ${ago(o[0].at)}` : "All caught up" })}
     ${briefFig("Resolved this week", done, { sub: "By your team" })}
-    ${briefFig("Median time to resolve", 3, { unit: "hours", sub: "This week" })}
+    ${briefFig("Median time to resolve", 3, { unit: "hours" })}
   </section>`;
   const cur = o.find((e) => e.id === S.escCur) || o[0];
   if (cur) S.escCur = cur.id;
@@ -721,7 +718,7 @@ export function escPage() {
         S.view === "stack"
           ? `<span class="ai-review__count" aria-live="polite"><b>${i + 1}</b> of ${o.length}</span>`
           : `<span class="ai-review__count"><b>${o.length}</b> to handle</span>`
-      }<span class="ai-bar__end">${viewTabs()}</span></div>`
+      }${whyList}<span class="ai-bar__end">${viewTabs()}</span></div>`
     : "";
   const body = !o.length
     ? empty(
@@ -798,7 +795,7 @@ const netIco = (e) => `<i class="ap-icon-${NETI[e.net]}" aria-hidden="true"></i>
 function actRow(e, wide, pick = true) {
   const on = S.actSel === e.lid;
   const sel = pick ? `data-ai-actsel="${e.lid}" tabindex="0" aria-selected="${on}"` : "";
-  return `<tr class="${on && pick ? "selected" : ""} ${e.undone ? "is-undone" : ""} ${S.flash === e.lid ? "is-new" : ""}" ${sel}>
+  return `<tr class="${on && pick ? "selected" : ""} ${e.undone ? "is-undone" : ""} ${!pick && S.flash === e.lid ? "is-new" : ""}" ${sel}>
     <td class="ai-act__time">${hhmm(e.t)}</td>
     <td><div class="ap-table-cell-content">${agAvatar(e.ag, 24)}${wide ? `<span class="ap-table-cell-text ai-act__agname">${AG[e.ag].name}</span>` : `<span class="ai-sr">${AG[e.ag].name}</span>`}</div></td>
     <td class="ai-act__msgcell"><div class="ap-table-cell-content">${avatar(e.a, e.net, 32)}<div class="ap-table-cell-text-container"><span class="ap-table-cell-text bold">${esc(e.a)}</span><span class="ap-table-cell-description ai-act__clip">${KIND[e.kind]} · “${esc(e.txt)}”</span></div></div></td>

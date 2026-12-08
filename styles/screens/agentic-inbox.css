@@ -1278,8 +1278,10 @@
   gap: var(--ref-spacing-xs);
 }
 
-/* Escalations: why the agents stopped, one quiet line above the brief card. */
+/* Escalations: why the agents stopped, one quiet line in the queue's head. */
 .ai-eswhy {
+  order: 1;
+  flex-basis: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: var(--ref-spacing-xxs) var(--ref-spacing-md);
