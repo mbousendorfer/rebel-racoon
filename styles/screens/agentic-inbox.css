@@ -48,6 +48,11 @@
   font-weight: var(--ref-font-weight-bold);
 }
 
+.ai-agav.s24 {
+  width: 24px;
+  height: 24px;
+}
+
 .ai-agav.s40 {
   width: 40px;
   height: 40px;
@@ -1858,8 +1863,17 @@
 }
 
 .ai-act__search {
-  flex: 0 1 280px;
-  margin-left: auto;
+  flex: 0 1 240px;
+}
+
+/* The selects hug their value here, so search and the four fit one row. */
+.ai-act__bar .ai-msel {
+  min-width: 0;
+}
+
+/* …but their lists keep room for « Liked and replied » and the profile captions. */
+.ai-act__bar .ai-msel .ap-select-dropdown {
+  min-width: 240px;
 }
 
 .ai-act__count {

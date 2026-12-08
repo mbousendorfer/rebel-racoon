@@ -689,7 +689,7 @@ function actDetail(e) {
     <section aria-label="Conversation"><h3>Conversation</h3>${thread(e)}</section>
     ${e.post && POSTS[e.post] ? `<section aria-label="On the post"><h3>On the post</h3>${onPost(e.post)}</section>` : ""}
     <section aria-label="Why it could"><h3>Why it could</h3>
-      <p>${e.by === "auto" ? `${a.name} is in ${modePill(e.ag)}: it acts on these without asking you.` : e.act === "edit" ? "You edited its suggestion, then approved it." : "You approved its suggestion as is."}</p>
+      <p>${e.by === "auto" ? `${a.name} was in Auto: it acted without asking you.` : e.act === "edit" ? "You edited its suggestion, then approved it." : "You approved its suggestion as is."}</p>
       <div class="ai-act__guide"><span>Its guidelines</span><p>${esc(S.guide[e.ag])}</p></div>
       <button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${e.ag}">Edit ${a.name}'s guidelines</button>
     </section>
@@ -733,11 +733,9 @@ export function activityPage() {
   return `<div class="ai-act ${cur ? "has-detail" : ""}">
     <div class="ai-act__list">
       <div class="ai-act__bar">
+        <div class="ap-tabs ai-tabs"><div class="ap-tabs-nav" role="tablist">${tab("all", "All")}${tab("auto", "On its own")}${tab("you", "You approved")}${tab("undone", "Undone")}</div></div>
         <div class="ai-act__barrow">
-          <div class="ap-tabs ai-tabs"><div class="ap-tabs-nav" role="tablist">${tab("all", "All")}${tab("auto", "On its own")}${tab("you", "You approved")}${tab("undone", "Undone")}</div></div>
-          <div class="ap-input-group ai-act__search"><i class="ap-icon-search" aria-hidden="true"></i><input type="text" data-ai-actq placeholder="Search people, messages, replies" value="${esc(S.actQ)}" aria-label="Search activity"></div>
-        </div>
-        <div class="ai-act__barrow">
+          <div class="ap-input-group ai-act__search"><i class="ap-icon-search" aria-hidden="true"></i><input type="text" data-ai-actq placeholder="Search activity" value="${esc(S.actQ)}" aria-label="Search people, messages and replies"></div>
           ${["ag", "prof", "act", "kind"].map(multiSelect).join("")}
           ${filtered ? `<button type="button" class="ap-link standalone" data-ai-clear>Clear filters</button>` : ""}
           <span class="ai-act__count">${rows.length} action${rows.length === 1 ? "" : "s"}</span>
