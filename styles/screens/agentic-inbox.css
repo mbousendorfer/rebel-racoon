@@ -406,13 +406,6 @@
   align-items: center;
 }
 
-.ai-ovpanel__sep {
-  width: 1px;
-  height: 20px;
-  margin: 0 var(--ref-spacing-xxs);
-  background: var(--ref-color-grey-20);
-}
-
 .ai-ovpanel__body {
   flex: 1;
   min-height: 0;
@@ -672,10 +665,6 @@
 
 .ai-ovpanel--agent .ai-agent__title {
   justify-content: flex-start;
-}
-
-.ai-ovpanel--agent .ai-ovpanel__tools .ap-toggle-container {
-  margin-right: var(--ref-spacing-xxs);
 }
 
 .ai-ovpanel--agent .ai-ovpanel__body {
