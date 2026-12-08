@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3110";
+} from "../../mocks.js?v=3111";
 import {
   AG,
   S,
@@ -31,7 +31,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3110";
+} from "./state.js?v=3111";
 import {
   DONE,
   KIND,
@@ -59,7 +59,7 @@ import {
   doneStatus,
   toggle,
   viewTabs,
-} from "./ui.js?v=3110";
+} from "./ui.js?v=3111";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -669,7 +669,7 @@ export function escPage() {
   const head = `<section class="ai-eshead" aria-label="Escalations">
     <div class="ai-eshead__main">
       <div class="ai-eshead__count">
-        <p class="ai-eshead__n"><b>${o.length}</b><span>${o.length === 1 ? "item waits" : "items wait"} for a person</span></p>
+        <h2 class="ai-eshead__n"><b>${o.length}</b> ${o.length === 1 ? "item waits" : "items wait"} for a person</h2>
         <p>Your agents stopped on these and never act on them alone.</p>
         ${o.length ? `<p class="ai-eshead__old">The oldest came in ${ago(o[0].at)}. ${who} notified.</p>` : ""}
       </div>

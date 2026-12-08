@@ -1242,7 +1242,7 @@
    inset strip, how fast the team clears them and the red lines. */
 .ai-eshead {
   border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-lg);
+  border-radius: var(--app-radius-card);
   background: var(--app-surface);
   overflow: hidden;
 }
@@ -1272,28 +1272,21 @@
   color: var(--ref-color-grey-80);
 }
 
-.ai-eshead__count .ai-eshead__n {
-  display: flex;
-  align-items: baseline;
-  gap: var(--ref-spacing-xs);
-  margin-bottom: var(--ref-spacing-xxs);
-  color: var(--ref-color-grey-100);
-  font-size: var(--sys-text-style-h3-size);
-  font-weight: var(--sys-text-style-h3-weight);
+/* The count is the head's title: the number at h1 inside an h2 line. */
+.ai-eshead__n {
+  margin: 0 0 var(--ref-spacing-xxs);
+  font-size: var(--sys-text-style-h2-size);
+  line-height: var(--sys-text-style-h1-line-height);
 }
 
 .ai-eshead__n b {
-  font-size: 48px;
-  line-height: 1;
-  font-weight: var(--sys-text-style-h1-weight);
+  font-size: var(--sys-text-style-h1-size);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
 }
 
 .ai-eshead__count .ai-eshead__old {
   padding-top: var(--ref-spacing-xs);
   color: var(--ref-color-grey-100);
-  font-weight: var(--sys-text-style-body-bold-weight);
 }
 
 .ai-eshead__why {
@@ -1301,15 +1294,15 @@
 }
 
 .ai-eshead__why h2 {
-  margin: 0 0 var(--ref-spacing-xs);
+  margin: 0 0 var(--ref-spacing-sm);
   font-size: var(--sys-text-style-body-bold-size);
   font-weight: var(--sys-text-style-body-bold-weight);
 }
 
 .ai-eshead__why ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--ref-spacing-xs) var(--ref-spacing-md);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ref-spacing-xs) var(--ref-spacing-lg);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1323,7 +1316,6 @@
 }
 
 .ai-eshead__why li b {
-  font-size: var(--sys-text-style-h3-size);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1333,7 +1325,6 @@
   gap: var(--ref-spacing-md);
   padding: var(--ref-spacing-xs) var(--ref-spacing-md);
   border-top: 1px solid var(--ref-color-grey-20);
-  background: var(--app-surface-subtle);
 }
 
 .ai-eshead__stats {
@@ -1733,6 +1724,13 @@
   width: 32px;
   height: 32px;
   border-radius: var(--app-radius-md);
+  background: var(--ref-color-grey-05);
+  color: var(--ref-color-grey-100);
+}
+
+/* Red marks an item that did escalate, and the Red lines page's own mark. */
+.ai-esc-why .ai-case,
+.ai-case--lg {
   background: color-mix(in srgb, var(--ref-color-red-100) 12%, var(--ref-color-white));
   color: var(--ref-color-red-100);
 }
@@ -2029,10 +2027,15 @@
 
 .ai-row {
   display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-xs) 0;
+  align-items: flex-start;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm) 0;
   border-top: 1px solid var(--ref-color-grey-20);
+}
+
+/* The switch lines up with the row's title, not the middle of a tall row. */
+.ai-row > .ap-toggle-container {
+  margin-top: var(--ref-spacing-xxs);
 }
 
 .ai-row:first-child {
@@ -2044,6 +2047,9 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  gap: var(--ref-spacing-xxxs);
+  min-height: 32px;
 }
 
 .ai-row > div > span {
@@ -2059,8 +2065,8 @@
 .ai-threshold {
   display: inline-flex;
   align-items: center;
-  gap: var(--ref-spacing-xxs);
-  margin-top: var(--ref-spacing-xxs);
+  gap: var(--ref-spacing-xs);
+  margin-top: var(--ref-spacing-xs);
 }
 
 .ai-threshold .ap-input-group {
