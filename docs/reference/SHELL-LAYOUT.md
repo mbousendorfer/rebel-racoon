@@ -141,7 +141,7 @@ Tokens de base (`styles/tokens.css`) :
 --app-sidebar-width-collapsed: 56px;
 ```
 
-Flag `newNav` ([`new-nav.css`](../../styles/components/new-nav.css)) : `html.new-nav` les redéfinit à 180 / 64 (la Left Nav), `html.new-nav.has-chats-nav` y ajoute 260 (la colonne des chats). Panneau ouvert + collapse : 64 seul. La formule et `predictedChatWidthWithSidebarExpanded()` lisent ces tokens sur `documentElement`, d'où la classe sur `<html>`.
+Flag `newNav` ([`new-nav.css`](../../styles/components/new-nav.css)) : `html.new-nav` les redéfinit à 180 / 64 (la Left Nav), `html.new-nav.has-chats-nav` y ajoute 260 (la colonne des chats, ou celle de l'Inbox sous `agenticInbox`). Panneau ouvert + collapse : 64 seul. La formule et `predictedChatWidthWithSidebarExpanded()` lisent ces tokens sur `documentElement`, d'où la classe sur `<html>`.
 
 **Formule canonique** (même formule pour tous les modes), avec override runtime —
 `styles/layout.css` :

@@ -30,6 +30,8 @@ overlays : `sidebar | contenu | right panel`.
 > le collapse laisse le rail seul (64). Largeurs : `html.new-nav` /
 > `.has-chats-nav` redéfinissent `--app-sidebar-width(-collapsed)`, donc
 > `layout.css` et `right-panel.js` suivent sans changement.
+> Flag `agenticInbox` : sur `/inbox/*`, la colonne 2 est celle de l'Inbox
+> (Overview, Escalations, les agents), mêmes largeurs et mêmes règles.
 
 ---
 

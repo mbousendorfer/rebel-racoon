@@ -24,12 +24,12 @@
 // card (defined in right-panel.css). Classes prefixed `clip-card__*`
 // own clip-specific bits (thumbnail, timeframe overlay).
 
-import { iconFor } from "../file-kinds.js?v=3043";
-import { escapeText, escapeAttr, formatClock } from "../utils.js?v=3043";
-import { installMoreMenu } from "./more-menu.js?v=3043";
-import { renderFeedbackThumbs, renderFeedbackPanel } from "./feedback-control.js?v=3043";
-import { videoForClip } from "../clip-captions.js?v=3043";
-import { FORMATS } from "../clip-formats.js?v=3043";
+import { iconFor } from "../file-kinds.js?v=3045";
+import { escapeText, escapeAttr, formatClock } from "../utils.js?v=3045";
+import { installMoreMenu } from "./more-menu.js?v=3045";
+import { renderFeedbackThumbs, renderFeedbackPanel } from "./feedback-control.js?v=3045";
+import { videoForClip } from "../clip-captions.js?v=3045";
+import { FORMATS } from "../clip-formats.js?v=3045";
 
 const fmtTime = (s) => formatClock(s);
 

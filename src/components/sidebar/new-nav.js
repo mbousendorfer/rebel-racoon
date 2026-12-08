@@ -10,6 +10,9 @@
 // the accordion). Collapse (⌘B, the slip, the R9 auto-collapse) minifies column 1
 // only; column 2 stays.
 
+import { isFlagOn } from "../../feature-flags.js?v=3045";
+import { inboxNav } from "../../modules/agentic-inbox/state.js?v=3045";
+
 const GROUPS = [
   {
     id: "publishing",
@@ -26,19 +29,22 @@ const GROUPS = [
     icon: "ap-icon-feature-inbox",
     label: "Inbox",
     children: [
-      { path: "/inbox/agents", label: "Agents" },
+      { path: "/inbox/agents", label: "Agents", match: (p) => p === "/inbox/agents" || p.startsWith("/inbox/agents/") },
       { path: "/inbox/escalations", label: "Escalations" },
     ],
   },
 ];
 
-// Pages that are NOT Archie's: no chats column there. Everything else (chats,
-// Playbooks, and the Topic Feed / Connectors / Insights still reachable by URL)
-// is an Archie surface and keeps the chats column — and lights Chats.
+// Column 2 by page. Archie surfaces (chats, Playbooks, and the Topic Feed /
+// Connectors / Insights still reachable by URL) get the chats — and light Chats.
+// /inbox/* gets the Agentic Inbox column (flag agenticInbox). The other product
+// pages get none.
 const NON_ARCHIE = /^\/(clips|calendar|drafts|inbox|notifications|add-user|account)(\/|$)/;
 
-export function hasChatsColumn(path) {
-  return !NON_ARCHIE.test(path);
+export function secondColumn(path) {
+  if (!NON_ARCHIE.test(path)) return "chats";
+  if (path.startsWith("/inbox/") && isFlagOn("agenticInbox")) return "inbox";
+  return null;
 }
 
 // Accordion state: open when a sub-item is current, or when the user opened it.
@@ -89,10 +95,47 @@ function group(g, path, collapsed) {
     </div>`;
 }
 
-// `chats`: column 2 is shown. `parts`: markup sidebar.js already renders for the
-// old sidebar (New chat + Search rows, Sort & group, the list, the Playbooks row,
-// the Help popmenu) — reused as-is, never redrawn.
-export function renderNewNav({ path, collapsed, chats, parts }) {
+// Column 2 on /inbox/*: Overview, Escalations, then one row per agent with its
+// count (grey once it's in Auto, « Off » when off). Same rows as the chats column.
+function inboxColumn(path) {
+  const n = inboxNav();
+  const row = ({ to, icon, label, color = "", trailing = "" }) => {
+    const on = path === to;
+    return `<button type="button" class="app-sidebar__nav-item ${on ? "is-active" : ""}" data-sidebar-nav="${to}"
+        ${on ? 'aria-current="page"' : ""}>
+        <i class="${icon}" ${color ? `style="color: ${color}"` : ""} aria-hidden="true"></i>
+        <span>${label}</span>${trailing}
+      </button>`;
+  };
+  const counter = (count, tone) => (count ? `<span class="ap-counter normal ${tone}">${count}</span>` : "");
+  return `
+    <div class="new-nav__chats" aria-label="Agentic Inbox">
+      <nav class="app-sidebar__nav" aria-label="Agentic Inbox">
+        ${row({ to: "/inbox/agents", icon: "ap-icon-feature-inbox", label: "Overview", trailing: counter(n.toReview, "orange") })}
+        ${row({ to: "/inbox/escalations", icon: "ap-icon-flag", label: "Escalations", trailing: counter(n.escalations, "red") })}
+      </nav>
+      <nav class="app-sidebar__nav new-nav__agents" aria-label="Agents">
+        <span class="new-nav__column-title">Agents</span>
+        ${n.agents
+          .map((a) =>
+            row({
+              to: `/inbox/agents/${a.key}`,
+              icon: a.icon,
+              label: a.name,
+              color: a.color,
+              trailing: a.off ? `<span class="new-nav__off">Off</span>` : counter(a.count, a.auto ? "grey" : "blue"),
+            }),
+          )
+          .join("")}
+      </nav>
+    </div>`;
+}
+
+// `column`: which column 2 is shown ("chats", "inbox" or null). `parts`: markup
+// sidebar.js already renders for the old sidebar (New chat + Search rows, Sort &
+// group, the list, the Playbooks row, the Help popmenu) — reused as-is.
+export function renderNewNav({ path, collapsed, column, parts }) {
+  const chats = column === "chats";
   const notifications = 3; // ponytail: mock count, no notifications store yet
   const rail = `
     <nav class="new-nav__rail ${collapsed ? "is-collapsed" : ""}" aria-label="Main navigation">
@@ -139,6 +182,7 @@ export function renderNewNav({ path, collapsed, chats, parts }) {
       </div>
     </nav>`;
 
+  if (column === "inbox") return rail + inboxColumn(path);
   if (!chats) return rail;
   return `${rail}
     <div class="new-nav__chats" aria-label="Chats">

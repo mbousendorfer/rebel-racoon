@@ -1,22 +1,22 @@
-import { html, newChatPath, raw } from "../utils.js?v=3043";
-import { navigate, getPath } from "../router.js?v=3043";
-import { open as openBugReportModal } from "./bug-report-modal.js?v=3043";
-import { open as openFeedbackModal } from "./feedback-modal.js?v=3043";
-import { open as openSearchModal } from "./search-modal.js?v=3043";
-import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3043";
-import { subscribe as subscribeSessions } from "../sessions-store.js?v=3043";
-import { isFlagOn } from "../feature-flags.js?v=3043";
-import { subscribe as subscribeContexts } from "../contexts-store.js?v=3043";
-import { playbookForNewWork } from "../active-playbook.js?v=3043";
+import { html, newChatPath, raw } from "../utils.js?v=3045";
+import { navigate, getPath } from "../router.js?v=3045";
+import { open as openBugReportModal } from "./bug-report-modal.js?v=3045";
+import { open as openFeedbackModal } from "./feedback-modal.js?v=3045";
+import { open as openSearchModal } from "./search-modal.js?v=3045";
+import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3045";
+import { subscribe as subscribeSessions } from "../sessions-store.js?v=3045";
+import { isFlagOn } from "../feature-flags.js?v=3045";
+import { subscribe as subscribeContexts } from "../contexts-store.js?v=3045";
+import { playbookForNewWork } from "../active-playbook.js?v=3045";
 // A Playbook nobody shared with me must not surface here either — the store
 // still holds it (see playbook-access.js), the sidebar just doesn't name it.
-import { visibleContexts } from "../playbook-access.js?v=3043";
-import { voicesToFinish } from "../voice-parts.js?v=3043";
-import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3043";
-import { countToReview, subscribe as subscribeTopics } from "../topics-store.js?v=3043";
-import { getConnectedConnectors, subscribe as subscribeConnectors } from "../connectors-store.js?v=3043";
-import { getVideos } from "../videos-store.js?v=3043";
-import { closePanel as closeRightPanel } from "./right-panel.js?v=3043";
+import { visibleContexts } from "../playbook-access.js?v=3045";
+import { voicesToFinish } from "../voice-parts.js?v=3045";
+import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3045";
+import { countToReview, subscribe as subscribeTopics } from "../topics-store.js?v=3045";
+import { getConnectedConnectors, subscribe as subscribeConnectors } from "../connectors-store.js?v=3045";
+import { getVideos } from "../videos-store.js?v=3045";
+import { closePanel as closeRightPanel } from "./right-panel.js?v=3045";
 import {
   deleteSidebarSession,
   matchSessionId,
@@ -24,8 +24,9 @@ import {
   renderRecentLists,
   startRenameSidebar,
   togglePinSidebar,
-} from "./sidebar/recent-chats.js?v=3043";
-import { hasChatsColumn, renderNewNav, toggleNavGroup } from "./sidebar/new-nav.js?v=3043";
+} from "./sidebar/recent-chats.js?v=3045";
+import { secondColumn, renderNewNav, toggleNavGroup } from "./sidebar/new-nav.js?v=3045";
+import { subscribe as subscribeInbox } from "../modules/agentic-inbox/state.js?v=3045";
 
 // Global app sidebar — Brand / + New conversation / Recent chats / User footer.
 // Rendered once at boot into #sidebar; re-rendered on every route change so the
@@ -295,6 +296,7 @@ export function initSidebar() {
   // A Topic used or ignored anywhere has to move the unread mark immediately —
   // the reader may never leave the page it happened on.
   subscribeTopics(() => renderSidebar());
+  subscribeInbox(() => renderSidebar());
 
   // Click outside the popmenu → close.
   document.addEventListener("click", (event) => {
@@ -390,12 +392,12 @@ export function renderSidebar() {
   // Flag newNav — the two-level navigation (sidebar/new-nav.js). The chats
   // column's width rides in --app-sidebar-width via html.has-chats-nav.
   if (isFlagOn("newNav")) {
-    const chats = hasChatsColumn(path);
-    document.documentElement.classList.toggle("has-chats-nav", chats);
+    const column = secondColumn(path);
+    document.documentElement.classList.toggle("has-chats-nav", !!column);
     el.innerHTML = renderNewNav({
       path,
       collapsed,
-      chats,
+      column,
       parts: {
         actions: NEW_CHAT_ITEM + SEARCH_ITEM,
         organize: renderOrganizeHeader(),

@@ -10,6 +10,8 @@ export const FLAGS = Object.freeze([
     tip: "Two-level navigation: the product's Left Nav (Chats, Publishing, Inbox…) and, on Archie surfaces, a second column with the chats and Playbooks.",
     label: "New Nav",
     default: false,
+    // ON whatever its own switch says while Agentic Inbox is ON (feature-flags.js).
+    forcedBy: "agenticInbox",
     hides:
       "When OFF, the one-column Archie sidebar. ON swaps it for the V2 Molecules " +
       "Left Nav (Archie logo; Chats · Publishing › Clips, Calendar, Drafts · " +
@@ -18,6 +20,20 @@ export const FLAGS = Object.freeze([
       "column: New chat, Search, the chat list, Playbooks at the bottom. Topic " +
       "Feed, Connectors and Insights leave the nav (their URLs still work). The " +
       "pages the prototype doesn't have open a placeholder.",
+  },
+  {
+    id: "agenticInbox",
+    group: "New surfaces",
+    tip: "Inbox agents that suggest or act on comments, DMs and reviews, plus Escalations. Turns New Nav on.",
+    label: "Agentic Inbox",
+    default: false,
+    hides:
+      "When OFF, Inbox › Agents and Inbox › Escalations are placeholders. ON: " +
+      "/inbox/agents is the Overview (agent cards, Escalations card, activity " +
+      "log), /inbox/agents/:key an agent's Feed and Configuration, " +
+      "/inbox/escalations the escalations Feed and Configuration, and /inbox/* " +
+      "gets a second nav column (Overview, Escalations, one row per agent). " +
+      "Forces newNav ON.",
   },
   {
     id: "insightsHub",

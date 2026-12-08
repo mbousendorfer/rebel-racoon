@@ -30,11 +30,11 @@
 // underlying state stays in one place. The user-facing toast is fired here
 // (a single shared place for the wording).
 
-import { appendExtractedIdeas, removeIdeasForSources, removeIdeas, getIdeas } from "./library.js?v=3043";
-import { removeSources as streamRemoveSources, getSources as streamGetSources } from "./sources-stream.js?v=3043";
-import { open as openConfirmModal } from "./components/confirm-modal.js?v=3043";
-import { showToast } from "./components/toast.js?v=3043";
-import { addMention } from "./composer-mentions.js?v=3043";
+import { appendExtractedIdeas, removeIdeasForSources, removeIdeas, getIdeas } from "./library.js?v=3045";
+import { removeSources as streamRemoveSources, getSources as streamGetSources } from "./sources-stream.js?v=3045";
+import { open as openConfirmModal } from "./components/confirm-modal.js?v=3045";
+import { showToast } from "./components/toast.js?v=3045";
+import { addMention } from "./composer-mentions.js?v=3045";
 
 // ── Bulk-bar HTML renderers ──────────────────────────────────────────────
 

@@ -1,0 +1,752 @@
+// Agentic Inbox (flag agenticInbox) — the route handlers and every interaction.
+//
+// One delegated listener per event type on the document while a page is
+// mounted: the side panel and the Why popover live on <body> (a fixed element
+// inside a transformed host would be positioned against it), so the page root
+// alone wouldn't see their clicks. Teardown removes all of it.
+
+import { navigate, getPath } from "../../router.js?v=3045";
+import { isFlagOn } from "../../feature-flags.js?v=3045";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3045";
+import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3045";
+import { showToast } from "../../components/toast.js?v=3045";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3045";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3045";
+import {
+  AG,
+  S,
+  agOf,
+  commit,
+  escalations,
+  escOpen,
+  items,
+  nextLid,
+  queue,
+  resetView,
+  subscribe,
+} from "./state.js?v=3045";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3045";
+import { agentPage, escPage, filterOptions, overview } from "./pages.js?v=3045";
+
+let target = null;
+let pageKey = "";
+let panelEl = null;
+let scrimEl = null;
+let whyEl = null;
+let unsubscribe = null;
+const listeners = [];
+
+// /inbox/agents, /inbox/agents/:key, /inbox/escalations. Flag OFF: the two
+// pages the new nav names stay placeholders, an agent's URL goes to the first.
+export function renderAgenticInbox(page) {
+  return (params, el) => {
+    if (!isFlagOn("agenticInbox")) {
+      const path = getPath();
+      if (page === "agent") navigate("/inbox/agents");
+      else renderPlaceholder(path)(params, el);
+      return;
+    }
+    if (page === "agent" && !AG[params.key]) {
+      navigate("/inbox/agents");
+      return;
+    }
+    const key = page + ":" + (params.key || "");
+    if (key !== pageKey) resetView();
+    pageKey = key;
+    S.page = page;
+    if (params.key) S.agSel = params.key;
+    const tab = parseHashParams().get("tab") === "config" ? "config" : "feed";
+    if (tab !== S.tab) Object.assign(S, { sel: new Set(), bulkRf: null, refusing: null });
+    S.tab = tab;
+    target = el;
+    topbar(page);
+    mount();
+    paint();
+    return teardown;
+  };
+}
+
+function topbar(page) {
+  const path = getPath();
+  if (page === "agent") {
+    setTopbarActions(null, "");
+    renderTopbar();
+    return;
+  }
+  const title = page === "esc" ? "Escalations" : "Agents";
+  setTopbarActions(path, "", { left: `<h1 class="app-topbar__title">${title}</h1>` });
+}
+
+function mount() {
+  teardown();
+  whyEl = Object.assign(document.createElement("div"), { className: "ai-whypop", hidden: true, role: "dialog" });
+  scrimEl = Object.assign(document.createElement("div"), { className: "ai-scrim" });
+  panelEl = Object.assign(document.createElement("aside"), { className: "ai-panel", role: "dialog" });
+  panelEl.setAttribute("aria-label", "Item");
+  panelEl.setAttribute("aria-hidden", "true");
+  document.body.append(whyEl, scrimEl, panelEl);
+  on("click", onClick);
+  on("change", onChange);
+  on("input", onInput);
+  on("keydown", onKey);
+  on("toggle", onToggle, true);
+  on("scroll", () => S.why && placeWhy(), { passive: true, capture: true });
+  unsubscribe = subscribe(paint);
+}
+function on(type, fn, opts) {
+  document.addEventListener(type, fn, opts);
+  listeners.push([type, fn, opts]);
+}
+function teardown() {
+  for (const [type, fn, opts] of listeners.splice(0)) document.removeEventListener(type, fn, opts);
+  unsubscribe?.();
+  unsubscribe = null;
+  for (const el of [whyEl, scrimEl, panelEl]) el?.remove();
+  whyEl = scrimEl = panelEl = null;
+}
+
+// ---------- paint
+function paint() {
+  if (!target || !target.isConnected) return;
+  target.innerHTML = S.page === "agent" ? agentPage() : S.page === "esc" ? escPage() : overview();
+  target.querySelectorAll("textarea.ai-bubble--edit").forEach(fit);
+  lockStack();
+  drawPanel();
+  placeWhy();
+}
+const fit = (ta) => {
+  ta.style.height = "auto";
+  ta.style.height = ta.scrollHeight + 2 + "px";
+};
+// The stack keeps the height of the tallest card shown so far, so the actions
+// don't jump from one item to the next.
+// ponytail: grows as you browse; v21o measured the whole queue offscreen first.
+let stackH = { key: "", h: 0 };
+function lockStack() {
+  const cur = target.querySelector(".ai-stack > .ai-card");
+  if (!cur) return;
+  const key = S.page + S.agSel + ":" + cur.offsetWidth;
+  if (stackH.key !== key) stackH = { key, h: 0 };
+  stackH.h = Math.max(stackH.h, cur.offsetHeight);
+  cur.style.minHeight = stackH.h + "px";
+}
+
+function drawPanel() {
+  const x = S.panel && items.find((i) => i.id === S.panel);
+  panelEl.classList.toggle("is-open", !!x);
+  scrimEl.classList.toggle("is-open", !!x);
+  panelEl.setAttribute("aria-hidden", x ? "false" : "true");
+  if (x) {
+    panelEl.innerHTML = panel(x);
+    panelEl.querySelectorAll("textarea.ai-bubble--edit").forEach(fit);
+  }
+}
+function placeWhy() {
+  const x = S.why && items.find((i) => i.id === S.why);
+  const btn = x && [...document.querySelectorAll(`[data-ai-why="${S.why}"]`)].filter((b) => b.offsetParent).pop();
+  if (!x || !btn) {
+    whyEl.hidden = true;
+    S.why = null;
+    return;
+  }
+  whyEl.innerHTML = whyPopover(x);
+  whyEl.hidden = false;
+  const r = btn.getBoundingClientRect(),
+    w = whyEl.offsetWidth,
+    h = whyEl.offsetHeight;
+  let top = r.bottom + 8;
+  if (top + h > innerHeight - 16) top = Math.max(16, r.top - h - 8);
+  whyEl.style.left = Math.min(Math.max(16, r.left), innerWidth - w - 16) + "px";
+  whyEl.style.top = top + "px";
+}
+
+// ---------- actions
+const toast = (msg, undo) => showToast(msg, undo ? { action: { label: "Undo", onClick: undo } } : {});
+const go = (path) => navigate(path);
+
+function act(id, kind, why) {
+  const x = items.find((i) => i.id === id);
+  if (!x) return;
+  const q = queue(),
+    i = q.findIndex((y) => y.id === id),
+    nxt = q[i + 1] || q[i - 1];
+  const done = () => {
+    x.status = "done";
+    const e = {
+      lid: nextLid(),
+      ag: agOf(x),
+      prof: x.prof,
+      net: x.net,
+      kind: x.k,
+      a: x.a,
+      txt: x.t,
+      act: kind,
+      by: "you",
+      t: Date.now(),
+      id,
+      why,
+      post: x.post || null,
+    };
+    S.log.push(e);
+    S.flash = e.lid;
+    S.menu = null;
+    if (S.cur === id) S.cur = nxt ? nxt.id : null;
+    if (S.panel === id) S.panel = nxt ? nxt.id : null;
+    commit();
+    toast(why ? `${DONE[kind]} · ${AG[agOf(x)].name} learns from it` : `${DONE[kind]} · ${x.a}`, () => undo(e.lid));
+  };
+  leave(document.getElementById("ai-it-" + id), kind === "refuse" || kind === "keep", done);
+}
+// A handled card leaves: in the stack it slides out (left = refused, right =
+// done), in the list it folds away. Then the state moves.
+function leave(el, left, then) {
+  if (!el || el.closest(".ai-panel")) return then();
+  el.classList.add(S.view === "stack" ? (left ? "is-leaving-left" : "is-leaving-right") : "is-folding");
+  setTimeout(then, 220);
+}
+function undo(lid) {
+  const e = S.log.find((l) => l.lid === lid);
+  if (!e || !e.id) return;
+  const x = items.find((i) => i.id === e.id);
+  x.status = "pending";
+  S.log = S.log.filter((l) => l.lid !== lid);
+  S.cur = x.id;
+  S.flash = null;
+  commit();
+  toast(`Back in your queue · ${x.a}`);
+}
+function bulkAct(kind, why) {
+  const ids = queue()
+    .filter((x) => S.sel.has(x.id))
+    .map((x) => x.id);
+  const ok = ids.filter((id) => {
+    const x = items.find((i) => i.id === id);
+    return !(["reply", "likerep"].includes(kind) && !String(S.ed[id] ?? x.d ?? "").trim());
+  });
+  const skipped = ids.length - ok.length;
+  const lids = ok.map((id) => {
+    const x = items.find((i) => i.id === id);
+    x.status = "done";
+    const e = {
+      lid: nextLid(),
+      ag: agOf(x),
+      prof: x.prof,
+      net: x.net,
+      kind: x.k,
+      a: x.a,
+      txt: x.t,
+      act: kind,
+      by: "you",
+      t: Date.now(),
+      id,
+      why,
+      post: x.post || null,
+    };
+    S.log.push(e);
+    return e.lid;
+  });
+  S.flash = lids[lids.length - 1];
+  S.sel.clear();
+  S.bulkRf = null;
+  S.cur = null;
+  commit();
+  toast(
+    `${DONE[kind]} · ${ok.length} item${ok.length > 1 ? "s" : ""}${skipped ? ` · ${skipped} left (no reply drafted)` : ""}`,
+    () => {
+      for (const lid of lids) {
+        const e = S.log.find((l) => l.lid === lid);
+        items.find((i) => i.id === e.id).status = "pending";
+        S.log = S.log.filter((l) => l.lid !== lid);
+      }
+      commit();
+    },
+  );
+}
+function setMode(k, v, undoable) {
+  if (S.mode[k] === v) return;
+  const prev = S.mode[k];
+  S.mode[k] = v;
+  delete S.paused[k];
+  if (v === "off") S.logAg.delete(k);
+  S.cur = null;
+  commit();
+  toast(
+    `${AG[k].name} is ${v === "off" ? "off" : "now in " + MODES[v][0]}`,
+    undoable
+      ? () => {
+          S.mode[k] = prev;
+          commit();
+        }
+      : null,
+  );
+}
+function startEdit(id) {
+  const x = items.find((i) => i.id === id);
+  S.editing = id;
+  S.ed[id] = x.d || "";
+  S.refusing = null;
+  commit();
+  const ta = (S.panel === id ? panelEl : target).querySelector(`[data-ai-draft="${id}"]`);
+  ta?.focus();
+  ta?.setSelectionRange(ta.value.length, ta.value.length);
+}
+const scrollToLog = () => document.getElementById("ai-log")?.scrollIntoView({ behavior: "smooth", block: "start" });
+const clearFilters = () =>
+  Object.assign(S, {
+    f: { prof: new Set(), kind: new Set() },
+    post: null,
+    wa: null,
+    openSel: null,
+    logN: 12,
+    flash: null,
+    cur: null,
+  });
+
+function onClick(ev) {
+  const t = ev.target;
+  // Outside clicks close what floats.
+  if (!t.closest(".ai-msel")) document.querySelectorAll(".ai-msel[open]").forEach((o) => (o.open = false));
+  if (S.pvOpen && !t.closest(".ai-postfilter")) {
+    S.pvOpen = false;
+    commit();
+  }
+  if (S.why && !t.closest(".ai-whypop") && !t.closest(`[data-ai-why="${S.why}"]`)) {
+    S.why = null;
+    commit();
+  }
+  if (S.menu && !t.closest(".ai-overflow")) {
+    S.menu = null;
+    commit();
+  }
+  if (!t.closest(".ai-page, .ai-panel, .ai-whypop, .ai-scrim")) return;
+  if (t.closest(".ai-scrim")) {
+    S.panel = null;
+    S.refusing = null;
+    commit();
+    return;
+  }
+
+  const bub = t.closest("[data-ai-bubedit]");
+  if (bub && !t.closest("button") && !getSelection().toString()) return startEdit(bub.dataset.aiBubedit);
+  const ebub = t.closest("[data-ai-escbub]");
+  if (ebub && !t.closest("button") && !getSelection().toString()) {
+    S.escEd = ebub.dataset.aiEscbub;
+    commit();
+    target.querySelector(`[data-ai-escdraft="${S.escEd}"]`)?.focus();
+    return;
+  }
+  // A control inside a clickable card acts on its own; the card doesn't open.
+  if (t.closest("[data-ai-stay]") && !t.closest("button")) return;
+  const b = t.closest("button, [data-ai-go]");
+  if (!b) return;
+  const d = b.dataset;
+
+  if (d.aiGo) return go(d.aiGo);
+  if (d.aiTab) return setHashQuery(getPath(), d.aiTab === "config" ? { tab: "config" } : {});
+  if (d.aiView) {
+    S.view = d.aiView;
+    S.flash = null;
+    return commit();
+  }
+  if (d.aiSkip) {
+    const q = queue();
+    if (q.length < 2) return;
+    const i = q.findIndex((x) => x.id === S.cur);
+    S.cur = q[(i + +d.aiSkip + q.length) % q.length].id;
+    S.refusing = null;
+    return commit();
+  }
+  if (d.aiEscskip) {
+    const o = escOpen();
+    if (o.length < 2) return;
+    const i = Math.max(
+      0,
+      o.findIndex((e) => e.id === S.escCur),
+    );
+    S.escCur = o[(i + +d.aiEscskip + o.length) % o.length].id;
+    S.escEd = null;
+    return commit();
+  }
+  if (d.aiLogall !== undefined) {
+    S.logAg = new Set();
+    S.logN = 12;
+    S.flash = null;
+    return commit();
+  }
+  if (d.aiLogag) {
+    S.logAg.has(d.aiLogag) ? S.logAg.delete(d.aiLogag) : S.logAg.add(d.aiLogag);
+    S.logN = 12;
+    S.flash = null;
+    return commit();
+  }
+  if (d.aiLogmore !== undefined) {
+    S.logN += 12;
+    S.flash = null;
+    return commit();
+  }
+  if (d.aiUndo) return undo(+d.aiUndo);
+  if (d.aiTolog !== undefined) return scrollToLog();
+  if (d.aiAutohide) {
+    S.autoHide.add(d.aiAutohide);
+    return commit();
+  }
+  if (d.aiSetmode) {
+    const [k, v] = d.aiSetmode.split(":");
+    return setMode(k, v, d.aiUndoable !== undefined);
+  }
+  if (d.aiWa) {
+    if (S.page !== "agent" || S.agSel !== d.aiWa || S.tab !== "feed") go(`/inbox/agents/${d.aiWa}`);
+    clearFilters();
+    S.wa = d.aiWa;
+    commit();
+    return setTimeout(scrollToLog, 50);
+  }
+  if (d.aiWaclear !== undefined) {
+    S.wa = null;
+    return commit();
+  }
+  if (d.aiClear !== undefined) {
+    clearFilters();
+    return commit();
+  }
+  if (d.aiPv !== undefined) {
+    S.pvOpen = !S.pvOpen;
+    commit();
+    return target.querySelector("[data-ai-pvq]")?.focus();
+  }
+  if (d.aiPostsel) {
+    S.post = S.post === d.aiPostsel ? null : d.aiPostsel;
+    S.pvOpen = false;
+    S.cur = null;
+    S.logN = 12;
+    return commit();
+  }
+  if (d.aiPostclear !== undefined) {
+    S.post = null;
+    S.cur = null;
+    return commit();
+  }
+  if (d.aiSelnone !== undefined) {
+    S.sel.clear();
+    S.bulkRf = null;
+    return commit();
+  }
+  if (d.aiBulk) {
+    if (["refuse", "keep"].includes(d.aiBulk)) {
+      S.bulkRf = d.aiBulk;
+      S.rr = "";
+      return commit();
+    }
+    return bulkAct(d.aiBulk);
+  }
+  if (d.aiBcancel !== undefined) {
+    S.bulkRf = null;
+    return commit();
+  }
+  if (d.aiMenu) {
+    S.menu = S.menu === d.aiMenu ? null : d.aiMenu;
+    return commit();
+  }
+  if (d.aiAgset) {
+    S.menu = null;
+    S.why = null;
+    return go(`/inbox/agents/${d.aiAgset}?tab=config`);
+  }
+  if (d.aiWhy) {
+    S.why = S.why === d.aiWhy ? null : d.aiWhy;
+    return commit();
+  }
+  if (d.aiWhyclose !== undefined) {
+    const id = S.why;
+    S.why = null;
+    commit();
+    return document.querySelector(`[data-ai-why="${id}"]`)?.focus();
+  }
+  if (d.aiEdit) return startEdit(d.aiEdit);
+  if (d.aiEcancel) {
+    S.editing = null;
+    delete S.ed[d.aiEcancel];
+    return commit();
+  }
+  if (d.aiPanel) {
+    S.pmore = false;
+    S.panel = d.aiPanel;
+    S.menu = null;
+    commit();
+    return panelEl.querySelector("[data-ai-pclose]")?.focus();
+  }
+  if (d.aiPclose !== undefined) {
+    const back = S.panel;
+    S.panel = null;
+    S.refusing = null;
+    commit();
+    return target.querySelector(`[data-ai-panel="${back}"]`)?.focus();
+  }
+  if (d.aiPmore !== undefined) {
+    S.pmore = !S.pmore;
+    return commit();
+  }
+  if (d.aiPnav) {
+    const q = queue(),
+      i = q.findIndex((y) => y.id === S.panel);
+    if (q.length) {
+      S.panel = q[(i + +d.aiPnav + q.length) % q.length].id;
+      S.refusing = null;
+      commit();
+    }
+    return;
+  }
+  if (d.aiExt) return toast(`Opens ${d.aiExt} (not in this prototype)`);
+  if (d.aiAddsrc !== undefined) return toast("Adding a source isn't in this prototype");
+  if (d.aiGsave) {
+    const k = d.aiGsave;
+    S.guide[k] = S.gEdit[k];
+    delete S.gEdit[k];
+    commit();
+    return toast(`${AG[k].name} uses your new guidelines from now on`);
+  }
+  if (d.aiGcancel) {
+    delete S.gEdit[d.aiGcancel];
+    return commit();
+  }
+  if (d.aiGadd) {
+    const e = S.log.find((l) => l.lid === +d.aiGadd),
+      k = e.ag,
+      cur = S.gEdit[k] ?? S.guide[k];
+    S.gEdit[k] =
+      cur.replace(/\s*$/, "") +
+      "\n" +
+      e.why.replace(/^(.)/, (c) => c.toUpperCase()) +
+      (/[.!?]$/.test(e.why) ? "" : ".");
+    commit();
+    const ta = target.querySelector(`[data-ai-guide="${k}"]`);
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+    return ta.scrollIntoView({ block: "center" });
+  }
+  if (d.aiRcancel !== undefined) {
+    S.refusing = null;
+    return commit();
+  }
+  if (d.aiRsend) {
+    const [id, k] = d.aiRsend.split(":"),
+      why = S.rr.trim();
+    if (id === "bulk") {
+      S.bulkRf = null;
+      return bulkAct(k, why);
+    }
+    S.refusing = null;
+    return act(id, k, why);
+  }
+  if (d.aiDo) {
+    const [id, k] = d.aiDo.split(":");
+    if (k === "refuse" || k === "keep") {
+      S.refusing = id;
+      S.rr = "";
+      commit();
+      return document.querySelector(`[data-ai-rwhy="${id}"]`)?.focus();
+    }
+    if (["reply", "likerep", "edit"].includes(k) && S.ed[id] !== undefined) items.find((i) => i.id === id).d = S.ed[id];
+    if (S.editing === id) S.editing = null;
+    return act(id, k);
+  }
+  if (d.aiEscedit) {
+    S.escEd = d.aiEscedit;
+    commit();
+    return target.querySelector(`[data-ai-escdraft="${d.aiEscedit}"]`)?.focus();
+  }
+  if (d.aiEscsend) {
+    const e = escalations.find((x) => x.id === d.aiEscsend),
+      tx = (S.ed2[e.id] ?? e.d ?? "").trim();
+    if (!tx) return;
+    e.msgs.push({ t: tx, at: Date.now() });
+    delete S.ed2[e.id];
+    S.escEd = null;
+    commit();
+    return toast(`Reply sent to ${e.a}. Mark it as resolved once it's settled`);
+  }
+  if (d.aiEscres) {
+    const e = escalations.find((x) => x.id === d.aiEscres);
+    return leave(document.getElementById("ai-esc-" + e.id), false, () => {
+      e.st = "done";
+      const l = {
+        lid: nextLid(),
+        ag: e.ag,
+        prof: { IG: "ig", FB: "fb", TT: "tt", LI: "li" }[e.net],
+        net: e.net,
+        kind: e.k,
+        a: e.a || `Your ${NETN[e.net]} post`,
+        txt: e.t || e.why,
+        act: "resolved",
+        by: "you",
+        t: Date.now(),
+        why: ECASE[e.c].l,
+        post: e.post || null,
+      };
+      S.log.push(l);
+      S.flash = l.lid;
+      commit();
+      toast(`${ECASE[e.c].l} resolved`, () => {
+        e.st = "open";
+        S.log = S.log.filter((x) => x.lid !== l.lid);
+        commit();
+      });
+    });
+  }
+}
+
+function onChange(ev) {
+  const t = ev.target,
+    d = t.dataset;
+  if (!t.closest(".ai-page, .ai-panel")) return;
+  if (d.aiOnoff) {
+    const k = d.aiOnoff,
+      n = AG[k].name;
+    S.cur = null;
+    if (t.checked) {
+      S.mode[k] = S.paused[k] || "suggest";
+      delete S.paused[k];
+      commit();
+      return toast(`${n} is on, in ${MODES[S.mode[k]][0]}`);
+    }
+    S.paused[k] = S.mode[k];
+    S.mode[k] = "off";
+    commit();
+    return toast(`${n} is off. New items stay in your regular inbox`, () => {
+      S.mode[k] = S.paused[k];
+      delete S.paused[k];
+      commit();
+    });
+  }
+  if (d.aiModeset) {
+    const [k, v] = d.aiModeset.split(":");
+    if (S.mode[k] === "off") {
+      S.paused[k] = v;
+      commit();
+      return toast(`${AG[k].name} will run in ${MODES[v][0]} when you turn it on`);
+    }
+    return setMode(k, v);
+  }
+  if (d.aiSel) {
+    t.checked ? S.sel.add(d.aiSel) : S.sel.delete(d.aiSel);
+    return commit();
+  }
+  if (d.aiSelall !== undefined) {
+    S.sel = t.checked ? new Set(queue().map((x) => x.id)) : new Set();
+    return commit();
+  }
+  if (d.aiPvrev !== undefined) {
+    S.pvRev = t.checked;
+    return commit();
+  }
+  if (d.aiFopt) {
+    const [f, v] = d.aiFopt.split(":");
+    t.checked ? S.f[f].add(v) : S.f[f].delete(v);
+    S.openSel = f;
+    S.cur = null;
+    S.logN = 12;
+    return commit();
+  }
+  if (d.aiFall) {
+    const f = d.aiFall;
+    S.f[f] = t.checked ? new Set(filterOptions(f).map((o) => o.v)) : new Set();
+    S.openSel = f;
+    S.cur = null;
+    return commit();
+  }
+  if (d.aiEsccase) {
+    const k = d.aiEsccase;
+    S.escCfg.on[k] = t.checked;
+    commit();
+    return toast(t.checked ? `${ECASE[k].l} escalates again` : `${ECASE[k].l} won't escalate anymore`);
+  }
+  if (d.aiEscnt) {
+    S.escCfg[d.aiEscnt] = t.checked;
+    return;
+  }
+  if (d.aiEscown) {
+    S.escCfg.owner = d.aiEscown;
+    return commit();
+  }
+}
+
+function onInput(ev) {
+  const t = ev.target,
+    d = t.dataset;
+  if (d.aiPvq !== undefined) {
+    S.pvQ = t.value;
+    const pos = t.selectionStart;
+    commit();
+    const n = target.querySelector("[data-ai-pvq]");
+    n.focus();
+    return n.setSelectionRange(pos, pos);
+  }
+  if (d.aiGuide) {
+    const k = d.aiGuide;
+    S.gEdit[k] = t.value;
+    target.querySelector(`[data-ai-gsave="${k}"]`).disabled = t.value === S.guide[k];
+    return;
+  }
+  if (d.aiRwhy) {
+    S.rr = t.value;
+    t.closest(".ai-refuse").querySelector("[data-ai-rsend]").disabled = !t.value.trim();
+    return;
+  }
+  if (d.aiEscdraft) {
+    S.ed2[d.aiEscdraft] = t.value;
+    fit(t);
+    target.querySelector(`[data-ai-escsend="${d.aiEscdraft}"]`).disabled = !t.value.trim();
+    return;
+  }
+  if (d.aiEscspike !== undefined) {
+    S.escCfg.spike = +t.value || 10;
+    return;
+  }
+  if (d.aiDraft) {
+    S.ed[d.aiDraft] = t.value;
+    fit(t);
+    document.querySelectorAll(`textarea[data-ai-draft="${d.aiDraft}"]`).forEach((o) => {
+      if (o !== t) {
+        o.value = t.value;
+        fit(o);
+      }
+    });
+    document.querySelectorAll(`[data-ai-acc="${d.aiDraft}"]`).forEach((btn) => (btn.disabled = !t.value.trim()));
+  }
+}
+
+function onToggle(ev) {
+  const dt = ev.target;
+  if (!dt.matches?.(".ai-msel")) return;
+  if (dt.open) {
+    S.openSel = dt.dataset.aiMsel;
+    document.querySelectorAll(".ai-msel[open]").forEach((o) => {
+      if (o !== dt) o.open = false;
+    });
+  } else if (S.openSel === dt.dataset.aiMsel) S.openSel = null;
+}
+
+function onKey(ev) {
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.(".ai-agent[data-ai-go]")) {
+    ev.preventDefault();
+    return go(ev.target.dataset.aiGo);
+  }
+  if (ev.key !== "Escape") return;
+  if (S.why) {
+    const id = S.why;
+    S.why = null;
+    commit();
+    return document.querySelector(`[data-ai-why="${id}"]`)?.focus();
+  }
+  if (S.panel) {
+    S.panel = null;
+    S.refusing = null;
+    return commit();
+  }
+  if (S.pvOpen || S.menu) {
+    S.pvOpen = false;
+    S.menu = null;
+    return commit();
+  }
+  document.querySelectorAll(".ai-msel[open]").forEach((o) => (o.open = false));
+}

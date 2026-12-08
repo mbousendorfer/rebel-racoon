@@ -6,12 +6,12 @@
 // the side-effecting actions wired by the panel's delegated listeners. Every
 // change reloads the app so the stores re-seed under the new mode / flag.
 
-import { html, raw, escapeHtml } from "./utils.js?v=3043";
-import { FLAGS, FLAG_GROUPS } from "./ff-catalog.js?v=3043";
-import { getFlags, setFlag, isFlagOn } from "./feature-flags.js?v=3043";
-import { getUserMode, setUserMode } from "./user-mode.js?v=3043";
-import { getRole, setRole, ORG } from "./org.js?v=3043";
-import { NETWORKS, isNetworkConnected, setNetworkConnected } from "./social-profiles.js?v=3043";
+import { html, raw, escapeHtml } from "./utils.js?v=3045";
+import { FLAGS, FLAG_GROUPS } from "./ff-catalog.js?v=3045";
+import { getFlags, setFlag, isFlagOn } from "./feature-flags.js?v=3045";
+import { getUserMode, setUserMode } from "./user-mode.js?v=3045";
+import { getRole, setRole, ORG } from "./org.js?v=3045";
+import { NETWORKS, isNetworkConnected, setNetworkConnected } from "./social-profiles.js?v=3045";
 
 // Which hat I'm wearing inside my organisation. Only meaningful once Playbooks
 // have owners, so the section only exists behind that flag.
@@ -129,15 +129,20 @@ export function renderAdminMenu() {
   }).join("");
 
   // One section per group; the row's tooltip says what the flag does.
-  const flagRow = (flag) => `
-      <label class="admin-menu__row admin-menu__flag" data-admin-flag="${escapeHtml(flag.id)}" data-tooltip="${escapeHtml(flag.tip)}">
+  // A flag another one forces ON (forcedBy) shows ON and can't be switched.
+  const flagRow = (flag) => {
+    const forcer = flag.forcedBy && flags[flag.forcedBy] ? FLAGS.find((f) => f.id === flag.forcedBy) : null;
+    const tip = forcer ? `On while ${forcer.label} is on.` : flag.tip;
+    return `
+      <label class="admin-menu__row admin-menu__flag" ${forcer ? "" : `data-admin-flag="${escapeHtml(flag.id)}"`} data-tooltip="${escapeHtml(tip)}">
         <span class="admin-menu__opt-label">${escapeHtml(flag.label)}</span>
         <span class="ap-toggle-container admin-menu__toggle" aria-hidden="true">
-          <input type="checkbox" ${flags[flag.id] ? "checked" : ""} tabindex="-1" />
+          <input type="checkbox" ${flags[flag.id] ? "checked" : ""} ${forcer ? "disabled" : ""} tabindex="-1" />
           <i></i>
         </span>
       </label>
     `;
+  };
   const flagSections = FLAG_GROUPS.map(
     (group) => `
       <div class="admin-menu__section">

@@ -11,6 +11,10 @@ Three attempts at a general settings page were reverted here: the drawer (`2b0ab
 
 Under the `newNav` flag (2026-12-08), the Left Nav's user button opens `/account` (« User settings »). It is a **placeholder**, the product's own user menu stand-in: it must not grow into a place that gathers Playbook, connector or feed config.
 
+## A flag that needs another one forces it, in `isFlagOn`
+
+`agenticInbox` lives in the New Nav's Inbox, so it can't run without `newNav`. The flag catalogue says so (`forcedBy: "agenticInbox"` on `newNav`) and `isFlagOn` reads it, so a shared `?ff=agenticInbox` link, the Admin panel and every reader agree; the Admin row shows New Nav ON and disabled. Don't add the dependency in `toggleFlag` only: a URL would bypass it.
+
 ## Playbook sharing: the store holds the facts, `playbook-access` holds the rights
 
 Behind the `playbookSharing` flag a Playbook has an owner and one of **three** scopes — `personal`,

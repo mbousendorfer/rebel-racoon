@@ -1,0 +1,419 @@
+// Agentic Inbox — the three pages: the Overview (/inbox/agents), an agent
+// (/inbox/agents/:key, Feed │ Configuration) and Escalations (/inbox/escalations,
+// Feed │ Configuration). Each config lives on the page of what it configures.
+
+import {
+  INBOX_ESCALATION_CASES as ECASE,
+  INBOX_POSTS as POSTS,
+  INBOX_PROFILES as PROF,
+  INBOX_TEAM as TEAM,
+} from "../../mocks.js?v=3045";
+import {
+  AG,
+  S,
+  agStats,
+  allPending,
+  autoReady,
+  countBy,
+  escOpen,
+  isUnfiltered,
+  logRows,
+  queue,
+} from "./state.js?v=3045";
+import {
+  DONE,
+  KIND,
+  MODES,
+  agAvatar,
+  agBadge,
+  art,
+  avatar,
+  brandAvatar,
+  card,
+  empty,
+  esc,
+  escCard,
+  kf,
+  logTable,
+  modePill,
+  rel,
+  stack,
+  stackNav,
+  teamAvatar,
+  toggle,
+  viewTabs,
+} from "./ui.js?v=3045";
+
+const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
+const tabs = (count) => `<div class="ap-tabs ai-tabs"><div class="ap-tabs-nav" role="tablist">
+    <button type="button" role="tab" class="ap-tabs-tab ${S.tab === "feed" ? "active" : ""}" aria-selected="${S.tab === "feed"}" data-ai-tab="feed">Feed<span class="ap-counter normal ${S.tab === "feed" ? "blue" : "grey"}">${count}</span></button>
+    <button type="button" role="tab" class="ap-tabs-tab ${S.tab === "config" ? "active" : ""}" aria-selected="${S.tab === "config"}" data-ai-tab="config">Configuration</button>
+  </div></div>`;
+const section = (title, hint, body) =>
+  `<section class="ai-panelcard" aria-label="${title.replace(/<[^>]+>/g, "").trim()}"><header><h3>${title}</h3>${hint ? `<p>${hint}</p>` : ""}</header>${body}</section>`;
+const switchAuto = (k, st) =>
+  `<span class="ai-switchauto"><button type="button" class="ap-link standalone" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button><i class="ap-icon-info" data-tooltip="You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}). It's ready to handle them on its own." aria-hidden="true"></i></span>`;
+
+// ---------- Overview
+function agentCard(k) {
+  const a = AG[k],
+    st = agStats(k),
+    m = S.mode[k];
+  return `<article class="ai-agent ${m === "off" ? "is-off" : ""}" data-ai-go="/inbox/agents/${k}" role="link" tabindex="0" aria-label="Open ${a.name}">
+    <header>${agAvatar(k)}<div class="ai-agent__name"><h3>${a.name}</h3>${modePill(k)}</div><span class="ai-agent__ctl" data-ai-stay>${toggle(k)}<button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/agents/${k}?tab=config" aria-label="${a.name} configuration" data-tooltip="Configuration"><i class="ap-icon-cog"></i></button></span></header>
+    <p class="ai-agent__big"><b>${m === "off" ? "–" : st.todo}</b><span>${m === "off" ? "not running" : "to review"}</span></p>
+    <dl>${stat("Accepted as is", st.rate + "%")}${stat("Handled since Sunday", st.handled)}${stat("Refused by you", st.refused)}</dl>
+    <footer><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/agents/${k}">${m === "off" ? "Open" : "Open feed"}<i class="ap-icon-arrow-right"></i></button>${autoReady(k) ? switchAuto(k, st) : ""}</footer>
+  </article>`;
+}
+function escCardRecap() {
+  const o = escOpen();
+  const rows = o
+    .slice(0, 3)
+    .map((e) => stat(`<span class="ai-dot" aria-hidden="true"></span>${ECASE[e.c].l}`, rel(e.at)))
+    .join("");
+  return `<article class="ai-agent" data-ai-go="/inbox/escalations" role="link" tabindex="0" aria-label="Open escalations">
+    <header><span class="ai-agav ai-agav--esc s32" aria-hidden="true"><i class="ap-icon-flag"></i></span><div class="ai-agent__name"><h3>Escalations</h3></div><span class="ai-agent__ctl" data-ai-stay><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/escalations?tab=config" aria-label="Escalation settings" data-tooltip="Configuration"><i class="ap-icon-cog"></i></button></span></header>
+    <p class="ai-agent__big"><b>${o.length}</b><span>${o.length ? "to handle" : "nothing to handle"}</span></p>
+    <dl>${rows || stat("Last resolved", "2 d ago")}</dl>
+    <footer><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/escalations">Open<i class="ap-icon-arrow-right"></i></button>${o.length > 3 ? `<span class="ai-more">+${o.length - 3} more</span>` : ""}</footer>
+  </article>`;
+}
+export function overview() {
+  const autoN = S.log.filter((e) => e.by === "auto").length;
+  const chip = (attr, pressed, label, count, icon = "") =>
+    `<button type="button" class="ap-filter-chip" ${attr} aria-pressed="${pressed}">${icon}${label}<span class="ap-filter-chip-count">${count}</span></button>`;
+  return `<div class="ai-page">
+    <p class="ai-lede">${allPending().length} to review across your agents · ${autoN} handled on their own since Sunday</p>
+    <section class="ai-agents" aria-label="Agents">${escCardRecap()}${Object.keys(AG).map(agentCard).join("")}</section>
+    <section class="ai-section" aria-label="Activity log">
+      <div class="ai-bar ai-bar--sticky"><h2>Activity log</h2>
+        ${chip("data-ai-logall", !S.logAg.size, "All agents", S.log.length)}
+        ${Object.entries(AG)
+          .map(([k, a]) =>
+            chip(
+              `data-ai-logag="${k}"`,
+              S.logAg.has(k),
+              a.name,
+              S.log.filter((e) => e.ag === k).length,
+              `<i class="${a.icon}" style="color: ${a.color}" aria-hidden="true"></i>`,
+            ),
+          )
+          .join("")}
+      </div>
+      ${logTable(logRows())}
+    </section>
+  </div>`;
+}
+
+// ---------- the agent's feed
+const FLABEL = { prof: ["Profile", "All profiles"], kind: ["Type", "All types"] };
+const KICON = {
+  comment: "single-chat-bubble",
+  reply: "double-chat-bubbles",
+  dm: "envelope",
+  mention: "at",
+  review: "star",
+};
+const FOPTS = {
+  prof: () =>
+    Object.entries(PROF).map(([k, p]) => ({
+      v: k,
+      l: p.label.split(" · ")[1],
+      cap: p.label.split(" · ")[0],
+      lead: brandAvatar(p.net),
+    })),
+  kind: () =>
+    Object.entries(KIND)
+      .filter(([k]) => k !== "spike")
+      .map(([k, l]) => ({
+        v: k,
+        l,
+        lead: `<i class="ap-icon-${KICON[k]} ap-select-option-icon" aria-hidden="true"></i>`,
+      })),
+};
+export const filterOptions = (f) => FOPTS[f]();
+function multiSelect(f) {
+  const opts = FOPTS[f](),
+    sel = S.f[f],
+    chosen = opts.filter((o) => sel.has(o.v));
+  const allOn = opts.every((o) => sel.has(o.v));
+  const val = !chosen.length
+    ? `<span class="ap-select-value ap-select-placeholder">${FLABEL[f][1]}</span>`
+    : `<span class="ap-select-labels"><span class="ap-label">${esc(chosen[0].l)}</span>${chosen.length > 1 ? `<span class="ap-select-label-count">+${chosen.length - 1}</span>` : ""}</span>`;
+  return `<details class="ap-select ai-msel" data-ai-msel="${f}" ${S.openSel === f ? "open" : ""}>
+    <summary class="ap-select-trigger" aria-label="Filter by ${FLABEL[f][0].toLowerCase()}"><span class="ap-select-inline-label">${FLABEL[f][0]}</span>${val}<i class="ap-icon-chevron-down ap-select-arrow"></i></summary>
+    <div class="ap-select-dropdown" role="listbox" aria-multiselectable="true">
+      <div class="ap-select-all"><label class="ap-checkbox-container"><input type="checkbox" data-ai-fall="${f}" ${allOn ? "checked" : ""}><i></i><span>Select all</span></label></div>
+      <div class="ap-select-divider"></div>
+      <div class="ap-select-options">${opts
+        .map(
+          (o) => `<label class="ap-select-option ${o.cap ? "two-lines" : ""} ${sel.has(o.v) ? "selected" : ""}">
+          <span class="ap-checkbox-container"><input type="checkbox" class="ap-select-option-checkbox" data-ai-fopt="${f}:${o.v}" ${sel.has(o.v) ? "checked" : ""}><i></i></span>
+          ${o.lead}
+          ${o.cap ? `<span class="ap-select-option-content"><span class="ap-select-option-title">${esc(o.l)}</span><span class="ap-select-option-caption">${o.cap}</span></span>` : `<span class="ap-select-option-text">${esc(o.l)}</span>`}
+          <span class="ap-select-option-badge">${countBy((x) => x[f] === o.v)}</span>
+        </label>`,
+        )
+        .join("")}</div>
+    </div>
+  </details>`;
+}
+// The prod Inbox « Filter items by post »: a button that opens post cards, the selected one on top.
+function postCard(pid) {
+  const p = POSTS[pid],
+    n = allPending().filter((x) => x.post === pid).length;
+  return `<button type="button" class="ai-postcard ${S.post === pid ? "is-active" : ""}" data-ai-postsel="${pid}">
+    <span class="ai-postcard__top">${brandAvatar(p.net, 32)}<span class="ai-card__who"><b>Halden &amp; Co</b><span class="ai-meta"><span>${p.date}</span></span></span></span>
+    <span class="ai-postcard__body"><span>${esc(p.cap)}</span><span class="ai-thumb ai-thumb--lg">${art(pid)}</span></span>
+    <span class="ai-postcard__foot"><span>${kf(p.likes)} likes · ${p.comments} comments</span>${n ? `<span class="ap-status blue">${n} to review</span>` : ""}</span>
+  </button>`;
+}
+function postFilter() {
+  const q = S.pvQ.trim().toLowerCase(),
+    pend = allPending();
+  const ids = Object.keys(POSTS)
+    .filter((pid) => (!q || POSTS[pid].cap.toLowerCase().includes(q)) && (!S.pvRev || pend.some((x) => x.post === pid)))
+    .sort((a, b) => (a === S.post ? -1 : b === S.post ? 1 : 0));
+  const menu = S.pvOpen
+    ? `<div class="ap-action-dropdown ai-postmenu" role="dialog" aria-label="Filter items by post">
+        <h3>Filter items by post</h3>
+        <div class="ap-input-group ai-postmenu__search"><i class="ap-icon-search" aria-hidden="true"></i><input type="text" data-ai-pvq placeholder="Search posts" value="${esc(S.pvQ)}" aria-label="Search posts"></div>
+        <label class="ap-checkbox-container"><input type="checkbox" data-ai-pvrev ${S.pvRev ? "checked" : ""}><i></i><span>Only show posts with items to review</span></label>
+        <div class="ai-postmenu__list">${ids.length ? ids.map(postCard).join("") : `<p class="ai-hint">No posts found</p>`}</div>
+      </div>`
+    : "";
+  return `<div class="ai-postfilter"><button type="button" class="ap-button stroked grey" data-ai-pv aria-expanded="${S.pvOpen}"><i class="ap-icon-post"></i>Post${S.post ? `<span class="ap-counter normal blue">1</span>` : ""}</button>${menu}</div>`;
+}
+const BULK = {
+  reply: [
+    ["reply", "check", "Accept", true],
+    ["refuse", "close", "Refuse"],
+  ],
+  like: [
+    ["likerep", "check", "Like and reply", true],
+    ["like", "heart", "Like only"],
+    ["refuse", "close", "Refuse"],
+  ],
+  mod: [
+    ["hide", "eye-off", "Hide", true],
+    ["delete", "trash", "Delete"],
+    ["keep", "eye-on", "Keep visible"],
+  ],
+};
+const bulkSet = (k) => (k === "moderation" ? "mod" : k === "engagement" ? "like" : "reply");
+function filterBar(q) {
+  const n = q.filter((x) => S.sel.has(x.id)).length,
+    all = q.length && n === q.length;
+  const cur = Math.max(
+    0,
+    q.findIndex((x) => x.id === S.cur),
+  );
+  const left = n
+    ? `<span class="ai-bar__count">${n} selected</span>${BULK[bulkSet(S.agSel)].map(([k, icn, l, prim]) => `<button type="button" class="ap-button ${prim ? "primary blue" : "stroked grey"}" data-ai-bulk="${k}"><i class="ap-icon-${icn}"></i>${l}</button>`).join("")}<button type="button" class="ap-link standalone" data-ai-selnone>Clear</button>`
+    : `${["prof", "kind"].map(multiSelect).join("")}${postFilter()}${S.wa ? `<button type="button" class="ap-filter-chip" aria-pressed="true" data-ai-waclear aria-label="Remove filter Accepted by you">Accepted by you<i class="ap-icon-close" aria-hidden="true"></i></button>` : ""}${isUnfiltered() ? "" : `<button type="button" class="ap-link standalone" data-ai-clear>Clear filters</button>`}`;
+  return `<div class="ai-bar ai-bar--sticky">
+    <label class="ap-checkbox-container" data-tooltip="Select all"><input type="checkbox" data-ai-selall ${all ? "checked" : ""} ${q.length ? "" : "disabled"} aria-label="Select all ${q.length} items"><i></i></label>
+    ${left}<span class="ai-bar__end">${S.view === "stack" ? stackNav(q.length, cur, "data-ai-skip") : ""}${viewTabs(q.length)}</span>
+  </div>`;
+}
+function bulkPanel() {
+  const keep = S.bulkRf === "keep",
+    n = S.sel.size,
+    a = AG[S.agSel];
+  return `<div class="ai-refuse ai-refuse--bulk" role="group" aria-label="Why">
+    <div class="ai-refuse__head"><b>${keep ? `Why keep these ${n} visible?` : `Why refuse these ${n} suggestions?`}</b><span>${a.name} learns from it</span></div>
+    <div class="ap-textarea-field"><textarea rows="2" data-ai-rwhy="bulk" aria-label="Your feedback" placeholder="Tell ${a.name} what was wrong">${esc(S.rr)}</textarea></div>
+    <div class="ai-refuse__foot"><span>Saved in the activity log</span><button type="button" class="ap-button ghost grey" data-ai-bcancel>Cancel</button><button type="button" class="ap-button primary blue" data-ai-rsend="bulk:${S.bulkRf}" ${S.rr.trim() ? "" : "disabled"}>${keep ? `Keep ${n} visible` : `Refuse ${n}`}</button></div>
+  </div>`;
+}
+function emptyQueue(k) {
+  const a = AG[k];
+  if (S.mode[k] === "off")
+    return empty(
+      `${a.name} is off`,
+      "It doesn't read new items. They stay in your regular inbox. Turn it on with the toggle next to its name.",
+    );
+  if (!isUnfiltered())
+    return empty(
+      "All caught up",
+      "Nothing to review with these filters.",
+      `<button type="button" class="ap-button stroked grey" data-ai-clear>Clear filters</button>`,
+    );
+  if (autoReady(k)) {
+    const st = agStats(k);
+    return empty(
+      "All caught up",
+      `You approved ${st.rate}% of ${a.name}'s suggestions as is. Let it handle the next ones on its own.`,
+      `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Turn on Auto</button><button type="button" class="ap-link standalone" data-ai-wa="${k}">See what it would have done</button>`,
+    );
+  }
+  return empty(
+    "All caught up",
+    S.mode[k] === "auto"
+      ? `${a.name} handles new items on its own. What it isn't sure about lands here.`
+      : "New items land here as they come in.",
+  );
+}
+const note = (icon, html, actions) =>
+  `<div class="ai-note" role="note"><i class="ap-icon-${icon}" aria-hidden="true"></i><span>${html}</span>${actions}</div>`;
+const dismiss = (key) =>
+  `<button type="button" class="ap-icon-button transparent" data-ai-autohide="${key}" aria-label="Dismiss" data-tooltip="Dismiss"><i class="ap-icon-close"></i></button>`;
+function agentHead(k) {
+  const a = AG[k],
+    st = agStats(k),
+    m = S.mode[k];
+  return `<section class="ai-head" aria-label="${a.name}">
+    <div class="ai-head__title">${agAvatar(k, 40)}<h1>${a.name}</h1>${modePill(k)}${toggle(k)}</div>
+    <p>${esc(a.role)}</p>
+    <dl class="ai-stats ${m === "off" ? "is-off" : ""}">${stat("To review", m === "off" ? "–" : st.todo)}${stat("Accepted as is", st.rate + "%")}${stat("Handled since Sunday", st.handled)}${stat("Refused by you", st.refused)}</dl>
+  </section>`;
+}
+export function agentPage() {
+  const k = S.agSel,
+    a = AG[k],
+    st = agStats(k),
+    m = S.mode[k];
+  const top = agentHead(k) + tabs(m === "off" ? 0 : st.todo);
+  if (S.tab === "config") return `<div class="ai-page">${top}${agentConfig(k)}</div>`;
+  const q = queue();
+  const nEsc = escOpen().filter((e) => e.ag === k).length;
+  const escNote = nEsc
+    ? note(
+        "flag",
+        `<b>${nEsc} item${nEsc > 1 ? "s" : ""} escalated by ${a.name}.</b> ${nEsc > 1 ? "They're" : "It's"} with a person, not in this feed.`,
+        `<button type="button" class="ap-link standalone" data-ai-go="/inbox/escalations">See escalations</button>`,
+      )
+    : "";
+  const nudge =
+    q.length && autoReady(k) && !S.autoHide.has(k)
+      ? note(
+          "sparkles",
+          `<b>${a.name} is ready for Auto.</b> You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`,
+          `<button type="button" class="ap-button stroked grey" data-ai-setmode="${k}:auto" data-ai-undoable>Turn on Auto</button>${dismiss(k)}`,
+        )
+      : q.length && m === "auto" && !S.autoHide.has(k + ":auto")
+        ? note(
+            "rounded-check",
+            `<b>${a.name} is in Auto.</b> Only the items it couldn't handle on its own land here.`,
+            `<button type="button" class="ap-link standalone" data-ai-tolog>See what it handled</button>${dismiss(k + ":auto")}`,
+          )
+        : "";
+  const postNote = S.post
+    ? note(
+        "post",
+        `Items from the post published <b>${POSTS[S.post].date}</b>`,
+        `<button type="button" class="ap-link standalone" data-ai-postclear>Clear</button>`,
+      )
+    : "";
+  let feed;
+  if (m === "off") feed = emptyQueue(k);
+  else {
+    const cur = q.find((x) => x.id === S.cur) || q[0];
+    if (cur) S.cur = cur.id;
+    const list = !q.length
+      ? emptyQueue(k)
+      : S.view === "stack"
+        ? stack(card(cur), q.length - 1)
+        : `<div class="ai-list">${q.map((x) => card(x)).join("")}</div>`;
+    feed = `${filterBar(q)}${S.bulkRf ? bulkPanel() : ""}<section class="ai-feed" aria-label="To review">${escNote}${nudge}${postNote}${list}</section>`;
+  }
+  return `<div class="ai-page">${top}${feed}
+    <section class="ai-section" aria-label="Activity" id="ai-log"><header class="ai-section__head"><h2>Activity</h2><p>Everything ${a.name} did, on its own or with you</p></header>${logTable(logRows())}</section>
+  </div>`;
+}
+
+// ---------- the agent's configuration
+function agentConfig(k) {
+  const a = AG[k],
+    st = agStats(k),
+    m = S.mode[k],
+    am = m === "off" ? S.paused[k] || "suggest" : m;
+  const g = S.gEdit[k] ?? S.guide[k],
+    dirty = g !== S.guide[k];
+  const rec = m === "suggest" && st.ready;
+  const learned = S.log.filter((e) => e.ag === k && e.why && e.act !== "resolved").sort((x, y) => y.t - x.t);
+  const radio = (v) => `<label class="ap-radio-card card ai-radio">
+      <input type="radio" name="ai-mode-${k}" value="${v}" ${am === v ? "checked" : ""} data-ai-modeset="${k}:${v}">
+      <span class="ai-radio__text"><span class="ai-radio__title">${MODES[v][0]}${v === "auto" && rec ? `<span class="ap-status blue">Recommended</span>` : ""}</span>
+        <span>${MODES[v][1]}</span>
+        ${v === "auto" && rec ? `<span class="ai-radio__why"><i class="ap-icon-sparkles" aria-hidden="true"></i>You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).</span><span class="ai-radio__acts"><button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto">Turn on Auto</button><button type="button" class="ap-link standalone" data-ai-wa="${k}">See what it would have done</button></span>` : ""}
+      </span></label>`;
+  return `<div class="ai-config">
+    ${section(`Autonomy${rec ? ` <span class="ap-status blue">Ready for Auto</span>` : ""}`, "", `<div class="ai-radios" role="radiogroup" aria-label="${a.name} autonomy">${radio("suggest")}${radio("auto")}</div>`)}
+    ${section(
+      "Guidelines",
+      `${a.name} follows these on every item`,
+      `<div class="ap-textarea-field"><textarea rows="4" data-ai-guide="${k}" aria-label="${a.name} guidelines">${esc(g)}</textarea></div>
+      <div class="ai-config__foot"><span class="ai-hint">Write it like you'd brief a teammate: what to say, what never to say, when to leave it to you.</span>${dirty ? `<button type="button" class="ap-button ghost grey" data-ai-gcancel="${k}">Cancel</button>` : ""}<button type="button" class="ap-button primary blue" data-ai-gsave="${k}" ${dirty ? "" : "disabled"}>Save guidelines</button></div>`,
+    )}
+    ${section(
+      "From your feedback",
+      "Reasons you gave when you refused a suggestion",
+      learned.length
+        ? `<div class="ai-rows">${learned
+            .slice(0, 5)
+            .map(
+              (e) =>
+                `<div class="ai-row">${avatar(e.a, e.net)}<div><b>“${esc(e.why)}”</b><span>${DONE[e.act]} on ${esc(e.a)}'s ${KIND[e.kind].toLowerCase()} · ${rel(e.t)}</span></div><button type="button" class="ap-link standalone" data-ai-gadd="${e.lid}">Add to guidelines</button></div>`,
+            )
+            .join("")}</div>`
+        : `<p class="ai-hint">Nothing yet. When you refuse a suggestion, your reason shows up here.</p>`,
+    )}
+    ${section("Sources", `What ${a.name} reads to answer`, `<div class="ai-srcs">${a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join("")}<button type="button" class="ap-button ghost grey" data-ai-addsrc><i class="ap-icon-plus"></i>Add source</button></div>`)}
+  </div>`;
+}
+
+// ---------- Escalations
+function escConfig() {
+  const C = S.escCfg;
+  return `<div class="ai-config">
+    ${section(
+      "Who gets escalations",
+      "One person for every case. They can assign each item to someone else.",
+      `<div class="ai-radios ai-radios--3">${Object.entries(TEAM)
+        .map(
+          ([k, mb]) =>
+            `<label class="ap-radio-card card ai-radio"><input type="radio" name="ai-escown" data-ai-escown="${k}" ${C.owner === k ? "checked" : ""}><span class="ai-radio__who">${teamAvatar(k)}<span><b>${mb.n}</b><span>${mb.r}</span></span></span></label>`,
+        )
+        .join("")}</div>`,
+    )}
+    ${section("Notify them by", "", `<div class="ai-checks"><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="email" ${C.email ? "checked" : ""}><i></i><span>Email</span></label><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="slack" ${C.slack ? "checked" : ""}><i></i><span>Slack · #customer-care</span></label></div>`)}
+    ${section(
+      "When to escalate",
+      "What makes an agent stop and send an item to a person",
+      `<div class="ai-rows">${Object.entries(ECASE)
+        .map(
+          ([k, c]) =>
+            `<div class="ai-row ${C.on[k] ? "" : "is-off"}"><span class="ai-case" aria-hidden="true"><i class="ap-icon-${c.i}"></i></span><div><b>${c.l}</b><span>${c.d}</span>${k === "crisis" ? `<span class="ai-threshold">From <span class="ap-input-group"><input type="number" min="3" max="99" data-ai-escspike value="${C.spike}" aria-label="Number of negative comments"></span> negative comments in 1 h</span>` : ""}</div><label class="ap-toggle-container"><input type="checkbox" role="switch" data-ai-esccase="${k}" ${C.on[k] ? "checked" : ""} aria-label="${c.l}"><i></i></label></div>`,
+        )
+        .join("")}</div>`,
+    )}
+  </div>`;
+}
+export function escPage() {
+  const o = escOpen(),
+    done = S.log.filter((e) => e.act === "resolved").length;
+  const owner = S.escCfg.owner === "me" ? "you get" : `${TEAM[S.escCfg.owner].n} gets`;
+  const head = `<section class="ai-head" aria-label="Escalations">
+    <p>Items your agents stopped on and sent to a person. They never handle these on their own.</p>
+    <dl class="ai-stats">${stat("To handle", o.length)}${stat("Resolved this week", done)}${stat("Median time to resolve", "3 h")}</dl>
+  </section>${tabs(o.length)}`;
+  if (S.tab === "config") return `<div class="ai-page">${head}${escConfig()}</div>`;
+  const cur = o.find((e) => e.id === S.escCur) || o[0];
+  if (cur) S.escCur = cur.id;
+  const none = empty(
+    "Nothing to handle",
+    `When an agent stops on something risky, it lands here and ${owner} notified.`,
+  );
+  const list = !o.length
+    ? none
+    : S.view === "stack"
+      ? stack(escCard(cur), o.length - 1)
+      : `<div class="ai-list">${o.map(escCard).join("")}</div>`;
+  return `<div class="ai-page">${head}
+    <div class="ai-bar ai-bar--sticky"><span class="ai-bar__end">${S.view === "stack" ? stackNav(o.length, Math.max(0, o.indexOf(cur)), "data-ai-escskip") : ""}${viewTabs(o.length)}</span></div>
+    <section class="ai-feed" aria-label="To handle">${list}</section>
+    <section class="ai-section" aria-label="Activity" id="ai-log"><header class="ai-section__head"><h2>Activity</h2><p>Escalations resolved by your team</p></header>${logTable(logRows())}</section>
+  </div>`;
+}

@@ -1,4 +1,4 @@
-import { FLAGS } from "./ff-catalog.js?v=3043";
+import { FLAGS } from "./ff-catalog.js?v=3045";
 
 const KEY = "archie-feature-flags";
 
@@ -55,6 +55,7 @@ function getFlagDefinition(id) {
 export function isFlagOn(id) {
   const flag = getFlagDefinition(id);
   if (!flag) return false;
+  if (flag.forcedBy && isFlagOn(flag.forcedBy)) return true;
   const stored = readStoredFlags();
   return Object.prototype.hasOwnProperty.call(stored, id) ? stored[id] === true : flag.default === true;
 }
@@ -66,11 +67,8 @@ export function isNewStartOn() {
 }
 
 export function getFlags() {
-  const stored = readStoredFlags();
   return FLAGS.reduce((acc, flag) => {
-    acc[flag.id] = Object.prototype.hasOwnProperty.call(stored, flag.id)
-      ? stored[flag.id] === true
-      : flag.default === true;
+    acc[flag.id] = isFlagOn(flag.id);
     return acc;
   }, {});
 }

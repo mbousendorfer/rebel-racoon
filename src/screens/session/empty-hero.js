@@ -1,19 +1,19 @@
 // A new chat's hero: the greeting, the workflow starters, and the "Fresh
 // topics to review" grid (flag topicFeed). Moved out of session.js, unchanged.
 
-import { getFeedForPlaybook } from "../../topic-feeds-store.js?v=3043";
-import { getFreshTopics, countFresh } from "../../topics-store.js?v=3043";
-import { getContextById, getContexts } from "../../contexts-store.js?v=3043";
-import { renderTopicCard } from "../../components/topic-card.js?v=3043";
-import { findTopicSource } from "../../topics-catalog.js?v=3043";
-import { html, raw, escapeHtml } from "../../utils.js?v=3043";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3043";
-import { renderStarterCards } from "../../components/starter-card.js?v=3043";
-import { isFlagOn, isNewStartOn } from "../../feature-flags.js?v=3043";
-import { voicesToFinish } from "../../voice-parts.js?v=3043";
-import { networkLabel } from "../../social-profiles.js?v=3043";
-import { parseHashParams } from "../../url-state.js?v=3043";
-import { renderAsks, renderDoors, renderNewStart, starterAttrs } from "./new-start.js?v=3043";
+import { getFeedForPlaybook } from "../../topic-feeds-store.js?v=3045";
+import { getFreshTopics, countFresh } from "../../topics-store.js?v=3045";
+import { getContextById, getContexts } from "../../contexts-store.js?v=3045";
+import { renderTopicCard } from "../../components/topic-card.js?v=3045";
+import { findTopicSource } from "../../topics-catalog.js?v=3045";
+import { html, raw, escapeHtml } from "../../utils.js?v=3045";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3045";
+import { renderStarterCards } from "../../components/starter-card.js?v=3045";
+import { isFlagOn, isNewStartOn } from "../../feature-flags.js?v=3045";
+import { voicesToFinish } from "../../voice-parts.js?v=3045";
+import { networkLabel } from "../../social-profiles.js?v=3045";
+import { parseHashParams } from "../../url-state.js?v=3045";
+import { renderAsks, renderDoors, renderNewStart, starterAttrs } from "./new-start.js?v=3045";
 
 // Composer "Add" menu — "Connected sources" is a nested submenu (Codex-style
 // "Modules d'extension ▸" flyout), not a first-level list. The flyout lists the
