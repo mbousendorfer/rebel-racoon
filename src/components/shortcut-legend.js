@@ -7,7 +7,7 @@
  * already used by other modals in this app.
  */
 
-import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3093";
+import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3094";
 
 const OVERLAY_ID = "shortcutLegend";
 

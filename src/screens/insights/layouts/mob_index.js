@@ -66,9 +66,9 @@ import {
   trendGlyph,
   postsMovedLine,
   esc,
-} from "../pieces.js?v=3093";
-import { trendSpec, mountCharts } from "../charts.js?v=3093";
-import { readHero, readNotice, readMeasures, readPosts } from "../read.js?v=3093";
+} from "../pieces.js?v=3094";
+import { trendSpec, mountCharts } from "../charts.js?v=3094";
+import { readHero, readNotice, readMeasures, readPosts } from "../read.js?v=3094";
 
 export const id = "mob_index";
 export const label = "Mob · Index";
