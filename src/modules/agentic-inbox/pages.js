@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3092";
+} from "../../mocks.js?v=3093";
 import {
   AG,
   S,
@@ -20,6 +20,7 @@ import {
   autoReady,
   AUTO_RATE,
   countBy,
+  escalations,
   escOpen,
   isUnfiltered,
   logRows,
@@ -29,7 +30,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3092";
+} from "./state.js?v=3093";
 import {
   DONE,
   DONEC,
@@ -57,7 +58,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3092";
+} from "./ui.js?v=3093";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -467,7 +468,7 @@ export function agentPage() {
 
 // ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,
 // :key = an agent or "red-lines"; none = the first agent). One column: the
-// identity, Autonomy (the DS segmented control in a card like the others),
+// identity, Autonomy (three options on one track, in a card like the others),
 // then one card per setting. Never a card in a card.
 const MODEN = (m) => Object.values(S.mode).filter((v) => v === m).length;
 const pcard = (icon, title, hint, body) =>
@@ -488,9 +489,40 @@ export function permsPage() {
   </div>`;
 }
 
-// Autonomy: a card like its siblings, the DS segmented control (Off · Suggest ·
-// Auto, ordered by how much the agent does) in its head, and under it what the
-// picked mode means, in one sentence.
+// Autonomy: a card like its siblings. Its body is one grey track of three
+// options (Off · Suggest · Auto, ordered by how much the agent does), the picked
+// one lifting white, then what that mode does with the agent's real volume.
+const MODE_ICON = { off: "user", suggest: "pen", auto: "paper-plane" };
+// The last 14 days of the agent's items, split the way the picked mode would
+// have handled them. Same total in every mode, so the bar moves when the mode
+// does. Alone in Auto = the share you accepted as is (the rate "ready for Auto"
+// reads); a red line always goes to a person.
+// ponytail: acceptance rate as the "sure" share, a per-item confidence if the mock grows one.
+function autoSplit(k, m) {
+  const total = agDaily(k).reduce((x, y) => x + y, 0);
+  const never = Math.min(total, escalations.filter((e) => e.ag === k && S.escCfg.on[e.c]).length);
+  const rest = total - never;
+  const alone = m === "auto" ? Math.round((rest * agStats(k).rate) / 100) : 0;
+  return { total, alone, you: rest - alone, never };
+}
+function autonomyBody(k, m) {
+  const a = AG[k],
+    sp = autoSplit(k, m);
+  const opts = ["off", "suggest", "auto"]
+    .map(
+      (v) =>
+        `<button type="button" role="radio" aria-checked="${m === v}" class="ai-auto__opt${m === v ? " is-on" : ""}" data-ai-modeset="${k}:${v}"><i class="ap-icon-${MODE_ICON[v]}" aria-hidden="true"></i><span><b>${MODES[v][0]}</b><span>${MODES[v][1]}</span></span></button>`,
+    )
+    .join("");
+  const seg = (n, cls) => (n ? `<span class="ai-auto__seg ai-auto__seg--${cls}" style="flex-grow: ${n}"></span>` : "");
+  const sum = sp.total
+    ? `<div class="ai-auto__sum">
+        <p>Of its <b>${sp.total}</b> items in the last 14 days: answers <b>${sp.alone}</b> on its own · sends you <b>${sp.you}</b> · leaves <b>${sp.never}</b> to a person</p>
+        <div class="ai-auto__bar" style="--ag: ${a.color}" aria-hidden="true">${seg(sp.alone, "alone")}${seg(sp.you, "you")}${seg(sp.never, "never")}</div>
+      </div>`
+    : `<div class="ai-auto__sum"><p>No items in the last 14 days yet.</p></div>`;
+  return `<div class="ai-auto__box"><div class="ai-auto__track" role="radiogroup" aria-label="${a.name} autonomy">${opts}</div>${sum}</div>`;
+}
 
 // ---------- an agent's configuration (its Permissions tab)
 function agentConfig(k) {
@@ -505,14 +537,8 @@ function agentConfig(k) {
   return `
     <header class="ai-perms__id">${agAvatar(k, 40)}<div><h2>${a.name}</h2><p>${esc(a.role)}</p></div><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review<i class="ap-icon-arrow-right"></i></button></header>
     <section class="ai-panelcard ai-pcard ai-auto" aria-label="Autonomy">
-      <header class="ai-auto__head"><div><h3><span class="ai-pcard__icon" aria-hidden="true"><i class="ap-icon-cog"></i></span>Autonomy</h3><p>How much ${a.name} does without asking you</p></div>
-        <div class="ap-segmented-control" role="radiogroup" aria-label="${a.name} autonomy">${["off", "suggest", "auto"]
-          .map(
-            (v) =>
-              `<button type="button" role="radio" aria-checked="${m === v}" class="ap-segmented-control__segment${m === v ? " ap-segmented-control__segment--selected" : ""}" data-ai-modeset="${k}:${v}"><span class="ap-segmented-control__label">${MODES[v][0]}</span></button>`,
-          )
-          .join("")}</div></header>
-      <p class="ai-auto__now"><b>${MODES[m][0]}.</b> ${MODES[m][1]}</p>
+      <header><h3><span class="ai-pcard__icon" aria-hidden="true"><i class="ap-icon-cog"></i></span>Autonomy</h3><p>How much ${a.name} does without asking you</p></header>
+      ${autonomyBody(k, m)}
       ${rec ? note("info", `<b>${a.name} is ready for Auto.</b> You accepted ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`, `<button type="button" class="ap-link standalone" data-ai-agact="${k}:you">See what it would have done</button>`) : ""}
     </section>
     ${pcard(
