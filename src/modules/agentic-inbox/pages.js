@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3135";
+} from "../../mocks.js?v=3136";
 import {
   AG,
   S,
@@ -32,7 +32,7 @@ import {
   actions,
   afActive,
   afCount,
-} from "./state.js?v=3135";
+} from "./state.js?v=3136";
 import {
   DONE,
   KIND,
@@ -51,6 +51,7 @@ import {
   NETN,
   ago,
   modePill,
+  postRow,
   rel,
   stack,
   teamAvatar,
@@ -58,7 +59,7 @@ import {
   byWho,
   doneStatus,
   viewTabs,
-} from "./ui.js?v=3135";
+} from "./ui.js?v=3136";
 
 // ---------- Overview: a grid of agents, the picked one in a panel on the right
 const netIcon = (p) => `<i class="ap-icon-${NETI[PROF[p].net]}" title="${esc(PROF[p].label)}" aria-hidden="true"></i>`;
@@ -831,15 +832,11 @@ function actRow(e, wide, pick = true) {
 // What a hide means, under the card's title (the other actions say it all in the title).
 const OUTCOME = { hide: ["eye-off", "Hidden from the public. The author still sees it."] };
 const UNDO = { like: "Undo removes the like.", hide: "Undo shows the comment again." };
-function onPost(pid) {
-  const p = POSTS[pid];
-  return `<div class="ai-act__post"><span class="ai-thumb">${art(pid)}</span><div><p>${esc(p.cap)}</p><span>${NETN[p.net]} · ${p.date} · ${kf(p.likes)} likes · ${p.comments} comments</span></div></div>`;
-}
-
-// The reference is the item card of the review queue: the person in the head (who,
-// state, kind · profile · when), then the agent's card, one grey-05 band: its tile and
-// what it did, the reply in its tint, the outcome, then what you can still do behind the
-// card's only hairline. Below, on white: the conversation it answered, then why it could.
+// The item panel's three levels: the person in the head (who, state, kind · profile ·
+// when); then, untitled, what happened in reading order: their message, then the agent's
+// card in its tint (its tile and what it did, the reply on white, the outcome, then what
+// you can still do behind the card's hairline), the panel's one frame. Then titled
+// sections behind grey-20 hairlines: the post it sits on, then why it could.
 // Up and down walk the list as it's filtered; disabled at either end.
 function step(e, d, icon, label) {
   const rows = activityRows(),
@@ -864,18 +861,18 @@ export function actDetail(e) {
       <span class="ai-meta"><span><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${KIND[e.kind]}</span><span>${netIco(e)}${handle(e)}</span><span>${day(e.t)} ${hhmm(e.t)}</span></span></div>
       <span class="ai-ovpanel__tools">${step(e, -1, "up", "Previous")}${step(e, 1, "down", "Next")}<button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
     <div class="ai-ovpanel__body">
-      <section class="ai-act__card" aria-label="What ${a.name} did">
-        <div class="ai-act__cardhead">${agAvatar(e.ag, 32)}<div><h3>${did(e)}</h3><span class="ai-meta"><span>${a.name}</span><span>${by(e)}</span><span>${hhmm(e.t)}</span></span></div></div>
-        <div class="ai-act__cardbody">
-          ${e.out ? `<p class="ai-act__reply">${esc(e.out)}</p>` : ""}
-          ${OUTCOME[e.act] ? line(OUTCOME[e.act][0], OUTCOME[e.act][1]) : ""}
-          <div class="ai-act__foot">${foot}</div>
+      <section class="ai-act__focus" aria-label="What ${a.name} did">
+        <div class="ai-thread__msg">${avatar(e.a, e.net, 32)}<div class="ai-thread__body"><span class="ai-thread__who"><b>${esc(e.a)}</b>${KIND[e.kind]} · ${handle(e)}</span><p class="ai-thread__bubble">${esc(e.txt)}</p></div></div>
+        <div class="ai-act__card">
+          <div class="ai-act__cardhead">${agAvatar(e.ag, 32)}<div><h3>${did(e)}</h3><span class="ai-meta"><span>${a.name}</span><span>${by(e)}</span><span>${hhmm(e.t)}</span></span></div></div>
+          <div class="ai-act__cardbody">
+            ${e.out ? `<p class="ai-act__reply">${esc(e.out)}</p>` : ""}
+            ${OUTCOME[e.act] ? line(OUTCOME[e.act][0], OUTCOME[e.act][1]) : ""}
+            <div class="ai-act__foot">${foot}</div>
+          </div>
         </div>
       </section>
-      <section class="ai-act__conv" aria-label="Conversation"><h3>Conversation</h3>
-        ${e.post && POSTS[e.post] ? onPost(e.post) : ""}
-        <div class="ai-thread__msg">${avatar(e.a, e.net, 32)}<div class="ai-thread__body"><span class="ai-thread__who"><b>${esc(e.a)}</b>${KIND[e.kind]} · ${handle(e)}</span><p class="ai-thread__bubble">${esc(e.txt)}</p></div></div>
-      </section>
+      ${e.post && POSTS[e.post] ? `<section aria-label="Post"><h3>Post</h3>${postRow(e.post)}</section>` : ""}
       <section class="ai-act__why" aria-label="Why it could"><h3>Why it could<button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${e.ag}">Edit</button></h3>
         <div class="ai-act__decided">${byWho(e)}<p>${e.by === "auto" ? `${a.name} was in Auto: it acted without asking you.` : e.act === "edit" ? "You edited its suggestion, then approved it." : "You approved its suggestion as is."}</p></div>
         <div class="ai-ovpanel__guide"><p>${esc(S.guide[e.ag])}</p></div>

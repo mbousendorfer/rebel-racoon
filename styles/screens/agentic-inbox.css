@@ -127,8 +127,7 @@
   height: 60px;
 }
 
-.ai-thumb svg,
-.ai-post__media svg {
+.ai-thumb svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -2078,12 +2077,12 @@
   transform: none;
 }
 
-/* The item panel, in the family of the agent panel and Activity's detail (same
-   values): the head says what the item is and its state; then three groups by
-   question. What to decide on (the message, the comment or messages that lead to
-   it, the agent's suggestion right under it), unframed and first; the post it
-   sits on, in one grey-05 band; the other comments, last, behind the only hairline.
-   32px between groups, small inside. The actions stay in the fixed footer. */
+/* The item panel, three levels, shared with Activity's detail:
+   1. the head: what the item is and its state (h2);
+   2. what you decide on, untitled and first: the message, what leads to it, the
+      agent's suggestion right under it (the only framed thing);
+   3. titled sections (h3) behind a grey-20 hairline each: the post as one row,
+      then the other comments. The actions stay in the fixed footer. */
 .ai-panel__head {
   display: flex;
   align-items: center;
@@ -2140,9 +2139,15 @@
   gap: var(--ref-spacing-sm);
 }
 
+.ai-panel__body > section + section {
+  padding-top: var(--ref-spacing-lg);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
 .ai-panel__body h3 {
   margin: 0;
-  font-size: var(--sys-text-style-body-bold-size);
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
 }
 
 .ai-panel__foot {
@@ -2200,7 +2205,7 @@
   margin-top: var(--ref-spacing-xxs);
 }
 
-/* Context: the post (or the earlier messages) in one grey-05 band, nothing framed inside. */
+/* The earlier messages of a DM, in one grey-05 inset above the one to answer. */
 .ai-panel__band {
   display: flex;
   flex-direction: column;
@@ -2210,41 +2215,52 @@
   border-radius: var(--app-radius-card);
 }
 
-.ai-panel__post {
+/* The rest of the post's comments: rows, not cards. */
+.ai-panel__body > section.ai-panel__more {
+  gap: var(--ref-spacing-xs);
+}
+
+/* The post an item sits on, one row in both panels: thumb, who · where · when,
+   the caption on two lines, the counts; the link out is a quiet icon. Unframed. */
+.ai-postrow {
   display: flex;
   align-items: flex-start;
   gap: var(--ref-spacing-sm);
 }
 
-.ai-panel__post > div:last-child {
+.ai-postrow .ai-thumb {
+  width: 48px;
+  height: 60px;
+}
+
+.ai-postrow__main {
+  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xxs);
+  gap: var(--ref-spacing-xxxs);
 }
 
-.ai-panel__post p {
+.ai-postrow__main p {
   margin: 0;
-}
-
-.ai-post__media {
-  flex: none;
-  width: 120px;
-  aspect-ratio: 4 / 5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  border-radius: var(--ref-border-radius-md);
 }
 
-.ai-panel__stat {
+.ai-postrow__by,
+.ai-postrow__stat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xs);
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
 }
 
-/* The rest of the post's comments: rows, not cards; the only hairline. */
-.ai-panel__body > section.ai-panel__more {
-  gap: var(--ref-spacing-xs);
-  padding-top: var(--ref-spacing-md);
-  border-top: 1px solid var(--ref-color-grey-20);
+.ai-postrow__by b {
+  color: var(--ref-color-grey-100);
 }
 
 .ai-panel__more > .ap-link {
@@ -2586,9 +2602,10 @@
 }
 
 /* ── The detail: the agent panel's family (.ai-ovpanel), docked; the list stays usable beside it.
-   Modelled on the review queue's item card: the person in the head (state, kind, profile, when),
-   then the agent's card in one grey-05 band (what it did, the reply in its tint, then Undo or
-   why it's final behind the card's only hairline), the conversation on white, Why it could. */
+   The item panel's three levels: the person in the head (state, kind, profile, when); then,
+   untitled, their message and the agent's card in its tint, the one frame (what it did, the
+   reply on white, then Undo or why it's final behind the card's hairline); then titled
+   sections (h3) behind a grey-20 hairline each: the post, Why it could. */
 
 .ai-act__detail .ai-ovpanel__body p {
   margin: 0;
@@ -2613,8 +2630,17 @@
 }
 
 .ai-act__detail .ai-ovpanel__body > section + section {
-  padding-top: 0;
-  border-top: 0;
+  padding-top: var(--ref-spacing-lg);
+}
+
+.ai-act__detail .ai-ovpanel__body > section > h3 {
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+}
+
+/* Their message, then what the agent did with it. */
+.ai-act__detail .ai-ovpanel__body > section.ai-act__focus {
+  gap: var(--ref-spacing-sm);
 }
 
 .ai-act__detail .ai-meta i {
@@ -2624,7 +2650,9 @@
 
 /* The agent's card, in the agent's tint so you see who did it: its tile and what it
    did, then the body indented under the title (the tile's 32px + the gap). */
-.ai-act__detail .ai-ovpanel__body > section.ai-act__card {
+.ai-act__card {
+  display: flex;
+  flex-direction: column;
   gap: var(--ref-spacing-sm);
   padding: var(--ref-spacing-md);
   background: color-mix(in srgb, var(--c) 7%, var(--ref-color-white));
@@ -2692,16 +2720,9 @@
   color: var(--ref-color-grey-80);
 }
 
-/* The conversation it answered, on white: the post, then their message. */
-.ai-act__detail .ai-ovpanel__body > section.ai-act__conv {
-  gap: var(--ref-spacing-sm);
-}
-
 /* Who decided and why: who, the mode in a sentence, the guidelines it followed. */
 .ai-act__detail .ai-ovpanel__body > section.ai-act__why {
   gap: var(--ref-spacing-sm);
-  padding-top: var(--ref-spacing-md);
-  border-top: 1px solid var(--ref-color-grey-20);
 }
 
 .ai-act__decided {
@@ -2758,39 +2779,6 @@
   border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--app-radius-card) var(--app-radius-card) var(--app-radius-card) var(--ref-border-radius-sm);
   background: var(--ref-color-grey-05);
-}
-
-.ai-act__post {
-  align-self: stretch;
-  display: flex;
-  gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-xs);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-lg);
-}
-
-.ai-act__post .ai-thumb {
-  width: 48px;
-  height: 60px;
-}
-
-.ai-act__post > div {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxxs);
-}
-
-.ai-act__post p {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.ai-act__post span {
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
 }
 
 /* ── Permissions: one DS tab per agent, then Red lines. One column: the identity,

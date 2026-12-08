@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3135";
+import { escapeHtml as esc } from "../../utils.js?v=3136";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,10 +11,10 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3135";
-import { AG, MIN, S, agOf, items, queue } from "./state.js?v=3135";
-import { renderAvatar } from "../../social-profiles.js?v=3135";
-import { renderEmptyState } from "../../components/empty-state.js?v=3135";
+} from "../../mocks.js?v=3136";
+import { AG, MIN, S, agOf, items, queue } from "./state.js?v=3136";
+import { renderAvatar } from "../../social-profiles.js?v=3136";
+import { renderEmptyState } from "../../components/empty-state.js?v=3136";
 
 export { esc };
 export const ME = TEAM.me.i;
@@ -347,12 +347,18 @@ export function whyPopover(x) {
 }
 
 // ---------- side panel: the item first (message, then the agent's suggestion),
-// then what came before it, then the rest of the post. Grouped by question, like
-// the agent panel and Activity's detail: the head says what it is and its state;
-// the item and its suggestion are what you decide on; the post sits in one grey-05
-// band; the other comments come last, behind the only hairline.
+// then what came before it, then the rest of the post. Three levels, shared with
+// Activity's detail: the head says what it is and its state; what you decide on
+// leads, untitled; then titled sections (the post, as one compact row; the other
+// comments), each behind a grey-20 hairline. Nothing framed but the suggestion.
 const viewOn = (net) =>
   `<button type="button" class="ap-link standalone" data-ai-ext="${NETN[net]}">View on ${NETN[net]}<i class="ap-icon-external-link"></i></button>`;
+// The post an item sits on, as one row: its thumb, who and when, the caption, the
+// counts, and a quiet link out (the item above carries the loud one). Both panels.
+export const postRow = (pid) => {
+  const p = POSTS[pid];
+  return `<div class="ai-postrow"><span class="ai-thumb">${art(pid)}</span><div class="ai-postrow__main"><span class="ai-postrow__by"><b>Halden &amp; Co</b><span>${NETN[p.net]} · ${p.date}</span></span><p>${esc(p.cap)}</p><span class="ai-postrow__stat">${kf(p.likes)} likes · ${p.comments} comments</span></div><button type="button" class="ap-icon-button transparent" data-ai-ext="${NETN[p.net]}" aria-label="View the post on ${NETN[p.net]}" data-tooltip="View on ${NETN[p.net]}"><i class="ap-icon-external-link"></i></button></div>`;
+};
 const fdate = (t) =>
   new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const SENT = { positive: "Positive", negative: "Negative", neutral: "Neutral" };
@@ -460,10 +466,7 @@ export function panel(x) {
       ? comment({ a: x.par.a, net: x.net, txt: x.par.t, date: fdate(x.at - 3 * 3600000), senti: "positive" })
       : "";
     item = comment({ a: x.a, net: x.net, txt: x.t, date: fdate(x.at), senti, cur: true, child: !!x.par });
-    after = `<section class="ai-panel__band" aria-label="${PTITLE[x.k]}">
-        <div class="ai-pc__head">${brandAvatar(x.net, 32)}<div class="ai-card__who"><b>Halden &amp; Co</b><span class="ai-meta"><span>${po.date}</span></span></div>${viewOn(x.net)}</div>
-        <div class="ai-panel__post"><div class="ai-post__media">${art(x.post)}</div><div><p>${esc(po.cap)}</p><span class="ai-panel__stat">${kf(po.likes)} likes · ${po.comments} comments</span></div></div>
-      </section>
+    after = `<section class="ai-panel__ctx" aria-label="${PTITLE[x.k]}"><h3>${PTITLE[x.k]}</h3>${postRow(x.post)}</section>
       ${
         others.length
           ? `<section class="ai-panel__more" aria-label="Comments"><h3>Latest comments</h3>
