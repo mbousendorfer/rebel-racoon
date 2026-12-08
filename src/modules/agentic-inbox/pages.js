@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3096";
+} from "../../mocks.js?v=3097";
 import {
   AG,
   S,
@@ -30,7 +30,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3096";
+} from "./state.js?v=3097";
 import {
   DONE,
   KIND,
@@ -58,7 +58,7 @@ import {
   doneStatus,
   toggle,
   viewTabs,
-} from "./ui.js?v=3096";
+} from "./ui.js?v=3097";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -117,7 +117,7 @@ function chart(k, compact = false) {
   </${compact ? "span" : "div"}>`;
 }
 // The agent's panel, on protopulse's object-panel anatomy: a fixed head (identity,
-// mode and its switch, standing tools), then what waits on you (absent when nothing
+// mode, close), then what waits on you (absent when nothing
 // does), how it does, how it's set up, the last actions as a feed.
 const VERB = {
   edit: "replied to",
@@ -143,12 +143,7 @@ function panelAsk(k, st) {
         <li><i class="ap-icon-user" aria-hidden="true"></i><span><b>When it's not</b>, it sends you the item, like today.</span></li>
       </ul>
       <div class="ai-ask__acts"><button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>${st.todo ? feed("stroked grey") : ""}</div></section>`;
-  if (S.mode[k] === "off")
-    return ask(
-      `${a.name} is off`,
-      "New items stay in your regular inbox until you turn it back on with the switch above.",
-      "",
-    );
+  if (S.mode[k] === "off") return ask(`${a.name} is off`, "New items stay in your regular inbox.", "");
   if (st.todo)
     return S.mode[k] === "auto"
       ? ask(
@@ -185,7 +180,7 @@ function agentPanel(k) {
   // the guidelines), what it did lately (the feed, last and quietest).
   return `<aside class="ai-ovpanel ai-ovpanel--agent" style="--c: ${a.color}" aria-label="${a.name}">
     <header class="ai-ovpanel__head">${agAvatar(k, 40)}<div class="ai-agent__name"><div class="ai-agent__title"><h2>${a.name}</h2>${modePill(k)}</div><span>${a.role}</span></div>
-      <span class="ai-ovpanel__tools">${toggle(k)}<span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/review/${k}" aria-label="Review ${a.name}'s suggestions" data-tooltip="Review"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-ovclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
+      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-ovclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
     <div class="ai-ovpanel__body">
       ${panelAsk(k, st)}
       <section class="ai-ovpanel__perf" aria-label="Handled">
@@ -760,7 +755,7 @@ function actDetail(e) {
     : "";
   return `<aside class="ai-ovpanel ai-act__detail" style="--c: ${a.color}" aria-label="What ${a.name} did">
     <header class="ai-ovpanel__head">${agAvatar(e.ag, 40)}<div class="ai-agent__name"><div class="ai-agent__title"><h2>${esc(did(e))}</h2>${doneStatus(e)}</div><span>${a.name} · ${day(e.t)} ${hhmm(e.t)}</span></div>
-      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/review/${e.ag}" aria-label="Review ${a.name}'s suggestions" data-tooltip="Review"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${e.ag}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
+      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
     <div class="ai-ovpanel__body">
       ${ask}
       <section class="ai-act__happened" aria-label="Conversation"><h3>Conversation</h3>${hasPost ? `<div class="ai-act__on"><h4>On the post</h4>${onPost(e.post)}</div>` : ""}${thread(e)}</section>
