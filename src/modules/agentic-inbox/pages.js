@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3104";
+} from "../../mocks.js?v=3107";
 import {
   AG,
   S,
@@ -30,7 +30,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3104";
+} from "./state.js?v=3107";
 import {
   DONE,
   KIND,
@@ -58,7 +58,7 @@ import {
   doneStatus,
   toggle,
   viewTabs,
-} from "./ui.js?v=3104";
+} from "./ui.js?v=3107";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -416,15 +416,14 @@ function agentTabs() {
   };
   return `<div class="ap-tabs ai-perms__tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Agents">${Object.keys(AG).map(tab).join("")}</div></div>`;
 }
-// Under the tabs, one line on the agent: what it does, its mode, how it's doing.
+// Under the tabs: what the agent does and the ways out, then its state and how it's doing.
 function agentHead(k) {
   const a = AG[k],
     st = agStats(k),
     fact = (v, l) => `<span><b>${v}</b> ${l}</span>`;
   return `<section class="ai-head" aria-label="${a.name}">
-    <div class="ai-head__title"><p>${esc(a.role)}</p><span class="ai-head__mode">${modePill(k)}${toggle(k)}</span></div>
-    <div class="ai-head__row"><p class="ai-head__facts">${fact(st.rate + "%", "accepted as is")}${fact(st.handled, "handled since Sunday")}${fact(st.refused, "refused by you")}</p>
-      <span class="ai-head__tools"><button type="button" class="ap-link standalone" data-ai-agact="${k}">See ${a.name}'s activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></span></div>
+    <div class="ai-head__title"><p>${esc(a.role)}</p><span class="ai-head__tools"><button type="button" class="ap-link standalone" data-ai-agact="${k}">See ${a.name}'s activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></span></div>
+    <div class="ai-head__row"><span class="ai-head__mode">${modePill(k)}${toggle(k)}</span><span class="ai-head__sep" aria-hidden="true"></span><p class="ai-head__facts">${fact(st.rate + "%", "accepted as is")}${fact(st.handled, "handled since Sunday")}${fact(st.refused, "refused by you")}</p></div>
   </section>`;
 }
 export function agentPage() {
@@ -622,7 +621,7 @@ export function escPage() {
   const head = `<section class="ai-eshead" aria-label="Escalations">
     <div class="ai-eshead__main">
       <div class="ai-eshead__count">
-        <p class="ai-eshead__n"><b>${o.length}</b><span>${o.length === 1 ? "item waits" : "items wait"} for a person</span></p>
+        <h2 class="ai-eshead__n"><b>${o.length}</b> ${o.length === 1 ? "item waits" : "items wait"} for a person</h2>
         <p>Your agents stopped on these and never act on them alone.</p>
         ${o.length ? `<p class="ai-eshead__old">The oldest came in ${ago(o[0].at)}. ${who} notified.</p>` : ""}
       </div>
