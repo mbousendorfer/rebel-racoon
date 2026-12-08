@@ -5,14 +5,14 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3107";
-import { isFlagOn } from "../../feature-flags.js?v=3107";
-import { setTopbarActions } from "../../components/topbar.js?v=3107";
-import { renderSidebar } from "../../components/sidebar.js?v=3107";
-import { reviewCount } from "../../components/sidebar/new-nav.js?v=3107";
-import { showToast } from "../../components/toast.js?v=3107";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3107";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3107";
+import { navigate, getPath } from "../../router.js?v=3108";
+import { isFlagOn } from "../../feature-flags.js?v=3108";
+import { setTopbarActions } from "../../components/topbar.js?v=3108";
+import { renderSidebar } from "../../components/sidebar.js?v=3108";
+import { reviewCount } from "../../components/sidebar/new-nav.js?v=3108";
+import { showToast } from "../../components/toast.js?v=3108";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3108";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3108";
 import {
   AG,
   S,
@@ -26,9 +26,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3107";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3107";
-import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3107";
+} from "./state.js?v=3108";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3108";
+import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3108";
 
 let target = null;
 let pageKey = "";
@@ -348,6 +348,10 @@ function onClick(ev) {
     S.menu = null;
     commit();
   }
+  if (S.agPick && !t.closest(".ai-brief__pick")) {
+    S.agPick = false;
+    commit();
+  }
   if (!t.closest(".ai-page, .ai-ovpanel, .ai-act, .ai-panel, .ai-whypop, .ai-scrim")) return;
   if (t.closest(".ai-scrim")) {
     S.panel = null;
@@ -486,6 +490,10 @@ function onClick(ev) {
   }
   if (d.aiMenu) {
     S.menu = S.menu === d.aiMenu ? null : d.aiMenu;
+    return commit();
+  }
+  if ("aiAgpick" in d) {
+    S.agPick = !S.agPick;
     return commit();
   }
   if (d.aiAgset) {
@@ -779,6 +787,24 @@ function onToggle(ev) {
   } else if (S.openSel === dt.dataset.aiMsel) S.openSel = null;
 }
 
+// To review, one at a time: J passes the card, K brings the last one back, A
+// takes its first decision. Never while typing, with a modifier, or while a
+// panel, popover, menu, edit or refusal is open.
+function reviewKey(ev) {
+  const k = ev.key.toLowerCase();
+  if (!["j", "k", "a"].includes(k) || S.page !== "agent" || S.view !== "stack") return false;
+  if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.defaultPrevented) return false;
+  if (ev.target.closest?.("input, textarea, select, [contenteditable='true'], details[open]")) return false;
+  if (S.panel || S.why || S.menu || S.agPick || S.pvOpen || S.refusing || S.editing || S.bulkRf) return false;
+  const btn =
+    k === "a"
+      ? target.querySelector(".ai-stack .ai-card__tray .ap-button.primary:not(:disabled)")
+      : target.querySelector(`.ai-review__nav [data-ai-skip="${k === "j" ? 1 : -1}"]:not(:disabled)`);
+  if (!btn) return false;
+  ev.preventDefault();
+  btn.click();
+  return true;
+}
 function onKey(ev) {
   if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.(".ai-agent[data-ai-go]")) {
     ev.preventDefault();
@@ -788,6 +814,7 @@ function onKey(ev) {
     ev.preventDefault();
     return ev.target.click();
   }
+  if (reviewKey(ev)) return;
   if (ev.key !== "Escape") return;
   if (S.why) {
     const id = S.why;
@@ -807,9 +834,10 @@ function onKey(ev) {
     commit();
     return target.querySelector(`[data-ai-actsel="${lid}"]`)?.focus();
   }
-  if (S.pvOpen || S.menu) {
+  if (S.pvOpen || S.menu || S.agPick) {
     S.pvOpen = false;
     S.menu = null;
+    S.agPick = false;
     return commit();
   }
   document.querySelectorAll(".ai-msel[open]").forEach((o) => (o.open = false));

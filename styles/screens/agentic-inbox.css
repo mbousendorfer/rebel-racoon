@@ -939,60 +939,252 @@
   gap: var(--ref-spacing-sm);
 }
 
-/* ── Agent / escalations page head ──────────────────────────────────── */
+/* ── To review: the agent's card, then the queue in one centred column ── */
 
-.ai-head {
+/* The agent's card: its sentence on the left, three named figures, large,
+   each in its own cell (protopulse AgentBrief). */
+.ai-brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  background: var(--app-surface);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-card);
+}
+
+.ai-brief > * {
+  min-width: 0;
+  padding: var(--ref-spacing-md);
+}
+
+.ai-brief > * + * {
+  border-left: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-brief__say {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-sm);
+}
+
+.ai-brief__who {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xs);
+  align-items: flex-start;
+  gap: var(--ref-spacing-xxxs);
 }
 
-/* To review: under the agent tabs, its role with the ways out (activity,
-   permissions) on one line, its state and figures on the next. */
-.ai-head__title,
-.ai-head__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ref-spacing-xs) var(--ref-spacing-sm);
+.ai-brief__pick {
+  position: relative;
 }
 
-.ai-head__title > p {
-  margin: 0;
-  color: var(--ref-color-grey-100);
-  font-size: var(--sys-text-style-h3-size);
-  font-weight: var(--sys-text-style-h3-weight);
-  line-height: var(--sys-text-style-h3-line-height);
-}
-
-.ai-head__sep {
-  width: 1px;
-  height: 20px;
-  background: var(--ref-color-grey-20);
-}
-
-.ai-head__mode,
-.ai-head__tools {
+/* The agent's name is the switcher: a title that opens the five agents. */
+.ai-brief__name {
   display: inline-flex;
   align-items: center;
-  gap: var(--ref-spacing-xs);
+  gap: var(--ref-spacing-xxs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--sys-text-style-h2-size);
+  line-height: var(--sys-text-style-h2-line-height);
+  font-weight: var(--sys-text-style-h2-weight);
+  color: var(--ref-color-grey-100);
+  cursor: pointer;
 }
 
-.ai-head__tools {
-  margin-left: auto;
+.ai-brief__name:hover {
+  color: var(--ref-color-electric-blue-100);
 }
 
-.ai-head__facts {
+.ai-brief__name:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 2px;
+  border-radius: var(--ref-border-radius-sm);
+}
+
+.ai-brief__menu {
+  position: absolute;
+  top: calc(100% + var(--ref-spacing-xxxs));
+  left: 0;
+  z-index: 6;
+  min-width: 240px;
+}
+
+.ai-brief__menu .ap-action-dropdown-item-label {
+  flex: 1;
+}
+
+.ai-brief__line {
+  margin: 0;
+  color: var(--ref-color-grey-100);
+  font-weight: var(--sys-text-style-body-bold-weight);
+}
+
+.ai-brief__role {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.ai-brief__tools {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ref-spacing-md);
-  margin: 0;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  margin-top: var(--ref-spacing-xs);
+}
+
+.ai-brief__fig {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--ref-spacing-xxxs);
+}
+
+.ai-brief__k,
+.ai-brief__sub {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.ai-brief__k {
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+}
+
+.ai-brief__v {
+  font-size: var(--sys-text-style-h1-size);
+  line-height: var(--sys-text-style-h1-line-height);
+  font-weight: var(--sys-text-style-h1-weight);
+  color: var(--ref-color-grey-100);
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 960px) {
+  .ai-brief {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ai-brief__say {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--ref-color-grey-20);
+  }
+
+  .ai-brief > :nth-child(2) {
+    border-left: 0;
+  }
+}
+
+@container (max-width: 560px) {
+  .ai-brief > * {
+    padding: var(--ref-spacing-sm);
+  }
+
+  .ai-brief__sub {
+    display: none;
+  }
+}
+
+/* The queue: one reading column, centred. No band behind it: on the grey
+   ground the white card alone says « the work » (page-patterns P11). */
+.ai-review__queue {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+  margin: var(--ref-spacing-xs) auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+}
+
+.ai-review__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  min-height: var(--comp-input-height, 40px);
+}
+
+.ai-review__count {
+  white-space: nowrap;
   color: var(--ref-color-grey-80);
   font-variant-numeric: tabular-nums;
 }
 
-.ai-head__facts b {
+.ai-review__count b {
   color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-h2-size);
+}
+
+.ai-review__filters {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs);
+}
+
+/* Quieter filters: they size to their value, the queue is the point. */
+.ai-review__filters .ai-msel {
+  width: auto;
+}
+
+/* The decision first, the other answers after it, « View » on the right. */
+.ai-review .ai-card__tray {
+  justify-content: flex-start;
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+}
+
+.ai-review .ai-card__open {
+  margin-left: auto;
+}
+
+.ai-review__nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xs);
+}
+
+.ai-review__hint {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+}
+
+.ai-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--ref-spacing-xxxs);
+  box-sizing: border-box;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-white);
+  color: var(--ref-color-grey-80);
+  font: inherit;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: 1;
+}
+
+.ai-review__nav .ap-button .ai-kbd {
+  margin-left: var(--ref-spacing-xxs);
+}
+
+@media (hover: none) {
+  .ai-kbd,
+  .ai-review__hint {
+    display: none;
+  }
 }
 
 /* Escalations head: the queue in one white card. Left, how many wait and
