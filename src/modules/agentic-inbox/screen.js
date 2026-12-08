@@ -5,12 +5,12 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3054";
-import { isFlagOn } from "../../feature-flags.js?v=3054";
-import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3054";
-import { showToast } from "../../components/toast.js?v=3054";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3054";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3054";
+import { navigate, getPath } from "../../router.js?v=3055";
+import { isFlagOn } from "../../feature-flags.js?v=3055";
+import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3055";
+import { showToast } from "../../components/toast.js?v=3055";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3055";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3055";
 import {
   AG,
   S,
@@ -23,9 +23,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3054";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3054";
-import { activityPage, agentPage, escPage, filterOptions, overview, permsPage } from "./pages.js?v=3054";
+} from "./state.js?v=3055";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3055";
+import { activityPage, agentPage, escPage, filterOptions, overview, permsPage } from "./pages.js?v=3055";
 
 let target = null;
 let pageKey = "";
@@ -62,11 +62,19 @@ export function renderAgenticInbox(page) {
     pageKey = key;
     S.page = page;
     if (params.key) S.agSel = params.key;
+    // Permissions: the open row is the URL's, nothing open without one.
+    if (page === "perms") S.permOpen = params.key || null;
     target = el;
     topbar(page);
     mount();
     paint();
-    if (ask?.scroll) setTimeout(() => document.getElementById(ask.scroll)?.scrollIntoView({ block: "start" }), 50);
+    const scroll = ask?.scroll || (page === "perms" && params.key && `perm-${params.key}`);
+    if (scroll)
+      setTimeout(() => {
+        const el = document.getElementById(scroll);
+        el?.scrollIntoView({ block: "start", behavior: "smooth" });
+        el?.querySelector(".ai-perm__head")?.focus({ preventScroll: true });
+      }, 50);
     return teardown;
   };
 }
@@ -278,7 +286,9 @@ function setMode(k, v, undoable) {
   if (S.mode[k] === v) return;
   const prev = S.mode[k];
   S.mode[k] = v;
-  delete S.paused[k];
+  // Turned off, it remembers the mode the toggle brings it back to.
+  if (v === "off") S.paused[k] = prev;
+  else delete S.paused[k];
   S.cur = null;
   commit();
   toast(
@@ -652,12 +662,9 @@ function onChange(ev) {
   }
   if (d.aiModeset) {
     const [k, v] = d.aiModeset.split(":");
-    if (S.mode[k] === "off") {
-      S.paused[k] = v;
-      commit();
-      return toast(`${AG[k].name} will run in ${MODES[v][0]} when you turn it on`);
-    }
-    return setMode(k, v);
+    // Off is one of the three options: it keeps the mode to come back to (the
+    // agent head's toggle restores it), and Suggest / Auto turn the agent on.
+    return setMode(k, v, true);
   }
   if (d.aiSel) {
     t.checked ? S.sel.add(d.aiSel) : S.sel.delete(d.aiSel);
@@ -774,7 +781,7 @@ function onToggle(ev) {
 }
 
 function onKey(ev) {
-  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.(".ai-agent[data-ai-go], .ai-perm[data-ai-go]")) {
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.(".ai-agent[data-ai-go]")) {
     ev.preventDefault();
     return go(ev.target.dataset.aiGo);
   }

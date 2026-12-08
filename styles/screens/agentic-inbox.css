@@ -1172,13 +1172,6 @@
   color: var(--ref-color-grey-100);
 }
 
-.ai-radio__acts {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-sm);
-  margin-top: var(--ref-spacing-xxs);
-}
-
 .ai-radio__who {
   display: flex;
   align-items: center;
@@ -1750,48 +1743,44 @@
   }
 }
 
-/* ── Permissions: the agents │ the picked one, then the red lines ──── */
+/* ── Permissions: one column, the agents opening in place, then the red lines.
+   Inside a card, sections are split by grey-20 hairlines: never a card in a card. */
 
-.ai-perms {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) 2fr;
-  align-items: start;
-  gap: var(--ref-spacing-md);
+.ai-page--narrow {
+  max-width: calc(var(--sys-settings-content-max-width-md) + 2 * var(--ref-spacing-xl));
 }
 
-@container (max-width: 900px) {
-  .ai-perms {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.ai-perms__list {
-  position: sticky;
-  top: var(--ref-spacing-md);
-  padding: var(--ref-spacing-xs);
-}
-
-.ai-perms__list header {
-  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs) 0;
+.ai-perms > div {
+  display: flex;
+  flex-direction: column;
 }
 
 .ai-perm {
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-perm__head {
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-xs);
-  border-radius: var(--app-radius-md);
+  width: 100%;
+  padding: var(--ref-spacing-sm) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.ai-perm:hover,
-.ai-perm:focus-visible {
-  background: var(--ref-color-grey-05);
-  outline: none;
+.ai-perm__head:hover b,
+.ai-perm__head:hover .ai-perm__chev {
+  color: var(--ref-color-electric-blue-100);
 }
 
-.ai-perm.is-active {
-  background: var(--ref-color-grey-10);
+.ai-perm__head:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 2px;
 }
 
 .ai-perm__name {
@@ -1802,40 +1791,51 @@
 }
 
 .ai-perm__name > span {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xxs);
-  margin-top: var(--ref-spacing-xxxs);
-}
-
-.ai-perm.is-off .ai-perm__name,
-.ai-perm.is-off .ai-agav {
-  opacity: 0.6;
-}
-
-.ai-perm > .ap-icon-chevron-right {
   color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
 }
 
-.ai-perms__detail {
+.ai-perm__chev {
+  color: var(--ref-color-grey-80);
+  transition: transform 0.15s ease;
+}
+
+.ai-perm.is-open .ai-perm__chev {
+  transform: rotate(180deg);
+}
+
+.ai-perm__body {
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-sm);
-  min-width: 0;
+  padding-bottom: var(--ref-spacing-md);
 }
 
-.ai-perms__detail h2 {
+.ai-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  padding-top: var(--ref-spacing-sm);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-block header h4 {
   margin: 0;
-  font-size: var(--sys-text-style-h2-size);
-  line-height: var(--sys-text-style-h2-line-height);
+  font-size: var(--sys-text-style-body-bold-size);
 }
 
-.ai-perms__detail .ai-head__title .ap-button {
-  margin-left: auto;
+.ai-block header p {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
 }
 
-.ai-perms__red {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-sm);
+.ai-block--foot {
+  align-items: flex-start;
+}
+
+@container (max-width: 640px) {
+  .ai-perm .ai-radios--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
