@@ -1109,25 +1109,35 @@
   }
 }
 
-/* The queue: one reading column, centred. No band behind it: on the grey
-   ground the white card alone says « the work » (page-patterns P11). */
+/* The queue sits in a darker band across the page, its column centred in it
+   (protopulse NeedsStack). A deliberate exception to page-patterns P11 (no
+   grey block on the grey ground), asked for on 2026-12-08: the band says
+   « this is the work » apart from the agent's card. */
+.ai-review__band {
+  --ai-band: var(--ref-color-grey-10);
+  margin-top: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-md) var(--ref-spacing-sm);
+  border-radius: var(--app-radius-card);
+  background: var(--ai-band);
+}
+
 .ai-review__queue {
   box-sizing: border-box;
   width: 100%;
   max-width: 760px;
-  margin: var(--ref-spacing-xs) auto 0;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-sm);
 }
 
 /* Sticky so the list's select-all and group actions stay in reach; on the
-   ground's own colour, it never reads as a band. */
+   band's own colour, it never reads as a bar of its own. */
 .ai-review__head {
   position: sticky;
   top: 0;
   z-index: 3;
-  background: var(--app-bg);
+  background: var(--ai-band, var(--app-bg));
   display: flex;
   align-items: center;
   flex-wrap: wrap;

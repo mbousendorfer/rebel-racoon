@@ -12,20 +12,20 @@
 // objective, contentAction, ctaLinks, language, color, suggestions, editingId,
 // onComplete }.
 
-import { addContext, updateContext, getContextById } from "./contexts-store.js?v=3107";
+import { addContext, updateContext, getContextById } from "./contexts-store.js?v=3108";
 import {
   analyzeWebsite,
   analyzeSocialProfiles,
   analyzeDocument,
   analyzeBrandFiles,
   analyzeInterview,
-} from "./context-mock-analysis.js?v=3107";
-import { cloneItems, ownNetworkVoices, voiceHasRules } from "./voice-parts.js?v=3107";
-import { markIntroSeen } from "./components/voice-intro-modal.js?v=3107";
-import { getConnectedProfiles, getConnectedProfileById } from "./social-profiles.js?v=3107";
-import { cloneVoiceByLanguage, DEFAULT_LANGUAGE } from "./languages.js?v=3107";
-import { isFlagOn } from "./feature-flags.js?v=3107";
-import { createSessionNotifier } from "./store-utils.js?v=3107";
+} from "./context-mock-analysis.js?v=3108";
+import { cloneItems, ownNetworkVoices, voiceHasRules } from "./voice-parts.js?v=3108";
+import { markIntroSeen } from "./components/voice-intro-modal.js?v=3108";
+import { getConnectedProfiles, getConnectedProfileById } from "./social-profiles.js?v=3108";
+import { cloneVoiceByLanguage, DEFAULT_LANGUAGE } from "./languages.js?v=3108";
+import { isFlagOn } from "./feature-flags.js?v=3108";
+import { createSessionNotifier } from "./store-utils.js?v=3108";
 
 const drafts = new Map(); // sessionId → draft
 const notifier = createSessionNotifier("context-builder");

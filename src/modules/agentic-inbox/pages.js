@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3107";
+} from "../../mocks.js?v=3108";
 import {
   AG,
   S,
@@ -31,7 +31,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3107";
+} from "./state.js?v=3108";
 import {
   DONE,
   KIND,
@@ -59,7 +59,7 @@ import {
   doneStatus,
   toggle,
   viewTabs,
-} from "./ui.js?v=3107";
+} from "./ui.js?v=3108";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -522,7 +522,7 @@ export function agentPage() {
         : `<div class="ai-list">${q.map((x) => card(x)).join("")}</div>`;
     queueHtml = `${queueHead(q)}${S.bulkRf ? bulkPanel() : ""}${postNote}${body}`;
   }
-  return `<div class="ai-page ai-review">${agentBrief(k)}${escNote}${nudge}<section class="ai-review__queue" aria-label="To review">${queueHtml}</section></div>`;
+  return `<div class="ai-page ai-review">${agentBrief(k)}${escNote}${nudge}<div class="ai-review__band"><section class="ai-review__queue" aria-label="To review">${queueHtml}</section></div></div>`;
 }
 
 // ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,

@@ -50,7 +50,7 @@ skyline-rage (`~/sources/compose-claude`), ne la contient pas. On en reprend la 
 - `/inbox/review/:key` garde la file par agent : stats, toggle, prêt pour Auto et actions groupées sont par
   agent. Pas de file fusionnée.
 - `.ai-card`, `stack()` et `.ai-bar` servent aussi Escalations : le nouveau CSS est scopé `.ai-review`.
-- Pas de bande grise sur le fond gris (house rule P11) : la colonne centrée suffit à dire « le travail ».
+- La file vit dans une bande plus sombre, comme la référence : exception assumée à P11 (demandée le 2026-12-08), notée dans le CSS.
 - Le contrat `data-ai-*` ne bouge pas, sauf l'ouverture du sélecteur d'agent (`data-ai-agpick`).
 - DS seulement, `check:ds` vert. Pas de majuscules, pas de barre d'accent, un seul orange par vue.
 
