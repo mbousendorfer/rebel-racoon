@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3130";
+} from "../../mocks.js?v=3132";
 import {
   AG,
   S,
@@ -32,7 +32,7 @@ import {
   actions,
   afActive,
   afCount,
-} from "./state.js?v=3130";
+} from "./state.js?v=3132";
 import {
   DONE,
   KIND,
@@ -58,7 +58,7 @@ import {
   byWho,
   doneStatus,
   viewTabs,
-} from "./ui.js?v=3130";
+} from "./ui.js?v=3132";
 
 // ---------- Overview: a grid of agents, the picked one in a panel on the right
 const netIcon = (p) => `<i class="ap-icon-${NETI[PROF[p].net]}" title="${esc(PROF[p].label)}" aria-hidden="true"></i>`;
@@ -233,51 +233,34 @@ function agentPanel(k) {
     </div>
   </aside>`;
 }
-// Every agent's last 14 days on one band. One figure leads (the total), today
-// against the daily average backs it, then a row per agent, busiest first: a bar
-// per day on one scale for all agents, so the rows compare. Counts are agDaily's,
-// the cards' "handled in 14 days", so the band and the cards always agree.
+// Every agent's last 14 days on one band: a row per agent, a dot per day, its
+// shade the day against the agent's busiest. Counts are agDaily's, the cards'
+// "handled in 14 days", so the band and the cards always agree.
 function activityBand() {
-  const rows = Object.keys(AG)
-      .map((k) => ({ k, days: agDaily(k) }))
-      .map((r) => ({ ...r, sum: r.days.reduce((x, y) => x + y, 0) }))
-      .sort((a, b) => b.sum - a.sum),
-    total = rows.reduce((s, r) => s + r.sum, 0),
-    today = rows.reduce((s, r) => s + r.days.at(-1), 0),
-    avg = Math.round(total / 14),
-    max = Math.max(1, ...rows.flatMap((r) => r.days));
-  const vs =
-    today > avg
-      ? `<span class="ap-status green">Above average</span>`
-      : today < avg
-        ? `<span class="ap-status grey">Below average</span>`
-        : "";
-  const row = ({ k, days, sum }) => {
+  const rows = Object.keys(AG).map((k) => ({ k, days: agDaily(k) })),
+    total = rows.reduce((s, r) => s + r.days.reduce((x, y) => x + y, 0), 0),
+    today = rows.reduce((s, r) => s + r.days.at(-1), 0);
+  const row = ({ k, days }) => {
+    const max = Math.max(...days, 1),
+      sum = days.reduce((x, y) => x + y, 0);
     const off = S.mode[k] === "off";
     return `<div class="ai-band__row ${off ? "is-off" : ""}" style="--c: ${off ? "var(--ref-color-grey-40)" : AG[k].color}">
-      <span class="ai-band__name">${agAvatar(k, 24)}<span>${AG[k].name}</span>${off ? `<span class="ai-band__off">Off</span>` : ""}</span>
-      <span class="ai-band__bars" role="img" aria-label="${AG[k].name}: ${sum} handled in 14 days, ${days.at(-1)} today">${days
+      <span class="ai-band__name">${AG[k].name}<b>${sum}</b></span>
+      <span class="ai-band__dots" role="img" aria-label="${AG[k].name}: ${sum} handled in 14 days, ${days.at(-1)} today">${days
         .map(
           (n, i) =>
-            `<span ${n ? `style="--h: ${Math.max(8, Math.round((n / max) * 100))}%"` : `class="is-empty"`} title="${n} handled ${i === 13 ? "today" : i === 12 ? "yesterday" : `${13 - i} days ago`}"></span>`,
+            `<span style="--a: ${n ? Math.ceil((n / max) * 3) * 33 : 0}%" title="${n} handled ${i === 13 ? "today" : `${13 - i} d ago`}"></span>`,
         )
         .join("")}</span>
-      <span class="ai-band__sum-row"><b>${sum}</b><span>${total ? Math.round((sum / total) * 100) : 0}% of all</span></span>
     </div>`;
   };
   return `<section class="ai-band" aria-label="Agents activity">
-    <div class="ai-band__lead">
-      <h2>Last 14 days</h2>
-      <p class="ai-band__total"><b>${kf(total)}</b><span>handled by your agents</span></p>
-      <dl class="ai-band__facts">
-        <div><dt>Today</dt><dd><b>${today}</b>${vs}</dd></div>
-        <div><dt>Daily average</dt><dd><b>${avg}</b></dd></div>
-      </dl>
-      <button type="button" class="ap-button stroked grey" data-ai-actlog="all" aria-haspopup="dialog">See activity</button>
+    <div class="ai-band__sum">
+      <span class="ai-agent__fig ai-band__lead"><b>${kf(total)}</b><span>handled in 14 days</span></span>
+      <span class="ai-agent__fig"><b>${today}</b><span>today</span></span>
+      <button type="button" class="ap-button stroked grey" data-ai-go="/inbox/activity">See activity</button>
     </div>
-    <div class="ai-band__chart">
-      <div class="ai-band__head"><span>Agent</span><span>Per day</span><span>Handled</span></div>
-      ${rows.map(row).join("")}
+    <div class="ai-band__grid">${rows.map(row).join("")}
       <span class="ai-chart__axis ai-band__axis"><span>2 weeks ago</span><span>Today</span></span>
     </div>
   </section>`;

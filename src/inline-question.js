@@ -92,9 +92,9 @@
 //   blocking          bool    — keeps the composer's place (a step
 //                               of a run the user started, e.g. the clip run)
 
-import { chatTurn } from "./screens/_analyse-common.js?v=3130";
-import { createSessionNotifier } from "./store-utils.js?v=3130";
-import { getThread, postAssistantMessage, postVoiceTurn, refreshThread } from "./assistant.js?v=3130";
+import { chatTurn } from "./screens/_analyse-common.js?v=3132";
+import { createSessionNotifier } from "./store-utils.js?v=3132";
+import { getThread, postAssistantMessage, postVoiceTurn, refreshThread } from "./assistant.js?v=3132";
 
 const states = new Map(); // sessionId → opts
 const sessionNotifier = createSessionNotifier("inline-question");
