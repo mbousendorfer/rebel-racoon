@@ -2,9 +2,9 @@
 // IndexedDB blobs resolve after render, so they go out with data-imst-asset and
 // hydrateAssets(root) fills their src.
 
-import { html } from "../lib/html.js?v=3060";
-import { storageService as storage } from "../services/index.js?v=3060";
-import { getAsset } from "../state/store.js?v=3060";
+import { html } from "../lib/html.js?v=3063";
+import { storageService as storage } from "../services/index.js?v=3063";
+import { getAsset } from "../state/store.js?v=3063";
 
 export function assetImg(assetOrId, { alt = "", className = "" } = {}) {
   const asset = typeof assetOrId === "string" ? getAsset(assetOrId) : assetOrId;

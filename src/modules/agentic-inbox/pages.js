@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3060";
+} from "../../mocks.js?v=3063";
 import {
   AG,
   S,
@@ -26,7 +26,7 @@ import {
   REVERSIBLE,
   actCount,
   activityRows,
-} from "./state.js?v=3060";
+} from "./state.js?v=3063";
 import {
   DONE,
   DONEC,
@@ -52,7 +52,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3060";
+} from "./ui.js?v=3063";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -466,9 +466,31 @@ export function escPage() {
   const o = escOpen(),
     done = S.log.filter((e) => e.act === "resolved").length;
   const owner = S.escCfg.owner === "me" ? "you get" : `${TEAM[S.escCfg.owner].n} gets`;
-  const head = `<section class="ai-head" aria-label="Escalations">
-    <div class="ai-head__title"><p>Items your agents stopped on and sent to a person. They never handle these on their own.</p><button type="button" class="ap-icon-button transparent" data-ai-redlines aria-label="When to escalate" data-tooltip="When to escalate"><i class="ap-icon-cog"></i></button></div>
-    <dl class="ai-stats">${stat("To handle", o.length)}${stat("Resolved this week", done)}${stat("Median time to resolve", "3 h")}</dl>
+  const who = S.escCfg.owner === "me" ? "You get" : `${TEAM[S.escCfg.owner].n} gets`;
+  // Why the agents stopped: one row per case that has items, most first.
+  const why = Object.entries(o.reduce((m, e) => ((m[e.c] = (m[e.c] || 0) + 1), m), {})).sort((x, y) => y[1] - x[1]);
+  const head = `<section class="ai-eshead" aria-label="Escalations">
+    <div class="ai-eshead__main">
+      <div class="ai-eshead__count">
+        <p class="ai-eshead__n"><b>${o.length}</b><span>${o.length === 1 ? "item waits" : "items wait"} for a person</span></p>
+        <p>Your agents stopped on these and never act on them alone.</p>
+        ${o.length ? `<p class="ai-eshead__old">The oldest came in ${ago(o[0].at)}. ${who} notified.</p>` : ""}
+      </div>
+      ${
+        why.length
+          ? `<div class="ai-eshead__why"><h2>Why they stopped</h2><ul>${why
+              .map(
+                ([c, n]) =>
+                  `<li><span class="ai-case" aria-hidden="true"><i class="ap-icon-${ECASE[c].i}"></i></span><span>${ECASE[c].l}</span><b>${n}</b></li>`,
+              )
+              .join("")}</ul></div>`
+          : ""
+      }
+    </div>
+    <div class="ai-eshead__foot">
+      <dl class="ai-eshead__stats">${stat("Resolved this week", done)}${stat("Median time to resolve", "3 h")}</dl>
+      <button type="button" class="ap-button stroked grey" data-ai-redlines><i class="ap-icon-cog" aria-hidden="true"></i><span>When to escalate</span></button>
+    </div>
   </section>`;
   const cur = o.find((e) => e.id === S.escCur) || o[0];
   if (cur) S.escCur = cur.id;
@@ -482,7 +504,7 @@ export function escPage() {
       ? stack(escCard(cur), o.length - 1)
       : `<div class="ai-list">${o.map(escCard).join("")}</div>`;
   return `<div class="ai-page">${head}
-    <div class="ai-bar ai-bar--sticky"><span class="ai-bar__end">${S.view === "stack" ? stackNav(o.length, Math.max(0, o.indexOf(cur)), "data-ai-escskip") : ""}${viewTabs(o.length)}</span></div>
+    <div class="ai-bar ai-bar--sticky ai-bar--esc"><h2>To handle</h2><span class="ai-bar__end">${S.view === "stack" ? stackNav(o.length, Math.max(0, o.indexOf(cur)), "data-ai-escskip") : ""}${viewTabs(o.length)}</span></div>
     <section class="ai-feed" aria-label="To handle">${list}</section>
     <section class="ai-section" aria-label="Activity" id="ai-log"><header class="ai-section__head"><h2>Activity</h2><p>Escalations resolved by your team</p></header>${logTable(logRows())}</section>
   </div>`;
