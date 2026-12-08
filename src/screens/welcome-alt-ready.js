@@ -9,13 +9,13 @@
 // A Playbook filled by hand has nothing to build: straight to the reveal, and
 // its way out is filling it in.
 
-import { html, raw } from "../utils.js?v=3050";
-import { navigate } from "../router.js?v=3050";
-import { getDraft, isAnalysisReady, patchDraft, readAltWebsite } from "../context-builder.js?v=3050";
-import { finishLabel, finishRun, isIntegrated } from "./welcome-alt-recap.js?v=3050";
-import { ensureFlowDraft, goBack, mountShell, stagesFor } from "./welcome-alt-shell.js?v=3050";
-import { onlyNetwork } from "../voice-parts.js?v=3050";
-import { networkLabel } from "../social-profiles.js?v=3050";
+import { html, raw } from "../utils.js?v=3052";
+import { navigate } from "../router.js?v=3052";
+import { getDraft, isAnalysisReady, patchDraft, readAltWebsite } from "../context-builder.js?v=3052";
+import { finishLabel, finishRun, isIntegrated } from "./welcome-alt-recap.js?v=3052";
+import { ensureFlowDraft, goBack, mountShell, stagesFor } from "./welcome-alt-shell.js?v=3052";
+import { onlyNetwork } from "../voice-parts.js?v=3052";
+import { networkLabel } from "../social-profiles.js?v=3052";
 
 // Where the default voice was read from, said on the reveal.
 const READ_FROM = { website: "your site", documents: "your files", interview: "your answers" };
