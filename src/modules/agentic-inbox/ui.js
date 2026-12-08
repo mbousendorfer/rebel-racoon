@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3094";
+import { escapeHtml as esc } from "../../utils.js?v=3095";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,8 +11,8 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3094";
-import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3094";
+} from "../../mocks.js?v=3095";
+import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3095";
 
 export { esc };
 export const ME = TEAM.me.i;
@@ -65,13 +65,8 @@ const TYI = {
   mention: ["at", "Mention"],
   review: ["star", "Review"],
 };
-const VIEWL = {
-  comment: "View post",
-  reply: "View post",
-  dm: "View conversation",
-  review: "View review",
-  mention: "View mention",
-};
+// The link names what the panel's head says (KIND).
+const VIEWL = Object.fromEntries(Object.entries(KIND).map(([k, v]) => [k, `View ${v.toLowerCase()}`]));
 const PTITLE = { comment: "Post", reply: "Post", dm: "Conversation", review: "Review", mention: "Mention" };
 
 // ---------- small bits

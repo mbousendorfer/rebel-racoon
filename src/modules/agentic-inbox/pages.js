@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3094";
+} from "../../mocks.js?v=3095";
 import {
   AG,
   S,
@@ -30,7 +30,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3094";
+} from "./state.js?v=3095";
 import {
   DONE,
   DONEC,
@@ -58,7 +58,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3094";
+} from "./ui.js?v=3095";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -133,7 +133,7 @@ function panelAsk(k, st) {
   const a = AG[k],
     feed = (cls) => `<button type="button" class="ap-button ${cls}" data-ai-go="/inbox/review/${k}">Review</button>`;
   const ask = (title, body, acts) =>
-    `<section class="ai-ask" aria-label="Waiting on you"><h3>${title}</h3><p>${body}</p><div class="ai-ask__acts">${acts}</div></section>`;
+    `<section class="ai-ask" aria-label="Waiting on you"><h3>${title}</h3><p>${body}</p>${acts ? `<div class="ai-ask__acts">${acts}</div>` : ""}</section>`;
   if (autoReady(k))
     return `<section class="ai-ask ai-ask--ready" aria-label="Waiting on you"><h3>${a.name} is ready to work on its own</h3>
       ${readyMeter(st)}
@@ -144,7 +144,11 @@ function panelAsk(k, st) {
       </ul>
       <div class="ai-ask__acts"><button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>${st.todo ? feed("stroked grey") : ""}</div></section>`;
   if (S.mode[k] === "off")
-    return ask(`${a.name} is off`, "New items stay in your regular inbox until you turn it back on.", toggle(k));
+    return ask(
+      `${a.name} is off`,
+      "New items stay in your regular inbox until you turn it back on with the switch above.",
+      "",
+    );
   if (st.todo)
     return S.mode[k] === "auto"
       ? ask(
@@ -199,12 +203,7 @@ function agentPanel(k) {
           )}
           ${fact("Sources", a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join(""), "is-wide")}
         </dl>
-        <div class="ai-ovpanel__rules"><h4>Guidelines<button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${k}">Edit</button></h4><div class="ai-ovpanel__guide ${S.ovMore ? "is-open" : ""}"><p>${esc(S.guide[k])}</p></div>${
-          // ponytail: length stands in for "clamped"; measure the <p> if guidelines get short lines
-          S.guide[k].length > 140
-            ? `<button type="button" class="ap-link standalone" data-ai-ovmore>${S.ovMore ? "Show less" : "Show all"}</button>`
-            : ""
-        }</div>
+        <div class="ai-ovpanel__rules"><h4>Guidelines<button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${k}">Edit</button></h4><div class="ai-ovpanel__guide"><p>${esc(S.guide[k])}</p></div></div>
       </section>
       <section class="ai-ovpanel__hist" aria-label="Last actions"><h3>Last actions<button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See all</button></h3>${
         recent.length
@@ -761,7 +760,7 @@ function actDetail(e) {
   const fact = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
   const ask = canUndo
     ? `<section class="ai-ask" aria-label="Taking it back"><h3>You can take this back</h3><p>${e.act === "like" ? "Undo removes the like." : "Undo shows the comment again."} Nothing else changes.</p><div class="ai-ask__acts"><button type="button" class="ap-button primary blue" data-ai-undo="${e.lid}"><i class="ap-icon-rotate-left" aria-hidden="true"></i><span>Undo</span></button></div></section>`
-    : `<section class="ai-act__back" aria-label="Taking it back"><h3>Taking it back</h3><p>${e.undone ? `Undone.${e.id ? " The item is back in its agent's queue." : ""}` : FINAL[e.act]}</p></section>`;
+    : "";
   return `<aside class="ai-ovpanel ai-act__detail" style="--c: ${a.color}" aria-label="What ${a.name} did">
     <header class="ai-ovpanel__head">${agAvatar(e.ag, 40)}<div class="ai-agent__name"><div class="ai-agent__title"><h2>${esc(did(e))}</h2>${actStatus(e)}</div><span>${a.name} · ${day(e.t)} ${hhmm(e.t)}</span></div>
       <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/review/${e.ag}" aria-label="Review ${a.name}'s suggestions" data-tooltip="Review"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${e.ag}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
@@ -773,10 +772,9 @@ function actDetail(e) {
         <div class="ai-ovpanel__guide"><p>${esc(S.guide[e.ag])}</p></div>
       </section>
       <section class="ai-act__facts" aria-label="Details"><h3>Details</h3><dl class="ai-ovpanel__facts">
-        ${fact("When", `${day(e.t)}, ${hhmm(e.t)}<span class="ai-hint">${ago(e.t)}</span>`)}
         ${fact("Profile", `<span class="ai-ovpanel__inline">${netIco(e)}${esc(PROF[e.prof].label)}</span>`)}
         ${fact("Type", KIND[e.kind])}
-      </dl></section>
+      </dl>${canUndo ? "" : `<p class="ai-act__back">${e.undone ? `Undone.${e.id ? " The item is back in its agent's queue." : ""}` : FINAL[e.act]}</p>`}</section>
     </div>
   </aside>`;
 }
