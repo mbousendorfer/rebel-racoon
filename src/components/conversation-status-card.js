@@ -16,22 +16,22 @@
 // the underlying stores mutate (assistant thread, sources-stream, library,
 // right-panel mode, sessions).
 
-import { html, raw, escapeHtml, escapeAttr } from "../utils.js?v=3128";
-import { getPath } from "../router.js?v=3128";
+import { html, raw, escapeHtml, escapeAttr } from "../utils.js?v=3129";
+import { getPath } from "../router.js?v=3129";
 import {
   openDrafts as openDraftsPanel,
   openIdeas as openIdeasPanel,
   openClips as openClipsPanel,
   getMode as getRightPanelMode,
   subscribe as subscribeRightPanel,
-} from "./right-panel.js?v=3128";
-import { getThread, subscribe as subscribeThread } from "../assistant.js?v=3128";
-import { getSources as getSessionSources, subscribeSources } from "../sources-stream.js?v=3128";
-import { getIdeas, subscribe as subscribeLibrary } from "../library.js?v=3128";
-import { getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3128";
-import { subscribe as subscribeSessions } from "../sessions-store.js?v=3128";
-import { addMention } from "../composer-mentions.js?v=3128";
-import { isFlagOn } from "../feature-flags.js?v=3128";
+} from "./right-panel.js?v=3129";
+import { getThread, subscribe as subscribeThread } from "../assistant.js?v=3129";
+import { getSources as getSessionSources, subscribeSources } from "../sources-stream.js?v=3129";
+import { getIdeas, subscribe as subscribeLibrary } from "../library.js?v=3129";
+import { getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3129";
+import { subscribe as subscribeSessions } from "../sessions-store.js?v=3129";
+import { addMention } from "../composer-mentions.js?v=3129";
+import { isFlagOn } from "../feature-flags.js?v=3129";
 
 // Two-level structure:
 //   .conversation-status-column   — fills grid column 3 with white bg
