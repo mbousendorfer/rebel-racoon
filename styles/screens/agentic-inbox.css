@@ -168,96 +168,188 @@
   gap: var(--ref-spacing-md);
 }
 
-/* The activity band, above the cards: the totals on the left, a row of 14 dots
-   per agent on the right. A dot takes the agent's colour (--c, data) at the
-   day's share of its busiest (--a); an empty day is grey, an agent Off too. */
+/* The activity band, above the cards: the lead on the left (one figure at display
+   size), a bar chart on the right, a row per agent in its colour (--c, data). */
 .ai-band {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
   background: var(--ref-color-white);
   border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--app-radius-card);
 }
 
-.ai-band__sum {
+/* The lead: the title, one figure at display size, two facts under it, the way out. */
+.ai-band__lead {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
   gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-md);
+  padding: var(--ref-spacing-lg);
   border-right: 1px solid var(--ref-color-grey-20);
 }
 
-.ai-band__grid {
-  flex: 1;
-  display: grid;
-  grid-template-columns: max-content max-content;
-  align-content: center;
-  justify-content: center;
-  column-gap: var(--ref-spacing-md);
-  row-gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-md);
+.ai-band__lead h2 {
+  margin: 0;
+  font-size: var(--sys-text-style-body-bold-size);
+  font-weight: var(--sys-text-style-body-bold-weight);
 }
 
-.ai-band__row {
-  display: contents;
-}
-
-.ai-band__name {
+.ai-band__total {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  margin: 0;
+  color: var(--ref-color-grey-80);
+}
+
+.ai-band__total b {
+  color: var(--ref-color-grey-100);
+  /* The DS's largest step: the one figure the band is about. */
+  font-size: var(--ref-font-size-xxxl);
+  line-height: var(--sys-text-style-h0-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-band__facts {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--ref-spacing-sm);
+  margin: 0 0 var(--ref-spacing-xs);
+  padding-top: var(--ref-spacing-sm);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-band__facts dt {
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
   line-height: var(--sys-text-style-caption-line-height);
 }
 
-.ai-band__name b {
-  color: var(--ref-color-grey-100);
+.ai-band__facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  margin: 0;
+}
+
+.ai-band__facts b {
+  font-size: var(--sys-text-style-h2-size);
+  line-height: var(--sys-text-style-h2-line-height);
   font-variant-numeric: tabular-nums;
 }
 
-.ai-band__dots {
+/* The chart: a row per agent, busiest first. Name, 14 bars on one scale for all
+   (--h, the day against the busiest day of any agent), the total and its share. */
+.ai-band__chart {
   display: grid;
-  grid-template-columns: repeat(14, 12px);
-  gap: var(--ref-spacing-xs);
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-content: center;
+  column-gap: var(--ref-spacing-lg);
+  padding: var(--ref-spacing-md) var(--ref-spacing-lg);
+}
+
+.ai-band__head,
+.ai-band__row {
+  display: contents;
+}
+
+.ai-band__head > span {
+  padding-bottom: var(--ref-spacing-xs);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.ai-band__head > span:last-child,
+.ai-band__sum-row {
+  text-align: right;
+}
+
+.ai-band__name,
+.ai-band__bars,
+.ai-band__sum-row {
+  padding: var(--ref-spacing-xs) 0;
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-band__name {
+  display: flex;
   align-items: center;
-  justify-items: center;
+  gap: var(--ref-spacing-xs);
+  font-weight: var(--sys-text-style-body-bold-weight);
 }
 
-.ai-band__dots > span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--c) var(--a), var(--ref-color-grey-10));
+.ai-band__off {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  font-weight: normal;
 }
 
-/* Today, a size up: the eye goes to now. */
-.ai-band__dots > span:last-child {
-  width: 12px;
-  height: 12px;
+.ai-band__bars {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: var(--ref-spacing-xxs);
+  align-items: end;
+  height: 40px;
+  box-sizing: content-box;
 }
 
-.ai-band__row.is-off .ai-band__name b {
+/* Earlier days in the agent's tint, today in its full colour: the eye goes to now.
+   An empty day keeps a grey stub so the rhythm of the 14 days stays readable. */
+.ai-band__bars > span {
+  height: var(--h, 2px);
+  border-radius: var(--ref-border-radius-sm) var(--ref-border-radius-sm) 0 0;
+  background: color-mix(in srgb, var(--c) 45%, var(--ref-color-white));
+}
+
+.ai-band__bars > .is-empty {
+  background: var(--ref-color-grey-20);
+}
+
+.ai-band__bars > span:last-child {
+  background: var(--c);
+}
+
+.ai-band__sum-row {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.ai-band__sum-row b {
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-band__row.is-off .ai-band__name,
+.ai-band__row.is-off .ai-band__sum-row b {
   color: var(--ref-color-grey-80);
 }
 
 .ai-band__axis {
   grid-column: 2;
-  margin-top: 0;
+  margin-top: var(--ref-spacing-xxs);
 }
 
-@container (max-width: 640px) {
+@container (max-width: 760px) {
   .ai-band {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .ai-band__sum {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
+  .ai-band__lead {
     border-right: 0;
     border-bottom: 1px solid var(--ref-color-grey-20);
+  }
+
+  .ai-band__chart {
+    column-gap: var(--ref-spacing-sm);
+    padding: var(--ref-spacing-md);
   }
 }
 
