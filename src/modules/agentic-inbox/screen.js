@@ -5,13 +5,12 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3047";
-import { isFlagOn } from "../../feature-flags.js?v=3047";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3047";
-import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3047";
-import { showToast } from "../../components/toast.js?v=3047";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3047";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3047";
+import { navigate, getPath } from "../../router.js?v=3050";
+import { isFlagOn } from "../../feature-flags.js?v=3050";
+import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3050";
+import { showToast } from "../../components/toast.js?v=3050";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3050";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3050";
 import {
   AG,
   S,
@@ -24,9 +23,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3047";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3047";
-import { agentPage, escPage, filterOptions, overview } from "./pages.js?v=3047";
+} from "./state.js?v=3050";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3050";
+import { agentPage, escPage, filterOptions, overview, permsPage } from "./pages.js?v=3050";
 
 let target = null;
 let pageKey = "";
@@ -35,33 +34,39 @@ let scrimEl = null;
 let whyEl = null;
 let unsubscribe = null;
 const listeners = [];
+// What a click asks of the page it navigates to, applied after resetView():
+// the « See what it would have done » filter, the section to scroll to.
+let pending = null;
 
-// /inbox/agents, /inbox/agents/:key, /inbox/escalations. Flag OFF: the two
-// pages the new nav names stay placeholders, an agent's URL goes to the first.
+// /inbox/agents, /inbox/agents/:key, /inbox/escalations, /inbox/permissions[/:key].
+// Flag OFF: the two pages the new nav names stay placeholders, an agent's URL
+// and Permissions (absent from the nav) go to the first.
 export function renderAgenticInbox(page) {
   return (params, el) => {
     if (!isFlagOn("agenticInbox")) {
       const path = getPath();
-      if (page === "agent") navigate("/inbox/agents");
+      if (page === "agent" || page === "perms") navigate("/inbox/agents");
       else renderPlaceholder(path)(params, el);
       return;
     }
-    if (page === "agent" && !AG[params.key]) {
-      navigate("/inbox/agents");
+    if (params.key && !AG[params.key]) {
+      navigate(page === "perms" ? "/inbox/permissions" : "/inbox/agents");
       return;
     }
-    const key = page + ":" + (params.key || "");
+    // Permissions: picking another agent keeps the page (and its scroll) as is.
+    const key = page + ":" + (page === "perms" ? "" : params.key || "");
     if (key !== pageKey) resetView();
+    const ask = pending;
+    pending = null;
+    if (ask?.wa) S.wa = ask.wa;
     pageKey = key;
     S.page = page;
     if (params.key) S.agSel = params.key;
-    const tab = parseHashParams().get("tab") === "config" ? "config" : "feed";
-    if (tab !== S.tab) Object.assign(S, { sel: new Set(), bulkRf: null, refusing: null });
-    S.tab = tab;
     target = el;
     topbar(page);
     mount();
     paint();
+    if (ask?.scroll) setTimeout(() => document.getElementById(ask.scroll)?.scrollIntoView({ block: "start" }), 50);
     return teardown;
   };
 }
@@ -73,7 +78,7 @@ function topbar(page) {
     renderTopbar();
     return;
   }
-  const title = page === "esc" ? "Escalations" : "Agents";
+  const title = { esc: "Escalations", perms: "Permissions" }[page] || "Agents";
   setTopbarActions(path, "", { left: `<h1 class="app-topbar__title">${title}</h1>` });
 }
 
@@ -108,7 +113,7 @@ function teardown() {
 // ---------- paint
 function paint() {
   if (!target || !target.isConnected) return;
-  target.innerHTML = S.page === "agent" ? agentPage() : S.page === "esc" ? escPage() : overview();
+  target.innerHTML = { agent: agentPage, esc: escPage, perms: permsPage }[S.page]?.() ?? overview();
   target.querySelectorAll("textarea.ai-bubble--edit").forEach(fit);
   lockStack();
   drawPanel();
@@ -341,8 +346,13 @@ function onClick(ev) {
   if (!b) return;
   const d = b.dataset;
 
+  if (d.aiRedlines !== undefined) {
+    pending = { scroll: "red-lines" };
+    return S.page === "perms"
+      ? document.getElementById("red-lines")?.scrollIntoView({ block: "start" })
+      : go("/inbox/permissions");
+  }
   if (d.aiGo) return go(d.aiGo);
-  if (d.aiTab) return setHashQuery(getPath(), d.aiTab === "config" ? { tab: "config" } : {});
   if (d.aiView) {
     S.view = d.aiView;
     S.flash = null;
@@ -395,7 +405,10 @@ function onClick(ev) {
     return setMode(k, v, d.aiUndoable !== undefined);
   }
   if (d.aiWa) {
-    if (S.page !== "agent" || S.agSel !== d.aiWa || S.tab !== "feed") go(`/inbox/agents/${d.aiWa}`);
+    if (S.page !== "agent" || S.agSel !== d.aiWa) {
+      pending = { wa: d.aiWa, scroll: "ai-log" };
+      return go(`/inbox/agents/${d.aiWa}`);
+    }
     clearFilters();
     S.wa = d.aiWa;
     commit();
@@ -450,7 +463,7 @@ function onClick(ev) {
   if (d.aiAgset) {
     S.menu = null;
     S.why = null;
-    return go(`/inbox/agents/${d.aiAgset}?tab=config`);
+    return go(`/inbox/permissions/${d.aiAgset}`);
   }
   if (d.aiWhy) {
     S.why = S.why === d.aiWhy ? null : d.aiWhy;
@@ -727,7 +740,7 @@ function onToggle(ev) {
 }
 
 function onKey(ev) {
-  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.(".ai-agent[data-ai-go]")) {
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.(".ai-agent[data-ai-go], .ai-perm[data-ai-go]")) {
     ev.preventDefault();
     return go(ev.target.dataset.aiGo);
   }

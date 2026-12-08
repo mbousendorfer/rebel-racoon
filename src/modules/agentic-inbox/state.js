@@ -15,8 +15,8 @@ import {
   INBOX_INTENTS,
   INBOX_ITEMS,
   INBOX_RESOLVED,
-} from "../../mocks.js?v=3047";
-import { createNotifier } from "../../store-utils.js?v=3047";
+} from "../../mocks.js?v=3050";
+import { createNotifier } from "../../store-utils.js?v=3050";
 
 export const AG = INBOX_AGENTS;
 export const MIN = 60000;
@@ -93,7 +93,6 @@ export const S = {
   // the page and its UI state (reset by resetView on every page change)
   page: "overview",
   agSel: "lead",
-  tab: "feed",
   view: "stack",
   logAg: new Set(),
   autoHide: new Set(),

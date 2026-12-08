@@ -1,7 +1,7 @@
 // Flag newNav — the two-level navigation. Column 1 is the product's Left Nav
 // (Figma V2 Molecules « Left Nav », Archie variant, node 6824:63288; recipe in
 // design-guidelines organisms O5): Chats · Publishing › Clips, Calendar, Drafts ·
-// Inbox › Agents, Escalations, then Notifications, Add user/profile, Help &
+// Inbox › Agents, Escalations, Permissions (flag agenticInbox), then Notifications, Add user/profile, Help &
 // resources and the user. Column 2, on Archie surfaces only, is what the old
 // sidebar held for the chats: New chat, Search, the list, Playbooks at the foot.
 //
@@ -10,8 +10,8 @@
 // the accordion). Collapse (⌘B, the slip, the R9 auto-collapse) minifies column 1
 // only; column 2 stays.
 
-import { isFlagOn } from "../../feature-flags.js?v=3047";
-import { inboxNav } from "../../modules/agentic-inbox/state.js?v=3047";
+import { isFlagOn } from "../../feature-flags.js?v=3050";
+import { inboxNav } from "../../modules/agentic-inbox/state.js?v=3050";
 
 const GROUPS = [
   {
@@ -31,6 +31,12 @@ const GROUPS = [
     children: [
       { path: "/inbox/agents", label: "Agents", match: (p) => p === "/inbox/agents" || p.startsWith("/inbox/agents/") },
       { path: "/inbox/escalations", label: "Escalations" },
+      {
+        path: "/inbox/permissions",
+        label: "Permissions",
+        match: (p) => p === "/inbox/permissions" || p.startsWith("/inbox/permissions/"),
+        flag: "agenticInbox",
+      },
     ],
   },
 ];
@@ -43,6 +49,8 @@ const NON_ARCHIE = /^\/(clips|calendar|drafts|inbox|notifications|add-user|accou
 
 export function secondColumn(path) {
   if (!NON_ARCHIE.test(path)) return "chats";
+  // Permissions lists the agents itself: column 2 would repeat it.
+  if (path.startsWith("/inbox/permissions")) return null;
   if (path.startsWith("/inbox/") && isFlagOn("agenticInbox")) return "inbox";
   return null;
 }
@@ -67,7 +75,9 @@ function entry({ icon, label, attrs, active = false, trailing = "" }) {
     </button>`;
 }
 
-function group(g, path, collapsed) {
+function group(g0, path, collapsed) {
+  // A child with `flag` exists only under that flag (no placeholder behind it).
+  const g = { ...g0, children: g0.children.filter((c) => !c.flag || isFlagOn(c.flag)) };
   const current = g.children.some((c) => childActive(c, path));
   const isOpen = !collapsed && (current || opened.has(g.id));
   // Minified, the group's tile opens its first sub-item (organisms O5).

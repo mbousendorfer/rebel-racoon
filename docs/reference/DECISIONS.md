@@ -11,6 +11,8 @@ Three attempts at a general settings page were reverted here: the drawer (`2b0ab
 
 Under the `newNav` flag (2026-12-08), the Left Nav's user button opens `/account` (« User settings »). It is a **placeholder**, the product's own user menu stand-in: it must not grow into a place that gathers Playbook, connector or feed config.
 
+Under `agenticInbox` (2026-12-08), **Inbox › Permissions** gathers every Inbox agent's config (autonomy, guidelines, feedback, sources) and the escalation rules, which used to sit in a Configuration tab on each agent and on Escalations — asked for by the user. It is allowed because it is scoped to one feature: the Inbox agents. Nothing else goes there, ever.
+
 ## A flag that needs another one forces it, in `isFlagOn`
 
 `agenticInbox` lives in the New Nav's Inbox, so it can't run without `newNav`. The flag catalogue says so (`forcedBy: "agenticInbox"` on `newNav`) and `isFlagOn` reads it, so a shared `?ff=agenticInbox` link, the Admin panel and every reader agree; the Admin row shows New Nav ON and disabled. Don't add the dependency in `toggleFlag` only: a URL would bypass it.

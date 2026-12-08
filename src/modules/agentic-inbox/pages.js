@@ -1,13 +1,15 @@
-// Agentic Inbox — the three pages: the Overview (/inbox/agents), an agent
-// (/inbox/agents/:key, Feed │ Configuration) and Escalations (/inbox/escalations,
-// Feed │ Configuration). Each config lives on the page of what it configures.
+// Agentic Inbox — the four pages: the Overview (/inbox/agents), an agent's feed
+// (/inbox/agents/:key), Escalations (/inbox/escalations) and Permissions
+// (/inbox/permissions[/:key]). Every agent's config and the escalation rules
+// live on Permissions only: scoped to the Inbox agents, never a global page
+// (DECISIONS « A settings surface must not aggregate »).
 
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3047";
+} from "../../mocks.js?v=3050";
 import {
   AG,
   S,
@@ -19,7 +21,7 @@ import {
   isUnfiltered,
   logRows,
   queue,
-} from "./state.js?v=3047";
+} from "./state.js?v=3050";
 import {
   DONE,
   KIND,
@@ -42,13 +44,9 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3047";
+} from "./ui.js?v=3050";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
-const tabs = (count) => `<div class="ap-tabs ai-tabs"><div class="ap-tabs-nav" role="tablist">
-    <button type="button" role="tab" class="ap-tabs-tab ${S.tab === "feed" ? "active" : ""}" aria-selected="${S.tab === "feed"}" data-ai-tab="feed">Feed<span class="ap-counter normal ${S.tab === "feed" ? "blue" : "grey"}">${count}</span></button>
-    <button type="button" role="tab" class="ap-tabs-tab ${S.tab === "config" ? "active" : ""}" aria-selected="${S.tab === "config"}" data-ai-tab="config">Configuration</button>
-  </div></div>`;
 const section = (title, hint, body) =>
   `<section class="ai-panelcard" aria-label="${title.replace(/<[^>]+>/g, "").trim()}"><header><h3>${title}</h3>${hint ? `<p>${hint}</p>` : ""}</header>${body}</section>`;
 const switchAuto = (k, st) =>
@@ -60,7 +58,7 @@ function agentCard(k) {
     st = agStats(k),
     m = S.mode[k];
   return `<article class="ai-agent ${m === "off" ? "is-off" : ""}" data-ai-go="/inbox/agents/${k}" role="link" tabindex="0" aria-label="Open ${a.name}">
-    <header>${agAvatar(k)}<div class="ai-agent__name"><h3>${a.name}</h3>${modePill(k)}</div><span class="ai-agent__ctl" data-ai-stay>${toggle(k)}<button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/agents/${k}?tab=config" aria-label="${a.name} configuration" data-tooltip="Configuration"><i class="ap-icon-cog"></i></button></span></header>
+    <header>${agAvatar(k)}<div class="ai-agent__name"><h3>${a.name}</h3>${modePill(k)}</div><span class="ai-agent__ctl" data-ai-stay>${toggle(k)}<button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></span></header>
     <p class="ai-agent__big"><b>${m === "off" ? "–" : st.todo}</b><span>${m === "off" ? "not running" : "to review"}</span></p>
     <dl>${stat("Accepted as is", st.rate + "%")}${stat("Handled since Sunday", st.handled)}${stat("Refused by you", st.refused)}</dl>
     <footer><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/agents/${k}">${m === "off" ? "Open" : "Open feed"}<i class="ap-icon-arrow-right"></i></button>${autoReady(k) ? switchAuto(k, st) : ""}</footer>
@@ -73,7 +71,7 @@ function escCardRecap() {
     .map((e) => stat(`<span class="ai-dot" aria-hidden="true"></span>${ECASE[e.c].l}`, rel(e.at)))
     .join("");
   return `<article class="ai-agent" data-ai-go="/inbox/escalations" role="link" tabindex="0" aria-label="Open escalations">
-    <header><span class="ai-agav ai-agav--esc s32" aria-hidden="true"><i class="ap-icon-flag"></i></span><div class="ai-agent__name"><h3>Escalations</h3></div><span class="ai-agent__ctl" data-ai-stay><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/escalations?tab=config" aria-label="Escalation settings" data-tooltip="Configuration"><i class="ap-icon-cog"></i></button></span></header>
+    <header><span class="ai-agav ai-agav--esc s32" aria-hidden="true"><i class="ap-icon-flag"></i></span><div class="ai-agent__name"><h3>Escalations</h3></div><span class="ai-agent__ctl" data-ai-stay><button type="button" class="ap-icon-button transparent" data-ai-redlines aria-label="When to escalate" data-tooltip="When to escalate"><i class="ap-icon-cog"></i></button></span></header>
     <p class="ai-agent__big"><b>${o.length}</b><span>${o.length ? "to handle" : "nothing to handle"}</span></p>
     <dl>${rows || stat("Last resolved", "2 d ago")}</dl>
     <footer><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/escalations">Open<i class="ap-icon-arrow-right"></i></button>${o.length > 3 ? `<span class="ai-more">+${o.length - 3} more</span>` : ""}</footer>
@@ -264,7 +262,7 @@ function agentHead(k) {
     st = agStats(k),
     m = S.mode[k];
   return `<section class="ai-head" aria-label="${a.name}">
-    <div class="ai-head__title">${agAvatar(k, 40)}<h1>${a.name}</h1>${modePill(k)}${toggle(k)}</div>
+    <div class="ai-head__title">${agAvatar(k, 40)}<h1>${a.name}</h1>${modePill(k)}${toggle(k)}<button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></div>
     <p>${esc(a.role)}</p>
     <dl class="ai-stats ${m === "off" ? "is-off" : ""}">${stat("To review", m === "off" ? "–" : st.todo)}${stat("Accepted as is", st.rate + "%")}${stat("Handled since Sunday", st.handled)}${stat("Refused by you", st.refused)}</dl>
   </section>`;
@@ -274,8 +272,7 @@ export function agentPage() {
     a = AG[k],
     st = agStats(k),
     m = S.mode[k];
-  const top = agentHead(k) + tabs(m === "off" ? 0 : st.todo);
-  if (S.tab === "config") return `<div class="ai-page">${top}${agentConfig(k)}</div>`;
+  const top = agentHead(k);
   const q = queue();
   const nEsc = escOpen().filter((e) => e.ag === k).length;
   const escNote = nEsc
@@ -320,6 +317,46 @@ export function agentPage() {
   }
   return `<div class="ai-page">${top}${feed}
     <section class="ai-section" aria-label="Activity" id="ai-log"><header class="ai-section__head"><h2>Activity</h2><p>Everything ${a.name} did, on its own or with you</p></header>${logTable(logRows())}</section>
+  </div>`;
+}
+
+// ---------- Permissions: every agent's configuration, then the red lines
+const MODEN = (m) => Object.values(S.mode).filter((v) => v === m).length;
+function permRow(k) {
+  const a = AG[k],
+    on = k === S.agSel;
+  return `<div class="ai-perm ${on ? "is-active" : ""} ${S.mode[k] === "off" ? "is-off" : ""}" data-ai-go="/inbox/permissions/${k}" role="link" tabindex="0" aria-label="${a.name} permissions" ${on ? 'aria-current="true"' : ""}>
+    ${agAvatar(k)}<div class="ai-perm__name"><b>${a.name}</b><span>${modePill(k)}${autoReady(k) ? `<span class="ap-status blue">Ready for Auto</span>` : ""}</span></div>
+    <span data-ai-stay>${toggle(k)}</span><i class="ap-icon-chevron-right" aria-hidden="true"></i>
+  </div>`;
+}
+function lately(k) {
+  const rows = S.log
+    .filter((e) => e.ag === k && e.act !== "resolved")
+    .sort((x, y) => y.t - x.t)
+    .slice(0, 3);
+  return rows.length
+    ? `<div class="ai-rows">${rows.map((e) => `<div class="ai-row">${avatar(e.a, e.net)}<div><b>${DONE[e.act]} · ${esc(e.a)}</b><span>${e.by === "auto" ? "On its own" : "With you"} · ${rel(e.t)}</span></div></div>`).join("")}</div>`
+    : `<p class="ai-hint">Nothing yet.</p>`;
+}
+export function permsPage() {
+  const k = S.agSel,
+    a = AG[k];
+  return `<div class="ai-page">
+    <p class="ai-lede">What your agents may do without asking you first. <b>${MODEN("auto")}</b> in Auto · <b>${MODEN("suggest")}</b> in Suggest · <b>${MODEN("off")}</b> off</p>
+    <div class="ai-perms">
+      <section class="ai-panelcard ai-perms__list" aria-label="Agents"><header><h3>Agents</h3></header><div>${Object.keys(AG).map(permRow).join("")}</div></section>
+      <section class="ai-perms__detail" aria-label="${a.name}">
+        <div class="ai-head__title">${agAvatar(k, 40)}<h2>${a.name}</h2>${modePill(k)}<button type="button" class="ap-button stroked grey" data-ai-go="/inbox/agents/${k}">Open feed<i class="ap-icon-arrow-right"></i></button></div>
+        <p class="ai-lede">${esc(a.role)}</p>
+        ${agentConfig(k)}
+        ${section("Lately", `What ${a.name} did last`, lately(k))}
+      </section>
+    </div>
+    <section class="ai-perms__red" id="red-lines" aria-label="Red lines">
+      <header class="ai-section__head"><h2>Red lines</h2><p>These always go to a person, whatever each agent's autonomy</p></header>
+      ${escConfig()}
+    </section>
   </div>`;
 }
 
@@ -396,10 +433,9 @@ export function escPage() {
     done = S.log.filter((e) => e.act === "resolved").length;
   const owner = S.escCfg.owner === "me" ? "you get" : `${TEAM[S.escCfg.owner].n} gets`;
   const head = `<section class="ai-head" aria-label="Escalations">
-    <p>Items your agents stopped on and sent to a person. They never handle these on their own.</p>
+    <div class="ai-head__title"><p>Items your agents stopped on and sent to a person. They never handle these on their own.</p><button type="button" class="ap-icon-button transparent" data-ai-redlines aria-label="When to escalate" data-tooltip="When to escalate"><i class="ap-icon-cog"></i></button></div>
     <dl class="ai-stats">${stat("To handle", o.length)}${stat("Resolved this week", done)}${stat("Median time to resolve", "3 h")}</dl>
-  </section>${tabs(o.length)}`;
-  if (S.tab === "config") return `<div class="ai-page">${head}${escConfig()}</div>`;
+  </section>`;
   const cur = o.find((e) => e.id === S.escCur) || o[0];
   if (cur) S.escCur = cur.id;
   const none = empty(
