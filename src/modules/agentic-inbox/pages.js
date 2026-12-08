@@ -76,6 +76,7 @@ function escBand() {
   const o = escOpen();
   if (!o.length) return "";
   return note(
+    "warning",
     "flag",
     `<b>${o.length} escalation${o.length > 1 ? "s" : ""} to handle</b> · the oldest is ${ECASE[o[0].c].l.toLowerCase()}, ${rel(o[0].at)} ago`,
     `<button type="button" class="ap-button stroked grey" data-ai-go="/inbox/escalations">Open escalations</button>`,
@@ -117,7 +118,7 @@ function agentPanel(k) {
           .join("")}</span>`,
       )}
     </dl>
-    ${autoReady(k) ? note("sparkles", `You approved ${st.rate}% of its suggestions as is. It's ready to handle them on its own.`, `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>`) : ""}
+    ${autoReady(k) ? note("info", "sparkles", `You approved ${st.rate}% of its suggestions as is. It's ready to handle them on its own.`, `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>`) : ""}
     <section><h3>Handled <span class="ai-hint">${total} in the last 14 days</span></h3>${chart(k)}</section>
     <section><h3>Guidelines</h3><div class="ai-ovpanel__guide ${S.ovMore ? "is-open" : ""}"><p>${esc(S.guide[k])}</p></div>${
       // ponytail: length stands in for "clamped"; measure the <p> if guidelines get short lines
@@ -292,10 +293,13 @@ function emptyQueue(k) {
       : "New items land here as they come in.",
   );
 }
-const note = (icon, html, actions) =>
-  `<div class="ai-note" role="note"><i class="ap-icon-${icon}" aria-hidden="true"></i><span>${html}</span>${actions}</div>`;
-const dismiss = (key) =>
-  `<button type="button" class="ap-icon-button transparent" data-ai-autohide="${key}" aria-label="Dismiss" data-tooltip="Dismiss"><i class="ap-icon-close"></i></button>`;
+// The DS infobox; `close` is the autohide key of a dismissible one.
+const note = (variant, icon, html, actions, close) =>
+  `<div class="ap-infobox ${variant}" role="note"><i class="ap-icon-${icon}" aria-hidden="true"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-message">${html}</span></div>${actions}</div>${
+    close
+      ? `<button type="button" class="ap-infobox-close" data-ai-autohide="${close}" aria-label="Dismiss"><i class="ap-icon-close" aria-hidden="true"></i></button>`
+      : ""
+  }</div>`;
 function agentHead(k) {
   const a = AG[k],
     st = agStats(k),
@@ -316,6 +320,7 @@ export function agentPage() {
   const nEsc = escOpen().filter((e) => e.ag === k).length;
   const escNote = nEsc
     ? note(
+        "warning",
         "flag",
         `<b>${nEsc} item${nEsc > 1 ? "s" : ""} escalated by ${a.name}.</b> ${nEsc > 1 ? "They're" : "It's"} with a person, not in this feed.`,
         `<button type="button" class="ap-link standalone" data-ai-go="/inbox/escalations">See escalations</button>`,
@@ -324,19 +329,24 @@ export function agentPage() {
   const nudge =
     q.length && autoReady(k) && !S.autoHide.has(k)
       ? note(
+          "info",
           "sparkles",
           `<b>${a.name} is ready for Auto.</b> You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`,
-          `<button type="button" class="ap-button stroked grey" data-ai-setmode="${k}:auto" data-ai-undoable>Turn on Auto</button>${dismiss(k)}`,
+          `<button type="button" class="ap-button stroked grey" data-ai-setmode="${k}:auto" data-ai-undoable>Turn on Auto</button>`,
+          k,
         )
       : q.length && m === "auto" && !S.autoHide.has(k + ":auto")
         ? note(
+            "success",
             "rounded-check",
             `<b>${a.name} is in Auto.</b> Only the items it couldn't handle on its own land here.`,
-            `<button type="button" class="ap-link standalone" data-ai-tolog>See what it handled</button>${dismiss(k + ":auto")}`,
+            `<button type="button" class="ap-link standalone" data-ai-tolog>See what it handled</button>`,
+            k + ":auto",
           )
         : "";
   const postNote = S.post
     ? note(
+        "info",
         "post",
         `Items from the post published <b>${POSTS[S.post].date}</b>`,
         `<button type="button" class="ap-link standalone" data-ai-postclear>Clear</button>`,
