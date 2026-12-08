@@ -2622,12 +2622,13 @@
   height: 16px;
 }
 
-/* The agent's card: one grey-05 band, its tile and what it did, then the body indented
-   under the title (the tile's 32px + the gap), as the review queue's item card. */
+/* The agent's card, in the agent's tint so you see who did it: its tile and what it
+   did, then the body indented under the title (the tile's 32px + the gap). */
 .ai-act__detail .ai-ovpanel__body > section.ai-act__card {
   gap: var(--ref-spacing-sm);
   padding: var(--ref-spacing-md);
-  background: var(--ref-color-grey-05);
+  background: color-mix(in srgb, var(--c) 7%, var(--ref-color-white));
+  border: 1px solid color-mix(in srgb, var(--c) 25%, var(--ref-color-white));
   border-radius: var(--app-radius-card);
 }
 
@@ -2655,11 +2656,12 @@
   margin-left: calc(32px + var(--ref-spacing-sm));
 }
 
-/* The reply as it went out, in the agent's tint, full width. */
+/* The reply as it went out, on white inside the tinted card, full width. */
 .ai-act__detail .ai-act__reply {
   padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  border: 1px solid color-mix(in srgb, var(--c) 25%, var(--ref-color-white));
   border-radius: var(--app-radius-card);
-  background: color-mix(in srgb, var(--c) 12%, var(--ref-color-white));
+  background: var(--ref-color-white);
 }
 
 .ai-act__detail .ai-act__line {
@@ -2679,7 +2681,7 @@
 /* What you can still do, behind the card's only hairline. */
 .ai-act__foot {
   padding-top: var(--ref-spacing-sm);
-  border-top: 1px solid var(--ref-color-grey-20);
+  border-top: 1px solid color-mix(in srgb, var(--c) 25%, var(--ref-color-white));
 }
 
 .ai-act__acts {
