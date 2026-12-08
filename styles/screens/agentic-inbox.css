@@ -1856,72 +1856,23 @@
   }
 }
 
-/* ── Permissions: one column, the agents opening in place, then the red lines.
-   Inside a card, sections are split by grey-20 hairlines: never a card in a card. */
+/* ── Permissions: one DS tab per agent, then Red lines. The tab's settings sit in
+   one card, split by grey-20 hairlines: never a card in a card. */
 
-.ai-page--narrow {
-  max-width: calc(var(--sys-settings-content-max-width-md) + 2 * var(--ref-spacing-xl));
+.ai-perms__tabs .ap-tabs-tab i {
+  margin-right: var(--ref-spacing-xxs);
 }
 
-.ai-perms > div {
+.ai-perms__head {
   display: flex;
-  flex-direction: column;
-}
-
-.ai-perm {
-  border-top: 1px solid var(--ref-color-grey-20);
-}
-
-.ai-perm__head {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  width: 100%;
-  padding: var(--ref-spacing-sm) 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.ai-perm__head:hover b,
-.ai-perm__head:hover .ai-perm__chev {
-  color: var(--ref-color-electric-blue-100);
-}
-
-.ai-perm__head:focus-visible {
-  outline: 2px solid var(--ref-color-electric-blue-100);
-  outline-offset: 2px;
-}
-
-.ai-perm__name {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.ai-perm__name > span {
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-}
-
-.ai-perm__chev {
-  color: var(--ref-color-grey-80);
-  transition: transform 0.15s ease;
-}
-
-.ai-perm.is-open .ai-perm__chev {
-  transform: rotate(180deg);
-}
-
-.ai-perm__body {
-  display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  justify-content: space-between;
   gap: var(--ref-spacing-sm);
-  padding-bottom: var(--ref-spacing-md);
+}
+
+.ai-perms__head p {
+  margin: 0;
+  color: var(--ref-color-grey-80);
 }
 
 .ai-block {
@@ -1943,12 +1894,8 @@
   font-size: var(--sys-text-style-caption-size);
 }
 
-.ai-block--foot {
-  align-items: flex-start;
-}
-
 @container (max-width: 640px) {
-  .ai-perm .ai-radios--3 {
+  .ai-perms .ai-radios--3 {
     grid-template-columns: minmax(0, 1fr);
   }
 }

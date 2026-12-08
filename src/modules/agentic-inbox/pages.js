@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3063";
+} from "../../mocks.js?v=3064";
 import {
   AG,
   S,
@@ -26,7 +26,7 @@ import {
   REVERSIBLE,
   actCount,
   activityRows,
-} from "./state.js?v=3063";
+} from "./state.js?v=3064";
 import {
   DONE,
   KIND,
@@ -52,7 +52,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3063";
+} from "./ui.js?v=3064";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -415,32 +415,33 @@ export function agentPage() {
   </div>`;
 }
 
-// ---------- Permissions: one column. The agents, each opening in place
-// (/inbox/permissions/:key), then the red lines. Each setting has one control,
-// each fact shows once; sections inside a card are split by hairlines, never
-// nested cards.
+// ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,
+// :key = an agent or "red-lines"; none = the first agent). The tab holds the
+// settings of what it names, split by hairlines, never nested cards.
 const MODEN = (m) => Object.values(S.mode).filter((v) => v === m).length;
 const block = (title, hint, body) =>
   `<div class="ai-block"><header><h4>${title}</h4>${hint ? `<p>${hint}</p>` : ""}</header>${body}</div>`;
-function permRow(k) {
-  const a = AG[k],
-    open = k === S.permOpen;
-  return `<div class="ai-perm ${open ? "is-open" : ""}" id="perm-${k}">
-    <button type="button" class="ai-perm__head" data-ai-go="/inbox/permissions${open ? "" : "/" + k}" aria-expanded="${open}" aria-controls="perm-${k}-body">
-      ${agAvatar(k)}<span class="ai-perm__name"><b>${a.name}</b><span>${esc(a.role)}</span></span>${modePill(k)}<i class="ap-icon-chevron-down ai-perm__chev" aria-hidden="true"></i>
-    </button>
-    ${open ? `<div class="ai-perm__body" id="perm-${k}-body">${agentConfig(k)}</div>` : ""}
-  </div>`;
+function permTab(key, label, icon) {
+  const on = S.permTab === key;
+  return `<button type="button" role="tab" class="ap-tabs-tab ${on ? "active" : ""}" aria-selected="${on}" data-ai-go="/inbox/permissions/${key}">${icon}${label}</button>`;
 }
 export function permsPage() {
-  return `<div class="ai-page ai-page--narrow">
+  const t = S.permTab,
+    agent = AG[t];
+  const tabs = Object.entries(AG)
+    .map(([k, a]) => permTab(k, a.name, `<i class="${a.icon}" style="color: ${a.color}" aria-hidden="true"></i>`))
+    .join("");
+  const body = agent
+    ? `<header class="ai-perms__head"><p>${esc(agent.role)}</p><button type="button" class="ap-link standalone" data-ai-go="/inbox/agents/${t}">Open ${agent.name}'s feed</button></header>${agentConfig(t)}`
+    : `<header class="ai-perms__head"><p>What makes an agent stop and send an item to a person. These apply whatever each agent's autonomy.</p></header>${escConfig()}`;
+  return `<div class="ai-page">
     <p class="ai-lede">What your agents may do without asking you first. <b>${MODEN("auto")}</b> in Auto · <b>${MODEN("suggest")}</b> in Suggest · <b>${MODEN("off")}</b> off.</p>
-    <section class="ai-panelcard ai-perms" aria-label="Agents"><header><h3>Agents</h3><p>Open one to set how much it does on its own</p></header><div>${Object.keys(AG).map(permRow).join("")}</div></section>
-    <section class="ai-panelcard" id="red-lines" aria-label="Red lines"><header><h3>Red lines</h3><p>These always go to a person, whatever each agent's autonomy</p></header>${escConfig()}</section>
+    <div class="ap-tabs ai-perms__tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Permissions">${tabs}${permTab("red-lines", "Red lines", `<i class="ap-icon-flag" aria-hidden="true"></i>`)}</div></div>
+    <section class="ai-panelcard ai-perms" role="tabpanel" aria-label="${agent ? agent.name : "Red lines"}">${body}</section>
   </div>`;
 }
 
-// ---------- an agent's configuration (inside its open row)
+// ---------- an agent's configuration (its Permissions tab)
 function agentConfig(k) {
   const a = AG[k],
     st = agStats(k),
@@ -479,7 +480,7 @@ function agentConfig(k) {
         : ""
     }
     ${block("Sources", `What ${a.name} reads to answer`, `<div class="ai-srcs">${a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join("")}<button type="button" class="ap-button ghost grey" data-ai-addsrc><i class="ap-icon-plus"></i>Add source</button></div>`)}
-    <div class="ai-block ai-block--foot"><button type="button" class="ap-link standalone" data-ai-go="/inbox/agents/${k}">Open ${a.name}'s feed</button></div>`;
+`;
 }
 
 // ---------- Escalations' rules (the red lines)
@@ -499,7 +500,7 @@ function escConfig() {
     ${block("Notify them by", "", `<div class="ai-checks"><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="email" ${C.email ? "checked" : ""}><i></i><span>Email</span></label><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="slack" ${C.slack ? "checked" : ""}><i></i><span>Slack · #customer-care</span></label></div>`)}
     ${block(
       "When to escalate",
-      "What makes an agent stop and send an item to a person",
+      "",
       `<div class="ai-rows">${Object.entries(ECASE)
         .map(
           ([k, c]) =>
@@ -513,7 +514,7 @@ export function escPage() {
     done = S.log.filter((e) => e.act === "resolved").length;
   const owner = S.escCfg.owner === "me" ? "you get" : `${TEAM[S.escCfg.owner].n} gets`;
   const head = `<section class="ai-head" aria-label="Escalations">
-    <div class="ai-head__title"><p>Items your agents stopped on and sent to a person. They never handle these on their own.</p><button type="button" class="ap-icon-button transparent" data-ai-redlines aria-label="When to escalate" data-tooltip="When to escalate"><i class="ap-icon-cog"></i></button></div>
+    <div class="ai-head__title"><p>Items your agents stopped on and sent to a person. They never handle these on their own.</p><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/red-lines" aria-label="When to escalate" data-tooltip="When to escalate"><i class="ap-icon-cog"></i></button></div>
     <dl class="ai-stats">${stat("To handle", o.length)}${stat("Resolved this week", done)}${stat("Median time to resolve", "3 h")}</dl>
   </section>`;
   const cur = o.find((e) => e.id === S.escCur) || o[0];
