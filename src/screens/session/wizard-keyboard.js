@@ -11,9 +11,9 @@
 //   rebindWizardKeyboard(aside, sessionId) — call after every aside
 //     swap. No-op if no wizard is active.
 
-import * as sidebarWizard from "../../sidebar-wizard.js?v=3136";
-import * as inlineQuestion from "../../inline-question.js?v=3136";
-import { bindWizardKeyboard, unbindWizardKeyboard } from "../_analyse-common.js?v=3136";
+import * as sidebarWizard from "../../sidebar-wizard.js?v=3137";
+import * as inlineQuestion from "../../inline-question.js?v=3137";
+import { bindWizardKeyboard, unbindWizardKeyboard } from "../_analyse-common.js?v=3137";
 
 export function rebindWizardKeyboard(aside, sessionId) {
   if (!aside) return;
