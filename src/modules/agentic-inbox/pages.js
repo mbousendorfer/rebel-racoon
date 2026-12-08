@@ -7,7 +7,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3052";
+} from "../../mocks.js?v=3053";
 import {
   AG,
   S,
@@ -24,7 +24,7 @@ import {
   REVERSIBLE,
   actCount,
   activityRows,
-} from "./state.js?v=3052";
+} from "./state.js?v=3053";
 import {
   DONE,
   DONEC,
@@ -50,7 +50,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3052";
+} from "./ui.js?v=3053";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 const tabs = (count) => `<div class="ap-tabs ai-tabs"><div class="ap-tabs-nav" role="tablist">
@@ -125,7 +125,12 @@ function agentPanel(k) {
     </dl>
     ${autoReady(k) ? note("sparkles", `You approved ${st.rate}% of its suggestions as is. It's ready to handle them on its own.`, `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>`) : ""}
     <section><h3>Handled <span class="ai-hint">${total} in the last 14 days</span></h3>${chart(k)}</section>
-    <section><h3>Guidelines</h3><div class="ai-ovpanel__guide ${S.ovMore ? "is-open" : ""}"><p>${esc(S.guide[k])}</p></div><button type="button" class="ap-link standalone" data-ai-ovmore>${S.ovMore ? "Show less" : "Show all"}</button></section>
+    <section><h3>Guidelines</h3><div class="ai-ovpanel__guide ${S.ovMore ? "is-open" : ""}"><p>${esc(S.guide[k])}</p></div>${
+      // ponytail: length stands in for "clamped"; measure the <p> if guidelines get short lines
+      S.guide[k].length > 140
+        ? `<button type="button" class="ap-link standalone" data-ai-ovmore>${S.ovMore ? "Show less" : "Show all"}</button>`
+        : ""
+    }</section>
     <section><h3>Sources</h3><div class="ai-srcs">${a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join("")}</div></section>
     <section><h3>Recent activity <button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See all</button></h3>${
       recent.length
