@@ -48,6 +48,11 @@
   font-weight: var(--ref-font-weight-bold);
 }
 
+.ai-agav.s24 {
+  width: 24px;
+  height: 24px;
+}
+
 .ai-agav.s40 {
   width: 40px;
   height: 40px;
@@ -565,8 +570,41 @@
   gap: var(--ref-spacing-sm);
 }
 
-.ai-viewtabs .ap-tabs-nav {
-  border-bottom: 0;
+.ai-viewsw {
+  display: inline-flex;
+  gap: var(--ref-spacing-xxxs);
+}
+
+.ai-qpos {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  white-space: nowrap;
+  color: var(--ref-color-grey-80);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-qpos b {
+  color: var(--ref-color-grey-100);
+}
+
+.ai-qpos__bar {
+  width: 120px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ref-color-grey-20);
+  overflow: hidden;
+}
+
+.ai-qpos__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--ref-color-grey-80);
+}
+
+.ai-stackfoot {
+  display: flex;
+  gap: var(--ref-spacing-md);
 }
 
 .ai-snav {
@@ -846,10 +884,6 @@
 .ai-bar--esc h2 {
   font-size: var(--sys-text-style-h3-size);
   line-height: var(--sys-text-style-h3-line-height);
-}
-
-.ai-bar--esc .ai-snav {
-  margin-top: 0;
 }
 
 /* ── The item card ──────────────────────────────────────────────────── */
@@ -1814,8 +1848,17 @@
 }
 
 .ai-act__search {
-  flex: 0 1 280px;
-  margin-left: auto;
+  flex: 0 1 240px;
+}
+
+/* The selects hug their value here, so search and the four fit one row. */
+.ai-act__bar .ai-msel {
+  min-width: 0;
+}
+
+/* …but their lists keep room for « Liked and replied » and the profile captions. */
+.ai-act__bar .ai-msel .ap-select-dropdown {
+  min-width: 240px;
 }
 
 .ai-act__count {
