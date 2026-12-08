@@ -20,14 +20,14 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3121";
-import { navigate } from "../router.js?v=3121";
-import { newChatPath } from "../utils.js?v=3121";
-import { showToast } from "./toast.js?v=3121";
-import { setHandoff } from "../handoff.js?v=3121";
-import { findConnector, setConnectorStatus, subscribe as subscribeConnectors } from "../connectors-store.js?v=3121";
-import { renderGalleryBody, renderDetailBody } from "../connectors-view.js?v=3121";
-import { askConnector } from "../connector-ask.js?v=3121";
+} from "../modal-coordinator.js?v=3123";
+import { navigate } from "../router.js?v=3123";
+import { newChatPath } from "../utils.js?v=3123";
+import { showToast } from "./toast.js?v=3123";
+import { setHandoff } from "../handoff.js?v=3123";
+import { findConnector, setConnectorStatus, subscribe as subscribeConnectors } from "../connectors-store.js?v=3123";
+import { renderGalleryBody, renderDetailBody } from "../connectors-view.js?v=3123";
+import { askConnector } from "../connector-ask.js?v=3123";
 
 const MODAL_ID = "connectors";
 

@@ -2,12 +2,12 @@
 // the per-card feedback and "why this idea" state. Moved out of right-panel.js,
 // unchanged; the filter state it reads is owned (and written) by the shell.
 
-import { html, plural, raw } from "../../utils.js?v=3121";
-import { conceptText } from "../../concepts.js?v=3121";
-import { isFlagOn } from "../../feature-flags.js?v=3121";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3121";
-import { renderClipCard } from "../clip-card.js?v=3121";
-import { renderCompactIdeaCard } from "../idea-card-compact.js?v=3121";
+import { html, plural, raw } from "../../utils.js?v=3123";
+import { conceptText } from "../../concepts.js?v=3123";
+import { isFlagOn } from "../../feature-flags.js?v=3123";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3123";
+import { renderClipCard } from "../clip-card.js?v=3123";
+import { renderCompactIdeaCard } from "../idea-card-compact.js?v=3123";
 import {
   closeInline,
   activeSessionId,
@@ -15,7 +15,7 @@ import {
   ideasFilter,
   outputsView,
   sessionIdeas,
-} from "../right-panel.js?v=3121";
+} from "../right-panel.js?v=3123";
 
 // Idea kind taxonomy — handoff Ideas filter rail (§ 2.6). Order is the order
 // shown in the chip row. Each kind's tag colour is IDEA_KIND_TAG
