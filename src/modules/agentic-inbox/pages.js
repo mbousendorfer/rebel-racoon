@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3096";
+} from "../../mocks.js?v=3097";
 import {
   AG,
   S,
@@ -30,7 +30,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3096";
+} from "./state.js?v=3097";
 import {
   DONE,
   KIND,
@@ -58,7 +58,7 @@ import {
   doneStatus,
   toggle,
   viewTabs,
-} from "./ui.js?v=3096";
+} from "./ui.js?v=3097";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -132,8 +132,8 @@ const VERB = {
 function panelAsk(k, st) {
   const a = AG[k],
     feed = (cls) => `<button type="button" class="ap-button ${cls}" data-ai-go="/inbox/review/${k}">Review</button>`;
-  const ask = (title, body, acts) =>
-    `<section class="ai-ask" aria-label="Waiting on you"><h3>${title}</h3><p>${body}</p>${acts ? `<div class="ai-ask__acts">${acts}</div>` : ""}</section>`;
+  // What waits on you is an infobox, like every other status line of the module.
+  const ask = (title, body, acts) => note("info", `<b>${title}</b> ${body}`, acts);
   if (autoReady(k))
     return `<section class="ai-ask ai-ask--ready" aria-label="Waiting on you"><h3>${a.name} is ready to work on its own</h3>
       ${readyMeter(st)}
@@ -154,12 +154,12 @@ function panelAsk(k, st) {
       ? ask(
           `${st.todo} item${st.todo > 1 ? "s" : ""} waiting for you`,
           "It handles what it's sure about on its own. These need your call.",
-          feed("primary blue"),
+          feed("stroked grey"),
         )
       : ask(
           `${st.todo} suggestion${st.todo > 1 ? "s" : ""} to review`,
           "Each one has an answer ready. Nothing goes out until you approve it.",
-          feed("primary blue"),
+          feed("stroked grey"),
         );
   return "";
 }

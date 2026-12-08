@@ -33,12 +33,12 @@
 // is re-applied after every paint (a MutationObserver on the host) — the card
 // index lives here, not in the DOM.
 
-import { html, raw } from "../utils.js?v=3096";
-import { navigate } from "../router.js?v=3096";
-import { getDraft, patchDraft } from "../context-builder.js?v=3096";
-import { mount } from "../playbook-view.js?v=3096";
-import { parseHashParams } from "../url-state.js?v=3096";
-import { mountShell, tint } from "./welcome-alt-shell.js?v=3096";
+import { html, raw } from "../utils.js?v=3097";
+import { navigate } from "../router.js?v=3097";
+import { getDraft, patchDraft } from "../context-builder.js?v=3097";
+import { mount } from "../playbook-view.js?v=3097";
+import { parseHashParams } from "../url-state.js?v=3097";
+import { mountShell, tint } from "./welcome-alt-shell.js?v=3097";
 
 // Each part's tint (`tint`, welcome-alt-shell.js — the card's rows share it):
 // its cards' header band, its cover and its tile in the list, so the colour
