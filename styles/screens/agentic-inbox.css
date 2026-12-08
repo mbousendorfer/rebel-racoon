@@ -2125,15 +2125,19 @@
   color: var(--ref-color-grey-80);
 }
 
-/* One message: no frame, the group holds it. Who, when and how it reads; then the text. */
+/* One message: no frame, the group holds it. Who, when and how it reads; then the
+   text, aligned on the name (avatar 32 + gap xs), as the suggestion under it.
+   Rhythm: 8 inside a message, 16 between theirs and ours, 8 from the bubble to its reason. */
 .ai-pc {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xxs);
+  gap: var(--ref-spacing-xs);
 }
 
-.ai-pc > p {
+.ai-pc > p,
+.ai-pc > .ai-stars {
   margin: 0;
+  padding-left: calc(32px + var(--ref-spacing-xs));
 }
 
 .ai-pc__head {
@@ -2159,7 +2163,11 @@
 }
 
 .ai-panel__sug {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
   margin-top: var(--ref-spacing-xxs);
+  padding-left: calc(32px + var(--ref-spacing-xs));
 }
 
 /* The earlier messages of a DM, in one grey-05 inset above the one to answer. */
