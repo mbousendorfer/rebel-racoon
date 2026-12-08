@@ -10,8 +10,7 @@
 // the accordion). Collapse (⌘B, the slip, the R9 auto-collapse) minifies column 1
 // only; column 2 stays.
 
-import { isFlagOn } from "../../feature-flags.js?v=3056";
-import { inboxNav } from "../../modules/agentic-inbox/state.js?v=3056";
+import { isFlagOn } from "../../feature-flags.js?v=3059";
 
 const GROUPS = [
   {
@@ -44,16 +43,11 @@ const GROUPS = [
 
 // Column 2 by page. Archie surfaces (chats, Playbooks, and the Topic Feed /
 // Connectors / Insights still reachable by URL) get the chats — and light Chats.
-// /inbox/* gets the Agentic Inbox column (flag agenticInbox). The other product
-// pages get none.
+// The other product pages, /inbox/* included, get none.
 const NON_ARCHIE = /^\/(clips|calendar|drafts|inbox|notifications|add-user|account)(\/|$)/;
 
 export function secondColumn(path) {
-  if (!NON_ARCHIE.test(path)) return "chats";
-  // Permissions lists the agents itself: column 2 would repeat it.
-  if (path.startsWith("/inbox/permissions")) return null;
-  if (path.startsWith("/inbox/") && isFlagOn("agenticInbox")) return "inbox";
-  return null;
+  return NON_ARCHIE.test(path) ? null : "chats";
 }
 
 // Accordion state: open when a sub-item is current, or when the user opened it.
@@ -105,39 +99,7 @@ function group(g, path, collapsed) {
     </div>`;
 }
 
-// Column 2 on /inbox/*: one row per agent with its count (grey in Auto, « Off »
-// when off). Agents and Escalations stay in column 1 only. Same rows as chats.
-function inboxColumn(path) {
-  const n = inboxNav();
-  const row = ({ to, icon, label, color = "", trailing = "" }) => {
-    const on = path === to;
-    return `<button type="button" class="app-sidebar__nav-item ${on ? "is-active" : ""}" data-sidebar-nav="${to}"
-        ${on ? 'aria-current="page"' : ""}>
-        <i class="${icon}" ${color ? `style="color: ${color}"` : ""} aria-hidden="true"></i>
-        <span>${label}</span>${trailing}
-      </button>`;
-  };
-  const counter = (count, tone) => (count ? `<span class="ap-counter normal ${tone}">${count}</span>` : "");
-  return `
-    <div class="new-nav__chats" aria-label="Agentic Inbox">
-      <nav class="app-sidebar__nav " aria-label="Agents">
-        <span class="new-nav__column-title">Agents</span>
-        ${n.agents
-          .map((a) =>
-            row({
-              to: `/inbox/agents/${a.key}`,
-              icon: a.icon,
-              label: a.name,
-              color: a.color,
-              trailing: a.off ? `<span class="new-nav__off">Off</span>` : counter(a.count, a.auto ? "grey" : "blue"),
-            }),
-          )
-          .join("")}
-      </nav>
-    </div>`;
-}
-
-// `column`: which column 2 is shown ("chats", "inbox" or null). `parts`: markup
+// `column`: which column 2 is shown ("chats" or null). `parts`: markup
 // sidebar.js already renders for the old sidebar (New chat + Search rows, Sort &
 // group, the list, the Playbooks row, the Help popmenu) — reused as-is.
 export function renderNewNav({ path, collapsed, column, parts }) {
@@ -188,7 +150,6 @@ export function renderNewNav({ path, collapsed, column, parts }) {
       </div>
     </nav>`;
 
-  if (column === "inbox") return rail + inboxColumn(path);
   if (!chats) return rail;
   return `${rail}
     <div class="new-nav__chats" aria-label="Chats">

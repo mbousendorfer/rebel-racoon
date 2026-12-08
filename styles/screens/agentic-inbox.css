@@ -155,17 +155,17 @@
 
 .ai-agents {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--ref-spacing-sm);
+  grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr));
+  gap: var(--ref-spacing-md);
 }
 
 .ai-agent {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xs);
+  gap: var(--ref-spacing-md);
   width: 100%;
   margin: 0;
-  padding: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-md);
   font: inherit;
   text-align: left;
   color: inherit;
@@ -193,7 +193,60 @@
 .ai-agent__head {
   display: flex;
   align-items: flex-start;
+  gap: var(--ref-spacing-sm);
+}
+
+.ai-agent__title b {
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+}
+
+/* Three named figures, the number first: what waits, how good, how much. */
+.ai-agent__figs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ref-spacing-sm);
+}
+
+.ai-agent__fig {
+  display: flex;
+  flex-direction: column;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.ai-agent__fig b {
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-h2-size);
+  line-height: var(--sys-text-style-h2-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-agent.is-off .ai-agent__fig b {
+  color: var(--ref-color-grey-80);
+}
+
+.ai-chart--card {
+  display: block;
+}
+
+.ai-chart--card .ai-chart__bars {
+  height: 40px;
   gap: var(--ref-spacing-xs);
+}
+
+/* Past days quieter, today in full: the card's eye goes to now. */
+.ai-chart--card .ai-chart__bars > span {
+  background: color-mix(in srgb, var(--c) 40%, var(--ref-color-white));
+}
+
+.ai-chart--card .ai-chart__bars > span:last-child {
+  background: var(--c);
+}
+
+.ai-agent.is-off .ai-chart__bars > span {
+  background: var(--ref-color-grey-40);
 }
 
 .ai-agent__name {
@@ -216,8 +269,7 @@
   line-height: var(--sys-text-style-caption-line-height);
 }
 
-.ai-agent__profs,
-.ai-agent__foot {
+.ai-agent__profs {
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xs);
@@ -226,21 +278,13 @@
   line-height: var(--sys-text-style-caption-line-height);
 }
 
+.ai-agent__profs {
+  margin-top: auto;
+}
+
 .ai-agent__nets {
   display: inline-flex;
   gap: var(--ref-spacing-xxxs);
-}
-
-.ai-agent__foot {
-  justify-content: space-between;
-  margin-top: auto;
-  padding-top: var(--ref-spacing-xs);
-  border-top: 1px solid var(--ref-color-grey-20);
-}
-
-.ai-agent__foot b {
-  color: var(--ref-color-grey-100);
-  font-variant-numeric: tabular-nums;
 }
 
 .ai-ovpanel {
