@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3097";
+} from "../../mocks.js?v=3099";
 import {
   AG,
   S,
@@ -30,7 +30,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3097";
+} from "./state.js?v=3099";
 import {
   DONE,
   KIND,
@@ -58,7 +58,7 @@ import {
   doneStatus,
   toggle,
   viewTabs,
-} from "./ui.js?v=3097";
+} from "./ui.js?v=3099";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -117,7 +117,7 @@ function chart(k, compact = false) {
   </${compact ? "span" : "div"}>`;
 }
 // The agent's panel, on protopulse's object-panel anatomy: a fixed head (identity,
-// mode and its switch, standing tools), then what waits on you (absent when nothing
+// mode, close), then what waits on you (absent when nothing
 // does), how it does, how it's set up, the last actions as a feed.
 const VERB = {
   edit: "replied to",
@@ -129,22 +129,11 @@ const VERB = {
   keep: "kept",
   refuse: "refused the suggestion for",
 };
-// Prod's history badges (BADGE_BY_TYPE): the action's symbol, on its tone.
-const HIST = {
-  edit: ["paper-plane", "success"],
-  reply: ["paper-plane", "success"],
-  likerep: ["paper-plane", "success"],
-  like: ["heart", "success"],
-  hide: ["eye-off", "neutral"],
-  delete: ["trash", "danger"],
-  keep: ["eye-on", "info"],
-  refuse: ["thumb-down", "warning"],
-};
 function panelAsk(k, st) {
   const a = AG[k],
     feed = (cls) => `<button type="button" class="ap-button ${cls}" data-ai-go="/inbox/review/${k}">Review</button>`;
-  const ask = (title, body, acts) =>
-    `<section class="ai-ask" aria-label="Waiting on you"><h3>${title}</h3><p>${body}</p>${acts ? `<div class="ai-ask__acts">${acts}</div>` : ""}</section>`;
+  // What waits on you is an infobox, like every other status line of the module.
+  const ask = (title, body, acts) => note("info", `<b>${title}</b> ${body}`, acts);
   if (autoReady(k))
     return `<section class="ai-ask ai-ask--ready" aria-label="Waiting on you"><h3>${a.name} is ready to work on its own</h3>
       ${readyMeter(st)}
@@ -154,23 +143,18 @@ function panelAsk(k, st) {
         <li><i class="ap-icon-user" aria-hidden="true"></i><span><b>When it's not</b>, it sends you the item, like today.</span></li>
       </ul>
       <div class="ai-ask__acts"><button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>${st.todo ? feed("stroked grey") : ""}</div></section>`;
-  if (S.mode[k] === "off")
-    return ask(
-      `${a.name} is off`,
-      "New items stay in your regular inbox until you turn it back on with the switch above.",
-      "",
-    );
+  if (S.mode[k] === "off") return ask(`${a.name} is off`, "New items stay in your regular inbox.", "");
   if (st.todo)
     return S.mode[k] === "auto"
       ? ask(
           `${st.todo} item${st.todo > 1 ? "s" : ""} waiting for you`,
           "It handles what it's sure about on its own. These need your call.",
-          feed("primary blue"),
+          feed("stroked grey"),
         )
       : ask(
           `${st.todo} suggestion${st.todo > 1 ? "s" : ""} to review`,
           "Each one has an answer ready. Nothing goes out until you approve it.",
-          feed("primary blue"),
+          feed("stroked grey"),
         );
   return "";
 }
@@ -183,14 +167,11 @@ function agentPanel(k) {
       .sort((x, y) => y.t - x.t)
       .slice(0, 5),
     total = agDaily(k).reduce((x, y) => x + y, 0);
-  // One line of history, as prod's post history: a badge toned by the action, the
-  // sentence (who, the verb in that tone, whose item), the time on the right, their words.
   const line = (e) => {
-    const auto = e.by === "auto",
-      [icon, tone] = HIST[e.act] || ["pen", "neutral"];
-    return `<li class="ai-hist__row" data-tone="${tone}"><span class="ai-hist__badge"><i class="ap-icon-${icon}" aria-hidden="true"></i></span><div class="ai-hist__body">
-      <div class="ai-hist__head"><p class="ai-hist__sentence"><span class="ai-hist__who">${auto ? agAvatar(k, 16) : meAvatar(16)}${auto ? a.name : "You"}</span> <span class="ai-hist__verb">${VERB[e.act] || DONE[e.act].toLowerCase()}</span> <span class="ai-hist__who ai-hist__entity">${avatar(e.a, e.net, 16)}${esc(e.a)}'s ${KIND[e.kind].toLowerCase()}</span>${e.act === "keep" ? " visible" : ""}</p><time>${rel(e.t)}</time></div>
-      <blockquote class="ai-hist__quote">${esc(e.txt)}</blockquote></div></li>`;
+    const auto = e.by === "auto";
+    return `<li>${auto ? agAvatar(k, 24) : meAvatar(24)}<div class="ai-feed__main">
+      <p><b>${auto ? a.name : "You"}</b> ${VERB[e.act] || DONE[e.act].toLowerCase()} ${esc(e.a)}'s ${KIND[e.kind].toLowerCase()}${e.act === "keep" ? " visible" : ""}<time>${rel(e.t)}</time></p>
+      <p class="ai-feed__said">${esc(e.txt)}</p></div></li>`;
   };
   const fact = (l, v, cls = "") => `<div class="${cls}"><dt>${l}</dt><dd>${v}</dd></div>`;
   const fig = (v, l) => `<span class="ai-agent__fig"><b>${v}</b><span>${l}</span></span>`;
@@ -199,7 +180,7 @@ function agentPanel(k) {
   // the guidelines), what it did lately (the feed, last and quietest).
   return `<aside class="ai-ovpanel ai-ovpanel--agent" style="--c: ${a.color}" aria-label="${a.name}">
     <header class="ai-ovpanel__head">${agAvatar(k, 40)}<div class="ai-agent__name"><div class="ai-agent__title"><h2>${a.name}</h2>${modePill(k)}</div><span>${a.role}</span></div>
-      <span class="ai-ovpanel__tools">${toggle(k)}<span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/review/${k}" aria-label="Review ${a.name}'s suggestions" data-tooltip="Review"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-ovclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
+      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-ovclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
     <div class="ai-ovpanel__body">
       ${panelAsk(k, st)}
       <section class="ai-ovpanel__perf" aria-label="Handled">
@@ -221,7 +202,7 @@ function agentPanel(k) {
       </section>
       <section class="ai-ovpanel__hist" aria-label="Last actions"><h3>Last actions<button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See all</button></h3>${
         recent.length
-          ? `<ol class="ai-hist">${recent.map(line).join("")}</ol>`
+          ? `<ol class="ai-feed">${recent.map(line).join("")}</ol>`
           : `<p class="ai-hint">Nothing handled yet.</p>`
       }</section>
     </div>
@@ -774,7 +755,7 @@ function actDetail(e) {
     : "";
   return `<aside class="ai-ovpanel ai-act__detail" style="--c: ${a.color}" aria-label="What ${a.name} did">
     <header class="ai-ovpanel__head">${agAvatar(e.ag, 40)}<div class="ai-agent__name"><div class="ai-agent__title"><h2>${esc(did(e))}</h2>${doneStatus(e)}</div><span>${a.name} · ${day(e.t)} ${hhmm(e.t)}</span></div>
-      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/review/${e.ag}" aria-label="Review ${a.name}'s suggestions" data-tooltip="Review"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${e.ag}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
+      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
     <div class="ai-ovpanel__body">
       ${ask}
       <section class="ai-act__happened" aria-label="Conversation"><h3>Conversation</h3>${hasPost ? `<div class="ai-act__on"><h4>On the post</h4>${onPost(e.post)}</div>` : ""}${thread(e)}</section>
