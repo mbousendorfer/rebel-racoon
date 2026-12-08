@@ -1,7 +1,7 @@
 // Flag newNav — the two-level navigation. Column 1 is the product's Left Nav
 // (Figma V2 Molecules « Left Nav », Archie variant, node 6824:63288; recipe in
 // design-guidelines organisms O5): Chats · Publishing › Clips, Calendar, Drafts ·
-// Inbox › Agents, To review, Activity, Escalations, Permissions (all but Agents and Escalations under flag agenticInbox), then Notifications, Add user/profile, Help &
+// Inbox › Escalations, To review, Agents, Activity, Permissions (all but Escalations and Agents under flag agenticInbox), then Notifications, Add user/profile, Help &
 // resources and the user. Column 2, on Archie surfaces only, is what the old
 // sidebar held for the chats: New chat, Search, the list, Playbooks at the foot.
 //
@@ -10,8 +10,8 @@
 // the accordion). Collapse (⌘B, the slip, the R9 auto-collapse) minifies column 1
 // only; column 2 stays.
 
-import { isFlagOn } from "../../feature-flags.js?v=3142";
-import { allPending } from "../../modules/agentic-inbox/state.js?v=3142";
+import { isFlagOn } from "../../feature-flags.js?v=3143";
+import { allPending } from "../../modules/agentic-inbox/state.js?v=3143";
 
 // What the Inbox agents wait on you for, across agents (flag agenticInbox).
 export const reviewCount = () => allPending().length;
@@ -32,7 +32,7 @@ const GROUPS = [
     icon: "ap-icon-feature-inbox",
     label: "Inbox",
     children: [
-      { path: "/inbox/agents", label: "Agents" },
+      { path: "/inbox/escalations", label: "Escalations" },
       {
         path: "/inbox/review",
         label: "To review",
@@ -40,8 +40,8 @@ const GROUPS = [
         flag: "agenticInbox",
         count: reviewCount,
       },
+      { path: "/inbox/agents", label: "Agents" },
       { path: "/inbox/activity", label: "Activity", flag: "agenticInbox" },
-      { path: "/inbox/escalations", label: "Escalations" },
       {
         path: "/inbox/permissions",
         label: "Permissions",
