@@ -17,8 +17,8 @@ import {
   INBOX_ITEMS,
   INBOX_RESOLVED,
   INBOX_SENT,
-} from "../../mocks.js?v=3106";
-import { createNotifier } from "../../store-utils.js?v=3106";
+} from "../../mocks.js?v=3107";
+import { createNotifier } from "../../store-utils.js?v=3107";
 
 export const AG = INBOX_AGENTS;
 export const MIN = 60000;
@@ -179,6 +179,7 @@ export function agStats(k) {
   return {
     todo: pendingOf(k).length,
     handled: mine.length,
+    auto: mine.filter((e) => e.by === "auto").length,
     refused: you.filter((e) => ["refuse", "keep"].includes(e.act)).length,
     rev,
     acc,

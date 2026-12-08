@@ -9,10 +9,11 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3106";
+} from "../../mocks.js?v=3107";
 import {
   AG,
   S,
+  agOf,
   agDaily,
   agProfiles,
   agStats,
@@ -30,7 +31,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3106";
+} from "./state.js?v=3107";
 import {
   DONE,
   KIND,
@@ -58,7 +59,7 @@ import {
   doneStatus,
   toggle,
   viewTabs,
-} from "./ui.js?v=3106";
+} from "./ui.js?v=3107";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -430,7 +431,7 @@ const note = (variant, html, actions, close) =>
 function agentPicker(k) {
   const opt = (j) => {
     const n = S.mode[j] === "off" ? 0 : agStats(j).todo;
-    return `<button type="button" class="ap-action-dropdown-item ${j === k ? "selected" : ""}" role="menuitem" data-ai-go="/inbox/review/${j}"><i class="${AG[j].icon}" aria-hidden="true"></i><span class="ap-action-dropdown-item-label">${AG[j].name}</span>${n ? `<span class="ap-counter normal grey">${n}</span>` : ""}</button>`;
+    return `<button type="button" class="ap-action-dropdown-item ${j === k ? "selected" : ""}" role="menuitem" ${j === k ? "data-ai-agpick" : `data-ai-go="/inbox/review/${j}"`}><i class="${AG[j].icon}" aria-hidden="true"></i><span class="ap-action-dropdown-item-label">${AG[j].name}</span>${n ? `<span class="ap-counter normal grey">${n}</span>` : ""}</button>`;
   };
   return `<div class="ai-brief__pick"><button type="button" class="ai-brief__name" data-ai-agpick aria-haspopup="menu" aria-expanded="${!!S.agPick}" aria-label="Review another agent">${AG[k].name}<i class="ap-icon-chevron-down" aria-hidden="true"></i></button>${
     S.agPick
@@ -438,22 +439,23 @@ function agentPicker(k) {
       : ""
   }</div>`;
 }
-function briefSay(k, st, q) {
+function briefSay(k, st, n) {
   const a = AG[k],
-    m = S.mode[k],
-    n = q.length;
+    m = S.mode[k];
   if (m === "off") return `${a.name} is off. New items stay in your regular inbox.`;
   if (!n)
     return m === "auto"
       ? `${a.name} handles new items on its own. Nothing waits on you.`
       : "Nothing waits on you. New suggestions land here.";
   return m === "auto"
-    ? `${a.name} handled ${st.handled} on its own since Sunday. ${n} it wasn't sure about ${n > 1 ? "wait" : "waits"} on you.`
+    ? `${a.name} handled ${st.auto} on its own since Sunday. ${n} it wasn't sure about ${n > 1 ? "wait" : "waits"} on you.`
     : `${n} suggestion${n > 1 ? "s wait" : " waits"} on you. Nothing goes out until you decide.`;
 }
-function agentBrief(k, q) {
+// The agent's figures ignore the queue's filters: they say what waits, not what shows.
+function agentBrief(k) {
   const a = AG[k],
     st = agStats(k),
+    q = S.mode[k] === "off" ? [] : allPending().filter((x) => agOf(x) === k),
     oldest = q.length ? Math.min(...q.map((x) => x.at)) : 0;
   const fig = (label, value, sub) =>
     `<div class="ai-brief__fig"><span class="ai-brief__k">${label}</span><b class="ai-brief__v">${value}</b><span class="ai-brief__sub">${sub}</span></div>`;
@@ -462,7 +464,7 @@ function agentBrief(k, q) {
       ${agAvatar(k, 40)}
       <div class="ai-brief__who">
         ${agentPicker(k)}
-        <p class="ai-brief__line">${briefSay(k, st, q)}</p>
+        <p class="ai-brief__line">${briefSay(k, st, q.length)}</p>
         <p class="ai-brief__role">${esc(a.role)}</p>
         <div class="ai-brief__tools">${modePill(k)}${toggle(k)}<button type="button" class="ap-link standalone" data-ai-agact="${k}">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></div>
       </div>
@@ -520,7 +522,7 @@ export function agentPage() {
         : `<div class="ai-list">${q.map((x) => card(x)).join("")}</div>`;
     queueHtml = `${queueHead(q)}${S.bulkRf ? bulkPanel() : ""}${postNote}${body}`;
   }
-  return `<div class="ai-page ai-review">${agentBrief(k, q)}${escNote}${nudge}<section class="ai-review__queue" aria-label="To review">${queueHtml}</section></div>`;
+  return `<div class="ai-page ai-review">${agentBrief(k)}${escNote}${nudge}<section class="ai-review__queue" aria-label="To review">${queueHtml}</section></div>`;
 }
 
 // ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,

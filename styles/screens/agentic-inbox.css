@@ -1079,6 +1079,24 @@
   .ai-brief > :nth-child(2) {
     border-left: 0;
   }
+
+  /* Collapsed, the card stays short so the item's decision is on the first screen. */
+  .ai-brief > * {
+    padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  }
+
+  .ai-brief__role {
+    display: none;
+  }
+
+  .ai-brief__tools {
+    margin-top: var(--ref-spacing-xxs);
+  }
+
+  .ai-brief__v {
+    font-size: var(--sys-text-style-h2-size);
+    line-height: var(--sys-text-style-h2-line-height);
+  }
 }
 
 @container (max-width: 560px) {
@@ -1103,12 +1121,18 @@
   gap: var(--ref-spacing-sm);
 }
 
+/* Sticky so the list's select-all and group actions stay in reach; on the
+   ground's own colour, it never reads as a band. */
 .ai-review__head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--app-bg);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  min-height: var(--comp-input-height, 40px);
+  min-height: 40px;
 }
 
 .ai-review__count {
@@ -1158,22 +1182,6 @@
   gap: var(--ref-spacing-xxs);
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
-}
-
-.ai-kbd {
-  display: inline-grid;
-  place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 var(--ref-spacing-xxxs);
-  box-sizing: border-box;
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--ref-border-radius-sm);
-  background: var(--ref-color-white);
-  color: var(--ref-color-grey-80);
-  font: inherit;
-  font-size: var(--sys-text-style-caption-size);
-  line-height: 1;
 }
 
 .ai-review__nav .ap-button .ai-kbd {
