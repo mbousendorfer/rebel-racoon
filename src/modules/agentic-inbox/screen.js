@@ -5,14 +5,14 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3111";
-import { isFlagOn } from "../../feature-flags.js?v=3111";
-import { setTopbarActions } from "../../components/topbar.js?v=3111";
-import { renderSidebar } from "../../components/sidebar.js?v=3111";
-import { reviewCount } from "../../components/sidebar/new-nav.js?v=3111";
-import { showToast } from "../../components/toast.js?v=3111";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3111";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3111";
+import { navigate, getPath } from "../../router.js?v=3112";
+import { isFlagOn } from "../../feature-flags.js?v=3112";
+import { setTopbarActions } from "../../components/topbar.js?v=3112";
+import { renderSidebar } from "../../components/sidebar.js?v=3112";
+import { reviewCount } from "../../components/sidebar/new-nav.js?v=3112";
+import { showToast } from "../../components/toast.js?v=3112";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3112";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3112";
 import {
   AG,
   S,
@@ -26,9 +26,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3111";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3111";
-import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3111";
+} from "./state.js?v=3112";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3112";
+import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3112";
 
 let target = null;
 let pageKey = "";
@@ -123,6 +123,9 @@ function teardown() {
 
 // ---------- paint
 let navCount = -1;
+// One-shot: the next paint shows a new card on top of the stack (handled or
+// skipped), so its content comes in. Any other repaint leaves it still.
+let arrive = false;
 function paint() {
   if (!target || !target.isConnected) return;
   // The nav's To review counter follows the queue.
@@ -133,6 +136,8 @@ function paint() {
   const tab = target.querySelector(".ai-perms__tabs .active");
   if (tab) tab.parentElement.parentElement.scrollLeft = tab.offsetLeft - 16;
   lockStack();
+  if (arrive) target.querySelector(".ai-stack > .ai-card")?.classList.add("is-arriving");
+  arrive = false;
   drawPanel();
   placeWhy();
 }
@@ -225,6 +230,8 @@ function act(id, kind, why) {
 function leave(el, left, then) {
   if (!el || el.closest(".ai-panel")) return then();
   el.classList.add(S.view === "stack" ? (left ? "is-leaving-left" : "is-leaving-right") : "is-folding");
+  if (el.parentElement.matches(".ai-stack")) el.parentElement.classList.add("is-advancing");
+  arrive = true;
   setTimeout(then, 220);
 }
 const SENDS = new Set(["reply", "likerep", "edit"]);
@@ -406,6 +413,7 @@ function onClick(ev) {
     const i = q.findIndex((x) => x.id === S.cur);
     S.cur = q[(i + +d.aiSkip + q.length) % q.length].id;
     S.refusing = null;
+    arrive = true;
     return commit();
   }
   if (d.aiEscskip) {
@@ -417,6 +425,7 @@ function onClick(ev) {
     );
     S.escCur = o[(i + +d.aiEscskip + o.length) % o.length].id;
     S.escEd = null;
+    arrive = true;
     return commit();
   }
   if (d.aiOvsel) {
