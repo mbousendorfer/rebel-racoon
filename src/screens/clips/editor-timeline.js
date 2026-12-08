@@ -42,7 +42,7 @@ import {
   MIN_TEXT_MS,
   MIN_CLIP_MS,
   CARD_MS,
-} from "./editor.js?v=3102";
+} from "./editor.js?v=3103";
 import {
   segmentAt,
   moveBoundary,
@@ -52,12 +52,12 @@ import {
   LAYOUTS,
   resolve,
   merge,
-} from "../../clip-framing.js?v=3102";
-import { ratioOf } from "./shared.js?v=3102";
-import * as ce from "../../caption-editor.js?v=3102";
-import { deriveCues } from "../../clip-captions.js?v=3102";
-import { escapeHtml } from "../../utils.js?v=3102";
-import { GLYPH } from "./editor-panels.js?v=3102";
+} from "../../clip-framing.js?v=3103";
+import { ratioOf } from "./shared.js?v=3103";
+import * as ce from "../../caption-editor.js?v=3103";
+import { deriveCues } from "../../clip-captions.js?v=3103";
+import { escapeHtml } from "../../utils.js?v=3103";
+import { GLYPH } from "./editor-panels.js?v=3103";
 
 const RULER_H = 32;
 const FIT_PAD = 40; // px of air each side of the clip when fitted
