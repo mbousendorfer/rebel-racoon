@@ -1201,22 +1201,6 @@
   gap: var(--ref-spacing-xs);
 }
 
-.ai-review__hint {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-}
-
-@media (hover: none) {
-  .ai-kbd,
-  .ai-review__hint {
-    display: none;
-  }
-}
-
 /* Escalations head: the queue in one white card. Left, how many wait and
    since when; right, why the agents stopped (one row per case); below, in an
    inset strip, how fast the team clears them and the red lines. */

@@ -20,15 +20,15 @@
 // Pure render + a pure reducer: the host owns the open/query UI state and the
 // draft, so this file holds no state and no listeners.
 
-import { escapeHtml as esc } from "../utils.js?v=3118";
+import { escapeHtml as esc } from "../utils.js?v=3119";
 import {
   NETWORK_LABEL,
   getConnectedProfiles,
   renderProfileTag,
   PROFILE_SEARCH_THRESHOLD,
   getConnectedProfileById,
-} from "../social-profiles.js?v=3118";
-import { isAdditiveMetric, metricLabel } from "../objective-measures.js?v=3118";
+} from "../social-profiles.js?v=3119";
+import { isAdditiveMetric, metricLabel } from "../objective-measures.js?v=3119";
 
 function profilesFor(network) {
   return getConnectedProfiles().filter((p) => p.platform === network);
