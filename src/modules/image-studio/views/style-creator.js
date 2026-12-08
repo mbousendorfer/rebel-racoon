@@ -9,22 +9,22 @@
 // active Playbook. (A three-subject "Test run" column was removed at the user's
 // request, 2026-10-06: "ça n'a pas de sens".)
 
-import { html, toString } from "../lib/html.js?v=3065";
-import { delegate } from "../lib/delegate.js?v=3065";
-import { getPath } from "../../../router.js?v=3065";
-import { setTopbarActions } from "../../../components/topbar.js?v=3065";
-import { renderFrame } from "./frame.js?v=3065";
-import { renderEmpty } from "../ui/empty.js?v=3065";
-import { field, preserveFocus, textInput } from "../ui/fields.js?v=3065";
-import { dropzone, bindDropzones } from "../ui/dropzone.js?v=3065";
-import { assetImg, hydrateAssets } from "../ui/asset.js?v=3065";
-import { toast } from "../ui/toast.js?v=3065";
-import { confirmDialog } from "../ui/dialog.js?v=3065";
-import { CUSTOM_STYLE_LIMITS, presetById } from "../config/style-presets.js?v=3065";
-import { copyService } from "../services/index.js?v=3065";
-import { lookFromColors } from "../render/visual.js?v=3065";
-import { canEditBrand, getAsset, getBrand, getStyle } from "../state/store.js?v=3065";
-import { saveStyle, uploadReference, validateStyleDraft } from "../state/style-actions.js?v=3065";
+import { html, toString } from "../lib/html.js?v=3067";
+import { delegate } from "../lib/delegate.js?v=3067";
+import { getPath } from "../../../router.js?v=3067";
+import { setTopbarActions } from "../../../components/topbar.js?v=3067";
+import { renderFrame } from "./frame.js?v=3067";
+import { renderEmpty } from "../ui/empty.js?v=3067";
+import { field, preserveFocus, textInput } from "../ui/fields.js?v=3067";
+import { dropzone, bindDropzones } from "../ui/dropzone.js?v=3067";
+import { assetImg, hydrateAssets } from "../ui/asset.js?v=3067";
+import { toast } from "../ui/toast.js?v=3067";
+import { confirmDialog } from "../ui/dialog.js?v=3067";
+import { CUSTOM_STYLE_LIMITS, presetById } from "../config/style-presets.js?v=3067";
+import { copyService } from "../services/index.js?v=3067";
+import { lookFromColors } from "../render/visual.js?v=3067";
+import { canEditBrand, getAsset, getBrand, getStyle } from "../state/store.js?v=3067";
+import { saveStyle, uploadReference, validateStyleDraft } from "../state/style-actions.js?v=3067";
 
 function draftFrom(style, brandId) {
   if (style) {

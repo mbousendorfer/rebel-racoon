@@ -237,13 +237,6 @@
 }
 
 /* Past days quieter, today in full: the card's eye goes to now. */
-.ai-chart--card .ai-chart__bars > span {
-  background: color-mix(in srgb, var(--c) 40%, var(--ref-color-white));
-}
-
-.ai-chart--card .ai-chart__bars > span:last-child {
-  background: var(--c);
-}
 
 .ai-agent.is-off .ai-chart__bars > span {
   background: var(--ref-color-grey-40);
@@ -292,9 +285,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-md);
-  padding: var(--ref-spacing-md);
-  overflow-y: auto;
+  min-height: 0;
   background: var(--app-surface);
   border-left: 1px solid var(--ref-color-grey-20);
   color: var(--ref-color-grey-100);
@@ -311,10 +302,14 @@
   }
 }
 
+/* Protopulse's sheet head: identity on the left, standing tools on the right, fixed above the scroll. */
 .ai-ovpanel__head {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-sm) var(--ref-spacing-sm) var(--ref-spacing-md);
+  border-bottom: 1px solid var(--ref-color-grey-20);
 }
 
 .ai-ovpanel h2 {
@@ -323,50 +318,46 @@
   line-height: var(--sys-text-style-h3-line-height);
 }
 
-.ai-ovpanel__acts {
-  display: flex;
-  gap: var(--ref-spacing-xs);
-}
-
-.ai-ovpanel__facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: var(--ref-spacing-xs) var(--ref-spacing-md);
-  margin: 0;
-}
-
-.ai-ovpanel__facts > div {
-  display: contents;
-}
-
-.ai-ovpanel__facts dt {
-  color: var(--ref-color-grey-80);
-}
-
-.ai-ovpanel__facts dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.ai-ovpanel__mode,
-.ai-ovpanel__who,
-.ai-ovpanel__profs,
-.ai-ovpanel__profs > span {
+.ai-ovpanel__tools {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xxs) var(--ref-spacing-xs);
 }
 
-.ai-ovpanel section {
+.ai-ovpanel__sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--ref-spacing-xxs);
+  background: var(--ref-color-grey-20);
+}
+
+.ai-ovpanel__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  gap: var(--ref-spacing-md);
+  padding: var(--ref-spacing-md);
+}
+
+.ai-ovpanel__body > * {
+  flex-shrink: 0;
+}
+
+.ai-ovpanel__body > section {
+  display: flex;
+  flex-direction: column;
   gap: var(--ref-spacing-xs);
 }
 
-.ai-ovpanel h3 {
-  align-self: stretch;
+/* A hairline between sections, never around them. The ask is a fill, not a section. */
+.ai-ovpanel__body > section + section {
+  padding-top: var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-ovpanel__body h3 {
   display: flex;
   align-items: baseline;
   gap: var(--ref-spacing-xs);
@@ -374,14 +365,74 @@
   font-size: var(--sys-text-style-body-bold-size);
 }
 
-.ai-ovpanel h3 .ap-link {
+.ai-ovpanel__body h3 .ap-link {
   margin-left: auto;
 }
 
+/* What waits on you: the question, one reason, the control that answers it. */
+.ai-ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  background: var(--ref-color-white);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-card);
+}
+
+.ai-ask p {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+}
+
+.ai-ask__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  margin-top: var(--ref-spacing-xs);
+  padding-top: var(--ref-spacing-sm);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-props {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.ai-props > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: var(--ref-spacing-sm);
+  align-items: center;
+  min-height: 32px;
+  padding: var(--ref-spacing-xxxs) 0;
+}
+
+.ai-props dt {
+  color: var(--ref-color-grey-80);
+}
+
+.ai-props dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-ovpanel__inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+}
+
 .ai-ovpanel__guide {
-  align-self: stretch;
   padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  background: var(--ref-color-grey-05);
+  background: var(--ref-color-white);
+  border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--app-radius-md);
 }
 
@@ -397,25 +448,52 @@
   display: block;
 }
 
-.ai-ovpanel__log {
-  align-self: stretch;
+/* The last actions as a feed: who did it (the agent's mark or you), what, when; their words under it. */
+.ai-feed {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xs);
+  gap: var(--ref-spacing-sm);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ai-ovpanel__log li {
-  display: flex;
-  align-items: center;
+.ai-feed > li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
   gap: var(--ref-spacing-xs);
+  align-items: start;
 }
 
-.ai-ovpanel__what {
-  flex: 1;
+.ai-feed .ai-agav.s24 {
+  width: 24px;
+  height: 24px;
+}
+
+.ai-feed__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
   min-width: 0;
+  padding-top: 2px;
+}
+
+.ai-feed__main > p {
+  margin: 0;
+}
+
+.ai-feed time {
+  margin-left: var(--ref-spacing-xs);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  white-space: nowrap;
+}
+
+.ai-feed__said {
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  background: var(--ref-color-white);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-md);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -438,6 +516,11 @@
   flex: 1;
   height: max(var(--h), 2px);
   border-radius: var(--ref-border-radius-sm) var(--ref-border-radius-sm) 0 0;
+  background: color-mix(in srgb, var(--c) 40%, var(--ref-color-white));
+}
+
+/* Past days quieter, today in full: the eye goes to now. */
+.ai-chart__bars > span:last-child {
   background: var(--c);
 }
 
@@ -521,20 +604,6 @@
 .ai-section__head p {
   margin: 0;
   color: var(--ref-color-grey-80);
-}
-
-.ai-note {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-md);
-  background: var(--ref-color-grey-05);
-}
-
-.ai-note > span {
-  flex: 1;
 }
 
 .ai-empty {
@@ -627,6 +696,160 @@
 
 .ai-stats.is-off dd {
   color: var(--ref-color-grey-80);
+}
+
+/* Escalations head: the queue in one white card. Left, how many wait and
+   since when; right, why the agents stopped (one row per case); below, in an
+   inset strip, how fast the team clears them and the red lines. */
+.ai-eshead {
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-surface);
+  overflow: hidden;
+}
+
+.ai-eshead__main {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.ai-eshead__main:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+
+.ai-eshead__count,
+.ai-eshead__why {
+  padding: var(--ref-spacing-md);
+}
+
+.ai-eshead__count {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+}
+
+.ai-eshead__count p {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+}
+
+.ai-eshead__count .ai-eshead__n {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ref-spacing-xs);
+  margin-bottom: var(--ref-spacing-xxs);
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-h3-size);
+  font-weight: var(--sys-text-style-h3-weight);
+}
+
+.ai-eshead__n b {
+  font-size: 48px;
+  line-height: 1;
+  font-weight: var(--sys-text-style-h1-weight);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.ai-eshead__count .ai-eshead__old {
+  padding-top: var(--ref-spacing-xs);
+  color: var(--ref-color-grey-100);
+  font-weight: var(--sys-text-style-body-bold-weight);
+}
+
+.ai-eshead__why {
+  border-left: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-eshead__why h2 {
+  margin: 0 0 var(--ref-spacing-xs);
+  font-size: var(--sys-text-style-body-bold-size);
+  font-weight: var(--sys-text-style-body-bold-weight);
+}
+
+.ai-eshead__why ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--ref-spacing-xs) var(--ref-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-eshead__why li {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+}
+
+.ai-eshead__why li b {
+  font-size: var(--sys-text-style-h3-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-eshead__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-md);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+  background: var(--app-surface-subtle);
+}
+
+.ai-eshead__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xs) var(--ref-spacing-lg);
+  margin: 0;
+}
+
+.ai-eshead__stats > div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ref-spacing-xxs);
+}
+
+.ai-eshead__stats dt {
+  color: var(--ref-color-grey-80);
+}
+
+.ai-eshead__stats dd {
+  order: -1;
+  margin: 0;
+  font-weight: var(--sys-text-style-body-bold-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-eshead__foot .ap-button {
+  margin-left: auto;
+}
+
+@container (max-width: 640px) {
+  .ai-eshead__main {
+    grid-template-columns: 1fr;
+  }
+  .ai-eshead__why {
+    border-left: 0;
+    border-top: 1px solid var(--ref-color-grey-20);
+  }
+  .ai-eshead__foot {
+    flex-wrap: wrap;
+  }
+}
+
+/* The queue bar names the queue on the left; its pager lines up with the tabs. */
+.ai-bar--esc {
+  background: var(--app-bg);
+}
+
+.ai-bar--esc h2 {
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+}
+
+.ai-bar--esc .ai-snav {
+  margin-top: 0;
 }
 
 /* ── The item card ──────────────────────────────────────────────────── */
@@ -1219,13 +1442,6 @@
   gap: var(--ref-spacing-xxs);
   margin-top: var(--ref-spacing-xxs);
   color: var(--ref-color-grey-100);
-}
-
-.ai-radio__acts {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-sm);
-  margin-top: var(--ref-spacing-xxs);
 }
 
 .ai-radio__who {
@@ -1973,92 +2189,46 @@
   }
 }
 
-/* ── Permissions: the agents │ the picked one, then the red lines ──── */
+/* ── Permissions: one DS tab per agent, then Red lines. The tab's settings sit in
+   one card, split by grey-20 hairlines: never a card in a card. */
 
-.ai-perms {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) 2fr;
-  align-items: start;
-  gap: var(--ref-spacing-md);
+.ai-perms__tabs .ap-tabs-tab i {
+  margin-right: var(--ref-spacing-xxs);
 }
 
-@container (max-width: 900px) {
-  .ai-perms {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.ai-perms__list {
-  position: sticky;
-  top: var(--ref-spacing-md);
-  padding: var(--ref-spacing-xs);
-}
-
-.ai-perms__list header {
-  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs) 0;
-}
-
-.ai-perm {
+.ai-perms__head {
   display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-xs);
-  border-radius: var(--app-radius-md);
-  cursor: pointer;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ref-spacing-sm);
 }
 
-.ai-perm:hover,
-.ai-perm:focus-visible {
-  background: var(--ref-color-grey-05);
-  outline: none;
-}
-
-.ai-perm.is-active {
-  background: var(--ref-color-grey-10);
-}
-
-.ai-perm__name {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.ai-perm__name > span {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xxs);
-  margin-top: var(--ref-spacing-xxxs);
-}
-
-.ai-perm.is-off .ai-perm__name,
-.ai-perm.is-off .ai-agav {
-  opacity: 0.6;
-}
-
-.ai-perm > .ap-icon-chevron-right {
+.ai-perms__head p {
+  margin: 0;
   color: var(--ref-color-grey-80);
 }
 
-.ai-perms__detail {
+.ai-block {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-sm);
-  min-width: 0;
+  gap: var(--ref-spacing-xs);
+  padding-top: var(--ref-spacing-sm);
+  border-top: 1px solid var(--ref-color-grey-20);
 }
 
-.ai-perms__detail h2 {
+.ai-block header h4 {
   margin: 0;
-  font-size: var(--sys-text-style-h2-size);
-  line-height: var(--sys-text-style-h2-line-height);
+  font-size: var(--sys-text-style-body-bold-size);
 }
 
-.ai-perms__detail .ai-head__title .ap-button {
-  margin-left: auto;
+.ai-block header p {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
 }
 
-.ai-perms__red {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-sm);
+@container (max-width: 640px) {
+  .ai-perms .ai-radios--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

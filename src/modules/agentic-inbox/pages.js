@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3065";
+} from "../../mocks.js?v=3067";
 import {
   AG,
   S,
@@ -28,11 +28,12 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3065";
+} from "./state.js?v=3067";
 import {
   DONE,
   DONEC,
   KIND,
+  ME,
   NETI,
   MODES,
   agAvatar,
@@ -44,7 +45,6 @@ import {
   esc,
   escCard,
   kf,
-  ME as ME_I,
   logTable,
   NETN,
   ago,
@@ -55,11 +55,9 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3065";
+} from "./ui.js?v=3067";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
-const section = (title, hint, body) =>
-  `<section class="ai-panelcard" aria-label="${title.replace(/<[^>]+>/g, "").trim()}"><header><h3>${title}</h3>${hint ? `<p>${hint}</p>` : ""}</header>${body}</section>`;
 
 // ---------- Overview: a grid of agents, the picked one in a panel on the right
 const netIcon = (p) => `<i class="ap-icon-${NETI[PROF[p].net]}" title="${esc(PROF[p].label)}" aria-hidden="true"></i>`;
@@ -81,6 +79,7 @@ function escBand() {
   const o = escOpen();
   if (!o.length) return "";
   return note(
+    "warning",
     "flag",
     `<b>${o.length} escalation${o.length > 1 ? "s" : ""} to handle</b> · the oldest is ${ECASE[o[0].c].l.toLowerCase()}, ${rel(o[0].at)} ago`,
     `<button type="button" class="ap-button stroked grey" data-ai-go="/inbox/escalations">Open escalations</button>`,
@@ -96,6 +95,46 @@ function chart(k, compact = false) {
     ${compact ? "" : `<span class="ai-chart__axis"><span>2 weeks ago</span><span>Today</span></span>`}
   </${compact ? "span" : "div"}>`;
 }
+// The agent's panel, on protopulse's object-panel anatomy: a fixed head (identity,
+// standing tools), then what waits on you (absent when nothing does), Details as
+// label │ value rows, the 14 days, the guidelines, the last actions as a feed.
+const VERB = {
+  edit: "replied to",
+  reply: "replied to",
+  like: "liked",
+  likerep: "liked and replied to",
+  hide: "hid",
+  delete: "deleted",
+  keep: "kept",
+  refuse: "refused the suggestion for",
+};
+function panelAsk(k, st) {
+  const a = AG[k],
+    feed = (cls) => `<button type="button" class="ap-button ${cls}" data-ai-go="/inbox/agents/${k}">Open feed</button>`;
+  const ask = (title, body, acts) =>
+    `<section class="ai-ask" aria-label="Waiting on you"><h3>${title}</h3><p>${body}</p><div class="ai-ask__acts">${acts}</div></section>`;
+  if (autoReady(k))
+    return ask(
+      `${a.name} is ready to work on its own`,
+      `You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}). In Auto, it acts when it's sure and sends you the rest.`,
+      `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>${st.todo ? feed("stroked grey") : ""}`,
+    );
+  if (S.mode[k] === "off")
+    return ask(`${a.name} is off`, "New items stay in your regular inbox until you turn it back on.", toggle(k));
+  if (st.todo)
+    return S.mode[k] === "auto"
+      ? ask(
+          `${st.todo} item${st.todo > 1 ? "s" : ""} waiting for you`,
+          "It handles what it's sure about on its own. These need your call.",
+          feed("primary blue"),
+        )
+      : ask(
+          `${st.todo} suggestion${st.todo > 1 ? "s" : ""} to review`,
+          "Each one has an answer ready. Nothing goes out until you approve it.",
+          feed("primary blue"),
+        );
+  return "";
+}
 function agentPanel(k) {
   const a = AG[k],
     st = agStats(k),
@@ -103,39 +142,45 @@ function agentPanel(k) {
     recent = S.log
       .filter((e) => e.ag === k && e.act !== "resolved" && !e.undone)
       .sort((x, y) => y.t - x.t)
-      .slice(0, 4),
+      .slice(0, 5),
     total = agDaily(k).reduce((x, y) => x + y, 0);
   const row = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
+  const line = (e) => {
+    const auto = e.by === "auto";
+    return `<li>${auto ? agAvatar(k, 24) : `<span class="ap-avatar size-24" aria-hidden="true">${ME}</span>`}<div class="ai-feed__main">
+      <p><b>${auto ? a.name : "You"}</b> ${VERB[e.act] || DONE[e.act].toLowerCase()} ${esc(e.a)}'s ${KIND[e.kind].toLowerCase()}${e.act === "keep" ? " visible" : ""}<time>${rel(e.t)}</time></p>
+      <p class="ai-feed__said">${esc(e.txt)}</p></div></li>`;
+  };
   return `<aside class="ai-ovpanel" style="--c: ${a.color}" aria-label="${a.name}">
     <header class="ai-ovpanel__head">${agAvatar(k, 40)}<div class="ai-agent__name"><h2>${a.name}</h2><span>${a.role}</span></div>
-      <button type="button" class="ap-icon-button transparent" data-ai-ovclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></header>
-    <div class="ai-ovpanel__acts"><button type="button" class="ap-button primary blue" data-ai-go="/inbox/agents/${k}">Open feed</button><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/permissions/${k}"><i class="ap-icon-cog"></i>Permissions</button></div>
-    <dl class="ai-ovpanel__facts">
-      ${row("Mode", `<span class="ai-ovpanel__mode">${modePill(k)}${toggle(k)}</span>`)}
-      ${row("To review", S.mode[k] === "off" ? "Not running" : st.todo)}
-      ${row("Accepted as is", `${st.rate}% <span class="ai-hint">(${st.acc} of ${st.rev})</span>`)}
-      ${row("Escalates to", `<span class="ai-ovpanel__who"><span class="ap-avatar size-24" aria-hidden="true">${owner.i}</span>${owner.n}</span>`)}
-      ${row(
-        "Profiles",
-        `<span class="ai-ovpanel__profs">${agProfiles(k)
-          .map((p) => `<span>${netIcon(p)}${esc(PROF[p].label.split(" · ")[1])}</span>`)
-          .join("")}</span>`,
-      )}
-    </dl>
-    ${autoReady(k) ? note("sparkles", `You approved ${st.rate}% of its suggestions as is. It's ready to handle them on its own.`, `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>`) : ""}
-    <section><h3>Handled <span class="ai-hint">${total} in the last 14 days</span></h3>${chart(k)}</section>
-    <section><h3>Guidelines</h3><div class="ai-ovpanel__guide ${S.ovMore ? "is-open" : ""}"><p>${esc(S.guide[k])}</p></div>${
-      // ponytail: length stands in for "clamped"; measure the <p> if guidelines get short lines
-      S.guide[k].length > 140
-        ? `<button type="button" class="ap-link standalone" data-ai-ovmore>${S.ovMore ? "Show less" : "Show all"}</button>`
-        : ""
-    }</section>
-    <section><h3>Sources</h3><div class="ai-srcs">${a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join("")}</div></section>
-    <section><h3>Recent activity <button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See all</button></h3>${
-      recent.length
-        ? `<ul class="ai-ovpanel__log">${recent.map((e) => `<li><span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span><span class="ai-ovpanel__what">${esc(e.a)} · “${esc(e.txt)}”</span><span class="ai-hint">${e.by === "auto" ? "Auto" : "You"} · ${rel(e.t)}</span></li>`).join("")}</ul>`
-        : `<p class="ai-hint">Nothing handled yet.</p>`
-    }</section>
+      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/agents/${k}" aria-label="Open ${a.name}'s feed" data-tooltip="Open feed"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-ovclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
+    <div class="ai-ovpanel__body">
+      ${panelAsk(k, st)}
+      <section aria-label="Details"><h3>Details</h3><dl class="ai-props">
+        ${row("Mode", `<span class="ai-ovpanel__inline">${modePill(k)}${toggle(k)}</span>`)}
+        ${row("Accepted as is", `${st.rate}%<span class="ai-hint">${st.acc} of ${st.rev}</span>`)}
+        ${row("Escalates to", `<span class="ai-ovpanel__inline"><span class="ap-avatar size-24" aria-hidden="true">${owner.i}</span>${owner.n}</span>`)}
+        ${row(
+          "Profiles",
+          agProfiles(k)
+            .map((p) => `<span class="ai-ovpanel__inline">${netIcon(p)}${esc(PROF[p].label.split(" · ")[1])}</span>`)
+            .join(""),
+        )}
+        ${row("Sources", a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join(""))}
+      </dl></section>
+      <section aria-label="Handled"><h3>Handled<span class="ai-hint">${total} in the last 14 days</span></h3>${chart(k)}</section>
+      <section aria-label="Guidelines"><h3>Guidelines<button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${k}">Edit</button></h3><div class="ai-ovpanel__guide ${S.ovMore ? "is-open" : ""}"><p>${esc(S.guide[k])}</p></div>${
+        // ponytail: length stands in for "clamped"; measure the <p> if guidelines get short lines
+        S.guide[k].length > 140
+          ? `<button type="button" class="ap-link standalone" data-ai-ovmore>${S.ovMore ? "Show less" : "Show all"}</button>`
+          : ""
+      }</section>
+      <section aria-label="Last actions"><h3>Last actions<button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See all</button></h3>${
+        recent.length
+          ? `<ol class="ai-feed">${recent.map(line).join("")}</ol>`
+          : `<p class="ai-hint">Nothing handled yet.</p>`
+      }</section>
+    </div>
   </aside>`;
 }
 export function overview() {
@@ -314,10 +359,13 @@ function emptyQueue(k) {
       : "New items land here as they come in.",
   );
 }
-const note = (icon, html, actions) =>
-  `<div class="ai-note" role="note"><i class="ap-icon-${icon}" aria-hidden="true"></i><span>${html}</span>${actions}</div>`;
-const dismiss = (key) =>
-  `<button type="button" class="ap-icon-button transparent" data-ai-autohide="${key}" aria-label="Dismiss" data-tooltip="Dismiss"><i class="ap-icon-close"></i></button>`;
+// The DS infobox; `close` is the autohide key of a dismissible one.
+const note = (variant, icon, html, actions, close) =>
+  `<div class="ap-infobox ${variant}" role="note"><i class="ap-icon-${icon}" aria-hidden="true"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-message">${html}</span></div>${actions}</div>${
+    close
+      ? `<button type="button" class="ap-infobox-close" data-ai-autohide="${close}" aria-label="Dismiss"><i class="ap-icon-close" aria-hidden="true"></i></button>`
+      : ""
+  }</div>`;
 function agentHead(k) {
   const a = AG[k],
     st = agStats(k),
@@ -338,6 +386,7 @@ export function agentPage() {
   const nEsc = escOpen().filter((e) => e.ag === k).length;
   const escNote = nEsc
     ? note(
+        "warning",
         "flag",
         `<b>${nEsc} item${nEsc > 1 ? "s" : ""} escalated by ${a.name}.</b> ${nEsc > 1 ? "They're" : "It's"} with a person, not in this feed.`,
         `<button type="button" class="ap-link standalone" data-ai-go="/inbox/escalations">See escalations</button>`,
@@ -346,19 +395,24 @@ export function agentPage() {
   const nudge =
     q.length && autoReady(k) && !S.autoHide.has(k)
       ? note(
+          "info",
           "sparkles",
           `<b>${a.name} is ready for Auto.</b> You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`,
-          `<button type="button" class="ap-button stroked grey" data-ai-setmode="${k}:auto" data-ai-undoable>Turn on Auto</button>${dismiss(k)}`,
+          `<button type="button" class="ap-button stroked grey" data-ai-setmode="${k}:auto" data-ai-undoable>Turn on Auto</button>`,
+          k,
         )
       : q.length && m === "auto" && !S.autoHide.has(k + ":auto")
         ? note(
+            "success",
             "rounded-check",
             `<b>${a.name} is in Auto.</b> Only the items it couldn't handle on its own land here.`,
-            `<button type="button" class="ap-link standalone" data-ai-tolog>See what it handled</button>${dismiss(k + ":auto")}`,
+            `<button type="button" class="ap-link standalone" data-ai-tolog>See what it handled</button>`,
+            k + ":auto",
           )
         : "";
   const postNote = S.post
     ? note(
+        "info",
         "post",
         `Items from the post published <b>${POSTS[S.post].date}</b>`,
         `<button type="button" class="ap-link standalone" data-ai-postclear>Clear</button>`,
@@ -381,93 +435,80 @@ export function agentPage() {
   </div>`;
 }
 
-// ---------- Permissions: every agent's configuration, then the red lines
+// ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,
+// :key = an agent or "red-lines"; none = the first agent). The tab holds the
+// settings of what it names, split by hairlines, never nested cards.
 const MODEN = (m) => Object.values(S.mode).filter((v) => v === m).length;
-function permRow(k) {
-  const a = AG[k],
-    on = k === S.agSel;
-  return `<div class="ai-perm ${on ? "is-active" : ""} ${S.mode[k] === "off" ? "is-off" : ""}" data-ai-go="/inbox/permissions/${k}" role="link" tabindex="0" aria-label="${a.name} permissions" ${on ? 'aria-current="true"' : ""}>
-    ${agAvatar(k)}<div class="ai-perm__name"><b>${a.name}</b><span>${modePill(k)}${autoReady(k) ? `<span class="ap-status blue">Ready for Auto</span>` : ""}</span></div>
-    <span data-ai-stay>${toggle(k)}</span><i class="ap-icon-chevron-right" aria-hidden="true"></i>
-  </div>`;
-}
-function lately(k) {
-  const rows = S.log
-    .filter((e) => e.ag === k && e.act !== "resolved")
-    .sort((x, y) => y.t - x.t)
-    .slice(0, 3);
-  return rows.length
-    ? `<div class="ai-rows">${rows.map((e) => `<div class="ai-row">${avatar(e.a, e.net)}<div><b>${DONE[e.act]} · ${esc(e.a)}</b><span>${e.by === "auto" ? "On its own" : "With you"} · ${rel(e.t)}</span></div></div>`).join("")}</div>`
-    : `<p class="ai-hint">Nothing yet.</p>`;
+const block = (title, hint, body) =>
+  `<div class="ai-block"><header><h4>${title}</h4>${hint ? `<p>${hint}</p>` : ""}</header>${body}</div>`;
+function permTab(key, label, icon) {
+  const on = S.permTab === key;
+  return `<button type="button" role="tab" class="ap-tabs-tab ${on ? "active" : ""}" aria-selected="${on}" data-ai-go="/inbox/permissions/${key}">${icon}${label}</button>`;
 }
 export function permsPage() {
-  const k = S.agSel,
-    a = AG[k];
+  const t = S.permTab,
+    agent = AG[t];
+  const tabs = Object.entries(AG)
+    .map(([k, a]) => permTab(k, a.name, `<i class="${a.icon}" style="color: ${a.color}" aria-hidden="true"></i>`))
+    .join("");
+  const body = agent
+    ? `<header class="ai-perms__head"><p>${esc(agent.role)}</p><button type="button" class="ap-link standalone" data-ai-go="/inbox/agents/${t}">Open ${agent.name}'s feed</button></header>${agentConfig(t)}`
+    : `<header class="ai-perms__head"><p>What makes an agent stop and send an item to a person. These apply whatever each agent's autonomy.</p></header>${escConfig()}`;
   return `<div class="ai-page">
-    <p class="ai-lede">What your agents may do without asking you first. <b>${MODEN("auto")}</b> in Auto · <b>${MODEN("suggest")}</b> in Suggest · <b>${MODEN("off")}</b> off</p>
-    <div class="ai-perms">
-      <section class="ai-panelcard ai-perms__list" aria-label="Agents"><header><h3>Agents</h3></header><div>${Object.keys(AG).map(permRow).join("")}</div></section>
-      <section class="ai-perms__detail" aria-label="${a.name}">
-        <div class="ai-head__title">${agAvatar(k, 40)}<h2>${a.name}</h2>${modePill(k)}<button type="button" class="ap-button stroked grey" data-ai-go="/inbox/agents/${k}">Open feed<i class="ap-icon-arrow-right"></i></button></div>
-        <p class="ai-lede">${esc(a.role)}</p>
-        ${agentConfig(k)}
-        ${section("Lately", `What ${a.name} did last`, lately(k))}
-      </section>
-    </div>
-    <section class="ai-perms__red" id="red-lines" aria-label="Red lines">
-      <header class="ai-section__head"><h2>Red lines</h2><p>These always go to a person, whatever each agent's autonomy</p></header>
-      ${escConfig()}
-    </section>
+    <p class="ai-lede">What your agents may do without asking you first. <b>${MODEN("auto")}</b> in Auto · <b>${MODEN("suggest")}</b> in Suggest · <b>${MODEN("off")}</b> off.</p>
+    <div class="ap-tabs ai-perms__tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Permissions">${tabs}${permTab("red-lines", "Red lines", `<i class="ap-icon-flag" aria-hidden="true"></i>`)}</div></div>
+    <section class="ai-panelcard ai-perms" role="tabpanel" aria-label="${agent ? agent.name : "Red lines"}">${body}</section>
   </div>`;
 }
 
-// ---------- the agent's configuration
+// ---------- an agent's configuration (its Permissions tab)
 function agentConfig(k) {
   const a = AG[k],
     st = agStats(k),
-    m = S.mode[k],
-    am = m === "off" ? S.paused[k] || "suggest" : m;
+    m = S.mode[k];
   const g = S.gEdit[k] ?? S.guide[k],
     dirty = g !== S.guide[k];
   const rec = m === "suggest" && st.ready;
   const learned = S.log.filter((e) => e.ag === k && e.why && e.act !== "resolved").sort((x, y) => y.t - x.t);
   const radio = (v) => `<label class="ap-radio-card card ai-radio">
-      <input type="radio" name="ai-mode-${k}" value="${v}" ${am === v ? "checked" : ""} data-ai-modeset="${k}:${v}">
+      <input type="radio" name="ai-mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-ai-modeset="${k}:${v}">
       <span class="ai-radio__text"><span class="ai-radio__title">${MODES[v][0]}${v === "auto" && rec ? `<span class="ap-status blue">Recommended</span>` : ""}</span>
         <span>${MODES[v][1]}</span>
-        ${v === "auto" && rec ? `<span class="ai-radio__why"><i class="ap-icon-sparkles" aria-hidden="true"></i>You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).</span><span class="ai-radio__acts"><button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto">Turn on Auto</button><button type="button" class="ap-link standalone" data-ai-wa="${k}">See what it would have done</button></span>` : ""}
+        ${v === "auto" && rec ? `<span class="ai-radio__why">You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).</span><button type="button" class="ap-link standalone" data-ai-wa="${k}">See what it would have done</button>` : ""}
       </span></label>`;
-  return `<div class="ai-config">
-    ${section(`Autonomy${rec ? ` <span class="ap-status blue">Ready for Auto</span>` : ""}`, "", `<div class="ai-radios" role="radiogroup" aria-label="${a.name} autonomy">${radio("suggest")}${radio("auto")}</div>`)}
-    ${section(
+  return `
+    ${block("Autonomy", "", `<div class="ai-radios ai-radios--3" role="radiogroup" aria-label="${a.name} autonomy">${radio("off")}${radio("suggest")}${radio("auto")}</div>`)}
+    ${block(
       "Guidelines",
       `${a.name} follows these on every item`,
-      `<div class="ap-textarea-field"><textarea rows="4" data-ai-guide="${k}" aria-label="${a.name} guidelines">${esc(g)}</textarea></div>
-      <div class="ai-config__foot"><span class="ai-hint">Write it like you'd brief a teammate: what to say, what never to say, when to leave it to you.</span>${dirty ? `<button type="button" class="ap-button ghost grey" data-ai-gcancel="${k}">Cancel</button>` : ""}<button type="button" class="ap-button primary blue" data-ai-gsave="${k}" ${dirty ? "" : "disabled"}>Save guidelines</button></div>`,
+      `<div class="ap-textarea-field"><textarea rows="3" data-ai-guide="${k}" aria-label="${a.name} guidelines">${esc(g)}</textarea></div>
+      <div class="ai-config__foot"><span class="ai-hint">Brief it like a teammate: what to say, what never to say, when to leave it to you.</span>${dirty ? `<button type="button" class="ap-button ghost grey" data-ai-gcancel="${k}">Cancel</button>` : ""}<button type="button" class="ap-button primary blue" data-ai-gsave="${k}" ${dirty ? "" : "disabled"}>Save guidelines</button></div>`,
     )}
-    ${section(
-      "From your feedback",
-      "Reasons you gave when you refused a suggestion",
+    ${
       learned.length
-        ? `<div class="ai-rows">${learned
-            .slice(0, 5)
-            .map(
-              (e) =>
-                `<div class="ai-row">${avatar(e.a, e.net)}<div><b>“${esc(e.why)}”</b><span>${DONE[e.act]} on ${esc(e.a)}'s ${KIND[e.kind].toLowerCase()} · ${rel(e.t)}</span></div><button type="button" class="ap-link standalone" data-ai-gadd="${e.lid}">Add to guidelines</button></div>`,
-            )
-            .join("")}</div>`
-        : `<p class="ai-hint">Nothing yet. When you refuse a suggestion, your reason shows up here.</p>`,
-    )}
-    ${section("Sources", `What ${a.name} reads to answer`, `<div class="ai-srcs">${a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join("")}<button type="button" class="ap-button ghost grey" data-ai-addsrc><i class="ap-icon-plus"></i>Add source</button></div>`)}
-  </div>`;
+        ? block(
+            "From your feedback",
+            "Reasons you gave when you refused a suggestion",
+            `<div class="ai-rows">${learned
+              .slice(0, 5)
+              .map(
+                (e) =>
+                  `<div class="ai-row">${avatar(e.a, e.net)}<div><b>“${esc(e.why)}”</b><span>${DONE[e.act]} on ${esc(e.a)}'s ${KIND[e.kind].toLowerCase()} · ${rel(e.t)}</span></div><button type="button" class="ap-link standalone" data-ai-gadd="${e.lid}">Add to guidelines</button></div>`,
+              )
+              .join("")}</div>`,
+          )
+        : ""
+    }
+    ${block("Sources", `What ${a.name} reads to answer`, `<div class="ai-srcs">${a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join("")}<button type="button" class="ap-button ghost grey" data-ai-addsrc><i class="ap-icon-plus"></i>Add source</button></div>`)}
+`;
 }
 
-// ---------- Escalations
+// ---------- Escalations' rules (the red lines)
 function escConfig() {
   const C = S.escCfg;
-  return `<div class="ai-config">
-    ${section(
-      "Who gets escalations",
+  return `
+    ${block(
+      "Who gets them",
       "One person for every case. They can assign each item to someone else.",
       `<div class="ai-radios ai-radios--3">${Object.entries(TEAM)
         .map(
@@ -476,26 +517,47 @@ function escConfig() {
         )
         .join("")}</div>`,
     )}
-    ${section("Notify them by", "", `<div class="ai-checks"><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="email" ${C.email ? "checked" : ""}><i></i><span>Email</span></label><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="slack" ${C.slack ? "checked" : ""}><i></i><span>Slack · #customer-care</span></label></div>`)}
-    ${section(
+    ${block("Notify them by", "", `<div class="ai-checks"><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="email" ${C.email ? "checked" : ""}><i></i><span>Email</span></label><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="slack" ${C.slack ? "checked" : ""}><i></i><span>Slack · #customer-care</span></label></div>`)}
+    ${block(
       "When to escalate",
-      "What makes an agent stop and send an item to a person",
+      "",
       `<div class="ai-rows">${Object.entries(ECASE)
         .map(
           ([k, c]) =>
             `<div class="ai-row ${C.on[k] ? "" : "is-off"}"><span class="ai-case" aria-hidden="true"><i class="ap-icon-${c.i}"></i></span><div><b>${c.l}</b><span>${c.d}</span>${k === "crisis" ? `<span class="ai-threshold">From <span class="ap-input-group"><input type="number" min="3" max="99" data-ai-escspike value="${C.spike}" aria-label="Number of negative comments"></span> negative comments in 1 h</span>` : ""}</div><label class="ap-toggle-container"><input type="checkbox" role="switch" data-ai-esccase="${k}" ${C.on[k] ? "checked" : ""} aria-label="${c.l}"><i></i></label></div>`,
         )
         .join("")}</div>`,
-    )}
-  </div>`;
+    )}`;
 }
 export function escPage() {
   const o = escOpen(),
     done = S.log.filter((e) => e.act === "resolved").length;
   const owner = S.escCfg.owner === "me" ? "you get" : `${TEAM[S.escCfg.owner].n} gets`;
-  const head = `<section class="ai-head" aria-label="Escalations">
-    <div class="ai-head__title"><p>Items your agents stopped on and sent to a person. They never handle these on their own.</p><button type="button" class="ap-icon-button transparent" data-ai-redlines aria-label="When to escalate" data-tooltip="When to escalate"><i class="ap-icon-cog"></i></button></div>
-    <dl class="ai-stats">${stat("To handle", o.length)}${stat("Resolved this week", done)}${stat("Median time to resolve", "3 h")}</dl>
+  const who = S.escCfg.owner === "me" ? "You get" : `${TEAM[S.escCfg.owner].n} gets`;
+  // Why the agents stopped: one row per case that has items, most first.
+  const why = Object.entries(o.reduce((m, e) => ((m[e.c] = (m[e.c] || 0) + 1), m), {})).sort((x, y) => y[1] - x[1]);
+  const head = `<section class="ai-eshead" aria-label="Escalations">
+    <div class="ai-eshead__main">
+      <div class="ai-eshead__count">
+        <p class="ai-eshead__n"><b>${o.length}</b><span>${o.length === 1 ? "item waits" : "items wait"} for a person</span></p>
+        <p>Your agents stopped on these and never act on them alone.</p>
+        ${o.length ? `<p class="ai-eshead__old">The oldest came in ${ago(o[0].at)}. ${who} notified.</p>` : ""}
+      </div>
+      ${
+        why.length
+          ? `<div class="ai-eshead__why"><h2>Why they stopped</h2><ul>${why
+              .map(
+                ([c, n]) =>
+                  `<li><span class="ai-case" aria-hidden="true"><i class="ap-icon-${ECASE[c].i}"></i></span><span>${ECASE[c].l}</span><b>${n}</b></li>`,
+              )
+              .join("")}</ul></div>`
+          : ""
+      }
+    </div>
+    <div class="ai-eshead__foot">
+      <dl class="ai-eshead__stats">${stat("Resolved this week", done)}${stat("Median time to resolve", "3 h")}</dl>
+      <button type="button" class="ap-button stroked grey" data-ai-go="/inbox/permissions/red-lines"><i class="ap-icon-cog" aria-hidden="true"></i><span>When to escalate</span></button>
+    </div>
   </section>`;
   const cur = o.find((e) => e.id === S.escCur) || o[0];
   if (cur) S.escCur = cur.id;
@@ -509,7 +571,7 @@ export function escPage() {
       ? stack(escCard(cur), o.length - 1)
       : `<div class="ai-list">${o.map(escCard).join("")}</div>`;
   return `<div class="ai-page">${head}
-    <div class="ai-bar ai-bar--sticky"><span class="ai-bar__end">${S.view === "stack" ? stackNav(o.length, Math.max(0, o.indexOf(cur)), "data-ai-escskip") : ""}${viewTabs(o.length)}</span></div>
+    <div class="ai-bar ai-bar--sticky ai-bar--esc"><h2>To handle</h2><span class="ai-bar__end">${S.view === "stack" ? stackNav(o.length, Math.max(0, o.indexOf(cur)), "data-ai-escskip") : ""}${viewTabs(o.length)}</span></div>
     <section class="ai-feed" aria-label="To handle">${list}</section>
     <section class="ai-section" aria-label="Activity" id="ai-log"><header class="ai-section__head"><h2>Activity</h2><p>Escalations resolved by your team</p></header>${logTable(logRows())}</section>
   </div>`;
@@ -566,7 +628,7 @@ const actStatus = (e) =>
 const decided = (e) =>
   e.by === "auto"
     ? `<span class="ai-act__by"><i class="ap-icon-sparkles" aria-hidden="true"></i>On its own</span>`
-    : `<span class="ai-act__by"><span class="ap-avatar size-24" aria-hidden="true">${ME_I}</span>${e.act === "edit" ? "You, edited" : "You"}</span>`;
+    : `<span class="ai-act__by"><span class="ap-avatar size-24" aria-hidden="true">${ME}</span>${e.act === "edit" ? "You, edited" : "You"}</span>`;
 
 function actRow(e, wide) {
   const on = S.actSel === e.lid;

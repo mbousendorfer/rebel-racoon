@@ -5,12 +5,12 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3065";
-import { isFlagOn } from "../../feature-flags.js?v=3065";
-import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3065";
-import { showToast } from "../../components/toast.js?v=3065";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3065";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3065";
+import { navigate, getPath } from "../../router.js?v=3067";
+import { isFlagOn } from "../../feature-flags.js?v=3067";
+import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3067";
+import { showToast } from "../../components/toast.js?v=3067";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3067";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3067";
 import {
   AG,
   S,
@@ -23,9 +23,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3065";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3065";
-import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3065";
+} from "./state.js?v=3067";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3067";
+import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3067";
 
 let target = null;
 let pageKey = "";
@@ -49,19 +49,20 @@ export function renderAgenticInbox(page) {
       else renderPlaceholder(path)(params, el);
       return;
     }
-    if (params.key && !AG[params.key]) {
+    if (params.key && !AG[params.key] && !(page === "perms" && params.key === "red-lines")) {
       navigate(page === "perms" ? "/inbox/permissions" : "/inbox/agents");
       return;
     }
-    // Permissions: picking another agent keeps the page (and its scroll) as is.
-    const key = page + ":" + (page === "perms" ? "" : params.key || "");
+    const key = page + ":" + (params.key || "");
     if (key !== pageKey) resetView();
     const ask = pending;
     pending = null;
     if (ask?.wa) S.wa = ask.wa;
     pageKey = key;
     S.page = page;
-    if (params.key) S.agSel = params.key;
+    if (AG[params.key]) S.agSel = params.key;
+    // Permissions: one tab per agent, then Red lines; the URL names it.
+    if (page === "perms") S.permTab = params.key || Object.keys(AG)[0];
     target = el;
     topbar(page);
     mount();
@@ -278,7 +279,9 @@ function setMode(k, v, undoable) {
   if (S.mode[k] === v) return;
   const prev = S.mode[k];
   S.mode[k] = v;
-  delete S.paused[k];
+  // Turned off, it remembers the mode the toggle brings it back to.
+  if (v === "off") S.paused[k] = prev;
+  else delete S.paused[k];
   S.cur = null;
   commit();
   toast(
@@ -354,12 +357,6 @@ function onClick(ev) {
   if (!b) return;
   const d = b.dataset;
 
-  if (d.aiRedlines !== undefined) {
-    pending = { scroll: "red-lines" };
-    return S.page === "perms"
-      ? document.getElementById("red-lines")?.scrollIntoView({ block: "start" })
-      : go("/inbox/permissions");
-  }
   if (d.aiGo) return go(d.aiGo);
   if (d.aiActsel) {
     S.actSel = S.actSel === +d.aiActsel ? null : +d.aiActsel;
@@ -654,12 +651,9 @@ function onChange(ev) {
   }
   if (d.aiModeset) {
     const [k, v] = d.aiModeset.split(":");
-    if (S.mode[k] === "off") {
-      S.paused[k] = v;
-      commit();
-      return toast(`${AG[k].name} will run in ${MODES[v][0]} when you turn it on`);
-    }
-    return setMode(k, v);
+    // Off is one of the three options: it keeps the mode to come back to (the
+    // agent head's toggle restores it), and Suggest / Auto turn the agent on.
+    return setMode(k, v, true);
   }
   if (d.aiSel) {
     t.checked ? S.sel.add(d.aiSel) : S.sel.delete(d.aiSel);
@@ -776,7 +770,7 @@ function onToggle(ev) {
 }
 
 function onKey(ev) {
-  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.(".ai-agent[data-ai-go], .ai-perm[data-ai-go]")) {
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.(".ai-agent[data-ai-go]")) {
     ev.preventDefault();
     return go(ev.target.dataset.aiGo);
   }

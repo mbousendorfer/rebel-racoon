@@ -1114,3 +1114,12 @@ button.ap-link {
 .ap-avatar.app-avatar--brand {
   background: var(--app-avatar-brand);
 }
+
+/* ── .ap-infobox — a link as its action ──
+   CSS-UI keeps a .ap-button action at its own width (.ap-infobox-content >
+   .ap-button) but says nothing of a link, which then wraps word by word once
+   the content turns into a row (container ≥ 560px). Same rule for the link. */
+.ap-infobox-content > .ap-link {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
