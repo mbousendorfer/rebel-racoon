@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3072";
+} from "../../mocks.js?v=3075";
 import {
   AG,
   S,
@@ -29,7 +29,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3072";
+} from "./state.js?v=3075";
 import {
   DONE,
   DONEC,
@@ -57,7 +57,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3072";
+} from "./ui.js?v=3075";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -730,43 +730,35 @@ function onPost(pid) {
   return `<div class="ai-act__post"><span class="ai-thumb">${art(pid)}</span><div><p>${esc(p.cap)}</p><span>${NETN[p.net]} · ${p.date} · ${kf(p.likes)} likes · ${p.comments} comments</span></div></div>`;
 }
 
+// Same anatomy as the Overview's agent panel: fixed head with standing tools, then the
+// ask (Undo) if there is one, then sections split by a grey-20 rule.
 function actDetail(e) {
-  const a = AG[e.ag];
-  const acts = [
-    !e.undone && REVERSIBLE.has(e.act)
-      ? `<button type="button" class="ap-button primary blue" data-ai-undo="${e.lid}"><i class="ap-icon-rotate-left" aria-hidden="true"></i><span>Undo</span></button>`
-      : "",
-    `<button type="button" class="ap-button stroked grey" data-ai-go="/inbox/agents/${e.ag}">Open ${a.name}</button>`,
-    `<button type="button" class="ap-icon-button stroked grey" data-ai-go="/inbox/permissions/${e.ag}" aria-label="${a.name} permissions" data-tooltip="${a.name} permissions"><i class="ap-icon-cog"></i></button>`,
-  ].join("");
-  const back = e.undone
-    ? `Undone. ${e.id ? "The item is back in its agent's queue." : ""}`
-    : REVERSIBLE.has(e.act)
-      ? `${e.act === "like" ? "Undo removes the like." : "Undo shows the comment again."} Nothing else changes.`
-      : FINAL[e.act];
-  return `<aside class="ai-act__detail" aria-label="What ${a.name} did">
-    <header class="ai-act__dhead">
-      <div class="ai-act__dtitle">${actStatus(e)}<h2>${esc(did(e))}</h2>
-        <span class="ai-act__dmeta">${agAvatar(e.ag, 24)}<b>${a.name}</b>·${netIco(e)}${handle(e)}·<span>${day(e.t)} ${hhmm(e.t)}</span></span></div>
-      <button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button>
-    </header>
-    <div class="ai-act__dacts">${acts}</div>
-    <section aria-label="Conversation"><h3>Conversation</h3>${thread(e)}</section>
-    ${e.post && POSTS[e.post] ? `<section aria-label="On the post"><h3>On the post</h3>${onPost(e.post)}</section>` : ""}
-    <section aria-label="Why it could"><h3>Why it could</h3>
-      <p>${e.by === "auto" ? `${a.name} was in Auto: it acted without asking you.` : e.act === "edit" ? "You edited its suggestion, then approved it." : "You approved its suggestion as is."}</p>
-      <div class="ai-act__guide"><span>Its guidelines</span><p>${esc(S.guide[e.ag])}</p></div>
-      <button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${e.ag}">Edit ${a.name}'s guidelines</button>
-    </section>
-    <section aria-label="Details"><h3>Details</h3>
-      <dl class="ai-act__props">
-        <div><dt>When</dt><dd>${day(e.t)}, ${hhmm(e.t)}<span>${ago(e.t)}</span></dd></div>
-        <div><dt>Decided by</dt><dd>${decided(e)}</dd></div>
-        <div><dt>Profile</dt><dd>${netIco(e)}${esc(PROF[e.prof].label)}</dd></div>
-        <div><dt>Type</dt><dd>${KIND[e.kind]}</dd></div>
-      </dl>
-    </section>
-    <section aria-label="Taking it back"><h3>Taking it back</h3><p>${back}</p></section>
+  const a = AG[e.ag],
+    canUndo = !e.undone && REVERSIBLE.has(e.act);
+  const row = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
+  const ask = canUndo
+    ? `<section class="ai-ask" aria-label="Taking it back"><h3>You can take this back</h3><p>${e.act === "like" ? "Undo removes the like." : "Undo shows the comment again."} Nothing else changes.</p><div class="ai-ask__acts"><button type="button" class="ap-button primary blue" data-ai-undo="${e.lid}"><i class="ap-icon-rotate-left" aria-hidden="true"></i><span>Undo</span></button></div></section>`
+    : "";
+  return `<aside class="ai-ovpanel ai-act__detail" style="--c: ${a.color}" aria-label="What ${a.name} did">
+    <header class="ai-ovpanel__head">${agAvatar(e.ag, 40)}<div class="ai-agent__name"><h2>${esc(did(e))}</h2><span>${a.name} · ${day(e.t)} ${hhmm(e.t)}</span></div>
+      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/agents/${e.ag}" aria-label="Open ${a.name}'s feed" data-tooltip="Open feed"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${e.ag}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
+    <div class="ai-ovpanel__body">
+      ${ask}
+      <section aria-label="Details"><h3>Details</h3><dl class="ai-props">
+        ${row("Action", actStatus(e))}
+        ${row("When", `${day(e.t)}, ${hhmm(e.t)}<span class="ai-hint">${ago(e.t)}</span>`)}
+        ${row("Decided by", decided(e))}
+        ${row("Profile", `<span class="ai-ovpanel__inline">${netIco(e)}${esc(PROF[e.prof].label)}</span>`)}
+        ${row("Type", KIND[e.kind])}
+      </dl></section>
+      <section aria-label="Conversation"><h3>Conversation</h3>${thread(e)}</section>
+      ${e.post && POSTS[e.post] ? `<section aria-label="On the post"><h3>On the post</h3>${onPost(e.post)}</section>` : ""}
+      <section aria-label="Why it could"><h3>Why it could<button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${e.ag}">Edit</button></h3>
+        <p>${e.by === "auto" ? `${a.name} was in Auto: it acted without asking you.` : e.act === "edit" ? "You edited its suggestion, then approved it." : "You approved its suggestion as is."}</p>
+        <div class="ai-ovpanel__guide"><p>${esc(S.guide[e.ag])}</p></div>
+      </section>
+      ${canUndo ? "" : `<section aria-label="Taking it back"><h3>Taking it back</h3><p>${e.undone ? `Undone.${e.id ? " The item is back in its agent's queue." : ""}` : FINAL[e.act]}</p></section>`}
+    </div>
   </aside>`;
 }
 

@@ -21,8 +21,8 @@
 // so the caller can repaint the thread (intake turns derive
 // ideaCount/status live from sources-stream).
 
-import { subscribeSources, getSources as getStreamSources } from "../../sources-stream.js?v=3072";
-import { getThread, postSourceIntake, markSourceIntakeReady } from "../../assistant.js?v=3072";
+import { subscribeSources, getSources as getStreamSources } from "../../sources-stream.js?v=3075";
+import { getThread, postSourceIntake, markSourceIntakeReady } from "../../assistant.js?v=3075";
 
 // The intake turn always shows "Uploading" for at least this long, even when
 // the source is ready sooner — an upload that lands instantly reads as fake.
