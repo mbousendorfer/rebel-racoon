@@ -1,20 +1,23 @@
-# Polish UI de l'Agentic Inbox : prompt d'agent
+# UI next level de l'Agentic Inbox : prompt d'agent (une passe)
 
-Rédigé le 2026-12-08. Le code cité est nommé par fonction et par classe, jamais par ligne : d'autres sessions
-fusionnent dans ce module tous les jours. Vérifie chaque nom avant de t'y fier.
+Rédigé le 2026-12-08, repris le même jour de la loop « UI next level » de protopulse
+(`.claude/loops/ui-next-level.md`) en **une seule passe** : pas de STATE, pas de réveil, pas de PR. Le code cité
+est nommé par fonction et par classe, jamais par ligne : d'autres sessions fusionnent dans ce module tous les
+jours. Vérifie chaque nom avant de t'y fier.
 
 ## Mission
 
 L'Agentic Inbox (flag `agenticInbox`) fonctionne, mais son UI est pauvre, mal structurée et mal hiérarchisée.
-Chaque page a été construite à part : les mêmes pièces existent en trois à six versions, et les échelles
-(titres, rayons, paddings, fonds) changent d'une page à l'autre. Ta mission est de la rendre **prod-ready** :
+Cette passe la fait ressortir **ultra qualitative, delightful, compréhensible au premier regard, simple en
+surface et profonde quand on creuse**, et cohérente avec le reste d'Archie.
 
-- travailler **par composants** : une pièce, une implémentation, partout ;
-- pousser la hiérarchie visuelle : sur chaque page, on voit en premier l'objet principal et l'action
-  principale ;
-- **regrouper les éléments selon leurs relations** : ce qui décrit le même objet est ensemble, ce qui
-  agit sur lui est à côté de lui ;
-- tout polir : états, alignements, espacements, transitions, états vides.
+- **Redesign, pas seulement des retouches.** Regarde chaque page en vrai et demande-toi si un utilisateur la
+  trouverait bonne au premier regard. Un bloc faible (hiérarchie confuse, densité qui noie l'info, contrôle
+  illisible ou mal choisi, parcours qui fait réfléchir) se redessine franchement : autre composition, autre
+  pièce du DS, copy réécrite.
+- Travaille **par composants** : une pièce, une implémentation, partout.
+- Sur chaque page, on voit en premier l'objet principal et l'action principale ; ce qui décrit le même objet
+  est ensemble, ce qui agit sur lui est à côté de lui.
 
 Tu peux redessiner tout ce que tu veux. **Tu n'inventes aucune fonctionnalité.**
 
@@ -80,16 +83,14 @@ Ce qui est rouvert, ce sont des **structures**, pas des fonctionnalités.
 
 ## La barre visuelle
 
-Unifier le code ne suffit pas. Une phase est réussie si les captures montrent un saut visible : la
+Unifier le code ne suffit pas. La passe est réussie si les captures montrent un saut visible : la
 hiérarchie se lit en un coup d'œil, les groupes se voient sans lire, la page a l'air finie. Une page qui
-sort identique à l'œil, avec du code plus propre, est un échec de la phase.
+sort identique à l'œil, avec du code plus propre, est un échec de la passe.
 
 Si le MCP Mobbin est disponible, cherches-y des écrans d'inbox, de file de revue et de réglages d'agent
 pour nourrir les têtes de page et les cartes. Pour chaque choix fort, garde une seule référence.
 
-## Phase 0 : audit visuel (aucun code)
-
-Dans ce qui suit, `<date>` est la date du jour où tu lances l'audit.
+## 1. Capturer l'avant (aucun code)
 
 1. Lance l'app : `preview_start {name: "archie"}`, `?ff=agenticInbox`, puis recharge. Parcours chaque page
    à la main avant de capturer.
@@ -98,8 +99,8 @@ Dans ce qui suit, `<date>` est la date du jour où tu lances l'audit.
    - `scripts/ui-capture.mjs` (Playwright) avec le storage vidé, l'horloge figée et les animations coupées ;
    - `scripts/ui-diff.mjs` pour le diff.
 
-   Ajoute les plans de l'Inbox dans `scripts/ui-capture.config.json`, avec le flag dans l'URL. Il n'y en a
-   aucun aujourd'hui. Capture à 1440 et à 1024 :
+   Ajoute les plans de l'Inbox dans `scripts/ui-capture.config.json`, avec le flag dans l'URL, s'ils n'y sont
+   pas encore. Capture à 1440 et à 1024 :
    - chaque page ;
    - le panneau d'agent ouvert et fermé ;
    - le détail d'Activity ;
@@ -110,16 +111,9 @@ Dans ce qui suit, `<date>` est la date du jour où tu lances l'audit.
    - Red lines ;
    - un agent prêt pour Auto.
 
-   Range-les dans `docs/audits/<date>-inbox-polish/before/` : ce sont les « avant » de l'artifact.
+   Garde-les dans le scratchpad de la session, pas dans `docs/` : ce sont les « avant » de l'artifact.
 
-3. Écris un court audit dans `docs/audits/<date>-inbox-polish/README.md`. Pour chaque page :
-   - son objet principal ;
-   - son action principale ;
-   - ce que l'œil voit en premier aujourd'hui ;
-   - ce qu'il devrait voir en premier ;
-   - les groupes de relation qui sont cassés.
-
-   Ensuite, la liste des composants à unifier (backlog ci-dessous, vérifié).
+3. Fais la liste des actions (§ Invariants) avant la première ligne de code.
 
 ## Backlog connu (inventaire du 2026-12-08, à vérifier)
 
@@ -185,54 +179,64 @@ Ailleurs, l'état vide est une ligne de texte. → Un état vide DS, une icône 
 - Collisions de noms : `.ai-feed` et `.ai-thread`.
 - Double calcul de `owner` / `who` dans `escPage`.
 
-## Phase 1 : les fondations (un commit)
+## 2. Review : deux lentilles, six findings au plus
 
-Construis les pièces partagées et les échelles, sans changer la structure des pages.
+- **Lentille design** : `impeccable` en critique, à l'intérieur de `/design-guidelines` (le DS décide comment).
+- **Lentille usage** : `ux-heuristics` (Nielsen + Krug) sur les parcours de la feature : revoir et envoyer une
+  suggestion, refuser avec une raison, passer un agent en Auto, reprendre une escalation, annuler une action
+  dans Activity. Garde ce qui touche la compréhension, la confiance, l'annulation, les états vides, de
+  chargement et d'erreur.
+- Le backlog ci-dessus est une source de findings parmi d'autres, pas une liste à épuiser.
+- **Pré-sélection sans demander** : toutes les findings de sévérité ≥ 2, **six au plus**, les plus graves
+  d'abord.
+- **Une finding = une règle + une preuve à l'écran + un fix.** La règle vient, dans cet ordre, des Invariants,
+  des docs de référence, des règles UI de `~/.claude/CLAUDE.md`, des tokens et composants du DS, ou d'une
+  heuristique nommée. Pas de goût personnel non sourcé.
+- **Cohérence** : chaque fix cherche le même motif ailleurs dans l'Inbox et le corrige partout, à la racine
+  (la pièce partagée de `ui.js`), pas page par page.
+- **Delight** : au plus un « moment » (micro-interaction, copy plus humaine, état vide plus utile), seulement
+  s'il sert la compréhension.
+- Au moins une amélioration **visible** ; les détails invisibles (1 px, un token équivalent) ne suffisent pas
+  seuls.
 
-- **Coquille et têtes :** une coquille de page, une tête de page.
-- **Pièces :** carte de section, panneau, avatar, chiffre nommé, statut, bulle et fil, tête d'auteur,
-  état vide, pagination, onglets d'agent.
-- **Échelles :** une pour les titres, une pour
-  les rayons, une pour les espacements.
+## 3. Implémenter
 
-Tout dans `ui.js` et `agentic-inbox.css`. Ajoute les tokens d'app qui manquent dans `styles/tokens.css`,
-seulement s'ils manquent. Remplace les anciennes versions et supprime-les.
+- Le diff le plus court qui règle la cause.
+- Pas de bouton mort, tout s'explique, tout s'annule.
+- Ajoute un token d'app dans `styles/tokens.css` seulement s'il manque. Remplace les anciennes versions d'une
+  pièce et supprime-les : `.ai-*` doit sortir plus court.
 
-## Phases 2 à 6 : une page par commit
+## 4. Vérifier
 
-Ordre : **To review** → **Overview** → **Escalations** → **Activity** → **Permissions**. To review d'abord,
-parce que c'est la page de travail et qu'elle porte la carte d'item.
+- `npm run bump`, puis `npm run check:ds`, `check:versions`, `check:dead`, `check:templates`.
+- Effet **visible** du JS dans le navigateur : une entrée en cache fige l'ancien graphe d'imports.
+- La liste des actions du début : chacune marche encore, avec le même résultat. Coche-la.
+- **Balayage systématique**, à 1440 et à 1024, de toutes les pages, onglets, panneaux et états (un onglet ou
+  un état vide n'est pas une preuve) :
+  - un élément qui dépasse de sa carte sans conteneur de défilement ;
+  - un scroll horizontal de page ;
+  - un texte coupé par son conteneur sans points de suspension (`scrollWidth > clientWidth`, `overflow` ≠
+    visible/auto/scroll, `text-overflow` ≠ ellipsis), hors `.sr-only` ;
+  - une erreur console ;
+  - un focus invisible.
+- Captures « après » aux mêmes cadrages que les « avant ».
+- Un échec que tu ne sais pas corriger en deux essais : arrête-toi et préviens Matt avec la cause.
 
-Pour chaque page, écris dans le message de commit :
+## 5. Livrer
 
-- l'objet principal ;
-- l'action principale ;
-- les groupes : ce qui décrit l'objet, ce qui agit dessus, ce qui le situe (filtres, file) ;
-- ce que l'œil voit en premier, en deuxième, en troisième.
+- **Un commit**, message en anglais, sujet `UI next level: <résumé>`. Corps : les findings (règle / preuve /
+  fix), ce qui a été écarté et pourquoi.
+- `git fetch`, puis `git merge origin/main` (jamais de rebase). Un conflit de `?v=` se règle avec
+  `node scripts/cache-version.mjs set <max+1>`, jamais `npm run bump`. Relance les checks sur le résultat,
+  puis `git push origin HEAD:main`.
+- **Exception** : une refonte qui change une page entière ou un parcours reste sur la branche du worktree ;
+  préviens Matt au lieu de pousser.
+- Publie un **artifact avant/après** : une section par finding, les deux captures côte à côte, la règle et ce
+  qui a changé en trois lignes. Donne le lien.
 
-Puis :
+## Docs
 
-- pars du constat de la phase 0 : si ce que l'œil voit en premier aujourd'hui n'est pas ce qu'il devrait
-  voir, change la composition (ordre, regroupement, poids, taille, place). Le seul réassemblage ne suffit
-  pas ;
-- recompose la page avec les pièces de la phase 1 ;
-- revois chaque état : vide, sélection, panneau ouvert, étroit ou large ;
-- applique l'`@container` déjà en place, jamais un media query, pour le resserrement.
-
-## Phase finale
-
-- Lance `/design-guidelines` en audit et `impeccable` en critique sur les cinq pages. Corrige.
-- Supprime le CSS mort. `.ai-*` doit sortir plus court.
-- Mets à jour `docs/reference/FEATURES.md` §21 (composants partagés) et `UI-PATTERNS.md` si un pattern devient réutilisable.
-  Ne touche pas à `CLAUDE.md`.
-- Prends les captures « après », aux mêmes cadrages que les « avant ». Publie un **artifact avant/après**
-  (une section par page, les deux captures côte à côte, ce qui a changé en trois lignes). Donne le lien.
-
-## À chaque commit
-
-- `npm run bump`, puis `npm run check:ds`, `check:versions` et `check:dead`.
-- Vérifie dans le navigateur un effet **visible** du JS : une entrée en cache fige l'ancien graphe
-  d'imports.
-- Un commit par phase : c'est le choix de Matt pour cette tâche, il remplace « un ask = un commit ».
-  Commite sur la branche du worktree. Fetch et merge (jamais rebase) avant de pousser, et ne pousse que
-  si on te le demande.
+- Rien de visuel dans `docs/` : ni mise en page, ni taille, ni « ne pas reproposer » (l'UI est en
+  exploration). Les captures et le raisonnement vont dans l'artifact.
+- `docs/reference/FEATURES.md` §21 seulement si un objet, un comportement ou le nom d'une pièce partagée de
+  `ui.js` change. Ne touche pas à `CLAUDE.md`.
