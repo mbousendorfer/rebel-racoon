@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3068";
+} from "../../mocks.js?v=3070";
 import {
   AG,
   S,
@@ -18,6 +18,7 @@ import {
   agStats,
   allPending,
   autoReady,
+  AUTO_RATE,
   countBy,
   escOpen,
   isUnfiltered,
@@ -28,7 +29,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3068";
+} from "./state.js?v=3070";
 import {
   DONE,
   DONEC,
@@ -56,7 +57,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3068";
+} from "./ui.js?v=3070";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -69,13 +70,31 @@ function agentCard(k) {
     profs = agProfiles(k),
     total = agDaily(k).reduce((x, y) => x + y, 0);
   const fig = (v, l) => `<span class="ai-agent__fig"><b>${v}</b><span>${l}</span></span>`;
-  return `<button type="button" class="ai-agent ${m === "off" ? "is-off" : ""} ${S.ovSel === k ? "is-sel" : ""}" style="--c: ${a.color}" data-ai-ovsel="${k}" aria-pressed="${S.ovSel === k}">
+  // The card is a container, not a button: the ready strip carries its own CTA.
+  return `<article class="ai-agent ${m === "off" ? "is-off" : ""} ${S.ovSel === k ? "is-sel" : ""} ${autoReady(k) ? "is-ready" : ""}" style="--c: ${a.color}">
+  <button type="button" class="ai-agent__sel" data-ai-ovsel="${k}" aria-pressed="${S.ovSel === k}">
     <span class="ai-agent__head">${agAvatar(k, 40)}<span class="ai-agent__name"><span class="ai-agent__title"><b>${a.name}</b>${modePill(k)}</span><span>${a.role}</span></span></span>
     <span class="ai-agent__figs">${fig(m === "off" ? "–" : st.todo, m === "off" ? "not running" : "to review")}${fig(st.rate + "%", "accepted as is")}${fig(total, "handled in 14 days")}</span>
     ${chart(k, true)}
     <span class="ai-agent__profs"><span class="ai-agent__nets">${profs.map(netIcon).join("")}</span>Works on ${profs.length} profile${profs.length > 1 ? "s" : ""}</span>
-  </button>`;
+  </button>
+  ${autoReady(k) ? readyStrip(k) : ""}
+  </article>`;
 }
+// Ready for Auto, on the card: the verdict, what Auto changes, the switch. The
+// evidence (rate against the bar) lives in the panel, never twice on the card.
+const readyStrip = (k) => `<div class="ai-ready">
+    <i class="ap-icon-sparkles" aria-hidden="true"></i>
+    <p><b>Ready for Auto</b><span>It acts on its own when it's sure and sends you the rest.</span></p>
+    <button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>
+  </div>`;
+// The rate against the bar Auto asks for: the one figure that earns the switch.
+const readyMeter = (
+  st,
+) => `<div class="ai-meter" role="img" aria-label="${st.rate}% accepted as is, Auto is offered from ${AUTO_RATE}%">
+    <span class="ai-meter__track"><span class="ai-meter__fill" style="width: ${st.rate}%"></span><span class="ai-meter__bar" style="left: ${AUTO_RATE}%"></span></span>
+    <span class="ai-meter__legend"><span><b>${st.rate}%</b> accepted as is</span><span>Auto from ${AUTO_RATE}%</span></span>
+  </div>`;
 function escBand() {
   const o = escOpen();
   if (!o.length) return "";
@@ -115,11 +134,14 @@ function panelAsk(k, st) {
   const ask = (title, body, acts) =>
     `<section class="ai-ask" aria-label="Waiting on you"><h3>${title}</h3><p>${body}</p><div class="ai-ask__acts">${acts}</div></section>`;
   if (autoReady(k))
-    return ask(
-      `${a.name} is ready to work on its own`,
-      `You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}). In Auto, it acts when it's sure and sends you the rest.`,
-      `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>${st.todo ? feed("stroked grey") : ""}`,
-    );
+    return `<section class="ai-ask ai-ask--ready" aria-label="Waiting on you"><h3>${a.name} is ready to work on its own</h3>
+      ${readyMeter(st)}
+      <p>You sent ${st.acc} of its last ${st.rev} suggestions without changing a word.</p>
+      <ul class="ai-ask__shift">
+        <li><i class="ap-icon-sparkles" aria-hidden="true"></i><span><b>When it's sure</b>, it acts on its own.</span></li>
+        <li><i class="ap-icon-user" aria-hidden="true"></i><span><b>When it's not</b>, it sends you the item, like today.</span></li>
+      </ul>
+      <div class="ai-ask__acts"><button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>${st.todo ? feed("stroked grey") : ""}</div></section>`;
   if (S.mode[k] === "off")
     return ask(`${a.name} is off`, "New items stay in your regular inbox until you turn it back on.", toggle(k));
   if (st.todo)
@@ -159,7 +181,7 @@ function agentPanel(k) {
       ${panelAsk(k, st)}
       <section aria-label="Details"><h3>Details</h3><dl class="ai-props">
         ${row("Mode", `<span class="ai-ovpanel__inline">${modePill(k)}${toggle(k)}</span>`)}
-        ${row("Accepted as is", `${st.rate}%<span class="ai-hint">${st.acc} of ${st.rev}</span>`)}
+        ${autoReady(k) ? "" : row("Accepted as is", `${st.rate}%<span class="ai-hint">${st.acc} of ${st.rev}</span>`)}
         ${row("Escalates to", `<span class="ai-ovpanel__inline"><span class="ap-avatar size-24" aria-hidden="true">${owner.i}</span>${owner.n}</span>`)}
         ${row(
           "Profiles",

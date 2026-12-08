@@ -5,12 +5,12 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3068";
-import { isFlagOn } from "../../feature-flags.js?v=3068";
-import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3068";
-import { showToast } from "../../components/toast.js?v=3068";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3068";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3068";
+import { navigate, getPath } from "../../router.js?v=3070";
+import { isFlagOn } from "../../feature-flags.js?v=3070";
+import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3070";
+import { showToast } from "../../components/toast.js?v=3070";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3070";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3070";
 import {
   AG,
   S,
@@ -23,9 +23,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3068";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3068";
-import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3068";
+} from "./state.js?v=3070";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3070";
+import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3070";
 
 let target = null;
 let pageKey = "";
@@ -420,7 +420,9 @@ function onClick(ev) {
   }
   if (d.aiSetmode) {
     const [k, v] = d.aiSetmode.split(":");
-    return setMode(k, v, d.aiUndoable !== undefined);
+    setMode(k, v, d.aiUndoable !== undefined);
+    // The card's strip goes away with the switch: keep focus on the card.
+    return target.querySelector(`[data-ai-ovsel="${k}"]`)?.focus();
   }
   if (d.aiWa) {
     if (S.page !== "agent" || S.agSel !== d.aiWa) {
