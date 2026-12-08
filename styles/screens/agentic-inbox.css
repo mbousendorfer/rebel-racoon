@@ -1619,30 +1619,73 @@
   border-radius: 0 0 var(--app-radius-card) var(--app-radius-card);
 }
 
-/* The stack: one card, two ghost layers behind it. */
+/* The stack: the card, and up to two cards behind it, each one step lower and
+   narrower, the nearer one on top. Each is a whole card hidden behind the one
+   in front, so when the top card is handled the others move up one step and
+   the next one lands exactly where the card was. The room under the card
+   doesn't change with what's left, so the nav never moves. */
 .ai-stack {
+  --ai-peek: var(--ref-spacing-xs);
+  --ai-tuck: var(--ref-spacing-sm);
   position: relative;
-  padding-bottom: var(--ref-spacing-xs);
+  isolation: isolate;
+  padding-bottom: calc(2 * var(--ai-peek));
 }
 
 .ai-stack__layer {
+  --k: 1;
   position: absolute;
-  inset: auto var(--ref-spacing-sm) 0;
-  height: 24px;
+  z-index: calc(3 - var(--k));
+  top: 0;
+  left: calc(var(--k) * var(--ai-tuck));
+  right: calc(var(--k) * var(--ai-tuck));
+  bottom: calc((2 - var(--k)) * var(--ai-peek));
   border: 1px solid var(--ref-color-grey-20);
-  border-top: 0;
-  border-radius: 0 0 var(--app-radius-card) var(--app-radius-card);
+  border-radius: var(--app-radius-card);
   background: var(--ref-color-white);
+  transition:
+    left var(--ref-animation-short) var(--app-ease-out),
+    right var(--ref-animation-short) var(--app-ease-out),
+    bottom var(--ref-animation-short) var(--app-ease-out);
 }
 
 .ai-stack__layer.l2 {
-  inset: auto var(--ref-spacing-lg) calc(-1 * var(--ref-spacing-xxs));
-  background: var(--ref-color-grey-05);
+  --k: 2;
+}
+
+.ai-stack.is-advancing .ai-stack__layer.l1 {
+  --k: 0;
+}
+
+.ai-stack.is-advancing .ai-stack__layer.l2 {
+  --k: 1;
 }
 
 .ai-stack > .ai-card {
   position: relative;
-  z-index: 1;
+  z-index: 3;
+}
+
+/* The next card: its content comes in on the card that moved up. */
+.ai-stack > .ai-card.is-arriving > * {
+  animation: ai-arrive var(--ref-animation-short) var(--app-ease-out);
+}
+
+@keyframes ai-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ref-spacing-xxs));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-stack__layer {
+    transition: none;
+  }
+
+  .ai-stack > .ai-card.is-arriving > * {
+    animation: none;
+  }
 }
 
 /* Refusal: the tray becomes a reason field. */
