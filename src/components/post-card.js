@@ -19,21 +19,21 @@
 // id used to apply the focus pulse animation when navigating in via
 // `?focusPost=<id>`.
 
-import { html, raw, formatClock, escapeText, escapeAttr } from "../utils.js?v=3097";
-import { isPortraitFormat } from "../clip-formats.js?v=3097";
-import { presetById } from "../clip-captions.js?v=3097";
-import { renderFeedbackControl } from "./feedback-control.js?v=3097";
+import { html, raw, formatClock, escapeText, escapeAttr } from "../utils.js?v=3098";
+import { isPortraitFormat } from "../clip-formats.js?v=3098";
+import { presetById } from "../clip-captions.js?v=3098";
+import { renderFeedbackControl } from "./feedback-control.js?v=3098";
 import {
   networkLabel,
   normalizeNetwork,
   profileForNetwork,
   renderProfileTag,
   BRAND_INITIALS,
-} from "../social-profiles.js?v=3097";
-import { validatePost, usedCharacters, youtubeTitle } from "../post-validation.js?v=3097";
-import { REVEAL_MS } from "../archie-pixels.js?v=3097";
-import { diffWords, diffParagraphs, hasChanges } from "../word-diff.js?v=3097";
-import { languageOf } from "../draft-rewrite.js?v=3097";
+} from "../social-profiles.js?v=3098";
+import { validatePost, usedCharacters, youtubeTitle } from "../post-validation.js?v=3098";
+import { REVEAL_MS } from "../archie-pixels.js?v=3098";
+import { diffWords, diffParagraphs, hasChanges } from "../word-diff.js?v=3098";
+import { languageOf } from "../draft-rewrite.js?v=3098";
 
 // The media slot of a draft that has no image yet. ONE dashed slot, two tiers
 // (2026-10-07):
