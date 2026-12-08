@@ -17,8 +17,8 @@ import {
   INBOX_ITEMS,
   INBOX_RESOLVED,
   INBOX_SENT,
-} from "../../mocks.js?v=3058";
-import { createNotifier } from "../../store-utils.js?v=3058";
+} from "../../mocks.js?v=3065";
+import { createNotifier } from "../../store-utils.js?v=3065";
 
 export const AG = INBOX_AGENTS;
 export const MIN = 60000;
@@ -130,6 +130,7 @@ export function resetView() {
     actSel: null,
     actQ: "",
     actF: "all",
+    af: { ag: new Set(), prof: new Set(), act: new Set(), kind: new Set() },
   });
 }
 resetView();
@@ -218,10 +219,19 @@ export const actions = () => S.log.filter((e) => DID.has(e.act)).sort((a, b) => 
 export const actCount = (f) => actions().filter((e) => actMatch(e, f)).length;
 const actMatch = (e, f) =>
   f === "all" || (f === "undone" ? e.undone : !e.undone && (f === "auto" ? e.by === "auto" : e.by === "you"));
+// The four filters of Activity (agent, profile, action, type) on top of its tab.
+// A spike is a burst of comments and an edited reply is a reply: each filters as one.
+const fv = (e, k) =>
+  k === "kind" && e.kind === "spike" ? "comment" : k === "act" && e.act === "edit" ? "reply" : e[k];
+const afMatch = (e, skip) => Object.entries(S.af).every(([k, set]) => k === skip || !set.size || set.has(fv(e, k)));
+const searchHit = (e, q) => !q || [e.a, e.txt, e.out, AG[e.ag].name].some((v) => v && v.toLowerCase().includes(q));
 export function activityRows() {
   const q = S.actQ.trim().toLowerCase();
-  return actions().filter(
-    (e) =>
-      actMatch(e, S.actF) && (!q || [e.a, e.txt, e.out, AG[e.ag].name].some((v) => v && v.toLowerCase().includes(q))),
-  );
+  return actions().filter((e) => actMatch(e, S.actF) && afMatch(e) && searchHit(e, q));
 }
+// An option's count: what that value would show, the other filters and the tab kept.
+export const afCount = (f, v) => {
+  const q = S.actQ.trim().toLowerCase();
+  return actions().filter((e) => actMatch(e, S.actF) && afMatch(e, f) && searchHit(e, q) && fv(e, f) === v).length;
+};
+export const afActive = () => Object.values(S.af).some((x) => x.size) || !!S.actQ.trim();

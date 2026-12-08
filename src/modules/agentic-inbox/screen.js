@@ -5,12 +5,12 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3058";
-import { isFlagOn } from "../../feature-flags.js?v=3058";
-import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3058";
-import { showToast } from "../../components/toast.js?v=3058";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3058";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3058";
+import { navigate, getPath } from "../../router.js?v=3065";
+import { isFlagOn } from "../../feature-flags.js?v=3065";
+import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3065";
+import { showToast } from "../../components/toast.js?v=3065";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3065";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3065";
 import {
   AG,
   S,
@@ -23,9 +23,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3058";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3058";
-import { activityPage, agentPage, escPage, filterOptions, overview, permsPage } from "./pages.js?v=3058";
+} from "./state.js?v=3065";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3065";
+import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3065";
 
 let target = null;
 let pageKey = "";
@@ -305,6 +305,8 @@ const scrollToLog = () => document.getElementById("ai-log")?.scrollIntoView({ be
 const clearFilters = () =>
   Object.assign(S, {
     f: { prof: new Set(), kind: new Set() },
+    af: { ag: new Set(), prof: new Set(), act: new Set(), kind: new Set() },
+    actQ: "",
     post: null,
     wa: null,
     openSel: null,
@@ -630,7 +632,7 @@ function onClick(ev) {
 function onChange(ev) {
   const t = ev.target,
     d = t.dataset;
-  if (!t.closest(".ai-page, .ai-ovpanel, .ai-panel")) return;
+  if (!t.closest(".ai-page, .ai-act, .ai-ovpanel, .ai-panel")) return;
   if (d.aiOnoff) {
     const k = d.aiOnoff,
       n = AG[k].name;
@@ -673,7 +675,7 @@ function onChange(ev) {
   }
   if (d.aiFopt) {
     const [f, v] = d.aiFopt.split(":");
-    t.checked ? S.f[f].add(v) : S.f[f].delete(v);
+    t.checked ? filterSet()[f].add(v) : filterSet()[f].delete(v);
     S.openSel = f;
     S.cur = null;
     S.logN = 12;
@@ -681,7 +683,7 @@ function onChange(ev) {
   }
   if (d.aiFall) {
     const f = d.aiFall;
-    S.f[f] = t.checked ? new Set(filterOptions(f).map((o) => o.v)) : new Set();
+    filterSet()[f] = t.checked ? new Set(filterOptions(f).map((o) => o.v)) : new Set();
     S.openSel = f;
     S.cur = null;
     return commit();

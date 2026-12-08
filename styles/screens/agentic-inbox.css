@@ -1081,6 +1081,11 @@
   min-width: 200px;
 }
 
+/* « Liked and replied » needs the room. */
+.ai-msel[data-ai-msel="act"] {
+  min-width: 232px;
+}
+
 .ai-postfilter {
   position: relative;
 }
@@ -1588,59 +1593,94 @@
   padding: 0 var(--ref-spacing-xl) var(--ref-spacing-xxl);
 }
 
+/* Two rows, like the prod Inbox: what kind of action (tabs, search), then by whom and where. */
 .ai-act__bar {
   position: sticky;
   top: 0;
   z-index: 2;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xs) var(--ref-spacing-md);
-  padding: var(--ref-spacing-sm) 0;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm) 0 var(--ref-spacing-md);
   background: var(--app-bg);
 }
 
+.ai-act__barrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xs);
+}
+
 .ai-act__search {
-  flex: 0 1 240px;
+  flex: 0 1 280px;
   margin-left: auto;
 }
 
-.ai-act__day {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxxs);
-  margin-top: var(--ref-spacing-sm);
+.ai-act__count {
+  margin-left: auto;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  font-variant-numeric: tabular-nums;
 }
 
-.ai-act__day h2 {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  margin: 0 0 var(--ref-spacing-xxs);
+/* ── The table: one action per row, grouped by day ── */
+
+.ai-act__table {
+  table-layout: fixed;
+}
+
+/* Column widths live on <col>. With the detail open, the page renders without Profile and Decided by. */
+.ai-act__c-time {
+  width: 64px;
+}
+
+.ai-act__c-ag {
+  width: 160px;
+}
+
+.ai-act__c-act {
+  width: 26%;
+}
+
+.ai-act__c-prof {
+  width: 152px;
+}
+
+.ai-act__c-by {
+  width: 128px;
+}
+
+.ai-act__c-end {
+  width: 104px;
+}
+
+.ai-act__table td {
+  height: 60px;
+}
+
+.ai-act__table tbody tr.selected,
+.ai-act__table tbody tr.selected:hover {
+  background-color: var(--ref-color-soft-blue-10);
+}
+
+.ai-act__table .ai-act__dayrow,
+.ai-act__table .ai-act__dayrow:hover {
+  cursor: default;
+  background-color: var(--app-surface);
+}
+
+.ai-act__dayrow th {
+  height: 40px;
+  padding-top: var(--ref-spacing-xs);
   font-size: var(--sys-text-style-body-bold-size);
+  color: var(--ref-color-grey-100);
+  background-color: var(--app-surface);
+  border-bottom: 1px solid var(--ref-color-grey-20);
 }
 
-.ai-act__row {
-  display: grid;
-  grid-template-columns: 44px 32px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--ref-spacing-sm);
-  min-height: 56px;
-  padding: var(--ref-spacing-xxs) var(--ref-spacing-sm);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-lg);
-  background: var(--app-surface);
-  cursor: pointer;
-}
-
-.ai-act__row:hover,
-.ai-act__row.is-current {
-  border-color: var(--ref-color-electric-blue-100);
-}
-
-.ai-act__row:focus-visible {
-  outline: 2px solid var(--ref-color-electric-blue-100);
-  outline-offset: 2px;
+.ai-act__dayrow th .ap-counter {
+  margin-left: var(--ref-spacing-xxs);
 }
 
 .ai-act__time {
@@ -1648,42 +1688,70 @@
   font-variant-numeric: tabular-nums;
 }
 
-.ai-act__what {
-  display: flex;
-  flex-direction: column;
+.ai-act__table .ap-table-cell-content,
+.ai-act__table .ap-table-cell-text-container {
   min-width: 0;
 }
 
-.ai-act__what b,
-.ai-act__what span {
+.ai-act__table .ap-table-cell-text-container {
+  flex: 1;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.ai-act__table .ap-table-cell-text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ai-act__what b {
-  font-weight: var(--sys-text-style-body-bold-weight);
+.ai-act__clip {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.ai-act__what span,
+.ai-act__prof i,
+.ai-act__dmeta i,
+.ai-act__props dd > i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.ai-act__by {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  white-space: nowrap;
+}
+
+.ai-act__by > i {
+  width: 16px;
+  height: 16px;
+  color: var(--ref-color-grey-80);
+}
+
 .ai-act__final {
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
 }
 
-.ai-act__row.is-undone .ai-act__what b {
-  text-decoration: line-through;
+.ai-act__table tr.is-undone .ap-table-cell-text.bold {
   color: var(--ref-color-grey-80);
+  text-decoration: line-through;
 }
 
-/* The detail: a docked column, not a drawer — the list stays usable beside it. */
+/* ── The detail: a docked column, not a drawer; the list stays usable beside it ── */
 .ai-act__detail {
-  flex: 0 0 400px;
+  flex: 0 0 448px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-md);
-  padding: var(--ref-spacing-md);
+  padding: var(--ref-spacing-md) var(--ref-spacing-lg) var(--ref-spacing-xl);
   border-left: 1px solid var(--ref-color-grey-20);
   background: var(--app-surface);
 }
@@ -1694,45 +1762,39 @@
   gap: var(--ref-spacing-sm);
 }
 
-.ai-act__dhead > div {
+.ai-act__dtitle {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xxxs);
+  align-items: flex-start;
+  gap: var(--ref-spacing-xxs);
 }
 
-.ai-act__dhead h2 {
+.ai-act__dtitle h2 {
   margin: 0;
   font-size: var(--sys-text-style-h3-size);
   line-height: var(--sys-text-style-h3-line-height);
+  text-wrap: balance;
 }
 
-.ai-act__dhead span,
-.ai-act__props dd span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxxs);
-  color: var(--ref-color-grey-80);
-}
-
-.ai-act__props {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  margin: 0;
-}
-
-.ai-act__props dt {
-  color: var(--ref-color-grey-80);
-}
-
-.ai-act__props dd {
+.ai-act__dmeta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--ref-spacing-xxs);
-  margin: 0;
+  gap: var(--ref-spacing-xxxs) var(--ref-spacing-xxs);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+}
+
+.ai-act__dmeta b {
+  color: var(--ref-color-grey-100);
+}
+
+.ai-act__dacts {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
 }
 
 .ai-act__detail section {
@@ -1753,42 +1815,159 @@
   margin: 0;
 }
 
-.ai-act__msg {
-  display: flex;
-  gap: var(--ref-spacing-xs);
-}
-
-.ai-act__msg div {
+/* The conversation: their message on the left, the agent's reply on the right in its colour. */
+.ai-thread {
+  align-self: stretch;
   display: flex;
   flex-direction: column;
+  gap: var(--ref-spacing-sm);
 }
 
-.ai-act__msg span {
+.ai-thread__msg {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ref-spacing-xs);
+  max-width: 88%;
+}
+
+.ai-thread__msg--out {
+  align-self: flex-end;
+}
+
+.ai-thread__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+}
+
+.ai-thread__msg--out .ai-thread__body {
+  align-items: flex-end;
+}
+
+.ai-thread__who {
+  display: flex;
+  gap: var(--ref-spacing-xxs);
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
 }
 
-.ai-act__sent {
-  align-self: stretch;
-  flex: none;
+.ai-thread__who b {
+  color: var(--ref-color-grey-100);
 }
 
-.ai-act__note {
+.ai-thread__bubble {
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-card) var(--app-radius-card) var(--app-radius-card) var(--ref-border-radius-sm);
+  background: var(--ref-color-grey-05);
+}
+
+.ai-thread__msg--out .ai-thread__bubble {
+  border-color: color-mix(in srgb, var(--c) 40%, var(--ref-color-white));
+  border-radius: var(--app-radius-card) var(--app-radius-card) var(--ref-border-radius-sm) var(--app-radius-card);
+  background: color-mix(in srgb, var(--c) 10%, var(--ref-color-white));
+}
+
+.ai-thread__done {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  padding-left: 40px;
   color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
 }
 
-.ai-act__back {
+.ai-thread__done i {
+  width: 16px;
+  height: 16px;
+}
+
+.ai-act__post {
+  align-self: stretch;
+  display: flex;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-xs);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-lg);
+}
+
+.ai-act__post .ai-thumb {
+  width: 48px;
+  height: 60px;
+}
+
+.ai-act__post > div {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--ref-spacing-xs);
+  gap: var(--ref-spacing-xxxs);
+}
+
+.ai-act__post p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ai-act__post span {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+}
+
+.ai-act__guide {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-surface-subtle);
+}
+
+.ai-act__guide > span {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+}
+
+.ai-act__guide p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ai-act__props {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ref-spacing-sm) var(--ref-spacing-md);
+  margin: 0;
+}
+
+.ai-act__props dt {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+}
+
+.ai-act__props dd {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxxs) var(--ref-spacing-xxs);
+  margin: 2px 0 0;
+}
+
+.ai-act__props dd > span:not(.ai-act__by) {
+  color: var(--ref-color-grey-80);
 }
 
 @container ai-act (max-width: 960px) {
   .ai-act__detail {
     position: absolute;
     inset: 0 0 0 auto;
-    width: min(400px, 100%);
+    width: min(448px, 100%);
     z-index: 3;
     box-shadow: var(--app-shadow-drawer-left);
   }
