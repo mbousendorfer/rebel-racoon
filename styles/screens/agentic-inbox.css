@@ -2344,52 +2344,27 @@
   color: var(--ref-color-grey-80);
 }
 
-/* One card, two columns: the options on the left, on the right one real item
-   and what happens to it in the chosen mode. */
+/* Two columns, no wrapping card (the options are cards themselves): the DS
+   radio cards on the left, on the right one real item and what happens to it. */
 .ai-auto__box {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: var(--ref-spacing-lg);
-  padding: var(--ref-spacing-lg);
+  gap: var(--ref-spacing-md);
+  align-items: start;
 }
 
 .ai-auto__opts {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-md);
-}
-
-.ai-auto__opt {
-  display: flex;
-  align-items: flex-start;
   gap: var(--ref-spacing-xs);
-  cursor: pointer;
 }
 
-.ai-auto__text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxxs);
-}
-
-.ai-auto__text b {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  color: var(--ref-color-grey-100);
-}
-
-.ai-auto__text > span {
-  color: var(--ref-color-grey-80);
+.ai-auto__opts .ap-radio-card-header .ap-status {
+  margin-left: var(--ref-spacing-xxs);
 }
 
 .ai-auto__preview {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-md);
-  border-radius: var(--app-radius-md);
-  background: var(--ref-color-grey-05);
+  align-self: stretch;
 }
 
 .ai-auto__eyebrow,
@@ -2397,10 +2372,6 @@
   margin: 0;
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
-}
-
-.ai-auto__preview .ai-thread__msg:not(.ai-thread__msg--out) .ai-thread__bubble {
-  background: var(--ref-color-white);
 }
 
 /* A draft is not sent yet: its bubble is dashed. */

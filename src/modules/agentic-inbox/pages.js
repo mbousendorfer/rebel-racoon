@@ -10,7 +10,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3088";
+} from "../../mocks.js?v=3089";
 import {
   AG,
   S,
@@ -32,7 +32,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3088";
+} from "./state.js?v=3089";
 import {
   DONE,
   DONEC,
@@ -60,7 +60,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3088";
+} from "./ui.js?v=3089";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -492,9 +492,10 @@ export function permsPage() {
   </div>`;
 }
 
-// Autonomy: a DS radio list beside one real item of this agent and what
+// Autonomy: DS radio cards (icon, name, hint) beside one real item of this agent and what
 // happens to it in the chosen mode (the setting applies on click, so each option
 // keeps its one-line hint and the preview shows the live mode, not a what-if).
+const MODE_ICON = { off: "user", suggest: "pen", auto: "paper-plane" };
 const LIKE = { like: "Like it", hide: "Hide it", delete: "Delete it" };
 function preview(k) {
   const a = AG[k],
@@ -518,7 +519,7 @@ function preview(k) {
           ? line("clock", `${a.name} suggests: ${LIKE[act] || "Reply"}. Waits for you.`)
           : line(OUTCOME[act]?.[0] || "check", `${a.name} · ${OUTCOME[act]?.[1] || "Handled it"}, on its own`);
   const foot = m === "auto" ? `<p class="ai-auto__foot">Not sure about one? It comes to you instead.</p>` : "";
-  return `<div class="ai-auto__preview" aria-live="polite"><p class="ai-auto__eyebrow">What happens to a new item</p><div class="ai-thread">${them}${next}</div>${foot}</div>`;
+  return `<div class="ai-panelcard ai-auto__preview" aria-live="polite"><p class="ai-auto__eyebrow">What happens to a new item</p><div class="ai-thread">${them}${next}</div>${foot}</div>`;
 }
 
 // ---------- an agent's configuration (its Permissions tab)
@@ -535,15 +536,16 @@ function agentConfig(k) {
     <header class="ai-perms__id">${agAvatar(k, 40)}<div><h2>${a.name}</h2><p>${esc(a.role)}</p></div><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review<i class="ap-icon-arrow-right"></i></button></header>
     <section class="ai-auto" aria-label="Autonomy">
       <header><h3>Autonomy</h3><p>How much ${a.name} does without asking you</p></header>
-      <div class="ai-panelcard ai-auto__box"><div class="ai-auto__opts" role="radiogroup" aria-label="${a.name} autonomy">${[
+      <div class="ai-auto__box"><div class="ai-auto__opts" role="radiogroup" aria-label="${a.name} autonomy">${[
         "off",
         "suggest",
         "auto",
       ]
         .map(
-          (v) => `<label class="ai-auto__opt">
-          <span class="ap-radio-container"><input type="radio" name="ai-mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-ai-modeset="${k}:${v}"></span>
-          <span class="ai-auto__text"><b>${MODES[v][0]}${v === "auto" && rec ? `<span class="ap-status blue">Recommended</span>` : ""}</b><span>${MODES[v][1]}</span></span>
+          (v) => `<label class="ap-radio-card card">
+          <input type="radio" name="ai-mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-ai-modeset="${k}:${v}">
+          <div><div class="ap-radio-card-header"><i class="ap-icon-${MODE_ICON[v]}" aria-hidden="true"></i><span class="ap-radio-card-title">${MODES[v][0]}</span>${v === "auto" && rec ? `<span class="ap-status blue">Recommended</span>` : ""}</div>
+          <span>${MODES[v][1]}</span></div>
         </label>`,
         )
         .join("")}</div>${preview(k)}</div>
