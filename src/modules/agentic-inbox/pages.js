@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3060";
+} from "../../mocks.js?v=3063";
 import {
   AG,
   S,
@@ -26,11 +26,11 @@ import {
   REVERSIBLE,
   actCount,
   activityRows,
-} from "./state.js?v=3060";
+} from "./state.js?v=3063";
 import {
   DONE,
-  DONEC,
   KIND,
+  ME,
   NETI,
   MODES,
   agAvatar,
@@ -52,7 +52,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3060";
+} from "./ui.js?v=3063";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -92,6 +92,46 @@ function chart(k, compact = false) {
     ${compact ? "" : `<span class="ai-chart__axis"><span>2 weeks ago</span><span>Today</span></span>`}
   </${compact ? "span" : "div"}>`;
 }
+// The agent's panel, on protopulse's object-panel anatomy: a fixed head (identity,
+// standing tools), then what waits on you (absent when nothing does), Details as
+// label │ value rows, the 14 days, the guidelines, the last actions as a feed.
+const VERB = {
+  edit: "replied to",
+  reply: "replied to",
+  like: "liked",
+  likerep: "liked and replied to",
+  hide: "hid",
+  delete: "deleted",
+  keep: "kept",
+  refuse: "refused the suggestion for",
+};
+function panelAsk(k, st) {
+  const a = AG[k],
+    feed = (cls) => `<button type="button" class="ap-button ${cls}" data-ai-go="/inbox/agents/${k}">Open feed</button>`;
+  const ask = (title, body, acts) =>
+    `<section class="ai-ask" aria-label="Waiting on you"><h3>${title}</h3><p>${body}</p><div class="ai-ask__acts">${acts}</div></section>`;
+  if (autoReady(k))
+    return ask(
+      `${a.name} is ready to work on its own`,
+      `You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}). In Auto, it acts when it's sure and sends you the rest.`,
+      `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>${st.todo ? feed("stroked grey") : ""}`,
+    );
+  if (S.mode[k] === "off")
+    return ask(`${a.name} is off`, "New items stay in your regular inbox until you turn it back on.", toggle(k));
+  if (st.todo)
+    return S.mode[k] === "auto"
+      ? ask(
+          `${st.todo} item${st.todo > 1 ? "s" : ""} waiting for you`,
+          "It handles what it's sure about on its own. These need your call.",
+          feed("primary blue"),
+        )
+      : ask(
+          `${st.todo} suggestion${st.todo > 1 ? "s" : ""} to review`,
+          "Each one has an answer ready. Nothing goes out until you approve it.",
+          feed("primary blue"),
+        );
+  return "";
+}
 function agentPanel(k) {
   const a = AG[k],
     st = agStats(k),
@@ -99,39 +139,45 @@ function agentPanel(k) {
     recent = S.log
       .filter((e) => e.ag === k && e.act !== "resolved" && !e.undone)
       .sort((x, y) => y.t - x.t)
-      .slice(0, 4),
+      .slice(0, 5),
     total = agDaily(k).reduce((x, y) => x + y, 0);
   const row = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
+  const line = (e) => {
+    const auto = e.by === "auto";
+    return `<li>${auto ? agAvatar(k, 24) : `<span class="ap-avatar size-24" aria-hidden="true">${ME}</span>`}<div class="ai-feed__main">
+      <p><b>${auto ? a.name : "You"}</b> ${VERB[e.act] || DONE[e.act].toLowerCase()} ${esc(e.a)}'s ${KIND[e.kind].toLowerCase()}${e.act === "keep" ? " visible" : ""}<time>${rel(e.t)}</time></p>
+      <p class="ai-feed__said">${esc(e.txt)}</p></div></li>`;
+  };
   return `<aside class="ai-ovpanel" style="--c: ${a.color}" aria-label="${a.name}">
     <header class="ai-ovpanel__head">${agAvatar(k, 40)}<div class="ai-agent__name"><h2>${a.name}</h2><span>${a.role}</span></div>
-      <button type="button" class="ap-icon-button transparent" data-ai-ovclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></header>
-    <div class="ai-ovpanel__acts"><button type="button" class="ap-button primary blue" data-ai-go="/inbox/agents/${k}">Open feed</button><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/permissions/${k}"><i class="ap-icon-cog"></i>Permissions</button></div>
-    <dl class="ai-ovpanel__facts">
-      ${row("Mode", `<span class="ai-ovpanel__mode">${modePill(k)}${toggle(k)}</span>`)}
-      ${row("To review", S.mode[k] === "off" ? "Not running" : st.todo)}
-      ${row("Accepted as is", `${st.rate}% <span class="ai-hint">(${st.acc} of ${st.rev})</span>`)}
-      ${row("Escalates to", `<span class="ai-ovpanel__who"><span class="ap-avatar size-24" aria-hidden="true">${owner.i}</span>${owner.n}</span>`)}
-      ${row(
-        "Profiles",
-        `<span class="ai-ovpanel__profs">${agProfiles(k)
-          .map((p) => `<span>${netIcon(p)}${esc(PROF[p].label.split(" · ")[1])}</span>`)
-          .join("")}</span>`,
-      )}
-    </dl>
-    ${autoReady(k) ? note("info", "sparkles", `You approved ${st.rate}% of its suggestions as is. It's ready to handle them on its own.`, `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>`) : ""}
-    <section><h3>Handled <span class="ai-hint">${total} in the last 14 days</span></h3>${chart(k)}</section>
-    <section><h3>Guidelines</h3><div class="ai-ovpanel__guide ${S.ovMore ? "is-open" : ""}"><p>${esc(S.guide[k])}</p></div>${
-      // ponytail: length stands in for "clamped"; measure the <p> if guidelines get short lines
-      S.guide[k].length > 140
-        ? `<button type="button" class="ap-link standalone" data-ai-ovmore>${S.ovMore ? "Show less" : "Show all"}</button>`
-        : ""
-    }</section>
-    <section><h3>Sources</h3><div class="ai-srcs">${a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join("")}</div></section>
-    <section><h3>Recent activity <button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See all</button></h3>${
-      recent.length
-        ? `<ul class="ai-ovpanel__log">${recent.map((e) => `<li><span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span><span class="ai-ovpanel__what">${esc(e.a)} · “${esc(e.txt)}”</span><span class="ai-hint">${e.by === "auto" ? "Auto" : "You"} · ${rel(e.t)}</span></li>`).join("")}</ul>`
-        : `<p class="ai-hint">Nothing handled yet.</p>`
-    }</section>
+      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/agents/${k}" aria-label="Open ${a.name}'s feed" data-tooltip="Open feed"><i class="ap-icon-arrow-right"></i></button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button><span class="ai-ovpanel__sep" aria-hidden="true"></span><button type="button" class="ap-icon-button transparent" data-ai-ovclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
+    <div class="ai-ovpanel__body">
+      ${panelAsk(k, st)}
+      <section aria-label="Details"><h3>Details</h3><dl class="ai-props">
+        ${row("Mode", `<span class="ai-ovpanel__inline">${modePill(k)}${toggle(k)}</span>`)}
+        ${row("Accepted as is", `${st.rate}%<span class="ai-hint">${st.acc} of ${st.rev}</span>`)}
+        ${row("Escalates to", `<span class="ai-ovpanel__inline"><span class="ap-avatar size-24" aria-hidden="true">${owner.i}</span>${owner.n}</span>`)}
+        ${row(
+          "Profiles",
+          agProfiles(k)
+            .map((p) => `<span class="ai-ovpanel__inline">${netIcon(p)}${esc(PROF[p].label.split(" · ")[1])}</span>`)
+            .join(""),
+        )}
+        ${row("Sources", a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join(""))}
+      </dl></section>
+      <section aria-label="Handled"><h3>Handled<span class="ai-hint">${total} in the last 14 days</span></h3>${chart(k)}</section>
+      <section aria-label="Guidelines"><h3>Guidelines<button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${k}">Edit</button></h3><div class="ai-ovpanel__guide ${S.ovMore ? "is-open" : ""}"><p>${esc(S.guide[k])}</p></div>${
+        // ponytail: length stands in for "clamped"; measure the <p> if guidelines get short lines
+        S.guide[k].length > 140
+          ? `<button type="button" class="ap-link standalone" data-ai-ovmore>${S.ovMore ? "Show less" : "Show all"}</button>`
+          : ""
+      }</section>
+      <section aria-label="Last actions"><h3>Last actions<button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See all</button></h3>${
+        recent.length
+          ? `<ol class="ai-feed">${recent.map(line).join("")}</ol>`
+          : `<p class="ai-hint">Nothing handled yet.</p>`
+      }</section>
+    </div>
   </aside>`;
 }
 export function overview() {
