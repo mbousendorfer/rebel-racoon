@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3118";
+} from "../../mocks.js?v=3119";
 import {
   AG,
   S,
@@ -31,7 +31,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3118";
+} from "./state.js?v=3119";
 import {
   DONE,
   KIND,
@@ -59,7 +59,7 @@ import {
   byWho,
   doneStatus,
   viewTabs,
-} from "./ui.js?v=3118";
+} from "./ui.js?v=3119";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -779,6 +779,13 @@ function onPost(pid) {
 // state, kind · profile · when), then the agent's card, one grey-05 band: its tile and
 // what it did, the reply in its tint, the outcome, then what you can still do behind the
 // card's only hairline. Below, on white: the conversation it answered, then why it could.
+// Up and down walk the list as it's filtered; disabled at either end.
+function step(e, d, icon, label) {
+  const rows = activityRows(),
+    i = rows.findIndex((r) => r.lid === e.lid);
+  const off = i < 0 || !rows[i + d];
+  return `<button type="button" class="ap-icon-button transparent" data-ai-actstep="${d}" aria-label="${label}" data-tooltip="${label}" ${off ? "disabled" : ""}><i class="ap-icon-chevron-${icon}"></i></button>`;
+}
 function actDetail(e) {
   const a = AG[e.ag],
     canUndo = !e.undone && REVERSIBLE.has(e.act),
@@ -794,7 +801,7 @@ function actDetail(e) {
   return `<aside class="ai-ovpanel ai-act__detail" style="--c: ${a.color}" aria-label="What ${a.name} did">
     <header class="ai-ovpanel__head">${avatar(e.a, e.net, 40)}<div class="ai-agent__name"><div class="ai-agent__title"><h2>${esc(e.a)}</h2>${doneStatus(e)}</div>
       <span class="ai-meta"><span><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${KIND[e.kind]}</span><span>${netIco(e)}${handle(e)}</span><span>${day(e.t)} ${hhmm(e.t)}</span></span></div>
-      <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
+      <span class="ai-ovpanel__tools">${step(e, -1, "up", "Previous")}${step(e, 1, "down", "Next")}<button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
     <div class="ai-ovpanel__body">
       <section class="ai-act__card" aria-label="What ${a.name} did">
         <div class="ai-act__cardhead">${agAvatar(e.ag, 32)}<div><h3>${did(e)}</h3><span class="ai-meta"><span>${a.name}</span><span>${by(e)}</span><span>${hhmm(e.t)}</span></span></div></div>
