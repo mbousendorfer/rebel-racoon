@@ -237,13 +237,6 @@
 }
 
 /* Past days quieter, today in full: the card's eye goes to now. */
-.ai-chart--card .ai-chart__bars > span {
-  background: color-mix(in srgb, var(--c) 40%, var(--ref-color-white));
-}
-
-.ai-chart--card .ai-chart__bars > span:last-child {
-  background: var(--c);
-}
 
 .ai-agent.is-off .ai-chart__bars > span {
   background: var(--ref-color-grey-40);
@@ -292,9 +285,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-md);
-  padding: var(--ref-spacing-md);
-  overflow-y: auto;
+  min-height: 0;
   background: var(--app-surface);
   border-left: 1px solid var(--ref-color-grey-20);
   color: var(--ref-color-grey-100);
@@ -311,15 +302,14 @@
   }
 }
 
+/* Protopulse's sheet head: identity on the left, standing tools on the right, fixed above the scroll. */
 .ai-ovpanel__head {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xs);
-}
-
-/* A scrolling column: its children keep their height (the DS infobox is overflow: hidden, so it would shrink). */
-.ai-ovpanel > * {
-  flex-shrink: 0;
+  padding: var(--ref-spacing-sm) var(--ref-spacing-sm) var(--ref-spacing-sm) var(--ref-spacing-md);
+  border-bottom: 1px solid var(--ref-color-grey-20);
 }
 
 .ai-ovpanel h2 {
@@ -328,50 +318,46 @@
   line-height: var(--sys-text-style-h3-line-height);
 }
 
-.ai-ovpanel__acts {
-  display: flex;
-  gap: var(--ref-spacing-xs);
-}
-
-.ai-ovpanel__facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: var(--ref-spacing-xs) var(--ref-spacing-md);
-  margin: 0;
-}
-
-.ai-ovpanel__facts > div {
-  display: contents;
-}
-
-.ai-ovpanel__facts dt {
-  color: var(--ref-color-grey-80);
-}
-
-.ai-ovpanel__facts dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.ai-ovpanel__mode,
-.ai-ovpanel__who,
-.ai-ovpanel__profs,
-.ai-ovpanel__profs > span {
+.ai-ovpanel__tools {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xxs) var(--ref-spacing-xs);
 }
 
-.ai-ovpanel section {
+.ai-ovpanel__sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--ref-spacing-xxs);
+  background: var(--ref-color-grey-20);
+}
+
+.ai-ovpanel__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  gap: var(--ref-spacing-md);
+  padding: var(--ref-spacing-md);
+}
+
+.ai-ovpanel__body > * {
+  flex-shrink: 0;
+}
+
+.ai-ovpanel__body > section {
+  display: flex;
+  flex-direction: column;
   gap: var(--ref-spacing-xs);
 }
 
-.ai-ovpanel h3 {
-  align-self: stretch;
+/* A hairline between sections, never around them. The ask is a fill, not a section. */
+.ai-ovpanel__body > section + section {
+  padding-top: var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-ovpanel__body h3 {
   display: flex;
   align-items: baseline;
   gap: var(--ref-spacing-xs);
@@ -379,14 +365,74 @@
   font-size: var(--sys-text-style-body-bold-size);
 }
 
-.ai-ovpanel h3 .ap-link {
+.ai-ovpanel__body h3 .ap-link {
   margin-left: auto;
 }
 
+/* What waits on you: the question, one reason, the control that answers it. */
+.ai-ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  background: var(--ref-color-white);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-card);
+}
+
+.ai-ask p {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+}
+
+.ai-ask__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  margin-top: var(--ref-spacing-xs);
+  padding-top: var(--ref-spacing-sm);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-props {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.ai-props > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: var(--ref-spacing-sm);
+  align-items: center;
+  min-height: 32px;
+  padding: var(--ref-spacing-xxxs) 0;
+}
+
+.ai-props dt {
+  color: var(--ref-color-grey-80);
+}
+
+.ai-props dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-ovpanel__inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+}
+
 .ai-ovpanel__guide {
-  align-self: stretch;
   padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  background: var(--ref-color-grey-05);
+  background: var(--ref-color-white);
+  border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--app-radius-md);
 }
 
@@ -402,25 +448,52 @@
   display: block;
 }
 
-.ai-ovpanel__log {
-  align-self: stretch;
+/* The last actions as a feed: who did it (the agent's mark or you), what, when; their words under it. */
+.ai-feed {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xs);
+  gap: var(--ref-spacing-sm);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ai-ovpanel__log li {
-  display: flex;
-  align-items: center;
+.ai-feed > li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
   gap: var(--ref-spacing-xs);
+  align-items: start;
 }
 
-.ai-ovpanel__what {
-  flex: 1;
+.ai-feed .ai-agav.s24 {
+  width: 24px;
+  height: 24px;
+}
+
+.ai-feed__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
   min-width: 0;
+  padding-top: 2px;
+}
+
+.ai-feed__main > p {
+  margin: 0;
+}
+
+.ai-feed time {
+  margin-left: var(--ref-spacing-xs);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  white-space: nowrap;
+}
+
+.ai-feed__said {
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  background: var(--ref-color-white);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-md);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -443,6 +516,11 @@
   flex: 1;
   height: max(var(--h), 2px);
   border-radius: var(--ref-border-radius-sm) var(--ref-border-radius-sm) 0 0;
+  background: color-mix(in srgb, var(--c) 40%, var(--ref-color-white));
+}
+
+/* Past days quieter, today in full: the eye goes to now. */
+.ai-chart__bars > span:last-child {
   background: var(--c);
 }
 
