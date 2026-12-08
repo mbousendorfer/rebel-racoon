@@ -7,7 +7,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3050";
+} from "../../mocks.js?v=3051";
 import {
   AG,
   S,
@@ -22,7 +22,7 @@ import {
   REVERSIBLE,
   actCount,
   activityRows,
-} from "./state.js?v=3050";
+} from "./state.js?v=3051";
 import {
   DONE,
   KIND,
@@ -48,7 +48,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3050";
+} from "./ui.js?v=3051";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 const tabs = (count) => `<div class="ap-tabs ai-tabs"><div class="ap-tabs-nav" role="tablist">
@@ -87,28 +87,9 @@ function escCardRecap() {
 }
 export function overview() {
   const autoN = S.log.filter((e) => e.by === "auto" && !e.undone).length;
-  const chip = (attr, pressed, label, count, icon = "") =>
-    `<button type="button" class="ap-filter-chip" ${attr} aria-pressed="${pressed}">${icon}${label}<span class="ap-filter-chip-count">${count}</span></button>`;
   return `<div class="ai-page">
     <p class="ai-lede">${allPending().length} to review across your agents · ${autoN} handled on their own since Sunday</p>
     <section class="ai-agents" aria-label="Agents">${escCardRecap()}${Object.keys(AG).map(agentCard).join("")}</section>
-    <section class="ai-section" aria-label="Activity log">
-      <div class="ai-bar ai-bar--sticky"><h2>Activity log</h2>
-        ${chip("data-ai-logall", !S.logAg.size, "All agents", S.log.length)}
-        ${Object.entries(AG)
-          .map(([k, a]) =>
-            chip(
-              `data-ai-logag="${k}"`,
-              S.logAg.has(k),
-              a.name,
-              S.log.filter((e) => e.ag === k).length,
-              `<i class="${a.icon}" style="color: ${a.color}" aria-hidden="true"></i>`,
-            ),
-          )
-          .join("")}
-      </div>
-      ${logTable(logRows())}
-    </section>
   </div>`;
 }
 

@@ -16,8 +16,8 @@ import {
   INBOX_ITEMS,
   INBOX_RESOLVED,
   INBOX_SENT,
-} from "../../mocks.js?v=3050";
-import { createNotifier } from "../../store-utils.js?v=3050";
+} from "../../mocks.js?v=3051";
+import { createNotifier } from "../../store-utils.js?v=3051";
 
 export const AG = INBOX_AGENTS;
 export const MIN = 60000;
@@ -97,7 +97,6 @@ export const S = {
   agSel: "lead",
   tab: "feed",
   view: "stack",
-  logAg: new Set(),
   autoHide: new Set(),
 };
 
@@ -141,8 +140,7 @@ export const commit = () => notifier.notify(S);
 export const agOf = (x) => INBOX_INTENTS[x.th].ag;
 export const on = (k) => S.mode[k] !== "off";
 const asF = (x) => ({ ag: agOf(x), prof: x.prof, kind: x.k, post: x.post });
-// The agent chips filter the Overview's log only; Escalations shows every agent.
-const agSet = () => (S.page === "agent" ? new Set([S.agSel]) : S.page === "overview" ? S.logAg : new Set());
+const agSet = () => (S.page === "agent" ? new Set([S.agSel]) : new Set());
 const match = (o) => {
   const ag = agSet();
   return (

@@ -5,13 +5,13 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3050";
-import { isFlagOn } from "../../feature-flags.js?v=3050";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3050";
-import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3050";
-import { showToast } from "../../components/toast.js?v=3050";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3050";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3050";
+import { navigate, getPath } from "../../router.js?v=3051";
+import { isFlagOn } from "../../feature-flags.js?v=3051";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3051";
+import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3051";
+import { showToast } from "../../components/toast.js?v=3051";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3051";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3051";
 import {
   AG,
   S,
@@ -24,9 +24,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3050";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3050";
-import { activityPage, agentPage, escPage, filterOptions, overview } from "./pages.js?v=3050";
+} from "./state.js?v=3051";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3051";
+import { activityPage, agentPage, escPage, filterOptions, overview } from "./pages.js?v=3051";
 
 let target = null;
 let pageKey = "";
@@ -280,7 +280,6 @@ function setMode(k, v, undoable) {
   const prev = S.mode[k];
   S.mode[k] = v;
   delete S.paused[k];
-  if (v === "off") S.logAg.delete(k);
   S.cur = null;
   commit();
   toast(
@@ -392,18 +391,6 @@ function onClick(ev) {
     );
     S.escCur = o[(i + +d.aiEscskip + o.length) % o.length].id;
     S.escEd = null;
-    return commit();
-  }
-  if (d.aiLogall !== undefined) {
-    S.logAg = new Set();
-    S.logN = 12;
-    S.flash = null;
-    return commit();
-  }
-  if (d.aiLogag) {
-    S.logAg.has(d.aiLogag) ? S.logAg.delete(d.aiLogag) : S.logAg.add(d.aiLogag);
-    S.logN = 12;
-    S.flash = null;
     return commit();
   }
   if (d.aiLogmore !== undefined) {
