@@ -803,3 +803,19 @@ export const INBOX_SOURCE_PAGES = {
   },
   hist: (t) => ({ i: "history", t: "This account's history", u: "Inbox", ex: t }),
 };
+
+// What was sent for each reply in INBOX_HISTORY, by author (Activity's panel).
+export const INBOX_SENT = {
+  "Daniel K.": "About 50 hours for the classic size. Trim the wick to 5 mm before each burn and it lasts even longer.",
+  "Sofia Reyes": "Yes! The Amber Night refill is back since Monday. Here's the link: halden.co/shop/amber-refill",
+  "Grace Liu": "You can return it within 30 days, opened or not. Everything is on halden.co/returns.",
+  Julia: "Thank you Julia! Amber Night is our favourite too 🕯️",
+  "Petal & Co Shop":
+    "We'd love to! Wholesale starts at 24 candles per order. Can you send your stores' details to wholesale@halden.co?",
+  "Max T.": "It is: the box is recycled cardboard and the jar can be reused or recycled with glass.",
+  "Pia M.": "The big one is 400 g, about 80 hours of burn time.",
+  "Elsa R.": "Cedar & Fig is back on the 12th. Want me to message you the day it's in?",
+  "Nordic Living Mag": "We'd be delighted. I'm sending you our press kit by message.",
+  "Noor A.": "It does! Show the code at checkout in any of our 40 stores.",
+  "Paul G.": "So sorry it arrived broken, Paul. Glad the new one made it safely!",
+};

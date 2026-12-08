@@ -304,11 +304,16 @@
 }
 
 .ai-ovpanel h3 {
+  align-self: stretch;
   display: flex;
   align-items: baseline;
   gap: var(--ref-spacing-xs);
   margin: 0;
   font-size: var(--sys-text-style-body-bold-size);
+}
+
+.ai-ovpanel h3 .ap-link {
+  margin-left: auto;
 }
 
 .ai-ovpanel__guide {
@@ -1499,4 +1504,229 @@
 
 .ai-pc__sug {
   margin-top: var(--ref-spacing-xxs);
+}
+
+/* ── Activity (/inbox/activity) ────────────────────────────────────────────
+   A list by day and, once a row is picked, its detail docked on the right.
+   Two scrollports at full height; below 960px of content (a @container query,
+   the nav columns make the viewport meaningless) the detail covers the list. */
+.ai-act {
+  position: relative;
+  display: flex;
+  height: 100%;
+  container-type: inline-size;
+  container-name: ai-act;
+}
+
+.ai-act__list {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 0 var(--ref-spacing-xl) var(--ref-spacing-xxl);
+}
+
+.ai-act__bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xs) var(--ref-spacing-md);
+  padding: var(--ref-spacing-sm) 0;
+  background: var(--app-bg);
+}
+
+.ai-act__search {
+  flex: 0 1 240px;
+  margin-left: auto;
+}
+
+.ai-act__day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+  margin-top: var(--ref-spacing-sm);
+}
+
+.ai-act__day h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  margin: 0 0 var(--ref-spacing-xxs);
+  font-size: var(--sys-text-style-body-bold-size);
+}
+
+.ai-act__row {
+  display: grid;
+  grid-template-columns: 44px 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ref-spacing-sm);
+  min-height: 56px;
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-surface);
+  cursor: pointer;
+}
+
+.ai-act__row:hover,
+.ai-act__row.is-current {
+  border-color: var(--ref-color-electric-blue-100);
+}
+
+.ai-act__row:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 2px;
+}
+
+.ai-act__time {
+  color: var(--ref-color-grey-80);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-act__what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ai-act__what b,
+.ai-act__what span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-act__what b {
+  font-weight: var(--sys-text-style-body-bold-weight);
+}
+
+.ai-act__what span,
+.ai-act__final {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+}
+
+.ai-act__row.is-undone .ai-act__what b {
+  text-decoration: line-through;
+  color: var(--ref-color-grey-80);
+}
+
+/* The detail: a docked column, not a drawer — the list stays usable beside it. */
+.ai-act__detail {
+  flex: 0 0 400px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-md);
+  padding: var(--ref-spacing-md);
+  border-left: 1px solid var(--ref-color-grey-20);
+  background: var(--app-surface);
+}
+
+.ai-act__dhead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-sm);
+}
+
+.ai-act__dhead > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+}
+
+.ai-act__dhead h2 {
+  margin: 0;
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+}
+
+.ai-act__dhead span,
+.ai-act__props dd span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  color: var(--ref-color-grey-80);
+}
+
+.ai-act__props {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  margin: 0;
+}
+
+.ai-act__props dt {
+  color: var(--ref-color-grey-80);
+}
+
+.ai-act__props dd {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs);
+  margin: 0;
+}
+
+.ai-act__detail section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+  padding-top: var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-act__detail h3 {
+  margin: 0;
+  font-size: var(--sys-text-style-body-bold-size);
+}
+
+.ai-act__detail p {
+  margin: 0;
+}
+
+.ai-act__msg {
+  display: flex;
+  gap: var(--ref-spacing-xs);
+}
+
+.ai-act__msg div {
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-act__msg span {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+}
+
+.ai-act__sent {
+  align-self: stretch;
+  flex: none;
+}
+
+.ai-act__note {
+  color: var(--ref-color-grey-80);
+}
+
+.ai-act__back {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+}
+
+@container ai-act (max-width: 960px) {
+  .ai-act__detail {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(400px, 100%);
+    z-index: 3;
+    box-shadow: var(--app-shadow-drawer-left);
+  }
 }

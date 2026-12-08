@@ -7,7 +7,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3051";
+} from "../../mocks.js?v=3052";
 import {
   AG,
   S,
@@ -21,7 +21,10 @@ import {
   isUnfiltered,
   logRows,
   queue,
-} from "./state.js?v=3051";
+  REVERSIBLE,
+  actCount,
+  activityRows,
+} from "./state.js?v=3052";
 import {
   DONE,
   DONEC,
@@ -38,6 +41,8 @@ import {
   escCard,
   kf,
   logTable,
+  NETN,
+  ago,
   modePill,
   rel,
   stack,
@@ -45,7 +50,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3051";
+} from "./ui.js?v=3052";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 const tabs = (count) => `<div class="ap-tabs ai-tabs"><div class="ap-tabs-nav" role="tablist">
@@ -97,7 +102,7 @@ function agentPanel(k) {
     st = agStats(k),
     owner = TEAM[S.escCfg.owner],
     recent = S.log
-      .filter((e) => e.ag === k && e.act !== "resolved")
+      .filter((e) => e.ag === k && e.act !== "resolved" && !e.undone)
       .sort((x, y) => y.t - x.t)
       .slice(0, 4),
     total = agDaily(k).reduce((x, y) => x + y, 0);
@@ -122,7 +127,7 @@ function agentPanel(k) {
     <section><h3>Handled <span class="ai-hint">${total} in the last 14 days</span></h3>${chart(k)}</section>
     <section><h3>Guidelines</h3><div class="ai-ovpanel__guide ${S.ovMore ? "is-open" : ""}"><p>${esc(S.guide[k])}</p></div><button type="button" class="ap-link standalone" data-ai-ovmore>${S.ovMore ? "Show less" : "Show all"}</button></section>
     <section><h3>Sources</h3><div class="ai-srcs">${a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join("")}</div></section>
-    <section><h3>Recent activity</h3>${
+    <section><h3>Recent activity <button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See all</button></h3>${
       recent.length
         ? `<ul class="ai-ovpanel__log">${recent.map((e) => `<li><span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span><span class="ai-ovpanel__what">${esc(e.a)} · “${esc(e.txt)}”</span><span class="ai-hint">${e.by === "auto" ? "Auto" : "You"} · ${rel(e.t)}</span></li>`).join("")}</ul>`
         : `<p class="ai-hint">Nothing handled yet.</p>`
@@ -457,3 +462,122 @@ export function escPage() {
     <section class="ai-section" aria-label="Activity" id="ai-log"><header class="ai-section__head"><h2>Activity</h2><p>Escalations resolved by your team</p></header>${logTable(logRows())}</section>
   </div>`;
 }
+
+// ---------- Activity (/inbox/activity): everything the agents did, by day; a
+// row opens its detail on the right.
+const NOUN = {
+  comment: "comment",
+  reply: "reply",
+  dm: "message",
+  mention: "mention",
+  review: "review",
+  spike: "comment",
+};
+function did(e) {
+  const n = NOUN[e.kind];
+  if (e.act === "like") return `Liked ${e.a}'s ${n}`;
+  if (e.act === "likerep") return `Liked and replied to ${e.a}'s ${n}`;
+  if (e.act === "hide") return `Hid a ${n} from ${e.a}`;
+  if (e.act === "delete") return `Deleted a ${n} from ${e.a}`;
+  return e.kind === "dm" ? `Answered ${e.a}'s message` : `Replied to ${e.a}'s ${n}`;
+}
+const by = (e) => (e.by === "auto" ? "On its own" : e.act === "edit" ? "You edited and approved" : "You approved");
+const hhmm = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+function day(t) {
+  const d = new Date(t),
+    n = new Date();
+  const k = Math.round((new Date(n.toDateString()) - new Date(d.toDateString())) / 864e5);
+  return k === 0
+    ? "Today"
+    : k === 1
+      ? "Yesterday"
+      : d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+}
+const FINAL = {
+  reply: "A sent reply stays online. Delete it from the network if you need to.",
+  edit: "A sent reply stays online. Delete it from the network if you need to.",
+  likerep: "The reply stays online, even if the like is removed.",
+  delete: "A deleted comment can't be brought back.",
+};
+const trailing = (e) =>
+  e.undone
+    ? `<span class="ap-status grey">Undone</span>`
+    : REVERSIBLE.has(e.act)
+      ? `<button type="button" class="ap-button stroked grey" data-ai-undo="${e.lid}"><i class="ap-icon-rotate-left" aria-hidden="true"></i><span>Undo</span></button>`
+      : `<span class="ai-act__final" data-tooltip="${FINAL[e.act]}">Final</span>`;
+const prof = (e) => `<i class="ap-icon-${NETI[e.net]}" aria-hidden="true"></i>${esc(PROF[e.prof].label)}`;
+
+function actRow(e) {
+  const on = S.actSel === e.lid;
+  return `<div class="ai-act__row ${on ? "is-current" : ""} ${e.undone ? "is-undone" : ""}" data-ai-actsel="${e.lid}" role="button" tabindex="0" aria-pressed="${on}">
+    <span class="ai-act__time">${hhmm(e.t)}</span>${agAvatar(e.ag)}
+    <span class="ai-act__what"><b>${esc(did(e))}</b><span>${by(e)} · ${AG[e.ag].name} · ${NETN[e.net]}</span></span>
+    <span class="ai-act__end">${trailing(e)}</span>
+  </div>`;
+}
+
+function actDetail(e) {
+  const a = AG[e.ag];
+  const outcome = e.out
+    ? `<div class="ai-bubble ai-act__sent" style="--c: ${a.color}"><span class="ai-bubble__text">${esc(e.out)}</span></div>`
+    : `<p class="ai-act__note">${{ like: "Liked it.", hide: "Hidden from the public. The author still sees it.", delete: `Deleted from ${NETN[e.net]}.` }[e.act]}</p>`;
+  const why =
+    e.by === "auto"
+      ? `<p>${a.name} is in Auto: it acts on these without asking you.</p><button type="button" class="ap-link standalone" data-ai-go="/inbox/agents/${e.ag}?tab=config">${a.name} configuration</button>`
+      : `<p>${e.act === "edit" ? "You edited its suggestion, then approved it." : "You approved its suggestion as is."}</p>`;
+  const back = e.undone
+    ? `<p>Undone. ${e.id ? "The item is back in its agent's queue." : ""}</p>`
+    : REVERSIBLE.has(e.act)
+      ? `<div class="ai-act__back"><p>${e.act === "like" ? "Removes the like." : "Shows the comment again."}</p><button type="button" class="ap-button primary blue" data-ai-undo="${e.lid}"><i class="ap-icon-rotate-left" aria-hidden="true"></i><span>Undo</span></button></div>`
+      : `<p>${FINAL[e.act]}</p>`;
+  return `<aside class="ai-act__detail" aria-label="What ${a.name} did">
+    <header class="ai-act__dhead">${agAvatar(e.ag, 40)}<div><h2>${esc(did(e))}</h2><span>${prof(e)}</span></div>
+      <button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></header>
+    <dl class="ai-act__props">
+      <dt>When</dt><dd>${day(e.t)} ${hhmm(e.t)} <span>· ${ago(e.t)}</span></dd>
+      <dt>Agent</dt><dd>${a.name} ${modePill(e.ag)}</dd>
+      <dt>Done</dt><dd>${by(e)}</dd>
+    </dl>
+    <section><h3>What happened</h3>
+      <div class="ai-act__msg">${avatar(e.a, e.net)}<div><b>${esc(e.a)}</b><span>${KIND[e.kind]}</span><p>“${esc(e.txt)}”</p></div></div>
+      ${outcome}
+    </section>
+    <section><h3>Why it could</h3>${why}</section>
+    <section><h3>Taking it back</h3>${back}</section>
+  </aside>`;
+}
+
+export function activityPage() {
+  const rows = activityRows();
+  const cur = S.actSel && actionsById(S.actSel);
+  const tab = (f, label) =>
+    `<button type="button" role="tab" class="ap-tabs-tab ${S.actF === f ? "active" : ""}" aria-selected="${S.actF === f}" data-ai-actf="${f}">${label}<span class="ap-counter normal ${S.actF === f ? "blue" : "grey"}">${actCount(f)}</span></button>`;
+  const groups = [];
+  for (const e of rows) {
+    const d = day(e.t);
+    if (groups.at(-1)?.d !== d) groups.push({ d, rows: [] });
+    groups.at(-1).rows.push(e);
+  }
+  const list = groups.length
+    ? groups
+        .map(
+          (g) =>
+            `<section class="ai-act__day" aria-label="${g.d}"><h2>${g.d}<span class="ap-counter normal grey">${g.rows.length}</span></h2>${g.rows.map(actRow).join("")}</section>`,
+        )
+        .join("")
+    : empty(
+        "No activity here",
+        S.actQ ? "Nothing matches your search." : "Your agents haven't done anything of this kind yet.",
+      );
+  return `<div class="ai-act ${cur ? "has-detail" : ""}">
+    <div class="ai-act__list">
+      <div class="ai-act__bar">
+        <div class="ap-tabs ai-tabs"><div class="ap-tabs-nav" role="tablist">${tab("all", "All")}${tab("auto", "On its own")}${tab("you", "You approved")}${tab("undone", "Undone")}</div></div>
+        <div class="ap-input-group ai-act__search"><i class="ap-icon-search" aria-hidden="true"></i><input type="text" data-ai-actq placeholder="Search activity" value="${esc(S.actQ)}" aria-label="Search activity"></div>
+      </div>
+      ${list}
+    </div>
+    ${cur ? actDetail(cur) : ""}
+  </div>`;
+}
+const actionsById = (lid) => S.log.find((e) => e.lid === lid);

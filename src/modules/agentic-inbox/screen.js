@@ -5,13 +5,13 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3051";
-import { isFlagOn } from "../../feature-flags.js?v=3051";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3051";
-import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3051";
-import { showToast } from "../../components/toast.js?v=3051";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3051";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3051";
+import { navigate, getPath } from "../../router.js?v=3052";
+import { isFlagOn } from "../../feature-flags.js?v=3052";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3052";
+import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3052";
+import { showToast } from "../../components/toast.js?v=3052";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3052";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3052";
 import {
   AG,
   S,
@@ -24,9 +24,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3051";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3051";
-import { agentPage, escPage, filterOptions, overview } from "./pages.js?v=3051";
+} from "./state.js?v=3052";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3052";
+import { activityPage, agentPage, escPage, filterOptions, overview } from "./pages.js?v=3052";
 
 let target = null;
 let pageKey = "";
@@ -42,7 +42,7 @@ export function renderAgenticInbox(page) {
   return (params, el) => {
     if (!isFlagOn("agenticInbox")) {
       const path = getPath();
-      if (page === "agent") navigate("/inbox/agents");
+      if (page === "agent" || page === "activity") navigate("/inbox/agents");
       else renderPlaceholder(path)(params, el);
       return;
     }
@@ -73,7 +73,7 @@ function topbar(page) {
     renderTopbar();
     return;
   }
-  const title = page === "esc" ? "Escalations" : "Agents";
+  const title = page === "esc" ? "Escalations" : page === "activity" ? "Activity" : "Agents";
   setTopbarActions(path, "", { left: `<h1 class="app-topbar__title">${title}</h1>` });
 }
 
@@ -108,7 +108,14 @@ function teardown() {
 // ---------- paint
 function paint() {
   if (!target || !target.isConnected) return;
-  target.innerHTML = S.page === "agent" ? agentPage() : S.page === "esc" ? escPage() : overview();
+  target.innerHTML =
+    S.page === "agent"
+      ? agentPage()
+      : S.page === "esc"
+        ? escPage()
+        : S.page === "activity"
+          ? activityPage()
+          : overview();
   target.querySelectorAll("textarea.ai-bubble--edit").forEach(fit);
   lockStack();
   drawPanel();
@@ -185,6 +192,7 @@ function act(id, kind, why) {
       t: Date.now(),
       id,
       why,
+      out: SENDS.has(kind) ? x.d : null,
       post: x.post || null,
     };
     S.log.push(e);
@@ -204,17 +212,25 @@ function leave(el, left, then) {
   el.classList.add(S.view === "stack" ? (left ? "is-leaving-left" : "is-leaving-right") : "is-folding");
   setTimeout(then, 220);
 }
+const SENDS = new Set(["reply", "likerep", "edit"]);
+// The one way back: the row stays in the log, marked undone (Activity's Undone
+// tab), and a live item goes back to its agent's queue.
+function revert(e) {
+  e.undone = true;
+  const x = e.id && items.find((i) => i.id === e.id);
+  if (x) x.status = "pending";
+  return x;
+}
 function undo(lid) {
   const e = S.log.find((l) => l.lid === lid);
-  if (!e || !e.id) return;
-  const x = items.find((i) => i.id === e.id);
-  x.status = "pending";
-  S.log = S.log.filter((l) => l.lid !== lid);
-  S.cur = x.id;
+  if (!e || e.undone) return;
+  const x = revert(e);
+  if (x && S.page === "agent") S.cur = x.id;
   S.flash = null;
   commit();
-  toast(`Back in your queue · ${x.a}`);
+  toast(x ? `Back in your queue · ${x.a}` : `Undone · ${UNDONE[e.act]}`);
 }
+const UNDONE = { like: "like removed", hide: "comment visible again" };
 function bulkAct(kind, why) {
   const ids = queue()
     .filter((x) => S.sel.has(x.id))
@@ -240,6 +256,7 @@ function bulkAct(kind, why) {
       t: Date.now(),
       id,
       why,
+      out: SENDS.has(kind) ? x.d : null,
       post: x.post || null,
     };
     S.log.push(e);
@@ -253,11 +270,7 @@ function bulkAct(kind, why) {
   toast(
     `${DONE[kind]} · ${ok.length} item${ok.length > 1 ? "s" : ""}${skipped ? ` · ${skipped} left (no reply drafted)` : ""}`,
     () => {
-      for (const lid of lids) {
-        const e = S.log.find((l) => l.lid === lid);
-        items.find((i) => i.id === e.id).status = "pending";
-        S.log = S.log.filter((l) => l.lid !== lid);
-      }
+      for (const lid of lids) revert(S.log.find((l) => l.lid === lid));
       commit();
     },
   );
@@ -317,7 +330,7 @@ function onClick(ev) {
     S.menu = null;
     commit();
   }
-  if (!t.closest(".ai-page, .ai-ovpanel, .ai-panel, .ai-whypop, .ai-scrim")) return;
+  if (!t.closest(".ai-page, .ai-ovpanel, .ai-act, .ai-panel, .ai-whypop, .ai-scrim")) return;
   if (t.closest(".ai-scrim")) {
     S.panel = null;
     S.refusing = null;
@@ -336,11 +349,25 @@ function onClick(ev) {
   }
   // A control inside a clickable card acts on its own; the card doesn't open.
   if (t.closest("[data-ai-stay]") && !t.closest("button")) return;
-  const b = t.closest("button, [data-ai-go]");
+  const b = t.closest("button, [data-ai-go], [data-ai-actsel]");
   if (!b) return;
   const d = b.dataset;
 
   if (d.aiGo) return go(d.aiGo);
+  if (d.aiActsel) {
+    S.actSel = S.actSel === +d.aiActsel ? null : +d.aiActsel;
+    return commit();
+  }
+  if (d.aiActf) {
+    S.actF = d.aiActf;
+    return commit();
+  }
+  if (d.aiActclose !== undefined) {
+    const lid = S.actSel;
+    S.actSel = null;
+    commit();
+    return target.querySelector(`[data-ai-actsel="${lid}"]`)?.focus();
+  }
   if (d.aiTab) return setHashQuery(getPath(), d.aiTab === "config" ? { tab: "config" } : {});
   if (d.aiView) {
     S.view = d.aiView;
@@ -675,6 +702,14 @@ function onChange(ev) {
 function onInput(ev) {
   const t = ev.target,
     d = t.dataset;
+  if (d.aiActq !== undefined) {
+    S.actQ = t.value;
+    const pos = t.selectionStart;
+    commit();
+    const n = target.querySelector("[data-ai-actq]");
+    n.focus();
+    return n.setSelectionRange(pos, pos);
+  }
   if (d.aiPvq !== undefined) {
     S.pvQ = t.value;
     const pos = t.selectionStart;
@@ -736,6 +771,10 @@ function onToggle(ev) {
 }
 
 function onKey(ev) {
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.("[data-ai-actsel]")) {
+    ev.preventDefault();
+    return ev.target.click();
+  }
   if (ev.key !== "Escape") return;
   if (S.why) {
     const id = S.why;
@@ -749,6 +788,12 @@ function onKey(ev) {
     return commit();
   }
   if (S.ovSel && S.page === "overview") return closeOverviewPanel();
+  if (S.actSel) {
+    const lid = S.actSel;
+    S.actSel = null;
+    commit();
+    return target.querySelector(`[data-ai-actsel="${lid}"]`)?.focus();
+  }
   if (S.pvOpen || S.menu) {
     S.pvOpen = false;
     S.menu = null;
