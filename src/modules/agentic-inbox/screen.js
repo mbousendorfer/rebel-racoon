@@ -397,10 +397,6 @@ function onClick(ev) {
     S.escEd = null;
     return commit();
   }
-  if (d.aiOvmode) {
-    S.ovMode = d.aiOvmode;
-    return commit();
-  }
   if (d.aiOvsel) {
     S.ovSel = S.ovSel === d.aiOvsel ? null : d.aiOvsel;
     S.ovMore = false;

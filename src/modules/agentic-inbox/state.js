@@ -97,7 +97,6 @@ export const S = {
   page: "overview",
   agSel: "lead",
   view: "stack",
-  ovMode: "all",
   autoHide: new Set(),
 };
 
