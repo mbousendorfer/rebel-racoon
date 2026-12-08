@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3122";
+} from "../../mocks.js?v=3124";
 import {
   AG,
   S,
@@ -31,7 +31,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3122";
+} from "./state.js?v=3124";
 import {
   DONE,
   KIND,
@@ -57,7 +57,7 @@ import {
   byWho,
   doneStatus,
   viewTabs,
-} from "./ui.js?v=3122";
+} from "./ui.js?v=3124";
 
 // ---------- Overview: a grid of agents, the picked one in a panel on the right
 const netIcon = (p) => `<i class="ap-icon-${NETI[PROF[p].net]}" title="${esc(PROF[p].label)}" aria-hidden="true"></i>`;
@@ -214,10 +214,42 @@ function agentPanel(k) {
     </div>
   </aside>`;
 }
+// Every agent's last 14 days on one band: a row per agent, a dot per day, its
+// shade the day against the agent's busiest. Counts are agDaily's, the cards'
+// "handled in 14 days", so the band and the cards always agree.
+function activityBand() {
+  const rows = Object.keys(AG).map((k) => ({ k, days: agDaily(k) })),
+    total = rows.reduce((s, r) => s + r.days.reduce((x, y) => x + y, 0), 0),
+    today = rows.reduce((s, r) => s + r.days.at(-1), 0);
+  const row = ({ k, days }) => {
+    const max = Math.max(...days, 1),
+      sum = days.reduce((x, y) => x + y, 0);
+    return `<div class="ai-band__row ${S.mode[k] === "off" ? "is-off" : ""}" style="--c: ${AG[k].color}">
+      <span class="ai-band__name">${AG[k].name}<b>${sum}</b></span>
+      <span class="ai-band__dots" role="img" aria-label="${AG[k].name}: ${sum} handled in 14 days, ${days.at(-1)} today">${days
+        .map(
+          (n, i) =>
+            `<span style="--a: ${n ? Math.ceil((n / max) * 3) * 33 : 0}%" title="${n} handled ${i === 13 ? "today" : `${13 - i} d ago`}"></span>`,
+        )
+        .join("")}</span>
+    </div>`;
+  };
+  return `<section class="ai-band" aria-label="Agents activity">
+    <div class="ai-band__sum">
+      <span class="ai-agent__fig"><b>${kf(total)}</b><span>handled in 14 days</span></span>
+      <span class="ai-agent__fig"><b>${today}</b><span>today</span></span>
+      <button type="button" class="ap-button stroked grey" data-ai-go="/inbox/activity">See activity</button>
+    </div>
+    <div class="ai-band__grid">${rows.map(row).join("")}
+      <span class="ai-chart__axis ai-band__axis"><span>2 weeks ago</span><span>Today</span></span>
+    </div>
+  </section>`;
+}
 export function overview() {
   return `<div class="ai-ov ${S.ovSel ? "has-panel" : ""}">
     <div class="ai-ov__main"><div class="ai-page">
       ${escBand()}
+      ${activityBand()}
       <section class="ai-agents" aria-label="Agents">${Object.keys(AG).map(agentCard).join("")}</section>
     </div></div>
     ${S.ovSel ? agentPanel(S.ovSel) : ""}
@@ -417,7 +449,7 @@ function emptyQueue(k) {
 // The DS infobox, with its variant's own status icon, centered on the line (has-title); `close` is the autohide key of a dismissible one.
 const NOTE_ICON = { info: "info_fill", warning: "warning_fill", success: "rounded-check_fill", error: "error_fill" };
 const note = (variant, html, actions, close) =>
-  `<div class="ap-infobox ${variant} has-title" role="note"><i class="ap-icon-${NOTE_ICON[variant]}" aria-hidden="true"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-message">${html}</span></div>${actions}</div>${
+  `<div class="ap-infobox ${variant} has-title" role="note"><i class="ap-icon-${NOTE_ICON[variant]}" aria-hidden="true"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-message">${html}</span></div>${actions || ""}</div>${
     close
       ? `<button type="button" class="ap-infobox-close" data-ai-autohide="${close}" aria-label="Dismiss"><i class="ap-icon-close" aria-hidden="true"></i></button>`
       : ""
