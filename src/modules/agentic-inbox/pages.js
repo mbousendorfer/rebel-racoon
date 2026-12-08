@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3056";
+} from "../../mocks.js?v=3058";
 import {
   AG,
   S,
@@ -26,7 +26,7 @@ import {
   REVERSIBLE,
   actCount,
   activityRows,
-} from "./state.js?v=3056";
+} from "./state.js?v=3058";
 import {
   DONE,
   DONEC,
@@ -52,7 +52,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3056";
+} from "./ui.js?v=3058";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 const section = (title, hint, body) =>
@@ -64,11 +64,14 @@ function agentCard(k) {
   const a = AG[k],
     st = agStats(k),
     m = S.mode[k],
-    profs = agProfiles(k);
-  return `<button type="button" class="ai-agent ${m === "off" ? "is-off" : ""} ${S.ovSel === k ? "is-sel" : ""}" data-ai-ovsel="${k}" aria-pressed="${S.ovSel === k}">
-    <span class="ai-agent__head">${agAvatar(k)}<span class="ai-agent__name"><span class="ai-agent__title"><b>${a.name}</b>${modePill(k)}</span><span>${a.role}</span></span></span>
+    profs = agProfiles(k),
+    total = agDaily(k).reduce((x, y) => x + y, 0);
+  const fig = (v, l) => `<span class="ai-agent__fig"><b>${v}</b><span>${l}</span></span>`;
+  return `<button type="button" class="ai-agent ${m === "off" ? "is-off" : ""} ${S.ovSel === k ? "is-sel" : ""}" style="--c: ${a.color}" data-ai-ovsel="${k}" aria-pressed="${S.ovSel === k}">
+    <span class="ai-agent__head">${agAvatar(k, 40)}<span class="ai-agent__name"><span class="ai-agent__title"><b>${a.name}</b>${modePill(k)}</span><span>${a.role}</span></span></span>
+    <span class="ai-agent__figs">${fig(m === "off" ? "–" : st.todo, m === "off" ? "not running" : "to review")}${fig(st.rate + "%", "accepted as is")}${fig(total, "handled in 14 days")}</span>
+    ${chart(k, true)}
     <span class="ai-agent__profs"><span class="ai-agent__nets">${profs.map(netIcon).join("")}</span>Works on ${profs.length} profile${profs.length > 1 ? "s" : ""}</span>
-    <span class="ai-agent__foot"><span>${m === "off" ? "Not running" : `<b>${st.todo}</b> to review`}</span><span><b>${st.rate}%</b> accepted as is</span></span>
   </button>`;
 }
 function escBand() {
@@ -80,14 +83,15 @@ function escBand() {
     `<button type="button" class="ap-button stroked grey" data-ai-go="/inbox/escalations">Open escalations</button>`,
   );
 }
-function chart(k) {
+// compact: the card's version, no axis (its figure already says "in 14 days").
+function chart(k, compact = false) {
   const days = agDaily(k),
     max = Math.max(...days, 1),
     total = days.reduce((x, y) => x + y, 0);
-  return `<div class="ai-chart" role="img" aria-label="${total} items handled in the last 14 days, ${days.at(-1)} today">
-    <div class="ai-chart__bars">${days.map((n, i) => `<span style="--h: ${(n / max) * 100}%" title="${n} handled ${i === 13 ? "today" : `${13 - i} d ago`}"></span>`).join("")}</div>
-    <div class="ai-chart__axis"><span>2 weeks ago</span><span>Today</span></div>
-  </div>`;
+  return `<${compact ? "span" : "div"} class="ai-chart ${compact ? "ai-chart--card" : ""}" role="img" aria-label="${total} items handled in the last 14 days, ${days.at(-1)} today">
+    <span class="ai-chart__bars">${days.map((n, i) => `<span style="--h: ${(n / max) * 100}%" title="${n} handled ${i === 13 ? "today" : `${13 - i} d ago`}"></span>`).join("")}</span>
+    ${compact ? "" : `<span class="ai-chart__axis"><span>2 weeks ago</span><span>Today</span></span>`}
+  </${compact ? "span" : "div"}>`;
 }
 function agentPanel(k) {
   const a = AG[k],

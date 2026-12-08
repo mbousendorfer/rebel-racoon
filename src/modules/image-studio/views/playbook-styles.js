@@ -11,13 +11,13 @@
 // weights and a test on three subjects. The system presets are NOT shown here:
 // they belong to no Playbook, and the fiche lists only what is this brand's.
 
-import { html, toString } from "../lib/html.js?v=3056";
-import { navigate } from "../../../router.js?v=3056";
-import { styleThumb } from "../ui/style-thumb.js?v=3056";
-import { confirmDialog } from "../ui/dialog.js?v=3056";
-import { toast } from "../ui/toast.js?v=3056";
-import { canEditBrand, getBrand, getStyle, getStylesForBrand } from "../state/store.js?v=3056";
-import { deleteStyle, duplicateStyle } from "../state/style-actions.js?v=3056";
+import { html, toString } from "../lib/html.js?v=3058";
+import { navigate } from "../../../router.js?v=3058";
+import { styleThumb } from "../ui/style-thumb.js?v=3058";
+import { confirmDialog } from "../ui/dialog.js?v=3058";
+import { toast } from "../ui/toast.js?v=3058";
+import { canEditBrand, getBrand, getStyle, getStylesForBrand } from "../state/store.js?v=3058";
+import { deleteStyle, duplicateStyle } from "../state/style-actions.js?v=3058";
 
 const creatorPath = (playbookId, rest) => `/playbook/${encodeURIComponent(playbookId)}/styles/${rest}`;
 
