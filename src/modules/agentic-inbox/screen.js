@@ -17,6 +17,7 @@ import {
   AG,
   S,
   agOf,
+  activityRows,
   agStats,
   commit,
   escalations,
@@ -395,6 +396,14 @@ function onClick(ev) {
   if (d.aiActf) {
     S.actF = d.aiActf;
     return commit();
+  }
+  if (d.aiActstep) {
+    const rows = activityRows(),
+      next = rows[rows.findIndex((r) => r.lid === S.actSel) + +d.aiActstep];
+    if (!next) return;
+    S.actSel = next.lid;
+    commit();
+    return target.querySelector(`[data-ai-actsel="${next.lid}"]`)?.scrollIntoView({ block: "nearest" });
   }
   if (d.aiActclose !== undefined) {
     const lid = S.actSel;
