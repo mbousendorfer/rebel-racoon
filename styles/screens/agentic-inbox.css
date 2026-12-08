@@ -1038,7 +1038,7 @@
   font-size: 24px;
 }
 
-/* Above the card: the agent's name (switcher), its mode, its ways out. */
+/* Under the agent tabs, above the card: its mode, its ways out. */
 .ai-agenthead {
   display: flex;
   align-items: center;
@@ -1051,49 +1051,6 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ref-spacing-xs);
-}
-
-.ai-brief__pick {
-  position: relative;
-}
-
-/* The agent's name is the switcher: a title that opens the five agents. */
-.ai-brief__name {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: var(--sys-text-style-h2-size);
-  line-height: var(--sys-text-style-h2-line-height);
-  font-weight: var(--sys-text-style-h2-weight);
-  color: var(--ref-color-grey-100);
-  cursor: pointer;
-}
-
-.ai-brief__name:hover {
-  color: var(--ref-color-electric-blue-100);
-}
-
-.ai-brief__name:focus-visible {
-  outline: 2px solid var(--ref-color-electric-blue-100);
-  outline-offset: 2px;
-  border-radius: var(--ref-border-radius-sm);
-}
-
-.ai-brief__menu {
-  position: absolute;
-  top: calc(100% + var(--ref-spacing-xxxs));
-  left: 0;
-  z-index: 6;
-  min-width: 240px;
-}
-
-.ai-brief__menu .ap-action-dropdown-item-label {
-  flex: 1;
 }
 
 .ai-brief__line {

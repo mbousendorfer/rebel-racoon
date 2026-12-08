@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3135";
+} from "../../mocks.js?v=3136";
 import {
   AG,
   S,
@@ -32,7 +32,7 @@ import {
   actions,
   afActive,
   afCount,
-} from "./state.js?v=3135";
+} from "./state.js?v=3136";
 import {
   DONE,
   KIND,
@@ -58,7 +58,7 @@ import {
   byWho,
   doneStatus,
   viewTabs,
-} from "./ui.js?v=3135";
+} from "./ui.js?v=3136";
 
 // ---------- Overview: a grid of agents, the picked one in a panel on the right
 const netIcon = (p) => `<i class="ap-icon-${NETI[PROF[p].net]}" title="${esc(PROF[p].label)}" aria-hidden="true"></i>`;
@@ -473,19 +473,15 @@ const note = (variant, html, actions, close) =>
       ? `<button type="button" class="ap-infobox-close" data-ai-autohide="${close}" aria-label="Dismiss"><i class="ap-icon-close" aria-hidden="true"></i></button>`
       : ""
   }</div>`;
-// Above the agent's card, its name (the switcher: it never comes first), its
-// mode, its activity and config. Turning it off lives in Permissions › Autonomy. The card is what it has to say:
-// one sentence that names who needs you first, then three named figures.
-function agentPicker(k) {
-  const opt = (j) => {
-    const n = S.mode[j] === "off" ? 0 : agStats(j).todo;
-    return `<button type="button" class="ap-action-dropdown-item ${j === k ? "selected" : ""}" role="menuitem" ${j === k ? "data-ai-agpick" : `data-ai-go="/inbox/review/${j}"`}><i class="${AG[j].icon}" aria-hidden="true"></i><span class="ap-action-dropdown-item-label">${AG[j].name}</span>${n ? `<span class="ap-counter normal grey">${n}</span>` : ""}</button>`;
+// One DS tab per agent, with what each has to review: switching agent is always
+// in view. Turning one off lives in Permissions › Autonomy.
+function agentTabs(k) {
+  const tab = (j) => {
+    const on = j === k,
+      n = S.mode[j] === "off" ? 0 : agStats(j).todo;
+    return `<button type="button" role="tab" class="ap-tabs-tab ${on ? "active" : ""}" aria-selected="${on}" data-ai-go="/inbox/review/${j}"><i class="${AG[j].icon}" aria-hidden="true"></i>${AG[j].name}${n ? `<span class="ap-counter normal ${on ? "blue" : "grey"}">${n}</span>` : ""}</button>`;
   };
-  return `<div class="ai-brief__pick"><button type="button" class="ai-brief__name" data-ai-agpick aria-haspopup="menu" aria-expanded="${!!S.agPick}" aria-label="Review another agent">${AG[k].name}<i class="ap-icon-chevron-down" aria-hidden="true"></i></button>${
-    S.agPick
-      ? `<div class="ap-action-dropdown ai-brief__menu" role="menu">${Object.keys(AG).map(opt).join("")}</div>`
-      : ""
-  }</div>`;
+  return `<div class="ap-tabs ai-perms__tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Agents">${Object.keys(AG).map(tab).join("")}</div></div>`;
 }
 // The agent speaks: what it did, what waits, and who to start with (a link
 // that brings that item to the front).
@@ -505,7 +501,7 @@ function briefSay(k, st, q) {
 }
 function agentHead(k) {
   const a = AG[k];
-  return `<header class="ai-agenthead">${agentPicker(k)}${modePill(k)}
+  return `${agentTabs(k)}<header class="ai-agenthead">${modePill(k)}
     <span class="ai-agenthead__tools"><button type="button" class="ap-link standalone" data-ai-actlog="${k}" aria-haspopup="dialog">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></span></header>`;
 }
 // One named figure of a brief card, large, in its own cell.
