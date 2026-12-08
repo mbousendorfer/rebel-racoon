@@ -69,6 +69,17 @@ export const INBOX_AGENT_PAST = {
   moderation: [40, 38],
 };
 
+// Items each agent handled per day before this week's log, index = days ago.
+// The first days are 0: those buckets come from the live activity log, so the
+// Overview's chart moves when you accept or undo.
+export const INBOX_AGENT_DAILY = {
+  lead: [0, 0, 0, 3, 4, 2, 5, 3, 1, 0, 4, 3, 2, 5],
+  support: [0, 0, 0, 2, 3, 3, 1, 4, 2, 1, 2, 3, 1, 2],
+  partnerships: [0, 0, 0, 1, 0, 2, 1, 0, 1, 1, 0, 2, 1, 0],
+  engagement: [0, 0, 0, 8, 6, 9, 7, 5, 3, 2, 6, 8, 7, 6],
+  moderation: [0, 0, 0, 5, 7, 4, 6, 8, 2, 3, 5, 6, 4, 7],
+};
+
 export const INBOX_PROFILES = {
   ig: { net: "IG", label: "Instagram · @halden.co" },
   fb: { net: "FB", label: "Facebook · Halden & Co" },

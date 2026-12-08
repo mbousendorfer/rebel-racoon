@@ -9,10 +9,12 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3052";
+} from "../../mocks.js?v=3053";
 import {
   AG,
   S,
+  agDaily,
+  agProfiles,
   agStats,
   allPending,
   autoReady,
@@ -24,13 +26,14 @@ import {
   REVERSIBLE,
   actCount,
   activityRows,
-} from "./state.js?v=3052";
+} from "./state.js?v=3053";
 import {
   DONE,
+  DONEC,
   KIND,
+  NETI,
   MODES,
   agAvatar,
-  agBadge,
   art,
   avatar,
   brandAvatar,
@@ -40,7 +43,6 @@ import {
   escCard,
   kf,
   logTable,
-  NETI,
   NETN,
   ago,
   modePill,
@@ -50,44 +52,100 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3052";
+} from "./ui.js?v=3053";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 const section = (title, hint, body) =>
   `<section class="ai-panelcard" aria-label="${title.replace(/<[^>]+>/g, "").trim()}"><header><h3>${title}</h3>${hint ? `<p>${hint}</p>` : ""}</header>${body}</section>`;
-const switchAuto = (k, st) =>
-  `<span class="ai-switchauto"><button type="button" class="ap-link standalone" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button><i class="ap-icon-info" data-tooltip="You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}). It's ready to handle them on its own." aria-hidden="true"></i></span>`;
 
-// ---------- Overview
+// ---------- Overview: a grid of agents, the picked one in a panel on the right
+const OVMODES = [
+  ["all", "All agents"],
+  ["suggest", "Suggest"],
+  ["auto", "Auto"],
+  ["off", "Off"],
+];
+const netIcon = (p) => `<i class="ap-icon-${NETI[PROF[p].net]}" title="${esc(PROF[p].label)}" aria-hidden="true"></i>`;
 function agentCard(k) {
   const a = AG[k],
     st = agStats(k),
-    m = S.mode[k];
-  return `<article class="ai-agent ${m === "off" ? "is-off" : ""}" data-ai-go="/inbox/agents/${k}" role="link" tabindex="0" aria-label="Open ${a.name}">
-    <header>${agAvatar(k)}<div class="ai-agent__name"><h3>${a.name}</h3>${modePill(k)}</div><span class="ai-agent__ctl" data-ai-stay>${toggle(k)}<button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></span></header>
-    <p class="ai-agent__big"><b>${m === "off" ? "–" : st.todo}</b><span>${m === "off" ? "not running" : "to review"}</span></p>
-    <dl>${stat("Accepted as is", st.rate + "%")}${stat("Handled since Sunday", st.handled)}${stat("Refused by you", st.refused)}</dl>
-    <footer><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/agents/${k}">${m === "off" ? "Open" : "Open feed"}<i class="ap-icon-arrow-right"></i></button>${autoReady(k) ? switchAuto(k, st) : ""}</footer>
-  </article>`;
+    m = S.mode[k],
+    profs = agProfiles(k);
+  return `<button type="button" class="ai-agent ${m === "off" ? "is-off" : ""} ${S.ovSel === k ? "is-sel" : ""}" data-ai-ovsel="${k}" aria-pressed="${S.ovSel === k}">
+    <span class="ai-agent__head">${agAvatar(k)}<span class="ai-agent__name"><span class="ai-agent__title"><b>${a.name}</b>${modePill(k)}</span><span>${a.role}</span></span></span>
+    <span class="ai-agent__profs"><span class="ai-agent__nets">${profs.map(netIcon).join("")}</span>Works on ${profs.length} profile${profs.length > 1 ? "s" : ""}</span>
+    <span class="ai-agent__foot"><span>${m === "off" ? "Not running" : `<b>${st.todo}</b> to review`}</span><span><b>${st.rate}%</b> accepted as is</span></span>
+  </button>`;
 }
-function escCardRecap() {
+function escBand() {
   const o = escOpen();
-  const rows = o
-    .slice(0, 3)
-    .map((e) => stat(`<span class="ai-dot" aria-hidden="true"></span>${ECASE[e.c].l}`, rel(e.at)))
-    .join("");
-  return `<article class="ai-agent" data-ai-go="/inbox/escalations" role="link" tabindex="0" aria-label="Open escalations">
-    <header><span class="ai-agav ai-agav--esc s32" aria-hidden="true"><i class="ap-icon-flag"></i></span><div class="ai-agent__name"><h3>Escalations</h3></div><span class="ai-agent__ctl" data-ai-stay><button type="button" class="ap-icon-button transparent" data-ai-redlines aria-label="When to escalate" data-tooltip="When to escalate"><i class="ap-icon-cog"></i></button></span></header>
-    <p class="ai-agent__big"><b>${o.length}</b><span>${o.length ? "to handle" : "nothing to handle"}</span></p>
-    <dl>${rows || stat("Last resolved", "2 d ago")}</dl>
-    <footer><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/escalations">Open<i class="ap-icon-arrow-right"></i></button>${o.length > 3 ? `<span class="ai-more">+${o.length - 3} more</span>` : ""}</footer>
-  </article>`;
+  if (!o.length) return "";
+  return note(
+    "flag",
+    `<b>${o.length} escalation${o.length > 1 ? "s" : ""} to handle</b> · the oldest is ${ECASE[o[0].c].l.toLowerCase()}, ${rel(o[0].at)} ago`,
+    `<button type="button" class="ap-button stroked grey" data-ai-go="/inbox/escalations">Open escalations</button>`,
+  );
+}
+function chart(k) {
+  const days = agDaily(k),
+    max = Math.max(...days, 1),
+    total = days.reduce((x, y) => x + y, 0);
+  return `<div class="ai-chart" role="img" aria-label="${total} items handled in the last 14 days, ${days.at(-1)} today">
+    <div class="ai-chart__bars">${days.map((n, i) => `<span style="--h: ${(n / max) * 100}%" title="${n} handled ${i === 13 ? "today" : `${13 - i} d ago`}"></span>`).join("")}</div>
+    <div class="ai-chart__axis"><span>2 weeks ago</span><span>Today</span></div>
+  </div>`;
+}
+function agentPanel(k) {
+  const a = AG[k],
+    st = agStats(k),
+    owner = TEAM[S.escCfg.owner],
+    recent = S.log
+      .filter((e) => e.ag === k && e.act !== "resolved" && !e.undone)
+      .sort((x, y) => y.t - x.t)
+      .slice(0, 4),
+    total = agDaily(k).reduce((x, y) => x + y, 0);
+  const row = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
+  return `<aside class="ai-ovpanel" style="--c: ${a.color}" aria-label="${a.name}">
+    <header class="ai-ovpanel__head">${agAvatar(k, 40)}<div class="ai-agent__name"><h2>${a.name}</h2><span>${a.role}</span></div>
+      <button type="button" class="ap-icon-button transparent" data-ai-ovclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></header>
+    <div class="ai-ovpanel__acts"><button type="button" class="ap-button primary blue" data-ai-go="/inbox/agents/${k}">Open feed</button><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/permissions/${k}"><i class="ap-icon-cog"></i>Permissions</button></div>
+    <dl class="ai-ovpanel__facts">
+      ${row("Mode", `<span class="ai-ovpanel__mode">${modePill(k)}${toggle(k)}</span>`)}
+      ${row("To review", S.mode[k] === "off" ? "Not running" : st.todo)}
+      ${row("Accepted as is", `${st.rate}% <span class="ai-hint">(${st.acc} of ${st.rev})</span>`)}
+      ${row("Escalates to", `<span class="ai-ovpanel__who"><span class="ap-avatar size-24" aria-hidden="true">${owner.i}</span>${owner.n}</span>`)}
+      ${row(
+        "Profiles",
+        `<span class="ai-ovpanel__profs">${agProfiles(k)
+          .map((p) => `<span>${netIcon(p)}${esc(PROF[p].label.split(" · ")[1])}</span>`)
+          .join("")}</span>`,
+      )}
+    </dl>
+    ${autoReady(k) ? note("sparkles", `You approved ${st.rate}% of its suggestions as is. It's ready to handle them on its own.`, `<button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>`) : ""}
+    <section><h3>Handled <span class="ai-hint">${total} in the last 14 days</span></h3>${chart(k)}</section>
+    <section><h3>Guidelines</h3><div class="ai-ovpanel__guide ${S.ovMore ? "is-open" : ""}"><p>${esc(S.guide[k])}</p></div><button type="button" class="ap-link standalone" data-ai-ovmore>${S.ovMore ? "Show less" : "Show all"}</button></section>
+    <section><h3>Sources</h3><div class="ai-srcs">${a.sources.map((x) => `<span class="ap-status grey">${esc(x)}</span>`).join("")}</div></section>
+    <section><h3>Recent activity <button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See all</button></h3>${
+      recent.length
+        ? `<ul class="ai-ovpanel__log">${recent.map((e) => `<li><span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span><span class="ai-ovpanel__what">${esc(e.a)} · “${esc(e.txt)}”</span><span class="ai-hint">${e.by === "auto" ? "Auto" : "You"} · ${rel(e.t)}</span></li>`).join("")}</ul>`
+        : `<p class="ai-hint">Nothing handled yet.</p>`
+    }</section>
+  </aside>`;
 }
 export function overview() {
-  const autoN = S.log.filter((e) => e.by === "auto" && !e.undone).length;
-  return `<div class="ai-page">
-    <p class="ai-lede">${allPending().length} to review across your agents · ${autoN} handled on their own since Sunday</p>
-    <section class="ai-agents" aria-label="Agents">${escCardRecap()}${Object.keys(AG).map(agentCard).join("")}</section>
+  const keys = Object.keys(AG),
+    shown = keys.filter((k) => S.ovMode === "all" || S.mode[k] === S.ovMode);
+  const tab = ([v, l]) => {
+    const n = v === "all" ? keys.length : keys.filter((k) => S.mode[k] === v).length;
+    return `<button type="button" role="tab" class="ap-tabs-tab ${S.ovMode === v ? "active" : ""}" aria-selected="${S.ovMode === v}" data-ai-ovmode="${v}">${l}<span class="ap-counter normal ${S.ovMode === v ? "blue" : "grey"}">${n}</span></button>`;
+  };
+  return `<div class="ai-ov ${S.ovSel ? "has-panel" : ""}">
+    <div class="ai-ov__main"><div class="ai-page">
+      <div class="ap-tabs ai-viewtabs" aria-label="Filter by mode"><div class="ap-tabs-nav" role="tablist">${OVMODES.map(tab).join("")}</div></div>
+      ${escBand()}
+      <section class="ai-agents" aria-label="Agents">${shown.map(agentCard).join("") || `<p class="ai-hint">No agent in ${S.ovMode === "off" ? "Off" : S.ovMode === "auto" ? "Auto" : "Suggest"}.</p>`}</section>
+    </div></div>
+    ${S.ovSel ? agentPanel(S.ovSel) : ""}
   </div>`;
 }
 

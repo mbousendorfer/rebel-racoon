@@ -7,6 +7,7 @@
 
 import {
   INBOX_AGENTS,
+  INBOX_AGENT_DAILY,
   INBOX_AGENT_MODES,
   INBOX_AGENT_PAST,
   INBOX_ESCALATIONS,
@@ -16,8 +17,8 @@ import {
   INBOX_ITEMS,
   INBOX_RESOLVED,
   INBOX_SENT,
-} from "../../mocks.js?v=3052";
-import { createNotifier } from "../../store-utils.js?v=3052";
+} from "../../mocks.js?v=3053";
+import { createNotifier } from "../../store-utils.js?v=3053";
 
 export const AG = INBOX_AGENTS;
 export const MIN = 60000;
@@ -96,6 +97,7 @@ export const S = {
   page: "overview",
   agSel: "lead",
   view: "stack",
+  ovMode: "all",
   autoHide: new Set(),
 };
 
@@ -116,6 +118,8 @@ export function resetView() {
     ed2: {},
     gEdit: {},
     logN: 12,
+    ovSel: null,
+    ovMore: false,
     flash: null,
     menu: null,
     pvOpen: false,
@@ -139,6 +143,7 @@ export const commit = () => notifier.notify(S);
 export const agOf = (x) => INBOX_INTENTS[x.th].ag;
 export const on = (k) => S.mode[k] !== "off";
 const asF = (x) => ({ ag: agOf(x), prof: x.prof, kind: x.k, post: x.post });
+// An agent's page shows its own log; Escalations shows every agent.
 const agSet = () => (S.page === "agent" ? new Set([S.agSel]) : new Set());
 const match = (o) => {
   const ag = agSet();
@@ -184,6 +189,20 @@ export function agStats(k) {
     ready: rev >= AUTO_MIN && rate >= AUTO_RATE,
   };
 }
+// The profiles an agent works on: wherever it has an item or a log entry.
+export const agProfiles = (k) => [
+  ...new Set([
+    ...items.filter((x) => agOf(x) === k).map((x) => x.prof),
+    ...S.log.filter((e) => e.ag === k).map((e) => e.prof),
+  ]),
+];
+// Items handled per day over 14 days, oldest first: the mock's past plus the live log.
+export const agDaily = (k) =>
+  INBOX_AGENT_DAILY[k]
+    .map(
+      (n, d) => n + S.log.filter((e) => e.ag === k && !e.undone && Math.floor((NOW - e.t) / (1440 * MIN)) === d).length,
+    )
+    .reverse();
 export const autoReady = (k) => S.mode[k] === "suggest" && !S.paused[k] && agStats(k).ready;
 
 // The nav column's counts (sidebar/new-nav.js).

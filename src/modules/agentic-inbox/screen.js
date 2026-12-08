@@ -5,12 +5,12 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3052";
-import { isFlagOn } from "../../feature-flags.js?v=3052";
-import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3052";
-import { showToast } from "../../components/toast.js?v=3052";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3052";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3052";
+import { navigate, getPath } from "../../router.js?v=3053";
+import { isFlagOn } from "../../feature-flags.js?v=3053";
+import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3053";
+import { showToast } from "../../components/toast.js?v=3053";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3053";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3053";
 import {
   AG,
   S,
@@ -23,9 +23,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3052";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3052";
-import { activityPage, agentPage, escPage, filterOptions, overview, permsPage } from "./pages.js?v=3052";
+} from "./state.js?v=3053";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3053";
+import { activityPage, agentPage, escPage, filterOptions, overview, permsPage } from "./pages.js?v=3053";
 
 let target = null;
 let pageKey = "";
@@ -329,7 +329,7 @@ function onClick(ev) {
     S.menu = null;
     commit();
   }
-  if (!t.closest(".ai-page, .ai-act, .ai-panel, .ai-whypop, .ai-scrim")) return;
+  if (!t.closest(".ai-page, .ai-ovpanel, .ai-act, .ai-panel, .ai-whypop, .ai-scrim")) return;
   if (t.closest(".ai-scrim")) {
     S.panel = null;
     S.refusing = null;
@@ -395,6 +395,21 @@ function onClick(ev) {
     );
     S.escCur = o[(i + +d.aiEscskip + o.length) % o.length].id;
     S.escEd = null;
+    return commit();
+  }
+  if (d.aiOvmode) {
+    S.ovMode = d.aiOvmode;
+    return commit();
+  }
+  if (d.aiOvsel) {
+    S.ovSel = S.ovSel === d.aiOvsel ? null : d.aiOvsel;
+    S.ovMore = false;
+    commit();
+    return target.querySelector(`[data-ai-ovsel="${d.aiOvsel}"]`)?.focus();
+  }
+  if (d.aiOvclose !== undefined) return closeOverviewPanel();
+  if (d.aiOvmore !== undefined) {
+    S.ovMore = !S.ovMore;
     return commit();
   }
   if (d.aiLogmore !== undefined) {
@@ -619,7 +634,7 @@ function onClick(ev) {
 function onChange(ev) {
   const t = ev.target,
     d = t.dataset;
-  if (!t.closest(".ai-page, .ai-panel")) return;
+  if (!t.closest(".ai-page, .ai-ovpanel, .ai-panel")) return;
   if (d.aiOnoff) {
     const k = d.aiOnoff,
       n = AG[k].name;
@@ -744,6 +759,13 @@ function onInput(ev) {
   }
 }
 
+function closeOverviewPanel() {
+  const k = S.ovSel;
+  S.ovSel = null;
+  commit();
+  target.querySelector(`[data-ai-ovsel="${k}"]`)?.focus();
+}
+
 function onToggle(ev) {
   const dt = ev.target;
   if (!dt.matches?.(".ai-msel")) return;
@@ -776,6 +798,7 @@ function onKey(ev) {
     S.refusing = null;
     return commit();
   }
+  if (S.ovSel && S.page === "overview") return closeOverviewPanel();
   if (S.actSel) {
     const lid = S.actSel;
     S.actSel = null;
