@@ -1210,10 +1210,6 @@
   font-size: var(--sys-text-style-caption-size);
 }
 
-.ai-review__nav .ap-button .ai-kbd {
-  margin-left: var(--ref-spacing-xxs);
-}
-
 @media (hover: none) {
   .ai-kbd,
   .ai-review__hint {
@@ -2628,11 +2624,9 @@
 }
 
 /* ── The detail: the agent panel's family (.ai-ovpanel), docked; the list stays usable beside it.
-   Same values as .ai-ovpanel--agent, rewritten here (that block is the agent's only):
-   the head says what happened and its state, then four groups by question. What you
-   can still do (the ask, or a quiet line), what happened (post + conversation, one
-   grey-05 band), who decided and why (the guidelines in a grey-05 well), the details
-   (facts in one row, behind the only hairline between groups). 32px between groups, small inside. */
+   Modelled on the review queue's item card: the person in the head (state, kind, profile, when),
+   then the agent's card in one grey-05 band (what it did, the reply in its tint, then Undo or
+   why it's final behind the card's only hairline), the conversation on white, Why it could. */
 
 .ai-act__detail .ai-ovpanel__body p {
   margin: 0;
@@ -2661,62 +2655,89 @@
   border-top: 0;
 }
 
-.ai-act__detail .ai-ovpanel__body > section.ai-act__facts {
+.ai-act__detail .ai-meta i {
+  width: 16px;
+  height: 16px;
+}
+
+/* The agent's card: one grey-05 band, its tile and what it did, then the body indented
+   under the title (the tile's 32px + the gap), as the review queue's item card. */
+.ai-act__detail .ai-ovpanel__body > section.ai-act__card {
   gap: var(--ref-spacing-sm);
-  padding-top: var(--ref-spacing-md);
-  border-top: 1px solid var(--ref-color-grey-20);
-}
-
-/* Three short facts: one row when they fit, wrapping when a profile name is long. */
-.ai-act__detail .ai-ovpanel__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-sm) var(--ref-spacing-lg);
-}
-
-.ai-act__back {
-  margin: 0;
-  color: var(--ref-color-grey-80);
-}
-
-/* What happened: the post, then the conversation on it, in one band. The bubbles
-   and the post lose their frames here (a fill holds them, no card in a card). */
-.ai-act__detail .ai-ovpanel__body > section.ai-act__happened {
-  gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  padding: var(--ref-spacing-md);
   background: var(--ref-color-grey-05);
   border-radius: var(--app-radius-card);
 }
 
-.ai-act__happened .ai-thread__msg:not(.ai-thread__msg--out) .ai-thread__bubble {
-  background: var(--ref-color-white);
+.ai-act__cardhead {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-sm);
 }
 
-.ai-act__on {
+.ai-act__cardhead > div {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xxs);
-  padding-bottom: var(--ref-spacing-sm);
-  border-bottom: 1px solid var(--ref-color-grey-20);
 }
 
-.ai-act__on h4 {
-  margin: 0;
+.ai-act__cardhead h3 {
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+}
+
+.ai-act__cardbody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+  margin-left: calc(32px + var(--ref-spacing-sm));
+}
+
+/* The reply as it went out, in the agent's tint, full width. */
+.ai-act__detail .ai-act__reply {
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  border-radius: var(--app-radius-card);
+  background: color-mix(in srgb, var(--c) 12%, var(--ref-color-white));
+}
+
+.ai-act__detail .ai-act__line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
   color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-  font-weight: var(--sys-text-style-caption-weight);
-  line-height: var(--sys-text-style-caption-line-height);
 }
 
-.ai-act__detail .ai-act__on .ai-act__post {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
+.ai-act__line > i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+/* What you can still do, behind the card's only hairline. */
+.ai-act__foot {
+  padding-top: var(--ref-spacing-sm);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-act__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  color: var(--ref-color-grey-80);
+}
+
+/* The conversation it answered, on white: the post, then their message. */
+.ai-act__detail .ai-ovpanel__body > section.ai-act__conv {
+  gap: var(--ref-spacing-sm);
 }
 
 /* Who decided and why: who, the mode in a sentence, the guidelines it followed. */
 .ai-act__detail .ai-ovpanel__body > section.ai-act__why {
   gap: var(--ref-spacing-sm);
+  padding-top: var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
 }
 
 .ai-act__decided {
@@ -2750,19 +2771,11 @@
   max-width: 88%;
 }
 
-.ai-thread__msg--out {
-  align-self: flex-end;
-}
-
 .ai-thread__body {
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xxxs);
-}
-
-.ai-thread__msg--out .ai-thread__body {
-  align-items: flex-end;
 }
 
 .ai-thread__who {
@@ -2781,26 +2794,6 @@
   border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--app-radius-card) var(--app-radius-card) var(--app-radius-card) var(--ref-border-radius-sm);
   background: var(--ref-color-grey-05);
-}
-
-.ai-thread__msg--out .ai-thread__bubble {
-  border-color: color-mix(in srgb, var(--c) 40%, var(--ref-color-white));
-  border-radius: var(--app-radius-card) var(--app-radius-card) var(--ref-border-radius-sm) var(--app-radius-card);
-  background: color-mix(in srgb, var(--c) 10%, var(--ref-color-white));
-}
-
-.ai-thread__done {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  padding-left: 40px;
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-}
-
-.ai-thread__done i {
-  width: 16px;
-  height: 16px;
 }
 
 .ai-act__post {

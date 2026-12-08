@@ -21,12 +21,12 @@ import {
   postDraftResult,
   reportDraftFailure,
   GENERATION_TOOLS,
-} from "./assistant.js?v=3115";
-import { getIdeas } from "./library.js?v=3115";
-import { anglesByIdea } from "./mocks.js?v=3115";
-import { addPostDraft } from "./posts-store.js?v=3115";
-import { networkLabel, networkMeta } from "./social-profiles.js?v=3115";
-import { requireNetworkVoices } from "./network-voice-flow.js?v=3115";
+} from "./assistant.js?v=3118";
+import { getIdeas } from "./library.js?v=3118";
+import { anglesByIdea } from "./mocks.js?v=3118";
+import { addPostDraft } from "./posts-store.js?v=3118";
+import { networkLabel, networkMeta } from "./social-profiles.js?v=3118";
+import { requireNetworkVoices } from "./network-voice-flow.js?v=3118";
 
 // The set-up pass before a draft (reading the brief and the voice) — logged as
 // its own tools, so the generation that follows isn't counted twice.

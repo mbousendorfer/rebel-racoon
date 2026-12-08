@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3115";
+} from "../../mocks.js?v=3118";
 import {
   AG,
   S,
@@ -31,11 +31,12 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3115";
+} from "./state.js?v=3118";
 import {
   DONE,
   KIND,
   NETI,
+  TYI,
   MODES,
   agAvatar,
   art,
@@ -58,7 +59,7 @@ import {
   byWho,
   doneStatus,
   viewTabs,
-} from "./ui.js?v=3115";
+} from "./ui.js?v=3118";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -366,13 +367,13 @@ function queueHead(q) {
     : `${where}<span class="ai-review__filters">${list ? ["prof", "kind"].map(multiSelect).join("") + postFilter() : ""}${isUnfiltered() ? "" : `<button type="button" class="ap-link standalone" data-ai-clear>Clear filters</button>`}</span>`;
   return `<div class="ai-review__head">${pick}${mid}<span class="ai-bar__end">${viewTabs()}</span></div>`;
 }
-// Under the pile: pass it or bring the last one back, and the keys that do it.
+// Under the pile: pass it or bring the last one back.
 const kbd = (k) => `<kbd class="ai-kbd">${k}</kbd>`;
 function pileNav(n) {
   const off = n < 2 ? "disabled" : "";
   return `<nav class="ai-review__nav" aria-label="Move through the items">
-    <button type="button" class="ap-button ghost blue" data-ai-skip="-1" ${off}><i class="ap-icon-arrow-left"></i>Previous${kbd("K")}</button>
-    <button type="button" class="ap-button ghost blue" data-ai-skip="1" ${off}>Skip${kbd("J")}</button>
+    <button type="button" class="ap-button ghost blue" data-ai-skip="-1" ${off}><i class="ap-icon-arrow-left"></i>Previous</button>
+    <button type="button" class="ap-button ghost blue" data-ai-skip="1" ${off}>Skip</button>
     <span class="ai-review__hint">${kbd("A")} takes the first decision</span>
   </nav>`;
 }
@@ -718,13 +719,14 @@ const NOUN = {
   review: "review",
   spike: "comment",
 };
+// What it did, the person left out: the panel's head already names them.
 function did(e) {
   const n = NOUN[e.kind];
-  if (e.act === "like") return `Liked ${e.a}'s ${n}`;
-  if (e.act === "likerep") return `Liked and replied to ${e.a}'s ${n}`;
-  if (e.act === "hide") return `Hid a ${n} from ${e.a}`;
-  if (e.act === "delete") return `Deleted a ${n} from ${e.a}`;
-  return e.kind === "dm" ? `Answered ${e.a}'s message` : `Replied to ${e.a}'s ${n}`;
+  if (e.act === "like") return `Liked the ${n}`;
+  if (e.act === "likerep") return `Liked the ${n} and replied`;
+  if (e.act === "hide") return `Hid the ${n}`;
+  if (e.act === "delete") return `Deleted the ${n}`;
+  return e.kind === "dm" ? "Answered the message" : `Replied to the ${n}`;
 }
 const by = (e) => (e.by === "auto" ? "On its own" : e.act === "edit" ? "You edited and approved" : "You approved");
 const hhmm = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -765,59 +767,51 @@ function actRow(e, wide) {
   </tr>`;
 }
 
-// What it did, as the conversation: their message, then the reply or what happened to it.
-const OUTCOME = {
-  like: ["heart", "Liked it"],
-  hide: ["eye-off", "Hid it from the public. The author still sees it."],
-  delete: ["trash", "Deleted it"],
-};
-function thread(e) {
-  const a = AG[e.ag];
-  const them = `<div class="ai-thread__msg">${avatar(e.a, e.net, 32)}<div class="ai-thread__body"><span class="ai-thread__who"><b>${esc(e.a)}</b>${KIND[e.kind]} · ${handle(e)}</span><p class="ai-thread__bubble">${esc(e.txt)}</p></div></div>`;
-  const reply = e.out
-    ? `<div class="ai-thread__msg ai-thread__msg--out" style="--c: ${a.color}"><div class="ai-thread__body"><span class="ai-thread__who">${e.by === "auto" ? `Sent by ${a.name} on its own` : `Sent by ${a.name}, approved by you`} · ${hhmm(e.t)}</span><p class="ai-thread__bubble">${esc(e.out)}</p></div>${agAvatar(e.ag, 32)}</div>`
-    : "";
-  const done = OUTCOME[e.act]
-    ? `<div class="ai-thread__done"><i class="ap-icon-${OUTCOME[e.act][0]}" aria-hidden="true"></i>${a.name} · ${e.act === "delete" ? `Deleted it from ${NETN[e.net]}` : OUTCOME[e.act][1]} · ${hhmm(e.t)}</div>`
-    : "";
-  const liked =
-    e.act === "likerep"
-      ? `<div class="ai-thread__done"><i class="ap-icon-heart" aria-hidden="true"></i>${a.name} · Liked it</div>`
-      : "";
-  return `<div class="ai-thread">${them}${liked}${reply}${done}</div>`;
-}
+// What a hide means, under the card's title (the other actions say it all in the title).
+const OUTCOME = { hide: ["eye-off", "Hidden from the public. The author still sees it."] };
+const UNDO = { like: "Undo removes the like.", hide: "Undo shows the comment again." };
 function onPost(pid) {
   const p = POSTS[pid];
   return `<div class="ai-act__post"><span class="ai-thumb">${art(pid)}</span><div><p>${esc(p.cap)}</p><span>${NETN[p.net]} · ${p.date} · ${kf(p.likes)} likes · ${p.comments} comments</span></div></div>`;
 }
 
-// Same family as the Overview's agent panel (.ai-ovpanel): a fixed head that says what
-// happened and its state, then four groups by the question each answers: what you can
-// still do (Undo, or why not), what happened (the post, then the conversation, one
-// grey-05 band), who decided and why (decided by, the mode, the guidelines), and the
-// details (when, profile, type), last behind the only hairline.
+// The reference is the item card of the review queue: the person in the head (who,
+// state, kind · profile · when), then the agent's card, one grey-05 band: its tile and
+// what it did, the reply in its tint, the outcome, then what you can still do behind the
+// card's only hairline. Below, on white: the conversation it answered, then why it could.
 function actDetail(e) {
   const a = AG[e.ag],
     canUndo = !e.undone && REVERSIBLE.has(e.act),
-    hasPost = e.post && POSTS[e.post];
-  const fact = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
-  const ask = canUndo
-    ? `<section class="ai-ask" aria-label="Taking it back"><h3>You can take this back</h3><p>${e.act === "like" ? "Undo removes the like." : "Undo shows the comment again."} Nothing else changes.</p><div class="ai-ask__acts"><button type="button" class="ap-button primary blue" data-ai-undo="${e.lid}"><i class="ap-icon-rotate-left" aria-hidden="true"></i><span>Undo</span></button></div></section>`
-    : "";
+    ty = TYI[e.kind] || TYI.comment;
+  const line = (icon, text) =>
+    `<p class="ai-act__line"><i class="ap-icon-${icon}" aria-hidden="true"></i><span>${text}</span></p>`;
+  const foot = canUndo
+    ? `<div class="ai-act__acts"><button type="button" class="ap-button stroked grey" data-ai-undo="${e.lid}"><i class="ap-icon-rotate-left" aria-hidden="true"></i><span>Undo</span></button><span>${UNDO[e.act]} Nothing else changes.</span></div>`
+    : line(
+        e.undone ? "rotate-left" : "lock-on",
+        e.undone ? `Undone.${e.id ? " The item is back in its agent's queue." : ""}` : FINAL[e.act],
+      );
   return `<aside class="ai-ovpanel ai-act__detail" style="--c: ${a.color}" aria-label="What ${a.name} did">
-    <header class="ai-ovpanel__head">${agAvatar(e.ag, 40)}<div class="ai-agent__name"><div class="ai-agent__title"><h2>${esc(did(e))}</h2>${doneStatus(e)}</div><span>${a.name} · ${day(e.t)} ${hhmm(e.t)}</span></div>
+    <header class="ai-ovpanel__head">${avatar(e.a, e.net, 40)}<div class="ai-agent__name"><div class="ai-agent__title"><h2>${esc(e.a)}</h2>${doneStatus(e)}</div>
+      <span class="ai-meta"><span><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${KIND[e.kind]}</span><span>${netIco(e)}${handle(e)}</span><span>${day(e.t)} ${hhmm(e.t)}</span></span></div>
       <span class="ai-ovpanel__tools"><button type="button" class="ap-icon-button transparent" data-ai-actclose aria-label="Close" data-tooltip="Close"><i class="ap-icon-close"></i></button></span></header>
     <div class="ai-ovpanel__body">
-      ${ask}
-      <section class="ai-act__happened" aria-label="Conversation"><h3>Conversation</h3>${hasPost ? `<div class="ai-act__on"><h4>On the post</h4>${onPost(e.post)}</div>` : ""}${thread(e)}</section>
+      <section class="ai-act__card" aria-label="What ${a.name} did">
+        <div class="ai-act__cardhead">${agAvatar(e.ag, 32)}<div><h3>${did(e)}</h3><span class="ai-meta"><span>${a.name}</span><span>${by(e)}</span><span>${hhmm(e.t)}</span></span></div></div>
+        <div class="ai-act__cardbody">
+          ${e.out ? `<p class="ai-act__reply">${esc(e.out)}</p>` : ""}
+          ${OUTCOME[e.act] ? line(OUTCOME[e.act][0], OUTCOME[e.act][1]) : ""}
+          <div class="ai-act__foot">${foot}</div>
+        </div>
+      </section>
+      <section class="ai-act__conv" aria-label="Conversation"><h3>Conversation</h3>
+        ${e.post && POSTS[e.post] ? onPost(e.post) : ""}
+        <div class="ai-thread__msg">${avatar(e.a, e.net, 32)}<div class="ai-thread__body"><span class="ai-thread__who"><b>${esc(e.a)}</b>${KIND[e.kind]} · ${handle(e)}</span><p class="ai-thread__bubble">${esc(e.txt)}</p></div></div>
+      </section>
       <section class="ai-act__why" aria-label="Why it could"><h3>Why it could<button type="button" class="ap-link standalone" data-ai-go="/inbox/permissions/${e.ag}">Edit</button></h3>
         <div class="ai-act__decided">${byWho(e)}<p>${e.by === "auto" ? `${a.name} was in Auto: it acted without asking you.` : e.act === "edit" ? "You edited its suggestion, then approved it." : "You approved its suggestion as is."}</p></div>
         <div class="ai-ovpanel__guide"><p>${esc(S.guide[e.ag])}</p></div>
       </section>
-      <section class="ai-act__facts" aria-label="Details"><h3>Details</h3><dl class="ai-ovpanel__facts">
-        ${fact("Profile", `<span class="ai-ovpanel__inline">${netIco(e)}${esc(PROF[e.prof].label)}</span>`)}
-        ${fact("Type", KIND[e.kind])}
-      </dl>${canUndo ? "" : `<p class="ai-act__back">${e.undone ? `Undone.${e.id ? " The item is back in its agent's queue." : ""}` : FINAL[e.act]}</p>`}</section>
     </div>
   </aside>`;
 }

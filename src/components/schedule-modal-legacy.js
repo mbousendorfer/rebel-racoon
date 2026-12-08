@@ -1,15 +1,15 @@
-import { html, raw, escapeText } from "../utils.js?v=3115";
-import { showToast } from "./toast.js?v=3115";
-import { bindReorder } from "../drag-reorder.js?v=3115";
+import { html, raw, escapeText } from "../utils.js?v=3118";
+import { showToast } from "./toast.js?v=3118";
+import { bindReorder } from "../drag-reorder.js?v=3118";
 import {
   getQueueOn,
   busyCountsByDay,
   dayKey,
   addToQueue,
   subscribe as subscribeQueue,
-} from "../schedule-store.js?v=3115";
-import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3115";
-import { renderProfileTag, profileForNetwork } from "../social-profiles.js?v=3115";
+} from "../schedule-store.js?v=3118";
+import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3118";
+import { renderProfileTag, profileForNetwork } from "../social-profiles.js?v=3118";
 // The optimal-times map and the date helpers are the engine's; this file keeps
 // only what differs (its CADENCES wording, its NETWORK_ICON).
 import {
@@ -18,8 +18,8 @@ import {
   startOfDay,
   defaultStartFrom,
   pickHour,
-} from "../schedule-engine.js?v=3115";
-import { toDateInput, toLocalInput } from "./schedule-modal.js?v=3115";
+} from "../schedule-engine.js?v=3118";
+import { toDateInput, toLocalInput } from "./schedule-modal.js?v=3118";
 
 // ⚠️ LEGACY — the schedule modal as it was before the redesign, kept behind
 // the `newScheduleModal` flag ("New SM", default ON) so the two can be
