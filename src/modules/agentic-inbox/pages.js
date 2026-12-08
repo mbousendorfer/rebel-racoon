@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3068";
+} from "../../mocks.js?v=3069";
 import {
   AG,
   S,
@@ -28,7 +28,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3068";
+} from "./state.js?v=3069";
 import {
   DONE,
   DONEC,
@@ -56,7 +56,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3068";
+} from "./ui.js?v=3069";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -81,7 +81,6 @@ function escBand() {
   if (!o.length) return "";
   return note(
     "warning",
-    "flag",
     `<b>${o.length} escalation${o.length > 1 ? "s" : ""} to handle</b> · the oldest is ${ECASE[o[0].c].l.toLowerCase()}, ${rel(o[0].at)} ago`,
     `<button type="button" class="ap-button stroked grey" data-ai-go="/inbox/escalations">Open escalations</button>`,
   );
@@ -360,9 +359,10 @@ function emptyQueue(k) {
       : "New items land here as they come in.",
   );
 }
-// The DS infobox; `close` is the autohide key of a dismissible one.
-const note = (variant, icon, html, actions, close) =>
-  `<div class="ap-infobox ${variant}" role="note"><i class="ap-icon-${icon}" aria-hidden="true"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-message">${html}</span></div>${actions}</div>${
+// The DS infobox, with its variant's own status icon, centered on the line (has-title); `close` is the autohide key of a dismissible one.
+const NOTE_ICON = { info: "info_fill", warning: "warning_fill", success: "rounded-check_fill", error: "error_fill" };
+const note = (variant, html, actions, close) =>
+  `<div class="ap-infobox ${variant} has-title" role="note"><i class="ap-icon-${NOTE_ICON[variant]}" aria-hidden="true"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-message">${html}</span></div>${actions}</div>${
     close
       ? `<button type="button" class="ap-infobox-close" data-ai-autohide="${close}" aria-label="Dismiss"><i class="ap-icon-close" aria-hidden="true"></i></button>`
       : ""
@@ -388,7 +388,6 @@ export function agentPage() {
   const escNote = nEsc
     ? note(
         "warning",
-        "flag",
         `<b>${nEsc} item${nEsc > 1 ? "s" : ""} escalated by ${a.name}.</b> ${nEsc > 1 ? "They're" : "It's"} with a person, not in this feed.`,
         `<button type="button" class="ap-link standalone" data-ai-go="/inbox/escalations">See escalations</button>`,
       )
@@ -397,7 +396,6 @@ export function agentPage() {
     q.length && autoReady(k) && !S.autoHide.has(k)
       ? note(
           "info",
-          "sparkles",
           `<b>${a.name} is ready for Auto.</b> You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`,
           `<button type="button" class="ap-button stroked grey" data-ai-setmode="${k}:auto" data-ai-undoable>Turn on Auto</button>`,
           k,
@@ -405,7 +403,6 @@ export function agentPage() {
       : q.length && m === "auto" && !S.autoHide.has(k + ":auto")
         ? note(
             "success",
-            "rounded-check",
             `<b>${a.name} is in Auto.</b> Only the items it couldn't handle on its own land here.`,
             `<button type="button" class="ap-link standalone" data-ai-tolog>See what it handled</button>`,
             k + ":auto",
@@ -414,7 +411,6 @@ export function agentPage() {
   const postNote = S.post
     ? note(
         "info",
-        "post",
         `Items from the post published <b>${POSTS[S.post].date}</b>`,
         `<button type="button" class="ap-link standalone" data-ai-postclear>Clear</button>`,
       )
