@@ -15,8 +15,8 @@ import {
   INBOX_INTENTS,
   INBOX_ITEMS,
   INBOX_RESOLVED,
-} from "../../mocks.js?v=3046";
-import { createNotifier } from "../../store-utils.js?v=3046";
+} from "../../mocks.js?v=3047";
+import { createNotifier } from "../../store-utils.js?v=3047";
 
 export const AG = INBOX_AGENTS;
 export const MIN = 60000;
@@ -187,8 +187,6 @@ export const autoReady = (k) => S.mode[k] === "suggest" && !S.paused[k] && agSta
 // The nav column's counts (sidebar/new-nav.js).
 export function inboxNav() {
   return {
-    toReview: allPending().length,
-    escalations: escOpen().length,
     agents: Object.entries(AG).map(([key, a]) => ({
       key,
       name: a.name,

@@ -31,7 +31,7 @@ overlays : `sidebar | contenu | right panel`.
 > `.has-chats-nav` redéfinissent `--app-sidebar-width(-collapsed)`, donc
 > `layout.css` et `right-panel.js` suivent sans changement.
 > Flag `agenticInbox` : sur `/inbox/*`, la colonne 2 est celle de l'Inbox
-> (Overview, Escalations, les agents), mêmes largeurs et mêmes règles.
+> (les agents seuls : Agents et Escalations restent dans la colonne 1), mêmes largeurs et mêmes règles.
 
 ---
 

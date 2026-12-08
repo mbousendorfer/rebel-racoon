@@ -10,8 +10,8 @@
 // the accordion). Collapse (⌘B, the slip, the R9 auto-collapse) minifies column 1
 // only; column 2 stays.
 
-import { isFlagOn } from "../../feature-flags.js?v=3046";
-import { inboxNav } from "../../modules/agentic-inbox/state.js?v=3046";
+import { isFlagOn } from "../../feature-flags.js?v=3047";
+import { inboxNav } from "../../modules/agentic-inbox/state.js?v=3047";
 
 const GROUPS = [
   {
@@ -95,8 +95,8 @@ function group(g, path, collapsed) {
     </div>`;
 }
 
-// Column 2 on /inbox/*: Overview, Escalations, then one row per agent with its
-// count (grey once it's in Auto, « Off » when off). Same rows as the chats column.
+// Column 2 on /inbox/*: one row per agent with its count (grey in Auto, « Off »
+// when off). Agents and Escalations stay in column 1 only. Same rows as chats.
 function inboxColumn(path) {
   const n = inboxNav();
   const row = ({ to, icon, label, color = "", trailing = "" }) => {
@@ -110,11 +110,7 @@ function inboxColumn(path) {
   const counter = (count, tone) => (count ? `<span class="ap-counter normal ${tone}">${count}</span>` : "");
   return `
     <div class="new-nav__chats" aria-label="Agentic Inbox">
-      <nav class="app-sidebar__nav" aria-label="Agentic Inbox">
-        ${row({ to: "/inbox/agents", icon: "ap-icon-feature-inbox", label: "Overview", trailing: counter(n.toReview, "orange") })}
-        ${row({ to: "/inbox/escalations", icon: "ap-icon-flag", label: "Escalations", trailing: counter(n.escalations, "red") })}
-      </nav>
-      <nav class="app-sidebar__nav new-nav__agents" aria-label="Agents">
+      <nav class="app-sidebar__nav " aria-label="Agents">
         <span class="new-nav__column-title">Agents</span>
         ${n.agents
           .map((a) =>

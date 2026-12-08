@@ -333,10 +333,6 @@ html.new-nav .app-sidebar {
 
 /* ── Column 2 on /inbox/* (flag agenticInbox): Overview, Escalations, agents ── */
 
-.new-nav__agents {
-  border-top: 1px solid var(--ref-color-grey-20);
-}
-
 .new-nav__column-title {
   padding: var(--ref-spacing-xxs) var(--ref-spacing-xs) 0;
   color: var(--ref-color-grey-80);
