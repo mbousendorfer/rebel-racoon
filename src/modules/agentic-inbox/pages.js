@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3114";
+} from "../../mocks.js?v=3115";
 import {
   AG,
   S,
@@ -31,7 +31,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3114";
+} from "./state.js?v=3115";
 import {
   DONE,
   KIND,
@@ -58,7 +58,7 @@ import {
   byWho,
   doneStatus,
   viewTabs,
-} from "./ui.js?v=3114";
+} from "./ui.js?v=3115";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -530,24 +530,22 @@ export function agentPage() {
 }
 
 // ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,
-// :key = an agent or "red-lines"; none = the first agent). One column: the
-// identity, Autonomy (three options on one track, in a card like the others),
+// :key = an agent or "red-lines"; none = the first agent). One column: what
+// the tab's agent is for (the tab names it), Autonomy (three options on one track, in a card like the others),
 // then one card per setting. Never a card in a card.
-const MODEN = (m) => Object.values(S.mode).filter((v) => v === m).length;
 const pcard = (title, hint, body) =>
   `<section class="ai-panelcard ai-pcard" aria-label="${title}"><header><h3>${title}</h3>${hint ? `<p>${hint}</p>` : ""}</header>${body}</section>`;
-function permTab(key, label, icon) {
+function permTab(key, label) {
   const on = S.permTab === key;
-  return `<button type="button" role="tab" class="ap-tabs-tab ${on ? "active" : ""}" aria-selected="${on}" data-ai-go="/inbox/permissions/${key}">${icon}${label}</button>`;
+  return `<button type="button" role="tab" class="ap-tabs-tab ${on ? "active" : ""}" aria-selected="${on}" data-ai-go="/inbox/permissions/${key}">${label}</button>`;
 }
 export function permsPage() {
   const t = S.permTab;
   const tabs = Object.entries(AG)
-    .map(([k, a]) => permTab(k, a.name, `<i class="${a.icon}" aria-hidden="true"></i>`))
+    .map(([k, a]) => permTab(k, a.name))
     .join("");
   return `<div class="ai-page">
-    <p class="ai-lede">What your agents may do without asking you first. <b>${MODEN("auto")}</b> in Auto · <b>${MODEN("suggest")}</b> in Suggest · <b>${MODEN("off")}</b> off.</p>
-    <div class="ap-tabs ai-perms__tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Permissions">${tabs}${permTab("red-lines", "Red lines", `<i class="ap-icon-flag" aria-hidden="true"></i>`)}</div></div>
+    <div class="ap-tabs ai-perms__tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Permissions">${tabs}${permTab("red-lines", "Red lines")}</div></div>
     <div class="ai-perms" role="tabpanel" aria-label="${AG[t] ? AG[t].name : "Red lines"}">${AG[t] ? agentConfig(t) : escConfig()}</div>
   </div>`;
 }
@@ -598,7 +596,7 @@ function agentConfig(k) {
   const learned = S.log.filter((e) => e.ag === k && e.why && e.act !== "resolved").sort((x, y) => y.t - x.t);
   const srcIcon = (x) => (/\.\w+\//.test(x) ? "link" : "file--text");
   return `
-    <header class="ai-perms__id">${agAvatar(k, 40)}<div><h2>${a.name}</h2><p>${esc(a.role)}</p></div><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review<i class="ap-icon-arrow-right"></i></button></header>
+    <header class="ai-perms__id"><h2 class="ai-perms__name">${a.name}</h2><p>${esc(a.role)}</p><button type="button" class="ap-link standalone" data-ai-go="/inbox/review/${k}">Review<i class="ap-icon-arrow-right"></i></button></header>
     <section class="ai-panelcard ai-pcard ai-auto" aria-label="Autonomy">
       <header><h3>Autonomy</h3><p>How much ${a.name} does without asking you</p></header>
       ${autonomyBody(k, m)}
@@ -638,7 +636,7 @@ function escConfig() {
   const C = S.escCfg,
     on = Object.values(C.on).filter(Boolean).length;
   return `
-    <header class="ai-perms__id"><span class="ai-case ai-case--lg" aria-hidden="true"><i class="ap-icon-flag"></i></span><div><h2>Red lines</h2><p>What makes an agent stop and send an item to a person, whatever its autonomy</p></div></header>
+    <header class="ai-perms__id"><h2 class="ai-perms__name">Red lines</h2><p>What makes an agent stop and send an item to a person, whatever its autonomy.</p></header>
     ${pcard(
       "When to escalate",
       `${on} of ${Object.keys(ECASE).length} cases on`,
