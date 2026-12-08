@@ -2526,8 +2526,7 @@
 }
 
 /* ── Permissions: one DS tab per agent, then Red lines. One column: the identity,
-   Autonomy as the hero (on the page, no wrapper card), then one card per
-   setting. Never a card in a card; hairlines and borders are grey-20. */
+   Autonomy, then one card per setting. Never a card in a card; hairlines and borders are grey-20. */
 
 /* Six tabs: on a narrow pane the row scrolls rather than hiding Red lines. */
 .ai-perms__tabs {
@@ -2575,19 +2574,129 @@
   height: 40px;
 }
 
-/* Autonomy: a card like its siblings, the segmented control at the end of its
-   head, the picked mode said in one sentence under it. */
-.ai-auto__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--ref-spacing-md);
-  flex-wrap: wrap;
+/* Autonomy: a box (grey-20) holding one grey track of three options, the
+   picked one lifting white, then what that mode does with the agent's volume.
+   The lift is a white fill and a grey-20 edge, no shadow: no elevation inside a
+   card. Blue stays interactive (the picked icon); the bar's "on its own" is the
+   agent's own colour. */
+.ai-auto__box {
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-lg);
+  padding: var(--ref-spacing-xs);
 }
 
-.ai-auto__now {
+.ai-auto__track {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-xxs);
+  border-radius: var(--app-radius-lg);
+  background: var(--ref-color-grey-05);
+}
+
+.ai-auto__opt {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
   margin: 0;
+  padding: var(--ref-spacing-sm);
+  border: 1px solid transparent;
+  border-radius: var(--app-radius-md);
+  background: transparent;
+  color: var(--ref-color-grey-80);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--ref-animation-short) ease,
+    border-color var(--ref-animation-short) ease,
+    color var(--ref-animation-short) ease;
+}
+
+.ai-auto__opt > i {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ref-color-grey-60);
+}
+
+.ai-auto__opt > span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+}
+
+.ai-auto__opt b {
+  font-size: var(--sys-text-style-h4-size);
+  line-height: var(--sys-text-style-h4-line-height);
+}
+
+.ai-auto__opt:hover:not(.is-on) {
+  background: var(--ref-color-grey-10);
   color: var(--ref-color-grey-100);
+}
+
+.ai-auto__opt:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ref-color-electric-blue-100);
+}
+
+.ai-auto__opt.is-on {
+  background: var(--ref-color-white);
+  border-color: var(--ref-color-grey-20);
+  color: var(--ref-color-grey-100);
+  cursor: default;
+}
+
+.ai-auto__opt.is-on > i {
+  color: var(--ref-color-electric-blue-100);
+}
+
+.ai-auto__sum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  margin-top: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-xs) var(--ref-spacing-xxs);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-auto__sum p {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+}
+
+.ai-auto__sum b {
+  color: var(--ref-color-grey-100);
+}
+
+.ai-auto__bar {
+  display: flex;
+  gap: var(--ref-spacing-xxxs);
+  height: 6px;
+}
+
+.ai-auto__seg {
+  flex-basis: 0;
+  border-radius: var(--app-radius-pill);
+  transition: flex-grow var(--ref-animation-normal) ease;
+}
+
+.ai-auto__seg--alone {
+  background: var(--ag);
+}
+
+.ai-auto__seg--you {
+  background: var(--ref-color-yellow-100);
+}
+
+.ai-auto__seg--never {
+  background: var(--ref-color-grey-20);
+}
+
+@container (max-width: 640px) {
+  .ai-auto__track {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* One card per setting, an icon tile leading its title. */
