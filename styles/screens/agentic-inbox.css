@@ -273,6 +273,11 @@
   gap: var(--ref-spacing-xs);
 }
 
+/* A scrolling column: its children keep their height (the DS infobox is overflow: hidden, so it would shrink). */
+.ai-ovpanel > * {
+  flex-shrink: 0;
+}
+
 .ai-ovpanel h2 {
   margin: 0;
   font-size: var(--sys-text-style-h3-size);
@@ -477,20 +482,6 @@
 .ai-section__head p {
   margin: 0;
   color: var(--ref-color-grey-80);
-}
-
-.ai-note {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-md);
-  background: var(--ref-color-grey-05);
-}
-
-.ai-note > span {
-  flex: 1;
 }
 
 .ai-empty {
