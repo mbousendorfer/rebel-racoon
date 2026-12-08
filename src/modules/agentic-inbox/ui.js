@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3117";
+import { escapeHtml as esc } from "../../utils.js?v=3120";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,10 +11,10 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3117";
-import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3117";
-import { renderAvatar } from "../../social-profiles.js?v=3117";
-import { renderEmptyState } from "../../components/empty-state.js?v=3117";
+} from "../../mocks.js?v=3120";
+import { AG, MIN, S, agOf, items, queue } from "./state.js?v=3120";
+import { renderAvatar } from "../../social-profiles.js?v=3120";
+import { renderEmptyState } from "../../components/empty-state.js?v=3120";
 
 export { esc };
 export const ME = TEAM.me.i;
@@ -106,7 +106,7 @@ export const doneStatus = (e) =>
   e.undone
     ? `<span class="ap-status grey">Undone</span>`
     : `<span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>`;
-export const agBadge = (k) =>
+const agBadge = (k) =>
   `<span class="ai-agb" style="--c: ${AG[k].color}"><i class="${AG[k].icon}" aria-hidden="true"></i>${AG[k].name}${S.mode[k] === "auto" ? `<span class="ai-agb__auto">Auto</span>` : ""}</span>`;
 export const art = (pid) => {
   const p = POSTS[pid];
@@ -252,7 +252,8 @@ export function escCard(e) {
   else if (!spike)
     out = `<div class="ai-reply"><div class="ai-bubble" style="--c: ${a.color}" data-ai-escbub="${e.id}" title="Click to edit"><span class="ai-bubble__text">${esc(draft)}</span><button type="button" class="ap-icon-button transparent" data-ai-escedit="${e.id}" aria-label="Edit the reply" data-tooltip="Edit"><i class="ap-icon-pen"></i></button></div>${agAvatar(e.ag)}</div>`;
   const canSend = !spike && !e.msgs.length;
-  const acts = `${spike ? `<button type="button" class="ap-button stroked grey" data-ai-ext="the post">Open post<i class="ap-icon-external-link"></i></button>` : ""}<button type="button" class="ap-button ${canSend ? "stroked grey" : "primary blue"}" data-ai-escres="${e.id}"><i class="ap-icon-check"></i>Mark as resolved</button>${canSend ? `<button type="button" class="ap-button primary blue" data-ai-escsend="${e.id}" ${draft.trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send reply</button>` : ""}`;
+  // The review card's order: the decision first, the other way out after it, the post on the right.
+  const acts = `${canSend ? `<button type="button" class="ap-button primary blue" data-ai-escsend="${e.id}" ${draft.trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send reply</button>` : ""}<button type="button" class="ap-button ${canSend ? "stroked grey" : "primary blue"}" data-ai-escres="${e.id}"><i class="ap-icon-check"></i>Mark as resolved</button>${spike ? `<button type="button" class="ap-link standalone ai-card__open" data-ai-ext="the post">Open post<i class="ap-icon-external-link"></i></button>` : ""}`;
   return `<article class="ai-card" id="ai-esc-${e.id}">
     <div class="ai-esc-why"><span class="ai-case" aria-hidden="true"><i class="ap-icon-${c.i}"></i></span><div><b>Escalated · ${c.l}</b><span>${esc(e.why)} ${esc(e.did)}</span></div>${agBadge(e.ag)}</div>
     <header class="ai-card__head"><span class="ai-card__pick">${av}</span><div class="ai-card__who"><b>${who}</b><span class="ai-meta">${meta}</span></div></header>
@@ -281,35 +282,10 @@ export const viewTabs = () =>
     )
     .join("")}</span>`;
 // The one pager: « 1 of 6 », previous, next. In the queue's bar and the item panel.
-export const stackNav = (n, i, attr) =>
+const stackNav = (n, i, attr) =>
   n
     ? `<span class="ai-snav"><span><b>${i + 1}</b> of ${n}</span><button type="button" class="ap-icon-button transparent" ${attr}="-1" aria-label="Previous" ${n < 2 ? "disabled" : ""}><i class="ap-icon-chevron-left"></i></button><button type="button" class="ap-icon-button transparent" ${attr}="1" aria-label="Next" ${n < 2 ? "disabled" : ""}><i class="ap-icon-chevron-right"></i></button></span>`
     : "";
-
-// ---------- activity log
-export function logTable(rows) {
-  const shown = rows.slice(0, S.logN);
-  const body = shown.length
-    ? shown
-        .map(
-          (e) => `<tr class="${S.flash === e.lid ? "is-new" : ""}">
-        <td class="ai-log__when">${rel(e.t)}</td>
-        <td>${agBadge(e.ag)}</td>
-        <td><div class="ai-log__item">${avatar(e.a, e.net)}<div><b>${esc(e.a)}</b><span>${KIND[e.kind]} · “${esc(e.txt)}”</span></div></div></td>
-        <td class="ai-log__prof"><span><i class="ap-icon-${NETI[e.net]}" aria-hidden="true"></i>${esc(PROF[e.prof].label.split(" · ")[1])}</span></td>
-        <td>${doneStatus(e)}${e.why ? `<span class="ai-log__why" title="${esc(e.why)}">“${esc(e.why)}”</span>` : ""}</td>
-        <td>${byWho(e)}</td>
-        <td class="ai-log__undo">${!e.undone && REVERSIBLE.has(e.act) ? `<button type="button" class="ap-link standalone" data-ai-undo="${e.lid}">Undo</button>` : ""}</td>
-      </tr>`,
-        )
-        .join("")
-    : `<tr><td colspan="7" class="ai-log__none">No activity with these filters yet.</td></tr>`;
-  return `<div class="ai-log"><table>
-    <thead><tr><th>When</th><th>Agent</th><th>Item</th><th class="ai-log__prof">Profile</th><th>Action</th><th>By</th><th><span class="ai-sr">Undo</span></th></tr></thead>
-    <tbody>${body}</tbody></table>
-    ${rows.length > shown.length ? `<div class="ai-log__more"><button type="button" class="ap-button ghost grey" data-ai-logmore>Show ${Math.min(12, rows.length - shown.length)} more</button></div>` : ""}
-  </div>`;
-}
 
 // ---------- Why popover: reasoning, the guideline followed, the pages read
 function reasoning(x) {

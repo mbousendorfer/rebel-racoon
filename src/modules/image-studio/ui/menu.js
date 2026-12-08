@@ -4,7 +4,7 @@
 // menu({ trigger, items, align }) → fragment. installMenus(root) → off():
 // one open at a time, closes on outside click, Escape, and after an item click.
 
-import { html, raw } from "../lib/html.js?v=3117";
+import { html, raw } from "../lib/html.js?v=3120";
 
 /**
  * item: { action, label, icon?, description?, attrs?, danger? } | "divider"

@@ -843,26 +843,6 @@
 
 /* ── Bars, sections, notes ──────────────────────────────────────────── */
 
-.ai-bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-xxs) 0;
-  background: var(--app-bg);
-}
-
-.ai-bar--sticky {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-}
-
-.ai-bar h2 {
-  margin: 0 var(--ref-spacing-xxs) 0 0;
-  font-size: var(--sys-text-style-h3-size);
-}
-
 .ai-bar__count {
   font-weight: var(--sys-text-style-body-bold-weight);
 }
@@ -1217,150 +1197,51 @@
   }
 }
 
-/* Escalations head: the queue in one white card. Left, how many wait and
-   since when; right, why the agents stopped (one row per case); below, in an
-   inset strip, how fast the team clears them and the red lines. */
-.ai-eshead {
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-card);
-  background: var(--app-surface);
-  overflow: hidden;
-}
-
-.ai-eshead__main {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-}
-
-.ai-eshead__main:has(> :only-child) {
-  grid-template-columns: 1fr;
-}
-
-.ai-eshead__count,
-.ai-eshead__why {
-  padding: var(--ref-spacing-md);
-}
-
-.ai-eshead__count {
+/* Escalations: why the agents stopped, one quiet line above the brief card. */
+.ai-eswhy {
   display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxs);
-}
-
-.ai-eshead__count p {
-  margin: 0;
-  color: var(--ref-color-grey-80);
-}
-
-/* The count is the head's title: the number at h1 inside an h2 line. */
-.ai-eshead__n {
-  margin: 0 0 var(--ref-spacing-xxs);
-  font-size: var(--sys-text-style-h2-size);
-  line-height: var(--sys-text-style-h1-line-height);
-}
-
-.ai-eshead__n b {
-  font-size: var(--sys-text-style-h1-size);
-  font-variant-numeric: tabular-nums;
-}
-
-.ai-eshead__count .ai-eshead__old {
-  padding-top: var(--ref-spacing-xs);
-  color: var(--ref-color-grey-100);
-}
-
-.ai-eshead__why {
-  border-left: 1px solid var(--ref-color-grey-20);
-}
-
-.ai-eshead__why h2 {
-  margin: 0 0 var(--ref-spacing-sm);
-  font-size: var(--sys-text-style-body-bold-size);
-  font-weight: var(--sys-text-style-body-bold-weight);
-}
-
-.ai-eshead__why ul {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ref-spacing-xs) var(--ref-spacing-lg);
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-md);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.ai-eshead__why li {
-  display: grid;
-  grid-template-columns: 32px 1fr auto;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-}
-
-.ai-eshead__why li b {
-  font-variant-numeric: tabular-nums;
-}
-
-.ai-eshead__foot {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-md);
-  padding: var(--ref-spacing-xs) var(--ref-spacing-md);
-  border-top: 1px solid var(--ref-color-grey-20);
-}
-
-.ai-eshead__stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xs) var(--ref-spacing-lg);
-  margin: 0;
-}
-
-.ai-eshead__stats > div {
-  display: flex;
-  align-items: baseline;
-  gap: var(--ref-spacing-xxs);
-}
-
-.ai-eshead__stats dt {
   color: var(--ref-color-grey-80);
 }
 
-.ai-eshead__stats dd {
-  order: -1;
-  margin: 0;
-  font-weight: var(--sys-text-style-body-bold-weight);
+.ai-eswhy li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+}
+
+.ai-eswhy b {
+  color: var(--ref-color-grey-100);
   font-variant-numeric: tabular-nums;
 }
 
-.ai-eshead__foot .ap-button {
-  margin-left: auto;
+/* The brief's mark in red: what waits here is what an agent wouldn't touch. */
+.ai-brief__mark--esc {
+  --c: var(--ref-color-red-100);
 }
 
-@container (max-width: 640px) {
-  .ai-eshead__main {
-    grid-template-columns: 1fr;
-  }
-  .ai-eshead__why {
-    border-left: 0;
-    border-top: 1px solid var(--ref-color-grey-20);
-  }
-  .ai-eshead__foot {
-    flex-wrap: wrap;
-  }
+/* The Activity table, read only: its narrow columns follow the same container,
+   and below its floor it scrolls instead of crushing the message. */
+.ai-esclog {
+  container: ai-act / inline-size;
+  overflow-x: auto;
 }
 
-/* The queue bar names the queue on the left; its pager lines up with the tabs. */
-.ai-bar--esc h2 {
-  font-size: var(--sys-text-style-h3-size);
-  line-height: var(--sys-text-style-h3-line-height);
+.ai-esclog .ai-act__table {
+  min-width: 760px;
+}
+
+.ai-esclog__more {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--ref-spacing-xs);
 }
 
 /* ── The item card ──────────────────────────────────────────────────── */
-
-.ai-feed {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-sm);
-}
 
 .ai-list {
   display: flex;
@@ -1721,7 +1602,7 @@
   padding: var(--ref-spacing-xs) var(--ref-spacing-md);
   border-bottom: 1px solid var(--ref-color-grey-20);
   border-radius: var(--app-radius-card) var(--app-radius-card) 0 0;
-  background: var(--ref-color-grey-05);
+  background: color-mix(in srgb, var(--ref-color-red-100) 6%, var(--ref-color-white));
 }
 
 .ai-esc-why > div {
@@ -1754,7 +1635,7 @@
 /* Red marks an item that did escalate, and the Red lines page's own mark. */
 .ai-esc-why .ai-case,
 .ai-case--lg {
-  background: color-mix(in srgb, var(--ref-color-red-100) 12%, var(--ref-color-white));
+  background: color-mix(in srgb, var(--ref-color-red-100) 14%, var(--ref-color-white));
   color: var(--ref-color-red-100);
 }
 
@@ -1769,111 +1650,6 @@
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xxs);
-}
-
-/* ── Activity log ───────────────────────────────────────────────────── */
-
-.ai-log {
-  position: relative;
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-card);
-  background: var(--ref-color-white);
-  overflow-x: auto;
-}
-
-.ai-log table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.ai-log th {
-  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  border-bottom: 1px solid var(--ref-color-grey-20);
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-  font-weight: var(--sys-text-style-caption-bold-weight);
-  text-align: left;
-}
-
-.ai-log td {
-  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  border-bottom: 1px solid var(--ref-color-grey-20);
-  vertical-align: middle;
-}
-
-.ai-log tr:last-child td {
-  border-bottom: 0;
-}
-
-.ai-log tbody tr:hover {
-  background: var(--ref-color-grey-05);
-}
-
-.ai-log tr.is-new {
-  background: var(--ref-color-electric-blue-05);
-}
-
-.ai-log__when {
-  color: var(--ref-color-grey-80);
-  white-space: nowrap;
-}
-
-.ai-log__item {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  min-width: 0;
-}
-
-.ai-log__item > div {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.ai-log__item span,
-.ai-log__why {
-  display: block;
-  max-width: 28ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-}
-
-.ai-log__why {
-  margin-top: var(--ref-spacing-xxxs);
-}
-
-.ai-log__prof span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  white-space: nowrap;
-}
-
-.ai-log__undo {
-  text-align: right;
-}
-
-.ai-log__none {
-  padding: var(--ref-spacing-lg);
-  color: var(--ref-color-grey-80);
-  text-align: center;
-}
-
-.ai-log__more {
-  display: flex;
-  justify-content: center;
-  padding: var(--ref-spacing-xs);
-  border-top: 1px solid var(--ref-color-grey-20);
-}
-
-@container (max-width: 900px) {
-  .ai-log__prof {
-    display: none;
-  }
 }
 
 /* ── Filters ────────────────────────────────────────────────────────── */
@@ -2537,6 +2313,10 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
+
+.ai-act__table tbody tr.is-new {
+  background-color: var(--ref-color-electric-blue-05);
 }
 
 .ai-act__table tbody tr.selected,
