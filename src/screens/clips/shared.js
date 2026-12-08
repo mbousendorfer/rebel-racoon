@@ -2,14 +2,14 @@
 // editor share: time formatting, the video-wide options (format, subtitles),
 // and the live reframed previews.
 
-import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3076";
-import { PROD_PRESET_IDS, presetById, captionStateFor, buildTranscript } from "../../clip-captions.js?v=3076";
-import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3076";
-import { escapeHtml } from "../../utils.js?v=3076";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3076";
-import { showToast } from "../../components/toast.js?v=3076";
-import { navigate } from "../../router.js?v=3076";
-import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3076";
+import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3078";
+import { PROD_PRESET_IDS, presetById, captionStateFor, buildTranscript } from "../../clip-captions.js?v=3078";
+import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3078";
+import { escapeHtml } from "../../utils.js?v=3078";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3078";
+import { showToast } from "../../components/toast.js?v=3078";
+import { navigate } from "../../router.js?v=3078";
+import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3078";
 
 // A footage well shows a loading sheen until its first frame is in (clips.css,
 // `:not(.is-ready)`): every well is marked here, once, from the media events

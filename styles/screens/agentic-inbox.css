@@ -2297,7 +2297,7 @@
   height: 40px;
 }
 
-/* Autonomy: the three options side by side, each led by its strip. */
+/* Autonomy: the three options side by side, each led by who does the work. */
 .ai-auto {
   display: flex;
   flex-direction: column;
@@ -2324,64 +2324,35 @@
   flex: 1;
 }
 
-.ai-flow {
+.ai-who {
   order: -1;
   flex-basis: 100%;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
+  height: 104px;
   margin-bottom: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-md) var(--ref-spacing-xs);
   border-radius: var(--app-radius-md);
   background: var(--ref-color-grey-05);
 }
 
-.ai-flow__step {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  color: var(--ref-color-grey-80);
+/* The one who carries the work is full size; the other steps back. */
+.ai-who > span + span {
+  margin-left: calc(-1 * var(--ref-spacing-xs));
+}
+
+.ai-who .ai-agav {
+  width: 56px;
+  height: 56px;
+  box-shadow: 0 0 0 3px var(--ref-color-grey-05);
+  font-size: var(--sys-text-style-body-size);
+}
+
+.ai-who .is-sm .ai-agav {
+  width: 32px;
+  height: 32px;
   font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
-  text-align: center;
-}
-
-.ai-flow__dot {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-circle);
-  background: var(--ref-color-white);
-  color: var(--ref-color-grey-100);
-}
-
-/* Who acts: the step that does the work is drawn heavier, the idle one fades. */
-.ai-flow__step.is-strong {
-  color: var(--ref-color-grey-100);
-  font-weight: var(--sys-text-style-body-bold-weight);
-}
-
-.ai-flow__step.is-strong .ai-flow__dot {
-  border: 2px solid var(--ref-color-grey-100);
-}
-
-.ai-flow__step.is-dim > :first-child {
-  opacity: 0.4;
-}
-
-.ai-flow__step > .ai-agav {
-  width: 40px;
-  height: 40px;
-}
-
-.ai-flow__arrow {
-  flex: none;
-  margin-top: 12px;
-  color: var(--ref-color-grey-80);
+  opacity: 0.45;
 }
 
 /* One card per setting, an icon tile leading its title. */

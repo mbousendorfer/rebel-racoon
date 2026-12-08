@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3076";
+} from "../../mocks.js?v=3078";
 import {
   AG,
   S,
@@ -29,7 +29,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3076";
+} from "./state.js?v=3078";
 import {
   DONE,
   DONEC,
@@ -57,7 +57,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3076";
+} from "./ui.js?v=3078";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -456,8 +456,8 @@ export function agentPage() {
 
 // ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,
 // :key = an agent or "red-lines"; none = the first agent). One column: the
-// identity, Autonomy as the hero (three DS radio cards, each with the same
-// item → agent → you → sent strip so the difference reads without the text),
+// identity, Autonomy as the hero (three DS radio cards, each led by the agent
+// and you, sized by who does the work, so the difference reads without the text),
 // then one card per setting. Never a card in a card.
 const MODEN = (m) => Object.values(S.mode).filter((v) => v === m).length;
 const pcard = (icon, title, hint, body) =>
@@ -478,32 +478,13 @@ export function permsPage() {
   </div>`;
 }
 
-// The strip on each autonomy option: the same four steps, only who acts changes.
-// Decorative (aria-hidden): the option's text says the same thing.
-const FLOW = {
-  off: [
-    ["Off", true],
-    ["Every item", false, "strong"],
-    ["By you", false],
-  ],
-  suggest: [
-    ["Drafts", false],
-    ["Every item", false, "strong"],
-    ["After you", false],
-  ],
-  auto: [
-    ["Acts", false],
-    ["If unsure", true],
-    ["On its own", false, "strong"],
-  ],
-};
-function flow(k, v) {
-  const [ag, you, sent] = FLOW[v];
-  const step = (dot, [label, dim, tone = ""]) =>
-    `<span class="ai-flow__step ${dim ? "is-dim" : ""} ${tone ? "is-" + tone : ""}">${dot}<span>${label}</span></span>`;
-  const icon = (i) => `<span class="ai-flow__dot"><i class="ap-icon-${i}"></i></span>`;
-  const arrow = `<i class="ap-icon-arrow-right ai-flow__arrow"></i>`;
-  return `<span class="ai-flow" aria-hidden="true">${step(icon("single-chat-bubble"), ["New item"])}${arrow}${step(agAvatar(k), ag)}${arrow}${step(icon("user"), you)}${arrow}${step(icon("paper-plane"), sent)}</span>`;
+// The picture on each autonomy option: the agent and you, and only who carries
+// the work changes size (Off: you · Suggest: both · Auto: the agent). Decorative
+// (aria-hidden): the option's text says the same thing.
+const WHO = { off: ["sm", "lg"], suggest: ["lg", "lg"], auto: ["lg", "sm"] };
+function who(k, v) {
+  const [ag, me] = WHO[v];
+  return `<span class="ai-who" aria-hidden="true"><span class="is-${ag}">${agAvatar(k)}</span><span class="is-${me}"><span class="ai-agav ai-agav--me">${ME}</span></span></span>`;
 }
 
 // ---------- an agent's configuration (its Permissions tab)
@@ -519,7 +500,7 @@ function agentConfig(k) {
       <input type="radio" name="ai-mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-ai-modeset="${k}:${v}">
       <span class="ai-radio__text"><span class="ai-radio__title">${MODES[v][0]}${v === "auto" && rec ? `<span class="ap-status blue">Recommended</span>` : ""}</span>
         <span>${MODES[v][1]}</span></span>
-      ${flow(k, v)}
+      ${who(k, v)}
     </label>`;
   const srcIcon = (x) => (/\.\w+\//.test(x) ? "link" : "file--text");
   return `
