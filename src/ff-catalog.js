@@ -29,10 +29,9 @@ export const FLAGS = Object.freeze([
     default: false,
     hides:
       "When OFF, Inbox › Agents and Inbox › Escalations are placeholders. ON: " +
-      "/inbox/agents is the Overview (agent cards, Escalations card, activity " +
-      "log), /inbox/agents/:key an agent's Feed and Configuration, " +
-      "/inbox/escalations the escalations Feed and Configuration, and /inbox/* " +
-      "gets a second nav column (Overview, Escalations, one row per agent). " +
+      "/inbox/agents is the Overview, /inbox/review[/:key] To review (an agent's " +
+      "feed, one tab per agent, counted in the nav), /inbox/activity, " +
+      "/inbox/escalations and /inbox/permissions. " +
       "Forces newNav ON.",
   },
   {

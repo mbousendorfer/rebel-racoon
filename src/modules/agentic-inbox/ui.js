@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3086";
+import { escapeHtml as esc } from "../../utils.js?v=3093";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,8 +11,8 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3086";
-import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3086";
+} from "../../mocks.js?v=3093";
+import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3093";
 
 export { esc };
 export const ME = TEAM.me.i;
@@ -54,9 +54,9 @@ export const DONEC = {
   resolved: "green",
 };
 export const MODES = {
-  off: ["Off", "Doesn't read new items. Its items stay in your regular inbox, untouched."],
-  suggest: ["Suggest", "Prepares a suggestion for every item. Nothing is sent until you accept it."],
-  auto: ["Auto", "Acts on what it's sure about and sends you only what it isn't sure about."],
+  off: ["Off", "It doesn't read new items. They stay in your inbox, and you answer them."],
+  suggest: ["Suggest", "It drafts an answer to every new item. Nothing goes out until you send it."],
+  auto: ["Auto", "It answers what it's sure about on its own, and sends you the rest."],
 };
 const TYI = {
   comment: ["single-chat-bubble", "Comment"],
@@ -143,8 +143,10 @@ function parts(x) {
     bub = `<div class="ai-bubble ai-bubble--action" style="--c: ${a.color}"><i class="ap-icon-${ic}" aria-hidden="true"></i><span class="ai-bubble__text">${t.act === "hide" ? "Hide" : "Delete"} this ${x.k === "dm" ? "message" : "comment"} · ${t.tag}</span></div>`;
     acts = `<button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:keep"><i class="ap-icon-eye-on"></i>Keep visible</button><button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:${alt}"><i class="ap-icon-${alt === "hide" ? "eye-off" : "trash"}"></i>${alt === "hide" ? "Hide" : "Delete"}</button><button type="button" class="ap-button primary blue" data-ai-do="${x.id}:${t.act}"><i class="ap-icon-${ic}"></i>${t.act === "hide" ? "Hide" : "Delete"}</button>`;
   }
-  const why = `<button type="button" class="ap-icon-button transparent ai-why ${x.warn ? "is-warn" : ""}" data-ai-why="${x.id}" aria-haspopup="dialog" aria-expanded="${S.why === x.id}" aria-label="${x.warn ? "Why this suggestion (needs a check)" : "Why this suggestion"}" data-tooltip="${x.warn ? "Needs a check · why this suggestion" : "Why this suggestion"}"><i class="ap-icon-${x.warn ? "warning" : "info"}"></i></button>`;
-  return { sug: `<div class="ai-reply">${why}${bub}${who}</div>`, acts, like };
+  // Why, said under the answer rather than behind an icon: the agent's one-line
+  // reason, « Check before sending » when it isn't sure; Sources opens the popover.
+  const why = `<p class="ai-rwhy ${x.warn ? "is-warn" : ""}"><i class="ap-icon-${x.warn ? "warning" : "info"}" aria-hidden="true"></i><span>${x.warn ? "<b>Check before sending.</b> " : ""}${esc(x.why)}</span><button type="button" class="ap-link standalone" data-ai-why="${x.id}" aria-haspopup="dialog" aria-expanded="${S.why === x.id}" aria-label="Sources for this suggestion">Sources</button></p>`;
+  return { sug: `<div class="ai-reply">${bub}${who}</div>${why}`, acts, like };
 }
 
 function refusePanel(x, set) {
@@ -158,7 +160,7 @@ function refusePanel(x, set) {
 }
 const refuseSet = (x) => (agOf(x) === "moderation" ? "mod" : TH[x.th].act === "like" ? "like" : "reply");
 
-// ---------- the item card
+// ---------- the item card: one reading column, their message, the answer under it, why
 export function card(x, { overview = false } = {}) {
   const aid = agOf(x),
     a = AG[aid],
@@ -179,13 +181,13 @@ export function card(x, { overview = false } = {}) {
       ${overview ? agBadge(aid) : ""}
       <div class="ai-overflow"><button type="button" class="ap-icon-button transparent" data-ai-menu="${x.id}" aria-haspopup="menu" aria-expanded="${S.menu === x.id}" aria-label="More actions"><i class="ap-icon-more"></i></button>${menu}</div>
     </header>
-    <div class="ai-card__body">
-      <div class="ai-card__in">
+    <div class="ai-rthread">
+      <div class="ai-rthread__in">
         ${x.par ? `<div class="ai-parent"><span>Reply to</span><b>${esc(x.par.a)}</b><span>“${esc(x.par.t)}”</span></div>` : ""}
         ${x.stars ? stars(x.stars) : ""}
         <p class="ai-msg">${esc(x.t)}</p>
       </div>
-      <div class="ai-card__out">${pt.sug}</div>
+      <div class="ai-rthread__out">${pt.sug}</div>
     </div>
     <footer class="ai-card__tray">${S.refusing === x.id ? refusePanel(x, refuseSet(x)) : pt.acts}</footer>
   </article>`;
@@ -224,7 +226,7 @@ export function escCard(e) {
   return `<article class="ai-card" id="ai-esc-${e.id}">
     <div class="ai-esc-why"><span class="ai-case" aria-hidden="true"><i class="ap-icon-${c.i}"></i></span><div><b>Escalated · ${c.l}</b><span>${esc(e.why)} ${esc(e.did)}</span></div>${agBadge(e.ag)}</div>
     <header class="ai-card__head"><span class="ai-card__pick">${av}</span><div class="ai-card__who"><b>${who}</b><span class="ai-meta">${meta}</span></div></header>
-    <div class="ai-card__body ${spike ? "is-single" : ""}"><div class="ai-card__in">${inn}</div>${spike ? "" : `<div class="ai-card__out">${out}</div>`}</div>
+    <div class="ai-rthread"><div class="ai-rthread__in">${inn}</div>${spike ? "" : `<div class="ai-rthread__out">${out}</div>`}</div>
     <footer class="ai-card__tray">${acts}</footer>
   </article>`;
 }

@@ -5,16 +5,19 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3086";
-import { isFlagOn } from "../../feature-flags.js?v=3086";
-import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3086";
-import { showToast } from "../../components/toast.js?v=3086";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3086";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3086";
+import { navigate, getPath } from "../../router.js?v=3093";
+import { isFlagOn } from "../../feature-flags.js?v=3093";
+import { setTopbarActions } from "../../components/topbar.js?v=3093";
+import { renderSidebar } from "../../components/sidebar.js?v=3093";
+import { reviewCount } from "../../components/sidebar/new-nav.js?v=3093";
+import { showToast } from "../../components/toast.js?v=3093";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3093";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3093";
 import {
   AG,
   S,
   agOf,
+  agStats,
   commit,
   escalations,
   escOpen,
@@ -23,9 +26,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3086";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3086";
-import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3086";
+} from "./state.js?v=3093";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3093";
+import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3093";
 
 let target = null;
 let pageKey = "";
@@ -35,29 +38,41 @@ let whyEl = null;
 let unsubscribe = null;
 const listeners = [];
 // What a click asks of the page it navigates to, applied after resetView():
-// the « See what it would have done » filter, the section to scroll to.
+// Activity filtered to one agent (and one of its tabs).
 let pending = null;
 
-// /inbox/agents, /inbox/agents/:key, /inbox/escalations, /inbox/permissions[/:key].
-// Flag OFF: the two pages the new nav names stay placeholders, an agent's URL
-// and Permissions (absent from the nav) go to the first.
+// /inbox/agents, /inbox/review[/:key], /inbox/activity, /inbox/escalations,
+// /inbox/permissions[/:key]. Flag OFF: the two pages the new nav names stay
+// placeholders, the others go to the first. « legacy » is the old feed URL,
+// /inbox/agents/:key, kept as a redirect to To review.
 export function renderAgenticInbox(page) {
   return (params, el) => {
     if (!isFlagOn("agenticInbox")) {
       const path = getPath();
-      if (page === "agent" || page === "activity" || page === "perms") navigate("/inbox/agents");
-      else renderPlaceholder(path)(params, el);
+      if (page === "overview" || page === "esc") renderPlaceholder(path)(params, el);
+      else navigate("/inbox/agents");
       return;
     }
+    // A redirect replaces the history entry: Back must not land on it again.
+    const redirect = (to) => location.replace("#" + to);
+    if (page === "legacy") return redirect(`/inbox/review/${params.key}`);
+    // To review with no agent: the first with something waiting, else the first.
+    if (page === "agent" && !params.key) {
+      const ks = Object.keys(AG);
+      return redirect(`/inbox/review/${ks.find((k) => agStats(k).todo && S.mode[k] !== "off") || ks[0]}`);
+    }
     if (params.key && !AG[params.key] && !(page === "perms" && params.key === "red-lines")) {
-      navigate(page === "perms" ? "/inbox/permissions" : "/inbox/agents");
+      navigate(page === "perms" ? "/inbox/permissions" : page === "agent" ? "/inbox/review" : "/inbox/agents");
       return;
     }
     const key = page + ":" + (params.key || "");
     if (key !== pageKey) resetView();
     const ask = pending;
     pending = null;
-    if (ask?.wa) S.wa = ask.wa;
+    if (ask?.ag) {
+      S.af.ag = new Set([ask.ag]);
+      S.actF = ask.actF;
+    }
     pageKey = key;
     S.page = page;
     if (AG[params.key]) S.agSel = params.key;
@@ -67,19 +82,14 @@ export function renderAgenticInbox(page) {
     topbar(page);
     mount();
     paint();
-    if (ask?.scroll) setTimeout(() => document.getElementById(ask.scroll)?.scrollIntoView({ block: "start" }), 50);
     return teardown;
   };
 }
 
 function topbar(page) {
   const path = getPath();
-  if (page === "agent") {
-    setTopbarActions(null, "");
-    renderTopbar();
-    return;
-  }
-  const title = { esc: "Escalations", activity: "Activity", perms: "Permissions" }[page] || "Agents";
+  const title =
+    { agent: "To review", esc: "Escalations", activity: "Activity", perms: "Permissions" }[page] || "Agents";
   setTopbarActions(path, "", { left: `<h1 class="app-topbar__title">${title}</h1>` });
 }
 
@@ -112,11 +122,16 @@ function teardown() {
 }
 
 // ---------- paint
+let navCount = -1;
 function paint() {
   if (!target || !target.isConnected) return;
+  // The nav's To review counter follows the queue.
+  if (navCount !== (navCount = reviewCount())) renderSidebar();
   target.innerHTML =
     { agent: agentPage, esc: escPage, activity: activityPage, perms: permsPage }[S.page]?.() ?? overview();
   target.querySelectorAll("textarea.ai-bubble--edit").forEach(fit);
+  const tab = target.querySelector(".ai-perms__tabs .active");
+  if (tab) tab.parentElement.parentElement.scrollLeft = tab.offsetLeft - 16;
   lockStack();
   drawPanel();
   placeWhy();
@@ -304,7 +319,6 @@ function startEdit(id) {
   ta?.focus();
   ta?.setSelectionRange(ta.value.length, ta.value.length);
 }
-const scrollToLog = () => document.getElementById("ai-log")?.scrollIntoView({ behavior: "smooth", block: "start" });
 const clearFilters = () =>
   Object.assign(S, {
     f: { prof: new Set(), kind: new Set() },
@@ -356,6 +370,11 @@ function onClick(ev) {
   const b = t.closest("button, [data-ai-go], [data-ai-actsel]");
   if (!b) return;
   const d = b.dataset;
+  // Autonomy's segmented control (Permissions): a segment is a button.
+  if (d.aiModeset) {
+    const [k, v] = d.aiModeset.split(":");
+    return setMode(k, v, true);
+  }
 
   if (d.aiGo) return go(d.aiGo);
   if (d.aiActsel) {
@@ -413,30 +432,24 @@ function onClick(ev) {
     return commit();
   }
   if (d.aiUndo) return undo(+d.aiUndo);
-  if (d.aiTolog !== undefined) return scrollToLog();
   if (d.aiAutohide) {
     S.autoHide.add(d.aiAutohide);
     return commit();
   }
   if (d.aiSetmode) {
     const [k, v] = d.aiSetmode.split(":");
+    const fromCard = !!b.closest(".ai-agent");
     setMode(k, v, d.aiUndoable !== undefined);
     // The card's strip goes away with the switch: keep focus on the card.
-    return target.querySelector(`[data-ai-ovsel="${k}"]`)?.focus();
+    if (fromCard) target.querySelector(`[data-ai-ovsel="${k}"]`)?.focus();
+    return;
   }
-  if (d.aiWa) {
-    if (S.page !== "agent" || S.agSel !== d.aiWa) {
-      pending = { wa: d.aiWa, scroll: "ai-log" };
-      return go(`/inbox/agents/${d.aiWa}`);
-    }
-    clearFilters();
-    S.wa = d.aiWa;
-    commit();
-    return setTimeout(scrollToLog, 50);
-  }
-  if (d.aiWaclear !== undefined) {
-    S.wa = null;
-    return commit();
+  // « See X's activity » and its two readings: Inbox › Activity, filtered to that
+  // agent (and to « On its own » / « You approved »), through `pending`.
+  if (d.aiAgact) {
+    const [ag, actF = "all"] = d.aiAgact.split(":");
+    pending = { ag, actF };
+    return go("/inbox/activity");
   }
   if (d.aiClear !== undefined) {
     clearFilters();

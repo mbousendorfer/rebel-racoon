@@ -17,8 +17,8 @@ import {
   INBOX_ITEMS,
   INBOX_RESOLVED,
   INBOX_SENT,
-} from "../../mocks.js?v=3086";
-import { createNotifier } from "../../store-utils.js?v=3086";
+} from "../../mocks.js?v=3093";
+import { createNotifier } from "../../store-utils.js?v=3093";
 
 export const AG = INBOX_AGENTS;
 export const MIN = 60000;
@@ -104,7 +104,6 @@ export function resetView() {
   Object.assign(S, {
     f: { prof: new Set(), kind: new Set() },
     post: null,
-    wa: null,
     sel: new Set(),
     bulkRf: null,
     refusing: null,
@@ -164,12 +163,10 @@ export const logRows = () =>
   S.log
     .filter(
       (e) =>
-        match({ ag: e.ag, prof: e.prof, kind: e.kind, post: e.post }) &&
-        (S.page !== "esc" || e.act === "resolved") &&
-        (!S.wa || (e.ag === S.wa && e.by === "you" && !["refuse", "keep"].includes(e.act))),
+        match({ ag: e.ag, prof: e.prof, kind: e.kind, post: e.post }) && (S.page !== "esc" || e.act === "resolved"),
     )
     .sort((a, b) => b.t - a.t);
-export const isUnfiltered = () => !S.f.prof.size && !S.f.kind.size && !S.post && !S.wa;
+export const isUnfiltered = () => !S.f.prof.size && !S.f.kind.size && !S.post;
 export const escOpen = () => escalations.filter((e) => e.st !== "done" && S.escCfg.on[e.c]).sort((a, b) => a.at - b.at);
 
 export function agStats(k) {
