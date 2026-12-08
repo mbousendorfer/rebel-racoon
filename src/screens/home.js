@@ -1,20 +1,20 @@
-import { escapeAttr, html, raw } from "../utils.js?v=3073";
-import { conceptText } from "../concepts.js?v=3073";
-import { renderTopbar, setTopbarActions } from "../components/topbar.js?v=3073";
+import { escapeAttr, html, raw } from "../utils.js?v=3076";
+import { conceptText } from "../concepts.js?v=3076";
+import { renderTopbar, setTopbarActions } from "../components/topbar.js?v=3076";
 import {
   getContexts,
   subscribe as subscribeContexts,
   duplicateContext,
   deleteContext,
-} from "../contexts-store.js?v=3073";
-import { navigate } from "../router.js?v=3073";
-import { openNewPlaybookFlow } from "../context-builder.js?v=3073";
-import { open as openConfirmModal } from "../components/confirm-modal.js?v=3073";
-import { visibleContexts, isMine, deletePlaybookBody } from "../playbook-access.js?v=3073";
-import { voicesToFinish } from "../voice-parts.js?v=3073";
-import { open as openShareModal } from "../components/share-playbook-modal.js?v=3073";
-import { showToast } from "../components/toast.js?v=3073";
-import { renderContextCard, renderContextsEmpty, renderGhostCard } from "./home/lists.js?v=3073";
+} from "../contexts-store.js?v=3076";
+import { navigate } from "../router.js?v=3076";
+import { openNewPlaybookFlow } from "../context-builder.js?v=3076";
+import { open as openConfirmModal } from "../components/confirm-modal.js?v=3076";
+import { visibleContexts, isMine, deletePlaybookBody } from "../playbook-access.js?v=3076";
+import { voicesToFinish } from "../voice-parts.js?v=3076";
+import { open as openShareModal } from "../components/share-playbook-modal.js?v=3076";
+import { showToast } from "../components/toast.js?v=3076";
+import { renderContextCard, renderContextsEmpty, renderGhostCard } from "./home/lists.js?v=3076";
 
 // The Playbooks catalogue (`/contexts`).
 //
