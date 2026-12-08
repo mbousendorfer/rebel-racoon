@@ -1893,6 +1893,12 @@
   transform: none;
 }
 
+/* The item panel, in the family of the agent panel and Activity's detail (same
+   values): the head says what the item is and its state; then three groups by
+   question. What to decide on (the message, the comment or messages that lead to
+   it, the agent's suggestion right under it), unframed and first; the post it
+   sits on, in one grey-05 band; the other comments, last, behind the only hairline.
+   32px between groups, small inside. The actions stay in the fixed footer. */
 .ai-panel__head {
   display: flex;
   align-items: center;
@@ -1903,18 +1909,32 @@
 
 .ai-panel__head > div {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
-.ai-panel__head h2 {
-  margin: 0;
-  font-size: var(--sys-text-style-h3-size);
+.ai-panel__title {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
 }
 
-.ai-panel__head span {
+.ai-panel__title .ap-status {
+  flex: none;
+}
+
+.ai-panel__head h2 {
+  margin: 0;
+  font-size: var(--sys-text-style-h2-size);
+  line-height: var(--sys-text-style-h2-line-height);
+}
+
+.ai-panel__sub,
+.ai-panel__head .ai-snav {
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
 }
 
 .ai-panel__body {
@@ -1923,17 +1943,20 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-sm);
+  gap: var(--ref-spacing-lg);
+  padding: var(--ref-spacing-md);
   background: var(--app-surface);
 }
 
-.ai-panel__body > .ap-link {
-  align-self: flex-start;
+.ai-panel__body > section {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
 }
 
-.ai-panel__h3 {
-  margin: var(--ref-spacing-xs) 0 0;
+.ai-panel__body h3 {
+  margin: 0;
   font-size: var(--sys-text-style-body-bold-size);
 }
 
@@ -1955,94 +1978,123 @@
   color: var(--ref-color-grey-80);
 }
 
-.ai-post,
+/* One message: no frame, the group holds it. Who, when and how it reads; then the text. */
 .ai-pc {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-sm);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-md);
-  background: var(--ref-color-white);
-}
-
-.ai-post > p,
-.ai-pc > p {
-  margin: 0;
-}
-
-.ai-pc.is-current {
-  border-color: var(--ref-color-electric-blue-100);
-}
-
-.ai-pc.is-child {
-  margin-left: var(--ref-spacing-md);
-}
-
-.ai-pc__head,
-.ai-pc__foot {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-}
-
-.ai-pc__foot {
-  justify-content: space-between;
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-}
-
-.ai-pc__foot > span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxxs);
-}
-
-.ai-post__media {
-  aspect-ratio: 4 / 5;
-  max-height: 320px;
-  overflow: hidden;
-  border-radius: var(--ref-border-radius-md);
-}
-
-.ai-thread {
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xxs);
 }
 
-.ai-dm {
+.ai-pc > p {
+  margin: 0;
+}
+
+.ai-pc__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+}
+
+.ai-pc__head .ai-card__who {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-pc .ai-meta i {
+  width: 16px;
+  height: 16px;
+}
+
+/* A reply sits a step in under the comment it answers, its suggestion with it. */
+.ai-pc.is-child,
+.ai-pc.is-child ~ .ai-panel__sug {
+  margin-left: var(--ref-spacing-lg);
+}
+
+.ai-panel__sug {
+  margin-top: var(--ref-spacing-xxs);
+}
+
+/* Context: the post (or the earlier messages) in one grey-05 band, nothing framed inside. */
+.ai-panel__band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  background: var(--ref-color-grey-05);
+  border-radius: var(--app-radius-card);
+}
+
+.ai-panel__post {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-sm);
+}
+
+.ai-panel__post > div:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+}
+
+.ai-panel__post p {
+  margin: 0;
+}
+
+.ai-post__media {
+  flex: none;
+  width: 120px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--ref-border-radius-md);
+}
+
+.ai-panel__stat {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+}
+
+/* The rest of the post's comments: rows, not cards; the only hairline. */
+.ai-panel__body > section.ai-panel__more {
+  gap: var(--ref-spacing-md);
+  padding-top: var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-panel__more > .ap-link {
+  align-self: flex-start;
+}
+
+/* Earlier messages: theirs white in the band, ours grey-10. */
+.ai-panel .ai-thread {
+  gap: var(--ref-spacing-xxs);
+}
+
+.ai-panel .ai-dm {
   align-self: flex-start;
   max-width: 80%;
   padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
   border-radius: var(--app-radius-card);
-  background: var(--ref-color-grey-05);
+  background: var(--ref-color-white);
 }
 
-.ai-dm small {
+.ai-panel .ai-dm small {
   display: block;
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
 }
 
-.ai-dm--us {
+.ai-panel .ai-dm--us {
   align-self: flex-end;
   background: var(--ref-color-grey-10);
 }
 
-.ai-dm--photo {
+.ai-panel .ai-dm--photo {
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xxs);
   color: var(--ref-color-grey-80);
-}
-
-.ai-dm.is-current {
-  outline: 1px solid var(--ref-color-electric-blue-100);
-}
-
-.ai-pc__sug {
-  margin-top: var(--ref-spacing-xxs);
 }
 
 /* ── Activity (/inbox/activity) ────────────────────────────────────────────

@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3082";
+import { escapeHtml as esc } from "../../utils.js?v=3086";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,8 +11,8 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3082";
-import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3082";
+} from "../../mocks.js?v=3086";
+import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3086";
 
 export { esc };
 export const ME = TEAM.me.i;
@@ -347,7 +347,11 @@ export function whyPopover(x) {
     </div>`;
 }
 
-// ---------- side panel: the post (and its comments), the conversation, the review
+// ---------- side panel: the item first (message, then the agent's suggestion),
+// then what came before it, then the rest of the post. Grouped by question, like
+// the agent panel and Activity's detail: the head says what it is and its state;
+// the item and its suggestion are what you decide on; the post sits in one grey-05
+// band; the other comments come last, behind the only hairline.
 const viewOn = (net) =>
   `<button type="button" class="ap-link standalone" data-ai-ext="${NETN[net]}">View on ${NETN[net]}<i class="ap-icon-external-link"></i></button>`;
 const fdate = (t) =>
@@ -364,11 +368,17 @@ const statusPill = (i) => {
   const e = S.log.find((l) => l.id === i.id);
   return e ? `<span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>` : "";
 };
+// One message: who, when and how it reads, its state (a row of the post's other
+// comments; the item's is the panel's) and where to see it; then what it says.
+// meta: the caption parts after the name; lead: above the text (the stars).
 function comment(o) {
+  const meta = [
+    ...(o.meta || [o.date]),
+    ...(o.senti ? [`<i class="ap-icon-sentiment-${o.senti}" aria-hidden="true"></i>${SENT[o.senti]}`] : []),
+  ];
   return `<div class="ai-pc ${o.cur ? "is-current" : ""} ${o.child ? "is-child" : ""}">
-    <div class="ai-pc__head">${avatar(o.a, o.net, 32)}<div class="ai-card__who"><b>${esc(o.a)}</b><span class="ai-meta"><span>${o.date}</span></span></div>${o.pill || ""}</div>
-    <p>${esc(o.txt)}</p>${o.extra || ""}
-    <div class="ai-pc__foot"><span><i class="ap-icon-sentiment-${o.senti}" aria-hidden="true"></i>${SENT[o.senti]}</span>${viewOn(o.net)}</div>
+    <div class="ai-pc__head">${avatar(o.a, o.net, 32)}<div class="ai-card__who"><b>${esc(o.a)}</b><span class="ai-meta">${meta.map((m) => `<span>${m}</span>`).join("")}</span></div>${o.pill || ""}${viewOn(o.net)}</div>
+    ${o.lead || ""}<p>${esc(o.txt)}</p>
   </div>`;
 }
 const thread = (th) =>
@@ -383,8 +393,11 @@ const thread = (th) =>
 export function panel(x) {
   const pend = x.status === "pending",
     pt = parts(x);
-  const sug = pend ? `<div class="ai-pc__sug">${pt.sug}</div>` : "";
-  let body;
+  const sug = pend ? `<div class="ai-panel__sug">${pt.sug}</div>` : "";
+  const senti = sentiOf(x.th, x.t, x.stars);
+  let before = "",
+    item,
+    after = "";
   if (x.k === "comment" || x.k === "reply") {
     const po = POSTS[x.post];
     const others = [
@@ -410,36 +423,37 @@ export function panel(x) {
         })),
     ].sort((a, b) => b.t - a.t);
     const shown = S.pmore ? others : others.slice(0, 3);
-    body = `<article class="ai-post">
-        <div class="ai-pc__head">${brandAvatar(x.net, 32)}<div class="ai-card__who"><b>Halden &amp; Co</b><span class="ai-meta"><span>${po.date}</span></span></div></div>
-        <p>${esc(po.cap)}</p>
-        <div class="ai-post__media">${art(x.post)}</div>
-        <div class="ai-pc__foot"><span>${kf(po.likes)} likes · ${po.comments} comments</span>${viewOn(x.net)}</div>
-      </article>
-      <h3 class="ai-panel__h3">${po.comments} comments</h3>
-      ${x.par ? comment({ a: x.par.a, net: x.net, txt: x.par.t, date: fdate(x.at - 3 * 3600000), senti: "positive" }) : ""}
-      ${comment({ a: x.a, net: x.net, txt: x.t, date: fdate(x.at), senti: sentiOf(x.th, x.t, x.stars), cur: true, child: !!x.par, pill: statusPill(x), extra: sug })}
-      ${shown.map((o) => comment({ ...o, date: fdate(o.t) })).join("")}
-      ${others.length > 3 ? `<button type="button" class="ap-link standalone" data-ai-pmore>${S.pmore ? "Show less" : `Show all ${others.length} other comments`}<i class="ap-icon-chevron-${S.pmore ? "up" : "down"}"></i></button>` : ""}`;
+    // The comment it answers reads right before it; the item sits a step in under it.
+    before = x.par
+      ? comment({ a: x.par.a, net: x.net, txt: x.par.t, date: fdate(x.at - 3 * 3600000), senti: "positive" })
+      : "";
+    item = comment({ a: x.a, net: x.net, txt: x.t, date: fdate(x.at), senti, cur: true, child: !!x.par });
+    after = `<section class="ai-panel__band" aria-label="${PTITLE[x.k]}">
+        <div class="ai-pc__head">${brandAvatar(x.net, 32)}<div class="ai-card__who"><b>Halden &amp; Co</b><span class="ai-meta"><span>${po.date}</span></span></div>${viewOn(x.net)}</div>
+        <div class="ai-panel__post"><div class="ai-post__media">${art(x.post)}</div><div><p>${esc(po.cap)}</p><span class="ai-panel__stat">${kf(po.likes)} likes · ${po.comments} comments</span></div></div>
+      </section>
+      ${
+        others.length
+          ? `<section class="ai-panel__more" aria-label="Comments"><h3>${po.comments} comments</h3>
+        ${shown.map((o) => comment({ ...o, date: fdate(o.t) })).join("")}
+        ${others.length > 3 ? `<button type="button" class="ap-link standalone" data-ai-pmore>${S.pmore ? "Show less" : `Show all ${others.length} other comments`}<i class="ap-icon-chevron-${S.pmore ? "up" : "down"}"></i></button>` : ""}
+      </section>`
+          : ""
+      }`;
   } else if (x.k === "dm") {
     const th = x.thread || [];
-    body = `<article class="ai-post">
-        <div class="ai-pc__head">${avatar(x.a, x.net, 32)}<div class="ai-card__who"><b>${esc(x.a)}</b><span class="ai-meta"><span>${kf(x.f)} followers</span><span>${th.length + 1} messages</span></span></div>${viewOn(x.net)}</div>
-        <div class="ai-thread">${thread(th)}<div class="ai-dm is-current"><small>${fdate(x.at)} · This item</small>${esc(x.t)}</div>${sug}</div>
-      </article>`;
-  } else {
-    const extra = (x.stars ? stars(x.stars) : "") + sug;
-    const date = fdate(x.at) + (x.k === "mention" ? ` · ${x.where === "story" ? "Story" : "Post"} mention` : "");
-    body = comment({
+    // A conversation reads in order: what was said before, then the message to answer.
+    before = th.length ? `<div class="ai-panel__band"><div class="ai-thread">${thread(th)}</div></div>` : "";
+    item = comment({
       a: x.a,
       net: x.net,
       txt: x.t,
-      date,
-      senti: sentiOf(x.th, x.t, x.stars),
+      meta: [`${kf(x.f)} followers`, `${th.length + 1} messages`, fdate(x.at)],
       cur: true,
-      pill: statusPill(x),
-      extra,
     });
+  } else {
+    const date = fdate(x.at) + (x.k === "mention" ? ` · ${x.where === "story" ? "Story" : "Post"} mention` : "");
+    item = comment({ a: x.a, net: x.net, txt: x.t, date, senti, cur: true, lead: x.stars ? stars(x.stars) : "" });
   }
   const q = queue(),
     qi = q.findIndex((i) => i.id === x.id);
@@ -449,8 +463,11 @@ export function panel(x) {
       ? refusePanel(x, refuseSet(x))
       : `<div class="ai-panel__acts">${pt.acts}</div>`
     : `<span class="ai-panel__done">Already handled.</span>`;
-  return `<header class="ai-panel__head"><div><h2>${PTITLE[x.k]}</h2><span>${esc(PROF[x.prof].label)}</span></div>${nav}<button type="button" class="ap-icon-button transparent" data-ai-pclose aria-label="Close"><i class="ap-icon-close"></i></button></header>
-    <div class="ai-panel__body">${body}</div>
+  return `<header class="ai-panel__head"><div><div class="ai-panel__title"><h2>${KIND[x.k]}</h2>${statusPill(x)}</div><span class="ai-panel__sub">${esc(PROF[x.prof].label)}</span></div>${nav}<button type="button" class="ap-icon-button transparent" data-ai-pclose aria-label="Close"><i class="ap-icon-close"></i></button></header>
+    <div class="ai-panel__body">
+      <section class="ai-panel__item" aria-label="${KIND[x.k]}">${before}${item}${sug}</section>
+      ${after}
+    </div>
     <footer class="ai-panel__foot">${foot}</footer>`;
 }
 

@@ -79,3 +79,4 @@ overlays : `sidebar | contenu | right panel`.
 14. **Largeur custom non persistée** : elle est conservée tant qu'on change de
     mode dans le même panel, mais **réinitialisée** à la prochaine ouverture
     fraîche et **non** mémorisée entre rechargements.
+15. **Inbox (`/inbox/*`)** : ses trois panneaux de droite (agent, détail d'Activity, item) suivent la règle 12 via `--ai-panel-width` (`agentic-inbox.css`) : 1/3, plancher 610px, mais **560px sous 1280px** (ils recouvrent leur liste, pas de chat à protéger). Les dockés passent en recouvrement sous 1170px de contenu (`@container`). Pas de poignée de redimensionnement.
