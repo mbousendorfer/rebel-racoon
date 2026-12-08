@@ -420,7 +420,9 @@ function onClick(ev) {
   }
   if (d.aiSetmode) {
     const [k, v] = d.aiSetmode.split(":");
-    return setMode(k, v, d.aiUndoable !== undefined);
+    setMode(k, v, d.aiUndoable !== undefined);
+    // The card's strip goes away with the switch: keep focus on the card.
+    return target.querySelector(`[data-ai-ovsel="${k}"]`)?.focus();
   }
   if (d.aiWa) {
     if (S.page !== "agent" || S.agSel !== d.aiWa) {

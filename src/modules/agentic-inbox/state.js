@@ -28,7 +28,7 @@ const HPOST = { IG: "p1", FB: "p2", TT: "p6", LI: "p8" };
 
 // The rule for « ready for Auto »: at least 10 reviews, 80% accepted as is.
 const AUTO_MIN = 10;
-const AUTO_RATE = 80;
+export const AUTO_RATE = 80;
 
 export const items = INBOX_ITEMS.map((o, i) => ({
   ...o,
