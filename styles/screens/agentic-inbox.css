@@ -5,6 +5,21 @@
    data (--c, set inline from the mocks), DS controls everywhere. Lists follow
    protopulse's anatomy: grid rows, fixed icon columns, fill for state. */
 
+/* The three right panels (agent, activity detail, item) share one width: the
+   session panel's rule (PANEL-SIDEBAR-RULES §12), 1/3 of what the nav leaves,
+   floor 610px. Under 1280px the floor is 560px, not the session's 380: here the
+   panel overlays its list, there is no chat to keep wide. Docked panels overlay their list below
+   1170px of content (610 + the 560px floor the chat keeps beside its panel).
+   ponytail: reads the expanded nav width; a minified rail gives a slightly wider panel. */
+:root {
+  --ai-panel-width: max(610px, calc((100vw - var(--app-sidebar-width, 180px)) / 3));
+}
+@media (max-width: 1279px) {
+  :root {
+    --ai-panel-width: max(560px, calc((100vw - var(--app-sidebar-width, 180px)) / 3));
+  }
+}
+
 .ai-page {
   box-sizing: border-box;
   width: 100%;
@@ -337,7 +352,7 @@
 }
 
 .ai-ovpanel {
-  flex: 0 0 400px;
+  flex: 0 0 var(--ai-panel-width);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -347,12 +362,12 @@
   color: var(--ref-color-grey-100);
 }
 
-/* Same as Inbox › Activity's detail: below 960px it overlays the grid. */
-@container ai-ov (max-width: 960px) {
+/* Same as Inbox › Activity's detail: below 1170px it overlays the grid. */
+@container ai-ov (max-width: 1170px) {
   .ai-ovpanel {
     position: absolute;
     inset: 0 0 0 auto;
-    width: min(400px, 100%);
+    width: min(var(--ai-panel-width), 100%);
     z-index: 3;
     box-shadow: var(--app-shadow-drawer-left);
   }
@@ -1781,7 +1796,7 @@
   right: 0;
   bottom: 0;
   z-index: 61;
-  width: 480px;
+  width: var(--ai-panel-width);
   max-width: 100%;
   display: flex;
   flex-direction: column;
@@ -1949,7 +1964,7 @@
 
 /* ── Activity (/inbox/activity) ────────────────────────────────────────────
    A list by day and, once a row is picked, its detail docked on the right.
-   Two scrollports at full height; below 960px of content (a @container query,
+   Two scrollports at full height; below 1170px of content (a @container query,
    the nav columns make the viewport meaningless) the detail covers the list. */
 .ai-act {
   position: relative;
@@ -2126,9 +2141,6 @@
 }
 
 /* ── The detail: the Overview's panel (.ai-ovpanel), docked; the list stays usable beside it ── */
-.ai-act__detail {
-  flex-basis: 440px;
-}
 
 .ai-act__detail .ai-ovpanel__body p {
   margin: 0;
@@ -2235,11 +2247,11 @@
   font-size: var(--sys-text-style-caption-size);
 }
 
-@container ai-act (max-width: 960px) {
+@container ai-act (max-width: 1170px) {
   .ai-act__detail {
     position: absolute;
     inset: 0 0 0 auto;
-    width: min(440px, 100%);
+    width: min(var(--ai-panel-width), 100%);
     z-index: 3;
     box-shadow: var(--app-shadow-drawer-left);
   }
