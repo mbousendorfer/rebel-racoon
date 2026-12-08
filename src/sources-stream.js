@@ -8,20 +8,20 @@
 // The state machine timers live here (not inside the modal) so uploads
 // continue in background after the user closes the modal.
 
-import { newId, prettyUrl } from "./utils.js?v=3099";
-import { sourcesBySession as seedByCsesssion } from "./mocks.js?v=3099";
-import { isNewUser } from "./user-mode.js?v=3099";
-import { createNotifier } from "./store-utils.js?v=3099";
-import { detectUrlService } from "./url-services.js?v=3099";
-import { showToast } from "./components/toast.js?v=3099";
+import { newId, prettyUrl } from "./utils.js?v=3100";
+import { sourcesBySession as seedByCsesssion } from "./mocks.js?v=3100";
+import { isNewUser } from "./user-mode.js?v=3100";
+import { createNotifier } from "./store-utils.js?v=3100";
+import { detectUrlService } from "./url-services.js?v=3100";
+import { showToast } from "./components/toast.js?v=3100";
 import {
   getVideo,
   importFromSource,
   chatClipOf,
   syncClipsFromChat,
   subscribe as subscribeVideos,
-} from "./videos-store.js?v=3099";
-import { sessionPlaybookId } from "./active-playbook.js?v=3099";
+} from "./videos-store.js?v=3100";
+import { sessionPlaybookId } from "./active-playbook.js?v=3100";
 
 // Canned extraction output attached to every Processed Video source.
 // Generic enough to plausibly come from any keynote / talk / demo video.

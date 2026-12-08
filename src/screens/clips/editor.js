@@ -24,19 +24,19 @@
 // ponytail: subtitle style edits are outside the undo stack — caption-editor
 // keeps its own state; fold them in if undoing a font change is asked for.
 
-import { navigate } from "../../router.js?v=3099";
-import { parseHashParams } from "../../url-state.js?v=3099";
-import { renderTopbar, setTopbarActions } from "../../components/topbar.js?v=3099";
-import { showToast } from "../../components/toast.js?v=3099";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3099";
-import { open as openRename } from "../../components/rename-modal.js?v=3099";
-import { getContextById } from "../../contexts-store.js?v=3099";
-import { escapeHtml, plural } from "../../utils.js?v=3099";
-import { isFlagOn } from "../../feature-flags.js?v=3099";
-import * as ce from "../../caption-editor.js?v=3099";
-import { DEAD_ZONES } from "../../clip-captions.js?v=3099";
-import { NETWORK_ICON_BY_PLATFORM } from "../../social-profiles.js?v=3099";
-import { getVideo, getClip, updateClip, clipLookOf, renderClip } from "../../videos-store.js?v=3099";
+import { navigate } from "../../router.js?v=3100";
+import { parseHashParams } from "../../url-state.js?v=3100";
+import { renderTopbar, setTopbarActions } from "../../components/topbar.js?v=3100";
+import { showToast } from "../../components/toast.js?v=3100";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3100";
+import { open as openRename } from "../../components/rename-modal.js?v=3100";
+import { getContextById } from "../../contexts-store.js?v=3100";
+import { escapeHtml, plural } from "../../utils.js?v=3100";
+import { isFlagOn } from "../../feature-flags.js?v=3100";
+import * as ce from "../../caption-editor.js?v=3100";
+import { DEAD_ZONES } from "../../clip-captions.js?v=3100";
+import { NETWORK_ICON_BY_PLATFORM } from "../../social-profiles.js?v=3100";
+import { getVideo, getClip, updateClip, clipLookOf, renderClip } from "../../videos-store.js?v=3100";
 import {
   framingContext,
   initialSegments,
@@ -50,7 +50,7 @@ import {
   merge,
   snapMs,
   resetSegment,
-} from "../../clip-framing.js?v=3099";
+} from "../../clip-framing.js?v=3100";
 import {
   ratioOf,
   formatLabel,
@@ -62,7 +62,7 @@ import {
   dsSelect,
   bindSelectDismiss,
   RATIO_IDS,
-} from "./shared.js?v=3099";
+} from "./shared.js?v=3100";
 import {
   timelineShellHTML,
   paintTimeline,
@@ -77,9 +77,9 @@ import {
   timelineWheel,
   timelineDrop,
   revealPlayhead,
-} from "./editor-timeline.js?v=3099";
-import { libraryHTML, inspectorHTML, TEXT_PRESETS, GLYPH } from "./editor-panels.js?v=3099";
-import { renderSimpleEditor } from "./simple-editor.js?v=3099";
+} from "./editor-timeline.js?v=3100";
+import { libraryHTML, inspectorHTML, TEXT_PRESETS, GLYPH } from "./editor-panels.js?v=3100";
+import { renderSimpleEditor } from "./simple-editor.js?v=3100";
 
 const FPS = 25;
 const FRAME_MS = 1000 / FPS;

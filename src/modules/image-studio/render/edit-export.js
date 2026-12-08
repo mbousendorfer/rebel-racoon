@@ -4,8 +4,8 @@
 // text with the Image Studio's outline and shadow (config/edit.js metrics), a
 // wrapped block and its band when it has a box.
 
-import { outlineMetrics, shadowMetrics, textFamily } from "../config/edit.js?v=3099";
-import { isBase } from "../state/edit-doc.js?v=3099";
+import { outlineMetrics, shadowMetrics, textFamily } from "../config/edit.js?v=3100";
+import { isBase } from "../state/edit-doc.js?v=3100";
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {

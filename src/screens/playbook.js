@@ -17,9 +17,9 @@
 // `loader` cfg, run the (mock) analysis on a timer, then `updateContext` with
 // the section patch — the loader flips to ready and paints the fresh data.
 
-import { navigate, getPath } from "../router.js?v=3099";
-import { escapeHtml as esc, newChatPath, prettyUrl } from "../utils.js?v=3099";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../components/topbar.js?v=3099";
+import { navigate, getPath } from "../router.js?v=3100";
+import { escapeHtml as esc, newChatPath, prettyUrl } from "../utils.js?v=3100";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../components/topbar.js?v=3100";
 import {
   getContextById,
   getContexts,
@@ -27,14 +27,14 @@ import {
   deleteContext,
   duplicateContext,
   appendHistory,
-} from "../contexts-store.js?v=3099";
-import { mount, learnNetworkVoiceInline, snapshotEditable } from "../playbook-view.js?v=3099";
-import { open as openRenameModal } from "../components/rename-modal.js?v=3099";
-import { open as openConfirmModal } from "../components/confirm-modal.js?v=3099";
-import { open as openAnalyzeProfilesModal } from "../components/analyze-profiles-modal.js?v=3099";
-import { open as openFillDocumentModal } from "../components/fill-document-modal.js?v=3099";
-import { analyzeWebsite, analyzeDocument, analyzeSocialProfiles } from "../context-mock-analysis.js?v=3099";
-import { sectionPatchFromAnalysis } from "../context-builder.js?v=3099";
+} from "../contexts-store.js?v=3100";
+import { mount, learnNetworkVoiceInline, snapshotEditable } from "../playbook-view.js?v=3100";
+import { open as openRenameModal } from "../components/rename-modal.js?v=3100";
+import { open as openConfirmModal } from "../components/confirm-modal.js?v=3100";
+import { open as openAnalyzeProfilesModal } from "../components/analyze-profiles-modal.js?v=3100";
+import { open as openFillDocumentModal } from "../components/fill-document-modal.js?v=3100";
+import { analyzeWebsite, analyzeDocument, analyzeSocialProfiles } from "../context-mock-analysis.js?v=3100";
+import { sectionPatchFromAnalysis } from "../context-builder.js?v=3100";
 import {
   canView,
   canEdit,
@@ -47,12 +47,12 @@ import {
   isMine,
   ownerOf,
   ownerName,
-} from "../playbook-access.js?v=3099";
-import { open as openShareModal } from "../components/share-playbook-modal.js?v=3099";
-import { showToast } from "../components/toast.js?v=3099";
-import { ORG } from "../org.js?v=3099";
-import { learnNetworkVoice } from "../voice-parts.js?v=3099";
-import { getConnectedProfiles, networkLabel } from "../social-profiles.js?v=3099";
+} from "../playbook-access.js?v=3100";
+import { open as openShareModal } from "../components/share-playbook-modal.js?v=3100";
+import { showToast } from "../components/toast.js?v=3100";
+import { ORG } from "../org.js?v=3100";
+import { learnNetworkVoice } from "../voice-parts.js?v=3100";
+import { getConnectedProfiles, networkLabel } from "../social-profiles.js?v=3100";
 
 const AUTOFILL_MS = 1500;
 

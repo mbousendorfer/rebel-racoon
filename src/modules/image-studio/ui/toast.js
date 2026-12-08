@@ -1,7 +1,7 @@
 // Image Generator — snackbars (.ap-snackbar), in the module's own region so it
 // never shares Archie's #toastRegion.
 
-import { html, toString } from "../lib/html.js?v=3099";
+import { html, toString } from "../lib/html.js?v=3100";
 
 const DURATION = 4000;
 
