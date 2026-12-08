@@ -15,8 +15,9 @@ import {
   INBOX_INTENTS,
   INBOX_ITEMS,
   INBOX_RESOLVED,
-} from "../../mocks.js?v=3047";
-import { createNotifier } from "../../store-utils.js?v=3047";
+  INBOX_SENT,
+} from "../../mocks.js?v=3050";
+import { createNotifier } from "../../store-utils.js?v=3050";
 
 export const AG = INBOX_AGENTS;
 export const MIN = 60000;
@@ -65,6 +66,7 @@ export const S = {
       act,
       by,
       why,
+      out: INBOX_SENT[a] || null,
       post: kind === "comment" ? HPOST[net] : null,
       t: NOW - ago * MIN,
     })),
@@ -124,6 +126,9 @@ export function resetView() {
     panel: null,
     pmore: false,
     why: null,
+    actSel: null,
+    actQ: "",
+    actF: "all",
   });
 }
 resetView();
@@ -166,7 +171,7 @@ export const isUnfiltered = () => !S.f.prof.size && !S.f.kind.size && !S.post &&
 export const escOpen = () => escalations.filter((e) => e.st !== "done" && S.escCfg.on[e.c]).sort((a, b) => a.at - b.at);
 
 export function agStats(k) {
-  const mine = S.log.filter((e) => e.ag === k && e.act !== "resolved");
+  const mine = S.log.filter((e) => e.ag === k && e.act !== "resolved" && !e.undone);
   const you = mine.filter((e) => e.by === "you");
   const accN = you.filter((e) => !["refuse", "keep", "edit"].includes(e.act)).length;
   const rev = INBOX_AGENT_PAST[k][0] + you.length;
@@ -197,4 +202,23 @@ export function inboxNav() {
       off: S.mode[key] === "off",
     })),
   };
+}
+
+// ---------- Activity (/inbox/activity): what the agents did, on their own or
+// approved by you. A refused or kept suggestion did nothing, a resolved
+// escalation is your act: neither is listed.
+const DID = new Set(["reply", "edit", "like", "likerep", "hide", "delete"]);
+// What can be taken back once done: a like and a hide (the inbox's reaction and
+// visibility). A sent reply, a message or a deleted comment can't.
+export const REVERSIBLE = new Set(["like", "hide"]);
+export const actions = () => S.log.filter((e) => DID.has(e.act)).sort((a, b) => b.t - a.t);
+export const actCount = (f) => actions().filter((e) => actMatch(e, f)).length;
+const actMatch = (e, f) =>
+  f === "all" || (f === "undone" ? e.undone : !e.undone && (f === "auto" ? e.by === "auto" : e.by === "you"));
+export function activityRows() {
+  const q = S.actQ.trim().toLowerCase();
+  return actions().filter(
+    (e) =>
+      actMatch(e, S.actF) && (!q || [e.a, e.txt, e.out, AG[e.ag].name].some((v) => v && v.toLowerCase().includes(q))),
+  );
 }

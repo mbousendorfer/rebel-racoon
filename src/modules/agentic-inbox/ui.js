@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3047";
+import { escapeHtml as esc } from "../../utils.js?v=3050";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,12 +11,17 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3047";
-import { AG, MIN, S, agOf, items, queue } from "./state.js?v=3047";
+} from "../../mocks.js?v=3050";
+import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3050";
 
 export { esc };
 export const ME = TEAM.me.i;
-const NETI = { IG: "instagram-official", FB: "facebook-official", TT: "tiktok-official", LI: "linkedin-official" };
+export const NETI = {
+  IG: "instagram-official",
+  FB: "facebook-official",
+  TT: "tiktok-official",
+  LI: "linkedin-official",
+};
 export const NETN = { IG: "Instagram", FB: "Facebook", TT: "TikTok", LI: "LinkedIn" };
 export const KIND = {
   comment: "Comment",
@@ -74,7 +79,7 @@ export const rel = (t) => {
   const m = Math.round((Date.now() - t) / MIN);
   return m < 1 ? "now" : m < 60 ? m + " min" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " d";
 };
-const ago = (t) => (rel(t) === "now" ? "just now" : rel(t) + " ago");
+export const ago = (t) => (rel(t) === "now" ? "just now" : rel(t) + " ago");
 export const kf = (v) => (v >= 1000 ? (v / 1000).toFixed(1).replace(".0", "") + "K" : v);
 const initials = (name) =>
   String(name)
@@ -257,9 +262,9 @@ export function logTable(rows) {
         <td>${agBadge(e.ag)}</td>
         <td><div class="ai-log__item">${avatar(e.a, e.net)}<div><b>${esc(e.a)}</b><span>${KIND[e.kind]} · “${esc(e.txt)}”</span></div></div></td>
         <td class="ai-log__prof"><span><i class="ap-icon-${NETI[e.net]}" aria-hidden="true"></i>${esc(PROF[e.prof].label.split(" · ")[1])}</span></td>
-        <td><span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>${e.why ? `<span class="ai-log__why" title="${esc(e.why)}">“${esc(e.why)}”</span>` : ""}</td>
+        <td>${e.undone ? `<span class="ap-status grey">Undone</span>` : `<span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>`}${e.why ? `<span class="ai-log__why" title="${esc(e.why)}">“${esc(e.why)}”</span>` : ""}</td>
         <td><span class="ai-log__by">${e.by === "auto" ? "Agent in Auto" : `<span class="ap-avatar size-24" aria-hidden="true">${ME}</span>You`}</span></td>
-        <td class="ai-log__undo">${e.id ? `<button type="button" class="ap-link standalone" data-ai-undo="${e.lid}">Undo</button>` : ""}</td>
+        <td class="ai-log__undo">${!e.undone && REVERSIBLE.has(e.act) ? `<button type="button" class="ap-link standalone" data-ai-undo="${e.lid}">Undo</button>` : ""}</td>
       </tr>`,
         )
         .join("")
