@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3097";
+} from "../../mocks.js?v=3098";
 import {
   AG,
   S,
@@ -30,7 +30,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3097";
+} from "./state.js?v=3098";
 import {
   DONE,
   KIND,
@@ -58,7 +58,7 @@ import {
   doneStatus,
   toggle,
   viewTabs,
-} from "./ui.js?v=3097";
+} from "./ui.js?v=3098";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -130,10 +130,9 @@ const VERB = {
   refuse: "refused the suggestion for",
 };
 function panelAsk(k, st) {
-  const a = AG[k],
-    feed = (cls) => `<button type="button" class="ap-button ${cls}" data-ai-go="/inbox/review/${k}">Review</button>`;
-  const ask = (title, body, acts) =>
-    `<section class="ai-ask" aria-label="Waiting on you"><h3>${title}</h3><p>${body}</p>${acts ? `<div class="ai-ask__acts">${acts}</div>` : ""}</section>`;
+  const a = AG[k];
+  const ask = (title, body) =>
+    `<section class="ai-ask" aria-label="Waiting on you"><h3>${title}</h3><p>${body}</p></section>`;
   if (autoReady(k))
     return `<section class="ai-ask ai-ask--ready" aria-label="Waiting on you"><h3>${a.name} is ready to work on its own</h3>
       ${readyMeter(st)}
@@ -141,20 +140,17 @@ function panelAsk(k, st) {
       <ul class="ai-ask__shift">
         <li><i class="ap-icon-sparkles" aria-hidden="true"></i><span><b>When it's sure</b>, it acts on its own.</span></li>
         <li><i class="ap-icon-user" aria-hidden="true"></i><span><b>When it's not</b>, it sends you the item, like today.</span></li>
-      </ul>
-      <div class="ai-ask__acts"><button type="button" class="ap-button primary orange" data-ai-setmode="${k}:auto" data-ai-undoable>Switch to Auto</button>${st.todo ? feed("stroked grey") : ""}</div></section>`;
-  if (S.mode[k] === "off") return ask(`${a.name} is off`, "New items stay in your regular inbox.", "");
+      </ul></section>`;
+  if (S.mode[k] === "off") return ask(`${a.name} is off`, "New items stay in your regular inbox.");
   if (st.todo)
     return S.mode[k] === "auto"
       ? ask(
           `${st.todo} item${st.todo > 1 ? "s" : ""} waiting for you`,
           "It handles what it's sure about on its own. These need your call.",
-          feed("primary blue"),
         )
       : ask(
           `${st.todo} suggestion${st.todo > 1 ? "s" : ""} to review`,
           "Each one has an answer ready. Nothing goes out until you approve it.",
-          feed("primary blue"),
         );
   return "";
 }
