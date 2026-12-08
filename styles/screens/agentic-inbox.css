@@ -2625,11 +2625,9 @@
 }
 
 /* ── The detail: the agent panel's family (.ai-ovpanel), docked; the list stays usable beside it.
-   Same values as .ai-ovpanel--agent, rewritten here (that block is the agent's only):
-   the head says what happened and its state, then four groups by question. What you
-   can still do (the ask, or a quiet line), what happened (post + conversation, one
-   grey-05 band), who decided and why (the guidelines in a grey-05 well), the details
-   (facts in one row, behind the only hairline between groups). 32px between groups, small inside. */
+   Modelled on the review queue's item card: the person in the head (state, kind, profile, when),
+   then the agent's card in one grey-05 band (what it did, the reply in its tint, then Undo or
+   why it's final behind the card's only hairline), the conversation on white, Why it could. */
 
 .ai-act__detail .ai-ovpanel__body p {
   margin: 0;
