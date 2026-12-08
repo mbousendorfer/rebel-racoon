@@ -14,15 +14,15 @@
 // right panel (the only external caller) imports just this flow instead of the
 // whole screen.
 
-import { FORMATS, clipFormatItems } from "../../clip-formats.js?v=3087";
-import { CLIP_SUBTITLE_ITEMS, CLIP_SUBTITLE_LABEL } from "../../clip-subtitles.js?v=3087";
+import { FORMATS, clipFormatItems } from "../../clip-formats.js?v=3088";
+import { CLIP_SUBTITLE_ITEMS, CLIP_SUBTITLE_LABEL } from "../../clip-subtitles.js?v=3088";
 import {
   getConnectedProfiles,
   buildConnectedProfileItems,
   PROFILE_SEARCH_THRESHOLD,
-} from "../../social-profiles.js?v=3087";
-import { requireConnectedProfiles } from "../../connect-profiles-flow.js?v=3087";
-import { requireNetworkVoices } from "../../network-voice-flow.js?v=3087";
+} from "../../social-profiles.js?v=3088";
+import { requireConnectedProfiles } from "../../connect-profiles-flow.js?v=3088";
+import { requireNetworkVoices } from "../../network-voice-flow.js?v=3088";
 import {
   postUserTurn,
   postUserProfilesTurn,
@@ -33,10 +33,10 @@ import {
   startPending,
   finishPending,
   GENERATION_TOOLS,
-} from "../../assistant.js?v=3087";
-import * as inlineQuestion from "../../inline-question.js?v=3087";
-import { addPostDraft } from "../../posts-store.js?v=3087";
-import { isFlagOn } from "../../feature-flags.js?v=3087";
+} from "../../assistant.js?v=3088";
+import * as inlineQuestion from "../../inline-question.js?v=3088";
+import { addPostDraft } from "../../posts-store.js?v=3088";
+import { isFlagOn } from "../../feature-flags.js?v=3088";
 
 // The generationContext a clip-derived draft carries — the "why this draft
 // exists" header shown on the post card.
