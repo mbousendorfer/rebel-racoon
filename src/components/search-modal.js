@@ -25,11 +25,11 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3082";
-import { escapeHtml } from "../utils.js?v=3082";
-import { navigate } from "../router.js?v=3082";
-import { getSessions, subscribe as subscribeSessions } from "../sessions-store.js?v=3082";
-import { getContextById } from "../contexts-store.js?v=3082";
+} from "../modal-coordinator.js?v=3084";
+import { escapeHtml } from "../utils.js?v=3084";
+import { navigate } from "../router.js?v=3084";
+import { getSessions, subscribe as subscribeSessions } from "../sessions-store.js?v=3084";
+import { getContextById } from "../contexts-store.js?v=3084";
 
 const MODAL_ID = "search";
 

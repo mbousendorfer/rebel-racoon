@@ -26,10 +26,10 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3082";
-import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER, getReviewer, hasProfileAccess } from "../org.js?v=3082";
-import { profileForNetwork } from "../social-profiles.js?v=3082";
-import { html, raw, escapeText, escapeAttr, formatDayLabel, fold } from "../utils.js?v=3082";
+} from "../modal-coordinator.js?v=3084";
+import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER, getReviewer, hasProfileAccess } from "../org.js?v=3084";
+import { profileForNetwork } from "../social-profiles.js?v=3084";
+import { html, raw, escapeText, escapeAttr, formatDayLabel, fold } from "../utils.js?v=3084";
 
 const MODAL_ID = "assignReview";
 

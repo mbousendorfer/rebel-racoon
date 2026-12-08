@@ -2297,7 +2297,7 @@
   height: 40px;
 }
 
-/* Autonomy: one stage over a three-stop dial. */
+/* Autonomy: the options beside what happens to a real item. */
 .ai-auto {
   display: flex;
   flex-direction: column;
@@ -2314,115 +2314,69 @@
   color: var(--ref-color-grey-80);
 }
 
-/* The stage: who does the work, then the sentence that says it. */
-.ai-dial {
+/* One card, two columns: the options on the left, on the right one real item
+   and what happens to it in the chosen mode. */
+.ai-auto__box {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   gap: var(--ref-spacing-lg);
   padding: var(--ref-spacing-lg);
 }
 
-.ai-dial__stage {
+.ai-auto__opts {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: var(--ref-spacing-md);
 }
 
-.ai-dial__say {
-  margin: 0;
-  font-size: var(--sys-text-style-h2-size);
-  line-height: var(--sys-text-style-h2-line-height);
-  font-weight: var(--sys-text-style-h2-weight);
+.ai-auto__opt {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+  cursor: pointer;
+}
+
+.ai-auto__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+}
+
+.ai-auto__text b {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
   color: var(--ref-color-grey-100);
 }
 
-.ai-dial__say > span {
-  display: block;
+.ai-auto__text > span {
   color: var(--ref-color-grey-80);
-  font-weight: var(--ref-font-weight-regular);
 }
 
-.ai-who {
-  flex: none;
+.ai-auto__preview {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 128px;
-  height: 88px;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-md);
   border-radius: var(--app-radius-md);
   background: var(--ref-color-grey-05);
 }
 
-/* The one who carries the work is full size; the other steps back. */
-.ai-who > span + span {
-  margin-left: calc(-1 * var(--ref-spacing-xs));
-}
-
-.ai-who .ai-agav {
-  width: 56px;
-  height: 56px;
-  box-shadow: 0 0 0 3px var(--ref-color-grey-05);
-  font-size: var(--sys-text-style-body-size);
-}
-
-.ai-who .is-sm .ai-agav {
-  width: 32px;
-  height: 32px;
-  font-size: var(--sys-text-style-caption-size);
-  opacity: 0.45;
-}
-
-/* The dial: three stops on one line, filled up to the chosen one. The line
-   runs from the first stop's center to the last's (columns of a third). */
-.ai-dial__track {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.ai-dial__track::before,
-.ai-dial__track::after {
-  content: "";
-  position: absolute;
-  top: 9px;
-  left: calc(100% / 6);
-  height: 2px;
-  border-radius: 1px;
-  background: var(--ref-color-grey-20);
-}
-
-.ai-dial__track::before {
-  right: calc(100% / 6);
-}
-
-.ai-dial__track::after {
-  width: calc(100% * 2 / 3 * var(--at));
-  background: var(--ref-color-electric-blue-100);
-}
-
-.ai-dial__stop {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--ref-spacing-xxxs);
-  text-align: center;
-  cursor: pointer;
-}
-
-.ai-dial__stop .ap-status {
-  margin-top: var(--ref-spacing-xxs);
-}
-
-.ai-dial__stop .ap-radio-container {
-  margin-bottom: var(--ref-spacing-xxs);
-  border-radius: var(--app-radius-circle);
-  background: var(--ref-color-white);
-  box-shadow: 0 0 0 4px var(--ref-color-white);
-}
-
-.ai-dial__stop > span:nth-of-type(2) {
+.ai-auto__eyebrow,
+.ai-auto__foot {
+  margin: 0;
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
+}
+
+.ai-auto__preview .ai-thread__msg:not(.ai-thread__msg--out) .ai-thread__bubble {
+  background: var(--ref-color-white);
+}
+
+/* A draft is not sent yet: its bubble is dashed. */
+.ai-thread__msg.is-draft .ai-thread__bubble {
+  border-style: dashed;
+  background: var(--ref-color-white);
 }
 
 /* One card per setting, an icon tile leading its title. */
@@ -2442,9 +2396,8 @@
 }
 
 @container (max-width: 760px) {
-  .ai-dial__stage {
-    flex-direction: column;
-    align-items: flex-start;
+  .ai-auto__box {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ai-perms .ai-radios--3 {

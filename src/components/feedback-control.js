@@ -20,13 +20,13 @@
 // list scroll position survives — same rationale as the clip/idea thumbs it
 // replaces.
 
-import { escapeAttr, escapeText } from "../utils.js?v=3082";
-import { showToast } from "./toast.js?v=3082";
-import { getFeedback, setVerdict, recordDetail } from "../feedback-store.js?v=3082";
-import { getContextById } from "../contexts-store.js?v=3082";
-import { networkLabel } from "../social-profiles.js?v=3082";
-import { feedbackNetworkVoice } from "../voice-parts.js?v=3082";
-import { openVoiceProposal } from "./voice-proposal-modal.js?v=3082";
+import { escapeAttr, escapeText } from "../utils.js?v=3084";
+import { showToast } from "./toast.js?v=3084";
+import { getFeedback, setVerdict, recordDetail } from "../feedback-store.js?v=3084";
+import { getContextById } from "../contexts-store.js?v=3084";
+import { networkLabel } from "../social-profiles.js?v=3084";
+import { feedbackNetworkVoice } from "../voice-parts.js?v=3084";
+import { openVoiceProposal } from "./voice-proposal-modal.js?v=3084";
 
 // "What was off?" reasons per element kind. value = stable key, label = UI.
 const REASONS = {
