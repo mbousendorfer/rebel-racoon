@@ -2246,13 +2246,106 @@
 
 /* The rest of the post's comments: rows, not cards; the only hairline. */
 .ai-panel__body > section.ai-panel__more {
-  gap: var(--ref-spacing-md);
+  gap: var(--ref-spacing-xs);
   padding-top: var(--ref-spacing-md);
   border-top: 1px solid var(--ref-color-grey-20);
 }
 
 .ai-panel__more > .ap-link {
   align-self: flex-start;
+}
+
+/* A row: avatar, then the name with its state, the text, and what was done.
+   Rows split by a grey-20 hairline; the text is the loudest thing in them. */
+.ai-orows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-orow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm) 0;
+}
+
+.ai-orow + .ai-orow {
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-orow__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xxs);
+}
+
+.ai-orow__head {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+}
+
+.ai-orow__head .ap-status {
+  flex: none;
+}
+
+.ai-orow .ai-meta i {
+  width: 16px;
+  height: 16px;
+}
+
+.ai-orow p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ai-orow__txt {
+  color: var(--ref-color-grey-100);
+}
+
+.ai-orow__note {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.ai-orow__note i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Our answer, a step in under the comment: the brand, who sent it, the words. */
+.ai-orow__reply {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+  margin-top: var(--ref-spacing-xxs);
+  padding-left: var(--ref-spacing-sm);
+  border-left: 1px solid var(--ref-color-grey-20);
+}
+
+.ai-orow__by {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xs);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+.ai-orow__by b {
+  color: var(--ref-color-grey-100);
 }
 
 /* Earlier messages: theirs white in the band, ours grey-10. */

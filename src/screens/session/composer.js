@@ -4,18 +4,18 @@
 // session.js, unchanged; the mention picker stays there, since bindSession
 // writes its highlight state.
 
-import { isFlagOn } from "../../feature-flags.js?v=3128";
-import { getConnectedConnectors, findConnector } from "../../connectors-store.js?v=3128";
-import { escapeHtml, html, raw, escapeAttr as escapeHtmlAttr } from "../../utils.js?v=3128";
-import { renderConnectorLogo } from "../../connectors-view.js?v=3128";
-import { getSources, getIdeas } from "../../library.js?v=3128";
-import { getThread } from "../../assistant.js?v=3128";
-import { getActivePlan, getPlans } from "../../post-plan-store.js?v=3128";
-import { revokedContextFor } from "../../playbook-access.js?v=3128";
-import { getSessionById } from "../../sessions-store.js?v=3128";
-import { getActiveConnector } from "../../composer-connector.js?v=3128";
-import { COMPOSER_DEFAULT_PLACEHOLDER } from "../session.js?v=3128";
-import { renderTopicPickerRow } from "./empty-hero.js?v=3128";
+import { isFlagOn } from "../../feature-flags.js?v=3129";
+import { getConnectedConnectors, findConnector } from "../../connectors-store.js?v=3129";
+import { escapeHtml, html, raw, escapeAttr as escapeHtmlAttr } from "../../utils.js?v=3129";
+import { renderConnectorLogo } from "../../connectors-view.js?v=3129";
+import { getSources, getIdeas } from "../../library.js?v=3129";
+import { getThread } from "../../assistant.js?v=3129";
+import { getActivePlan, getPlans } from "../../post-plan-store.js?v=3129";
+import { revokedContextFor } from "../../playbook-access.js?v=3129";
+import { getSessionById } from "../../sessions-store.js?v=3129";
+import { getActiveConnector } from "../../composer-connector.js?v=3129";
+import { COMPOSER_DEFAULT_PLACEHOLDER } from "../session.js?v=3129";
+import { renderTopicPickerRow } from "./empty-hero.js?v=3129";
 
 function renderConnectorsSubmenu() {
   // Connectors are gated behind a feature flag (default OFF) — when off, the
