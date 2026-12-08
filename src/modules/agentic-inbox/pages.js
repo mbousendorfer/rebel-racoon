@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3079";
+} from "../../mocks.js?v=3081";
 import {
   AG,
   S,
@@ -29,7 +29,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3079";
+} from "./state.js?v=3081";
 import {
   DONE,
   DONEC,
@@ -57,7 +57,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3079";
+} from "./ui.js?v=3081";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -467,8 +467,8 @@ export function agentPage() {
 
 // ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,
 // :key = an agent or "red-lines"; none = the first agent). One column: the
-// identity, Autonomy as the hero (three DS radio cards, each led by the agent
-// and you, sized by who does the work, so the difference reads without the text),
+// identity, Autonomy as the hero (one stage: who does the work, said in a
+// sentence, over a three-stop dial of DS radios),
 // then one card per setting. Never a card in a card.
 const MODEN = (m) => Object.values(S.mode).filter((v) => v === m).length;
 const pcard = (icon, title, hint, body) =>
@@ -489,13 +489,30 @@ export function permsPage() {
   </div>`;
 }
 
-// The picture on each autonomy option: the agent and you, and only who carries
-// the work changes size (Off: you · Suggest: both · Auto: the agent). Decorative
-// (aria-hidden): the option's text says the same thing.
+// Autonomy: one stage, not three cards. The agent and you, sized by who carries
+// the work (Off: you · Suggest: both · Auto: the agent), and one sentence that
+// says it; under them a three-stop dial of real DS radios, each stop named.
 const WHO = { off: ["sm", "lg"], suggest: ["lg", "lg"], auto: ["lg", "sm"] };
-function who(k, v) {
+const who = (k, v) => {
   const [ag, me] = WHO[v];
   return `<span class="ai-who" aria-hidden="true"><span class="is-${ag}">${agAvatar(k)}</span><span class="is-${me}"><span class="ai-agav ai-agav--me">${ME}</span></span></span>`;
+};
+const SAY = {
+  off: (n) => `You answer everything.<span>${n} stays out of it.</span>`,
+  suggest: (n) => `${n} drafts every answer.<span>Nothing goes out until you send it.</span>`,
+  auto: (n) => `${n} answers on its own.<span>You only see what it isn't sure about.</span>`,
+};
+function dial(k, rec) {
+  const m = S.mode[k],
+    n = AG[k].name;
+  const stop = (v) => `<label class="ai-dial__stop">
+      <span class="ap-radio-container"><input type="radio" name="ai-mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-ai-modeset="${k}:${v}"></span>
+      <b>${MODES[v][0]}</b><span>${MODES[v][1]}</span>${v === "auto" && rec ? `<span class="ap-status blue">Recommended</span>` : ""}
+    </label>`;
+  return `<div class="ai-panelcard ai-dial">
+      <div class="ai-dial__stage">${who(k, m)}<p class="ai-dial__say" aria-live="polite">${SAY[m](esc(n))}</p></div>
+      <div class="ai-dial__track" style="--at: ${["off", "suggest", "auto"].indexOf(m) / 2}" role="radiogroup" aria-label="${n} autonomy">${stop("off")}${stop("suggest")}${stop("auto")}</div>
+    </div>`;
 }
 
 // ---------- an agent's configuration (its Permissions tab)
@@ -507,18 +524,12 @@ function agentConfig(k) {
     dirty = g !== S.guide[k];
   const rec = m === "suggest" && st.ready;
   const learned = S.log.filter((e) => e.ag === k && e.why && e.act !== "resolved").sort((x, y) => y.t - x.t);
-  const radio = (v) => `<label class="ap-radio-card card ai-radio ai-mode">
-      <input type="radio" name="ai-mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-ai-modeset="${k}:${v}">
-      <span class="ai-radio__text"><span class="ai-radio__title">${MODES[v][0]}${v === "auto" && rec ? `<span class="ap-status blue">Recommended</span>` : ""}</span>
-        <span>${MODES[v][1]}</span></span>
-      ${who(k, v)}
-    </label>`;
   const srcIcon = (x) => (/\.\w+\//.test(x) ? "link" : "file--text");
   return `
     <header class="ai-perms__id">${agAvatar(k, 40)}<div><h2>${a.name}</h2><p>${esc(a.role)}</p></div><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review<i class="ap-icon-arrow-right"></i></button></header>
     <section class="ai-auto" aria-label="Autonomy">
       <header><h3>Autonomy</h3><p>How much ${a.name} does without asking you</p></header>
-      <div class="ai-radios ai-radios--3 ai-auto__opts" role="radiogroup" aria-label="${a.name} autonomy">${radio("off")}${radio("suggest")}${radio("auto")}</div>
+      ${dial(k, rec)}
       ${rec ? note("info", `<b>${a.name} is ready for Auto.</b> You accepted ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`, `<button type="button" class="ap-link standalone" data-ai-agact="${k}:you">See what it would have done</button>`) : ""}
     </section>
     ${pcard(

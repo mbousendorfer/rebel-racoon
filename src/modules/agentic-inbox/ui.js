@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3079";
+import { escapeHtml as esc } from "../../utils.js?v=3081";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,8 +11,8 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3079";
-import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3079";
+} from "../../mocks.js?v=3081";
+import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3081";
 
 export { esc };
 export const ME = TEAM.me.i;
@@ -54,9 +54,9 @@ export const DONEC = {
   resolved: "green",
 };
 export const MODES = {
-  off: ["Off", "You handle every item, as usual."],
-  suggest: ["Suggest", "Drafts every answer. You send it."],
-  auto: ["Auto", "Answers on its own. Asks you when unsure."],
+  off: ["Off", "You do it all"],
+  suggest: ["Suggest", "It drafts, you send"],
+  auto: ["Auto", "It sends, asks if unsure"],
 };
 const TYI = {
   comment: ["single-chat-bubble", "Comment"],

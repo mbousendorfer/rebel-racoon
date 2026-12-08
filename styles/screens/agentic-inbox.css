@@ -2297,7 +2297,7 @@
   height: 40px;
 }
 
-/* Autonomy: the three options side by side, each led by who does the work. */
+/* Autonomy: one stage over a three-stop dial. */
 .ai-auto {
   display: flex;
   flex-direction: column;
@@ -2314,24 +2314,39 @@
   color: var(--ref-color-grey-80);
 }
 
-.ai-mode {
-  flex-wrap: wrap;
-  align-content: flex-start;
-  padding: var(--ref-spacing-sm);
+/* The stage: who does the work, then the sentence that says it. */
+.ai-dial {
+  gap: var(--ref-spacing-lg);
+  padding: var(--ref-spacing-lg);
 }
 
-.ai-mode .ai-radio__text {
-  flex: 1;
+.ai-dial__stage {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-md);
+}
+
+.ai-dial__say {
+  margin: 0;
+  font-size: var(--sys-text-style-h2-size);
+  line-height: var(--sys-text-style-h2-line-height);
+  font-weight: var(--sys-text-style-h2-weight);
+  color: var(--ref-color-grey-100);
+}
+
+.ai-dial__say > span {
+  display: block;
+  color: var(--ref-color-grey-80);
+  font-weight: var(--ref-font-weight-regular);
 }
 
 .ai-who {
-  order: -1;
-  flex-basis: 100%;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 104px;
-  margin-bottom: var(--ref-spacing-xs);
+  width: 128px;
+  height: 88px;
   border-radius: var(--app-radius-md);
   background: var(--ref-color-grey-05);
 }
@@ -2355,6 +2370,61 @@
   opacity: 0.45;
 }
 
+/* The dial: three stops on one line, filled up to the chosen one. The line
+   runs from the first stop's center to the last's (columns of a third). */
+.ai-dial__track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ai-dial__track::before,
+.ai-dial__track::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: calc(100% / 6);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ref-color-grey-20);
+}
+
+.ai-dial__track::before {
+  right: calc(100% / 6);
+}
+
+.ai-dial__track::after {
+  width: calc(100% * 2 / 3 * var(--at));
+  background: var(--ref-color-electric-blue-100);
+}
+
+.ai-dial__stop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  text-align: center;
+  cursor: pointer;
+}
+
+.ai-dial__stop .ap-status {
+  margin-top: var(--ref-spacing-xxs);
+}
+
+.ai-dial__stop .ap-radio-container {
+  margin-bottom: var(--ref-spacing-xxs);
+  border-radius: var(--app-radius-circle);
+  background: var(--ref-color-white);
+  box-shadow: 0 0 0 4px var(--ref-color-white);
+}
+
+.ai-dial__stop > span:nth-of-type(2) {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+}
+
 /* One card per setting, an icon tile leading its title. */
 .ai-pcard__icon {
   flex: none;
@@ -2372,6 +2442,11 @@
 }
 
 @container (max-width: 760px) {
+  .ai-dial__stage {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .ai-perms .ai-radios--3 {
     grid-template-columns: minmax(0, 1fr);
   }
