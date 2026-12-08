@@ -179,6 +179,7 @@ export function agStats(k) {
   return {
     todo: pendingOf(k).length,
     handled: mine.length,
+    auto: mine.filter((e) => e.by === "auto").length,
     refused: you.filter((e) => ["refuse", "keep"].includes(e.act)).length,
     rev,
     acc,

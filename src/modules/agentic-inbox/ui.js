@@ -150,21 +150,40 @@ function parts(x) {
   if (reply || like) {
     if (editing) {
       bub = `<textarea class="ai-bubble ai-bubble--edit" rows="2" data-ai-draft="${x.id}" aria-label="Your reply" placeholder="${blank ? `${a.name} has no suggestion for this one. Write your reply…` : "Write your reply…"}">${esc(draft)}</textarea>`;
-      acts = `<button type="button" class="ap-button primary blue" data-ai-do="${x.id}:${blank ? "reply" : "edit"}" data-ai-acc="${x.id}" ${String(draft).trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send</button>${blank ? "" : `<button type="button" class="ap-button ghost grey" data-ai-ecancel="${x.id}">Cancel</button>`}`;
+      acts = [
+        `<button type="button" class="ap-button primary blue" data-ai-do="${x.id}:${blank ? "reply" : "edit"}" data-ai-acc="${x.id}" ${String(draft).trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send</button>`,
+        blank ? "" : `<button type="button" class="ap-button ghost grey" data-ai-ecancel="${x.id}">Cancel</button>`,
+      ];
     } else {
       bub = `<div class="ai-bubble" style="--c: ${a.color}" data-ai-bubedit="${x.id}" title="Click to edit"><span class="ai-bubble__text">${esc(draft)}</span><button type="button" class="ap-icon-button transparent" data-ai-edit="${x.id}" aria-label="Edit the suggestion" data-tooltip="Edit"><i class="ap-icon-pen"></i></button></div>`;
-      acts = `<button type="button" class="ap-button primary blue" data-ai-do="${x.id}:${like ? "likerep" : "reply"}"><i class="ap-icon-check"></i>${like ? "Approve" : "Approve and send"}</button><button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:refuse"><i class="ap-icon-close"></i>Refuse</button>${like ? `<button type="button" class="ap-button ghost grey" data-ai-do="${x.id}:like"><i class="ap-icon-heart"></i>Like only</button>` : ""}`;
+      acts = [
+        `<button type="button" class="ap-button primary blue" data-ai-do="${x.id}:${like ? "likerep" : "reply"}"><i class="ap-icon-check"></i>${like ? "Approve" : "Approve and send"}</button>`,
+        `<button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:refuse"><i class="ap-icon-close"></i>Refuse</button>`,
+        like
+          ? `<button type="button" class="ap-button ghost grey" data-ai-do="${x.id}:like"><i class="ap-icon-heart"></i>Like only</button>`
+          : "",
+      ];
     }
   } else {
     const alt = t.act === "hide" ? "delete" : "hide",
       ic = t.act === "hide" ? "eye-off" : "trash";
     bub = `<div class="ai-bubble ai-bubble--action" style="--c: ${a.color}"><i class="ap-icon-${ic}" aria-hidden="true"></i><span class="ai-bubble__text">${t.act === "hide" ? "Hide" : "Delete"} this ${x.k === "dm" ? "message" : "comment"} · ${t.tag}</span></div>`;
-    acts = `<button type="button" class="ap-button primary blue" data-ai-do="${x.id}:${t.act}"><i class="ap-icon-${ic}"></i>${t.act === "hide" ? "Hide" : "Delete"}</button><button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:${alt}"><i class="ap-icon-${alt === "hide" ? "eye-off" : "trash"}"></i>${alt === "hide" ? "Hide" : "Delete"}</button><button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:keep"><i class="ap-icon-eye-on"></i>Keep visible</button>`;
+    acts = [
+      `<button type="button" class="ap-button primary blue" data-ai-do="${x.id}:${t.act}"><i class="ap-icon-${ic}"></i>${t.act === "hide" ? "Hide" : "Delete"}</button>`,
+      `<button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:${alt}"><i class="ap-icon-${alt === "hide" ? "eye-off" : "trash"}"></i>${alt === "hide" ? "Hide" : "Delete"}</button>`,
+      `<button type="button" class="ap-button stroked grey" data-ai-do="${x.id}:keep"><i class="ap-icon-eye-on"></i>Keep visible</button>`,
+    ];
   }
   // Why, said under the answer rather than behind an icon: the agent's one-line
   // reason, « Check before sending » when it isn't sure; Sources opens the popover.
   const why = `<p class="ai-rwhy ${x.warn ? "is-warn" : ""}"><i class="ap-icon-${x.warn ? "warning" : "info"}" aria-hidden="true"></i><span>${x.warn ? "<b>Check before sending.</b> " : ""}${esc(x.why)}</span><button type="button" class="ap-link standalone" data-ai-why="${x.id}" aria-haspopup="dialog" aria-expanded="${S.why === x.id}" aria-label="Sources for this suggestion">Sources</button></p>`;
-  return { sug: `<div class="ai-reply">${bub}${who}</div>${why}`, acts, like };
+  // The decision first in the review card; a panel footer keeps the DS order, the primary last on the right.
+  return {
+    sug: `<div class="ai-reply">${bub}${who}</div>${why}`,
+    acts: acts.join(""),
+    actsEnd: [...acts].reverse().join(""),
+    like,
+  };
 }
 
 function refusePanel(x, set) {
@@ -471,7 +490,7 @@ export function panel(x) {
   const foot = pend
     ? S.refusing === x.id
       ? refusePanel(x, refuseSet(x))
-      : `<div class="ai-panel__acts">${pt.acts}</div>`
+      : `<div class="ai-panel__acts">${pt.actsEnd}</div>`
     : `<span class="ai-panel__done">Already handled.</span>`;
   return `<header class="ai-panel__head"><div><div class="ai-panel__title"><h2>${KIND[x.k]}</h2>${statusPill(x)}</div><span class="ai-panel__sub">${esc(PROF[x.prof].label)}</span></div>${nav}<button type="button" class="ap-icon-button transparent" data-ai-pclose aria-label="Close"><i class="ap-icon-close"></i></button></header>
     <div class="ai-panel__body">
