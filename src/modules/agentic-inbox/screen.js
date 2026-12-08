@@ -5,14 +5,14 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3129";
-import { isFlagOn } from "../../feature-flags.js?v=3129";
-import { setTopbarActions } from "../../components/topbar.js?v=3129";
-import { renderSidebar } from "../../components/sidebar.js?v=3129";
-import { reviewCount } from "../../components/sidebar/new-nav.js?v=3129";
-import { showToast } from "../../components/toast.js?v=3129";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3129";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3129";
+import { navigate, getPath } from "../../router.js?v=3130";
+import { isFlagOn } from "../../feature-flags.js?v=3130";
+import { setTopbarActions } from "../../components/topbar.js?v=3130";
+import { renderSidebar } from "../../components/sidebar.js?v=3130";
+import { reviewCount } from "../../components/sidebar/new-nav.js?v=3130";
+import { showToast } from "../../components/toast.js?v=3130";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3130";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3130";
 import {
   AG,
   S,
@@ -27,9 +27,20 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3129";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3129";
-import { activityPage, agentPage, escPage, filterOptions, filterSet, overview, permsPage } from "./pages.js?v=3129";
+} from "./state.js?v=3130";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3130";
+import {
+  actDetail,
+  actionsById,
+  activityPage,
+  agentPage,
+  agentPanel,
+  escPage,
+  filterOptions,
+  filterSet,
+  overview,
+  permsPage,
+} from "./pages.js?v=3130";
 
 let target = null;
 let pageKey = "";
@@ -159,16 +170,23 @@ function lockStack() {
   cur.style.minHeight = stackH.h + "px";
 }
 
+// One side panel for the whole Inbox, on <body> over a scrim: the item (To review,
+// Escalations), the agent (Agents), the action (Activity). Its content stays while it slides out.
 function drawPanel() {
   const x = S.panel && items.find((i) => i.id === S.panel);
-  panelEl.classList.toggle("is-open", !!x);
-  scrimEl.classList.toggle("is-open", !!x);
-  panelEl.setAttribute("aria-hidden", x ? "false" : "true");
-  if (x) {
-    panelEl.innerHTML = panel(x);
+  const ag = !x && S.page === "overview" && S.ovSel;
+  const act = !x && !ag && S.page === "activity" && S.actSel && actionsById(S.actSel);
+  const html = x ? panel(x) : ag ? agentPanel(ag) : act ? actDetail(act) : "";
+  panelEl.classList.toggle("is-open", !!html);
+  scrimEl.classList.toggle("is-open", !!html);
+  panelEl.setAttribute("aria-hidden", html ? "false" : "true");
+  if (html) {
+    panelEl.innerHTML = html;
+    panelEl.setAttribute("aria-label", x ? "Item" : ag ? "Agent" : "Action");
     panelEl.querySelectorAll("textarea.ai-bubble--edit").forEach(fit);
   }
 }
+const focusClose = () => panelEl.querySelector("[data-ai-pclose], [data-ai-ovclose], [data-ai-actclose]")?.focus();
 function placeWhy() {
   const x = S.why && items.find((i) => i.id === S.why);
   const btn = x && [...document.querySelectorAll(`[data-ai-why="${S.why}"]`)].filter((b) => b.offsetParent).pop();
@@ -362,9 +380,13 @@ function onClick(ev) {
   }
   if (!t.closest(".ai-page, .ai-ovpanel, .ai-act, .ai-panel, .ai-whypop, .ai-scrim")) return;
   if (t.closest(".ai-scrim")) {
-    S.panel = null;
-    S.refusing = null;
-    commit();
+    if (S.panel) {
+      S.panel = null;
+      S.refusing = null;
+      return commit();
+    }
+    if (S.ovSel) return closeOverviewPanel();
+    if (S.actSel) return closeActivityPanel();
     return;
   }
 
@@ -391,7 +413,8 @@ function onClick(ev) {
   if (d.aiGo) return go(d.aiGo);
   if (d.aiActsel) {
     S.actSel = S.actSel === +d.aiActsel ? null : +d.aiActsel;
-    return commit();
+    commit();
+    return S.actSel && focusClose();
   }
   if (d.aiActf) {
     S.actF = d.aiActf;
@@ -403,14 +426,10 @@ function onClick(ev) {
     if (!next) return;
     S.actSel = next.lid;
     commit();
+    panelEl.querySelector(`[data-ai-actstep="${d.aiActstep}"]:not(:disabled)`)?.focus();
     return target.querySelector(`[data-ai-actsel="${next.lid}"]`)?.scrollIntoView({ block: "nearest" });
   }
-  if (d.aiActclose !== undefined) {
-    const lid = S.actSel;
-    S.actSel = null;
-    commit();
-    return target.querySelector(`[data-ai-actsel="${lid}"]`)?.focus();
-  }
+  if (d.aiActclose !== undefined) return closeActivityPanel();
   if (d.aiView) {
     S.view = d.aiView;
     S.flash = null;
@@ -440,7 +459,7 @@ function onClick(ev) {
   if (d.aiOvsel) {
     S.ovSel = S.ovSel === d.aiOvsel ? null : d.aiOvsel;
     commit();
-    return target.querySelector(`[data-ai-ovsel="${d.aiOvsel}"]`)?.focus();
+    return S.ovSel ? focusClose() : target.querySelector(`[data-ai-ovsel="${d.aiOvsel}"]`)?.focus();
   }
   if (d.aiOvclose !== undefined) return closeOverviewPanel();
   if (d.aiLogmore !== undefined) {
@@ -783,6 +802,12 @@ function closeOverviewPanel() {
   commit();
   target.querySelector(`[data-ai-ovsel="${k}"]`)?.focus();
 }
+function closeActivityPanel() {
+  const lid = S.actSel;
+  S.actSel = null;
+  commit();
+  target.querySelector(`[data-ai-actsel="${lid}"]`)?.focus();
+}
 
 function onToggle(ev) {
   const dt = ev.target;
@@ -836,12 +861,7 @@ function onKey(ev) {
     return commit();
   }
   if (S.ovSel && S.page === "overview") return closeOverviewPanel();
-  if (S.actSel) {
-    const lid = S.actSel;
-    S.actSel = null;
-    commit();
-    return target.querySelector(`[data-ai-actsel="${lid}"]`)?.focus();
-  }
+  if (S.actSel && S.page === "activity") return closeActivityPanel();
   if (S.pvOpen || S.menu || S.agPick) {
     S.pvOpen = false;
     S.menu = null;
