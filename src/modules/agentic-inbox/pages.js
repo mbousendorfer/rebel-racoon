@@ -47,21 +47,17 @@ import {
   esc,
   escCard,
   kf,
-  logTable,
   NETN,
   ago,
   modePill,
   rel,
   stack,
-  stackNav,
   teamAvatar,
   meAvatar,
   byWho,
   doneStatus,
   viewTabs,
 } from "./ui.js?v=3122";
-
-const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
 // ---------- Overview: a grid of agents, the picked one in a panel on the right
 const netIcon = (p) => `<i class="ap-icon-${NETI[PROF[p].net]}" title="${esc(PROF[p].label)}" aria-hidden="true"></i>`;
@@ -368,11 +364,11 @@ function queueHead(q) {
   return `<div class="ai-review__head">${pick}${mid}<span class="ai-bar__end">${viewTabs()}</span></div>`;
 }
 // Under the pile: pass it or bring the last one back.
-function pileNav(n) {
+function pileNav(n, attr = "data-ai-skip") {
   const off = n < 2 ? "disabled" : "";
   return `<nav class="ai-review__nav" aria-label="Move through the items">
-    <button type="button" class="ap-button ghost blue" data-ai-skip="-1" ${off}><i class="ap-icon-arrow-left"></i>Previous</button>
-    <button type="button" class="ap-button ghost blue" data-ai-skip="1" ${off}>Skip</button>
+    <button type="button" class="ap-button ghost blue" ${attr}="-1" ${off}><i class="ap-icon-arrow-left"></i>Previous</button>
+    <button type="button" class="ap-button ghost blue" ${attr}="1" ${off}>Skip</button>
   </nav>`;
 }
 function bulkPanel() {
@@ -461,6 +457,9 @@ function agentHead(k) {
   return `<header class="ai-agenthead">${agentPicker(k)}${modePill(k)}
     <span class="ai-agenthead__tools"><button type="button" class="ap-link standalone" data-ai-agact="${k}">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/${k}" aria-label="${a.name} permissions" data-tooltip="Permissions"><i class="ap-icon-cog"></i></button></span></header>`;
 }
+// One named figure of a brief card, large, in its own cell.
+const briefFig = (label, value, { unit = "", sub = "", viz = "" } = {}) =>
+  `<div class="ai-brief__fig"><span class="ai-brief__k">${label}</span><span class="ai-brief__val"><b class="ai-brief__v">${value}</b>${unit ? `<span class="ai-brief__unit">${unit}</span>` : ""}${viz}</span>${sub ? `<span class="ai-brief__sub">${sub}</span>` : ""}</div>`;
 // The agent's figures ignore the queue's filters: they say what waits, not what shows.
 function agentBrief(k) {
   const a = AG[k],
@@ -468,8 +467,7 @@ function agentBrief(k) {
     q = S.mode[k] === "off" ? [] : allPending().filter((x) => agOf(x) === k),
     oldest = q.length ? Math.min(...q.map((x) => x.at)) : 0,
     days = agDaily(k).reduce((x, y) => x + y, 0);
-  const fig = (label, value, { unit = "", sub = "", viz = "" } = {}) =>
-    `<div class="ai-brief__fig"><span class="ai-brief__k">${label}</span><span class="ai-brief__val"><b class="ai-brief__v">${value}</b>${unit ? `<span class="ai-brief__unit">${unit}</span>` : ""}${viz}</span>${sub ? `<span class="ai-brief__sub">${sub}</span>` : ""}</div>`;
+  const fig = briefFig;
   return `<section class="ai-brief" aria-label="${a.name}">
     <div class="ai-brief__say"><span class="ai-brief__mark" style="--c: ${a.color}" aria-hidden="true"><i class="${a.icon}"></i></span><p class="ai-brief__line">${briefSay(k, st, q)}</p></div>
     ${fig("Waiting on you", q.length, { sub: q.length ? `Oldest ${ago(oldest)}` : S.mode[k] === "off" ? "Reads nothing while off" : "All caught up" })}
@@ -658,52 +656,61 @@ function escConfig() {
     )}
     ${pcard("Notify them by", "", `<div class="ai-checks"><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="email" ${C.email ? "checked" : ""}><i></i><span>Email</span></label><label class="ap-checkbox-container"><input type="checkbox" data-ai-escnt="slack" ${C.slack ? "checked" : ""}><i></i><span>Slack · #customer-care</span></label></div>`)}`;
 }
+// Escalations: the To review chassis. The brief card (the red mark, one sentence,
+// three named figures), then the queue in its band, one at a time or as a list,
+// then what the team resolved, in the Activity table.
 export function escPage() {
   const o = escOpen(),
     done = S.log.filter((e) => e.act === "resolved").length;
   const owner = S.escCfg.owner === "me" ? "you get" : `${TEAM[S.escCfg.owner].n} gets`;
   const who = S.escCfg.owner === "me" ? "You get" : `${TEAM[S.escCfg.owner].n} gets`;
-  // Why the agents stopped: one row per case that has items, most first.
+  // Why the agents stopped: one entry per case that has items, most first.
   const why = Object.entries(o.reduce((m, e) => ((m[e.c] = (m[e.c] || 0) + 1), m), {})).sort((x, y) => y[1] - x[1]);
-  const head = `<section class="ai-eshead" aria-label="Escalations">
-    <div class="ai-eshead__main">
-      <div class="ai-eshead__count">
-        <h2 class="ai-eshead__n"><b>${o.length}</b> ${o.length === 1 ? "item waits" : "items wait"} for a person</h2>
-        <p>Your agents stopped on these and never act on them alone.</p>
-        ${o.length ? `<p class="ai-eshead__old">The oldest came in ${ago(o[0].at)}. ${who} notified.</p>` : ""}
-      </div>
-      ${
-        why.length
-          ? `<div class="ai-eshead__why"><h2>Why they stopped</h2><ul>${why
-              .map(
-                ([c, n]) =>
-                  `<li><span class="ai-case" aria-hidden="true"><i class="ap-icon-${ECASE[c].i}"></i></span><span>${ECASE[c].l}</span><b>${n}</b></li>`,
-              )
-              .join("")}</ul></div>`
-          : ""
-      }
-    </div>
-    <div class="ai-eshead__foot">
-      <dl class="ai-eshead__stats">${stat("Resolved this week", done)}${stat("Median time to resolve", "3 h")}</dl>
-      <button type="button" class="ap-button stroked grey" data-ai-go="/inbox/permissions/red-lines"><i class="ap-icon-cog" aria-hidden="true"></i><span>When to escalate</span></button>
-    </div>
+  const head = `<header class="ai-agenthead">${
+    why.length
+      ? `<ul class="ai-eswhy" aria-label="Why they stopped">${why.map(([c, n]) => `<li><i class="ap-icon-${ECASE[c].i}" aria-hidden="true"></i>${ECASE[c].l}<b>${n}</b></li>`).join("")}</ul>`
+      : ""
+  }<span class="ai-agenthead__tools"><button type="button" class="ap-link standalone" data-ai-go="/inbox/activity">See activity</button><button type="button" class="ap-icon-button transparent" data-ai-go="/inbox/permissions/red-lines" aria-label="When to escalate" data-tooltip="When to escalate"><i class="ap-icon-cog"></i></button></span></header>`;
+  const brief = `<section class="ai-brief" aria-label="Escalations">
+    <div class="ai-brief__say"><span class="ai-brief__mark ai-brief__mark--esc" aria-hidden="true"><i class="ap-icon-flag"></i></span><p class="ai-brief__line">${
+      o.length
+        ? `<b>${o.length} ${o.length === 1 ? "item waits" : "items wait"} for a person.</b> ${who} notified.`
+        : `Nothing waits for a person. ${who} notified when an agent stops.`
+    }</p></div>
+    ${briefFig("Waiting on a person", o.length, { sub: o.length ? `Oldest ${ago(o[0].at)}` : "All caught up" })}
+    ${briefFig("Resolved this week", done, { sub: "By your team" })}
+    ${briefFig("Median time to resolve", 3, { unit: "hours", sub: "This week" })}
   </section>`;
   const cur = o.find((e) => e.id === S.escCur) || o[0];
   if (cur) S.escCur = cur.id;
-  const none = empty(
-    "rounded-check",
-    "Nothing to handle",
-    `When an agent stops on something risky, it lands here and ${owner} notified.`,
-  );
-  const list = !o.length
-    ? none
+  const i = Math.max(0, o.indexOf(cur));
+  const qhead = o.length
+    ? `<div class="ai-review__head">${
+        S.view === "stack"
+          ? `<span class="ai-review__count" aria-live="polite"><b>${i + 1}</b> of ${o.length}</span>`
+          : `<span class="ai-review__count"><b>${o.length}</b> to handle</span>`
+      }<span class="ai-bar__end">${viewTabs()}</span></div>`
+    : "";
+  const body = !o.length
+    ? empty(
+        "rounded-check",
+        "Nothing to handle",
+        `When an agent stops on something risky, it lands here and ${owner} notified.`,
+      )
     : S.view === "stack"
-      ? stack(escCard(cur), o.length - 1)
+      ? stack(escCard(cur), o.length - 1) + pileNav(o.length, "data-ai-escskip")
       : `<div class="ai-list">${o.map(escCard).join("")}</div>`;
-  return `<div class="ai-page">${head}
-    <div class="ai-bar ai-bar--sticky ai-bar--esc"><h2>To handle</h2><span class="ai-bar__end">${S.view === "stack" ? stackNav(o.length, Math.max(0, o.indexOf(cur)), "data-ai-escskip") : ""}${viewTabs()}</span></div>
-    <section class="ai-feed" aria-label="To handle">${list}</section>
-    <section class="ai-section" aria-label="Activity" id="ai-log"><header class="ai-section__head"><h2>Activity</h2><p>Escalations resolved by your team</p></header>${logTable(logRows())}</section>
+  const rows = logRows(),
+    shown = rows.slice(0, S.logN);
+  const log = rows.length
+    ? `<div class="ai-esclog">${actTable(shown, { pick: false })}</div>` +
+      (rows.length > shown.length
+        ? `<div class="ai-esclog__more"><button type="button" class="ap-button ghost grey" data-ai-logmore>Show ${Math.min(12, rows.length - shown.length)} more</button></div>`
+        : "")
+    : empty("history", "Nothing resolved yet", "What your team resolves shows here.");
+  return `<div class="ai-page ai-review">${head}${brief}
+    <div class="ai-review__band"><section class="ai-review__queue" aria-label="To handle">${qhead}${body}</section></div>
+    <section class="ai-section" aria-label="Resolved" id="ai-log"><header class="ai-section__head"><h2>Resolved</h2><p>Escalations your team closed</p></header>${log}</section>
   </div>`;
 }
 
@@ -749,17 +756,21 @@ const trailing = (e) =>
     ? "" // the Action column already says Undone
     : REVERSIBLE.has(e.act)
       ? `<button type="button" class="ap-button stroked grey" data-ai-undo="${e.lid}"><i class="ap-icon-rotate-left" aria-hidden="true"></i><span>Undo</span></button>`
-      : `<span class="ai-act__final" data-tooltip="${FINAL[e.act]}">Final</span>`;
+      : FINAL[e.act]
+        ? `<span class="ai-act__final" data-tooltip="${FINAL[e.act]}">Final</span>`
+        : "";
 const handle = (e) => esc(PROF[e.prof].label.split(" · ")[1]);
 const netIco = (e) => `<i class="ap-icon-${NETI[e.net]}" aria-hidden="true"></i>`;
 
-function actRow(e, wide) {
+// pick: the row opens its detail (Activity). Elsewhere the row is read only.
+function actRow(e, wide, pick = true) {
   const on = S.actSel === e.lid;
-  return `<tr class="${on ? "selected" : ""} ${e.undone ? "is-undone" : ""}" data-ai-actsel="${e.lid}" tabindex="0" aria-selected="${on}">
+  const sel = pick ? `data-ai-actsel="${e.lid}" tabindex="0" aria-selected="${on}"` : "";
+  return `<tr class="${on && pick ? "selected" : ""} ${e.undone ? "is-undone" : ""} ${S.flash === e.lid ? "is-new" : ""}" ${sel}>
     <td class="ai-act__time">${hhmm(e.t)}</td>
     <td><div class="ap-table-cell-content">${agAvatar(e.ag, 24)}${wide ? `<span class="ap-table-cell-text ai-act__agname">${AG[e.ag].name}</span>` : `<span class="ai-sr">${AG[e.ag].name}</span>`}</div></td>
     <td class="ai-act__msgcell"><div class="ap-table-cell-content">${avatar(e.a, e.net, 32)}<div class="ap-table-cell-text-container"><span class="ap-table-cell-text bold">${esc(e.a)}</span><span class="ap-table-cell-description ai-act__clip">${KIND[e.kind]} · “${esc(e.txt)}”</span></div></div></td>
-    <td class="ai-act__outcell"><div class="ap-table-cell-text-container">${doneStatus(e)}${e.out ? `<span class="ap-table-cell-description ai-act__clip">“${esc(e.out)}”</span>` : ""}</div></td>
+    <td class="ai-act__outcell"><div class="ap-table-cell-text-container">${doneStatus(e)}${e.out ? `<span class="ap-table-cell-description ai-act__clip">“${esc(e.out)}”</span>` : e.act === "resolved" && e.why ? `<span class="ap-table-cell-description ai-act__clip">“${esc(e.why)}”</span>` : ""}</div></td>
     ${wide ? `<td><div class="ap-table-cell-content ai-act__prof">${netIco(e)}<span class="ap-table-cell-text">${handle(e)}</span></div></td><td>${byWho(e)}</td>` : ""}
     <td class="right">${trailing(e)}</td>
   </tr>`;
@@ -821,26 +832,30 @@ function actDetail(e) {
   </aside>`;
 }
 
-export function activityPage() {
-  const rows = activityRows();
-  const cur = S.actSel && actionsById(S.actSel);
-  const tab = (f, label) =>
-    `<button type="button" role="tab" class="ap-tabs-tab ${S.actF === f ? "active" : ""}" aria-selected="${S.actF === f}" data-ai-actf="${f}">${label}<span class="ap-counter normal ${S.actF === f ? "blue" : "grey"}">${actCount(f)}</span></button>`;
+// The Activity table, grouped by day. Escalations reuses it read only (pick: false).
+function actTable(rows, { wide = true, pick = true } = {}) {
   const groups = [];
   for (const e of rows) {
     const d = day(e.t);
     if (groups.at(-1)?.d !== d) groups.push({ d, rows: [] });
     groups.at(-1).rows.push(e);
   }
+  return `<table class="ap-table outer-border header-background ${pick ? "clickable-rows" : ""} ai-act__table">
+    <colgroup><col class="ai-act__c-time"><col class="ai-act__c-ag${wide ? "" : " is-icon"}"><col><col class="ai-act__c-act">${wide ? `<col class="ai-act__c-prof"><col class="ai-act__c-by">` : ""}<col class="ai-act__c-end"></colgroup>
+    <thead><tr><th>Time</th><th>Agent</th><th>Message</th><th>Action</th>${wide ? "<th>Profile</th><th>Decided by</th>" : ""}<th class="right"><span class="ai-sr">Undo</span></th></tr></thead>
+    ${groups.map((g) => `<tbody><tr class="ai-act__dayrow"><th colspan="${wide ? 7 : 5}" scope="colgroup">${g.d}<span class="ap-counter normal grey">${g.rows.length}</span></th></tr>${g.rows.map((e) => actRow(e, wide, pick)).join("")}</tbody>`).join("")}
+  </table>`;
+}
+
+export function activityPage() {
+  const rows = activityRows();
+  const cur = S.actSel && actionsById(S.actSel);
+  const tab = (f, label) =>
+    `<button type="button" role="tab" class="ap-tabs-tab ${S.actF === f ? "active" : ""}" aria-selected="${S.actF === f}" data-ai-actf="${f}">${label}<span class="ap-counter normal ${S.actF === f ? "blue" : "grey"}">${actCount(f)}</span></button>`;
   const filtered = afActive();
   // With the detail open, Profile and Decided by leave the row: the detail says both.
-  const wide = !cur;
-  const table = groups.length
-    ? `<table class="ap-table outer-border header-background clickable-rows ai-act__table">
-        <colgroup><col class="ai-act__c-time"><col class="ai-act__c-ag${wide ? "" : " is-icon"}"><col><col class="ai-act__c-act">${wide ? `<col class="ai-act__c-prof"><col class="ai-act__c-by">` : ""}<col class="ai-act__c-end"></colgroup>
-        <thead><tr><th>Time</th><th>Agent</th><th>Message</th><th>Action</th>${wide ? "<th>Profile</th><th>Decided by</th>" : ""}<th class="right"><span class="ai-sr">Undo</span></th></tr></thead>
-        ${groups.map((g) => `<tbody><tr class="ai-act__dayrow"><th colspan="${wide ? 7 : 5}" scope="colgroup">${g.d}<span class="ap-counter normal grey">${g.rows.length}</span></th></tr>${g.rows.map((e) => actRow(e, wide)).join("")}</tbody>`).join("")}
-      </table>`
+  const table = rows.length
+    ? actTable(rows, { wide: !cur })
     : empty(
         filtered ? "filter" : "history",
         filtered ? "Nothing matches these filters" : "No activity here",
