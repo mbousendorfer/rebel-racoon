@@ -140,8 +140,8 @@ Don't echo a button label verbatim as a `<You>` bubble (`Skip`, `Continue`). Eit
 
 The product's own words (Playbook, chat, Topic Feed, Topic, Source, Idea, Clip, Draft, Connector, objective) are defined **once**, in [`src/concepts.js`](../../src/concepts.js), in my voice. A definition is never written by hand anywhere else.
 
-- **The page that hosts a concept shows its sentence**, visible, under the title (`.concept-lead`): the Playbooks list and its home tab, the Chats tab, the Topic Feed, the Sources panel, Connectors.
-- **Everywhere else the concept appears, a "?" carries the same sentence** (`conceptHint(id)` → `ap-icon-question` + the DS tooltip, opened on hover AND keyboard focus): the topbar title of a concept route, the composer's and the home's Playbook picker, a Playbook's name on its page. The topbar pills (Sources / Ideas / Drafts) and the Ideas / Clips tabs put it in their tooltip.
+- **The page that hosts a concept shows its sentence** (`.concept-lead`).
+- **Everywhere else the concept appears, a hint carries the same sentence** (`conceptHint(id)`, opened on hover AND keyboard focus).
 - Pattern: `A {Concept} is {what it is}. {What I do with it / what you do next}.` Two sentences at most.
 
 ## 4. Copy patterns by family
@@ -242,7 +242,7 @@ The product's own words (Playbook, chat, Topic Feed, Topic, Source, Idea, Clip, 
 
 - **Title**: `[Verb] [object]?` — same verb as the primary button.
 - **Body**: spell out what happens, including secondary effects (e.g. orphaned sub-objects).
-- **Primary**: `[Verb] [object]` — same verb again. Danger styling.
+- **Primary**: `[Verb] [object]` — same verb again.
 - **Secondary**: `Keep` (preferred) or `Cancel`.
 
 **Examples**:
@@ -312,7 +312,7 @@ The product's own words (Playbook, chat, Topic Feed, Topic, Source, Idea, Clip, 
 
 **Banned**:
 
-- ALL CAPS eyebrows (`EDITING CLIP`, `TIMELINE`) — replace with sentence case or a tag pill.
+- ALL CAPS eyebrows (`EDITING CLIP`, `TIMELINE`) — replace with sentence case.
 - Title Case CTAs (`Draft Post`, `Open Editor`).
 - Mid-sentence capitalisation (`Text Primary`, `Image Voice`).
 
@@ -380,7 +380,6 @@ The product's own words (Playbook, chat, Topic Feed, Topic, Source, Idea, Clip, 
 - ❌ `AI-suggested clips` (video clips modal eyebrow) → ✅ `Suggested clips` or drop the eyebrow entirely.
 - ❌ `Rewrite with AI` (post card aria) → ✅ `Regenerate draft`.
 - ❌ `context the AI should know when drafting…` (placeholder) → ✅ `context I should remember when drafting…`.
-- ❌ Sparkles icon used as an "AI" signal in chip labels — sparkles is fine as a generic "this is dynamic" icon, not as an AI badge.
 
 ### 6.2 Generation phrasing
 
@@ -404,7 +403,7 @@ The product's own words (Playbook, chat, Topic Feed, Topic, Source, Idea, Clip, 
 
 ### 6.5 Reasoning / "Drafting" pill
 
-The mermaid "Drafting" reasoning pill that wraps an AI bubble during thinking:
+The "Drafting" reasoning pill shown on an AI bubble during thinking:
 
 - Default meta: **`Thinking`** (replaces the current ambiguous `Drafting` when no draft is in progress).
 - When a draft is in progress: meta becomes `Drafting`.
@@ -446,7 +445,7 @@ Confirmed Phase 0 + Phase 2 bans. Phase 3 cannot produce any of these.
 
 ### Style
 
-- **ALL CAPS** in headings or eyebrows: zero. Use sentence case + a status pill if you need emphasis.
+- **ALL CAPS** in headings or eyebrows: zero. Use sentence case.
 - **Title Case** in CTAs and labels: zero (except proper nouns and acronyms — §5.1).
 - **3rd-person Archie** in copy that Archie owns: zero.
 - **`We` / `our` voice** when Archie is speaking: zero.

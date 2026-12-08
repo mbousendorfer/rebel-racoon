@@ -13,30 +13,27 @@
 ## 2 · Liste des chats
 
 - Dans la sidebar, la liste des chats repose sur un affichage de dates et heures. Ca n'est pas utile, ni lisible: la sidebar prod affiche actuellement 10+ entrées "May 28, 2026, 3:02 PM" / "test" — totalement inutilisable pour retrouver une conversation.
-- le :hover change la hauteur de la card, ça ne devrait pas.
 - Le rename devrait afficher une modale et non être inline
 - Le delete devrait afficher une modale de confirmation.
 - L'icône "pin" est à retirer des éléments pinned.
 - New conversation -> créée un chat "vide" dans "récents", il faut que la session "existe" à partir du moment où un 1er message est envoyé, pas avant, pour éviter le bruit.
-- Bouton "Give Feedback" à mettre tout en bas de la sidebar.
 
 - **🤔 Pourquoi**: La navigation dans une fonctionnalité est un élément central, il permet de faire comprendre à l'utilisateur les éléments qu'il crée et comment intéragir avec.
 
 ## 3 · New conversation screen
 
-- Le composer n'est pas centré verticalement, l'utilisateur ne sait pas quoi réaliser sur cette page.
+- L'utilisateur ne sait pas quoi réaliser sur cette page.
 - Le manque des cards de début de flows/exemples.
 - les tabs en haut des panneaux ne sont pas à afficher.
 - **🤔 Pourquoi** : Ne pas perdre l'utilisateur et maitriser son début d'expérience. Il faut que l'utilisateur sache ce qui est possible avec l'outil et par quoi commencer.
 
 ## 8 · Ajouter une "handoff card" à la fin du thread quand les drafts sont prêts
 
-- remplacer le texte assistant "Your N posts are being generated and will be available in the Drafts tab" par une card visuelle proéminente :
-  CTA explicite qui ouvre le Drafts panel.
+- remplacer le texte assistant "Your N posts are being generated and will be available in the Drafts tab" par une card avec un CTA explicite qui ouvre le Drafts panel.
 
 ## 9 · Status card flottante avec progression live (sources / ideas / drafts en cours)
 
-ajouter un widget flottant (top-right) qui montre l'état des opérations longues d'Archie :
+ajouter un widget flottant qui montre l'état des opérations longues d'Archie :
 
 ```
 ◐ Archie is working…
@@ -96,12 +93,11 @@ Réorganiser l'éditeur en 5 sections :
 
 ## 7 · Draft Panel
 
-- Les bulks actions devraient être dans une floating bar en bas de l'écran.
+- Les bulk actions sur les drafts sélectionnés.
 
 ## 8 · Playbook edit
 
-- Les playbooks devraient s'ouvrir en pleine page pour qu'ils soient plus facilement éditables.
-- UI à revoir
+- Les playbooks devraient s'ouvrir sur leur propre page pour qu'ils soient plus facilement éditables.
 
 ## 7 · Mentions @ dans le composer (sources / ideas / Playbooks)
 
@@ -115,15 +111,15 @@ autocomplete `@` dans le composer pour mentionner :
 
 ## 12 · Char counter par network dans les drafts
 
-afficher `50/3000` pour LinkedIn, `50/280` pour X, etc. en haut-à-droite de chaque draft. Le proto a déjà ce pattern.
+afficher `50/3000` pour LinkedIn, `50/280` pour X, etc. sur chaque draft. Le proto a déjà ce pattern.
 
 ## 13 · Potential badge sur les Ideas (High / Medium / Low)
 
-ajouter un champ "potential" calculé sur chaque idea (heuristique LLM ou règles : longueur, nouveauté, fit avec le Playbook). Afficher badge coloré (vert/orange/rouge).
+ajouter un champ "potential" calculé sur chaque idea (heuristique LLM ou règles : longueur, nouveauté, fit avec le Playbook). Afficher un badge.
 
 ## 14 · CTA "Draft Post" (vs "Use") sur les idea cards
 
-remplacer le bouton "↑ Use" par "✦ Draft Post" qui est explicite sur l'action.
+remplacer le bouton "Use" par "Draft Post" qui est explicite sur l'action.
 
 ## 15 · Menu "more" (…) sur les idea cards
 
@@ -142,7 +138,7 @@ permettre de drop un PDF / image / vidéo n'importe où dans le composer ou le t
 
 ## 18 · Settings cog plus découvrable
 
-le bouton settings en prod est un cog minuscule au bottom-right de la sub-sidebar. À remonter dans un popmenu accessible (avatar / user chip) ou en first-class nav item. Le proto a un popmenu structuré (Feedback / Bug / Shortcuts / Settings) au-dessus du user chip.
+le bouton settings en prod est peu découvrable. À rendre accessible depuis un popmenu (avatar / user chip) ou un item de nav. Le proto a un popmenu structuré (Feedback / Bug / Shortcuts / Settings) au-dessus du user chip.
 
 ## 19 · Search modal global (⌘K)
 
@@ -181,18 +177,18 @@ modal avec la liste des raccourcis. Cmd+K = search, Cmd+N = new chat, Cmd+/ = fo
 6. **Status card flottante (progression live)** — feedback temps-réel + multitâche pendant qu'Archie travaille; perception de vélocité.
 7. **État processing live des sources (chip animé)** — supprime l'effet déroutant de panneaux qui s'ouvrent/bougent seuls; clarté sur ce que fait Archie.
 8. **Handoff card (drafts prêts)** — l'élément le plus actionnable du thread; draine l'utilisateur vers l'étape suivante au lieu de le laisser deviner.
-9. **Playbook edit en pleine page** — le Playbook étant le socle, son édition doit être confortable et lisible.
+9. **Playbook edit sur sa propre page** — le Playbook étant le socle, son édition doit être confortable et lisible.
 
 ## 🟡 P2 — Mineur (quality-of-life)
 
-10. **Right panels sizes + collapsible sidebar** — focus et zones d'interaction; panneaux non cliquables si vides, tailles correctes.
+10. **Right panels + collapsible sidebar** — focus et zones d'interaction; panneaux non cliquables si vides.
 11. **Mentions @ dans le composer** — contrôle fin pour diriger Archie (power-users).
 12. **Char counter par network** — évite les drafts qui dépassent les limites des réseaux.
 13. **CTA "Draft Post" (vs "Use")** — clarifie le verbe d'action sur les idea cards.
 14. **"Re-mine sources" + Sort dropdown** — entretien de la library d'ideas dans le temps.
 15. **Potential badge sur les Ideas** — aide à prioriser quelle idée drafter en premier.
 16. **Menu "more" (…) sur les idea cards** — rend accessibles les actions secondaires (edit / duplicate / move / delete).
-17. **Draft Panel — bulk actions en floating bar** — ergonomie des actions groupées.
+17. **Draft Panel — bulk actions** — ergonomie des actions groupées.
 18. **Drag-and-drop file anywhere** — réduit la friction pour ajouter une source.
 19. **Settings cog plus découvrable** — découvrabilité des réglages.
 

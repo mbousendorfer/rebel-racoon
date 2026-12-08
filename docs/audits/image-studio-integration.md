@@ -67,7 +67,7 @@ Décision utilisateur, prise pendant l'étape 2 : **les « brands » du brief so
 - **Garde.** Chaque handler commence par `if (!isFlagOn("sexySquirrel")) { navigate("/"); return; }`, comme `topics.js:134-140`. Ensuite `renderTopbar()`, puis le rendu dans `target`. Le handler renvoie un cleanup qui retire les listeners et vide le store de vue.
 - **Nav.** Une entrée dans `NAV` (`sidebar.js:801-856`) : `{ path: "/image-generator", icon: "ap-icon-image", label: "Image Generator", flag: "sexySquirrel", match: p => p.startsWith("/image-generator") }`. Le clic est déjà délégué par `[data-sidebar-nav]`.
 - **Titre.** Une ligne dans `currentTitle()` (`topbar.js:626-653`).
-- **Layout.** C'est une route de workspace ordinaire : rail, topbar et `#app`, sans `onboarding` ni `account-scope`. La page utilise la largeur `--app-content` comme les autres pages pleines (voir Q3 plus bas).
+- **Layout.** C'est une route de workspace ordinaire : rail, topbar et `#app`, sans `onboarding` ni `account-scope`.
 - **Dossier :**
   ```
   src/modules/image-studio/
@@ -120,37 +120,7 @@ Décision utilisateur, prise pendant l'étape 2 : **les « brands » du brief so
 
 ## 3. Design System — couverture (mode `html-prototype`, CSS-UI local `ds/` + `ds-patches.css`)
 
-| Besoin                                                                    | Composant                                                                                                                         |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Switcher de marque (toujours visible)                                     | `.ap-action-dropdown` + `-item` (substitut CSS-UI de nav-selector)                                                                |
-| Chips de la barre de prompt (Marque, Style, Produit, Formats, Mode texte) | `.ap-select` avec `.ap-select-inline-label` (convention du repo). Multi-sélection pour les formats : `.ap-select-option-checkbox` |
-| Familles de styles, filtres                                               | `.ap-filter-chip` (aria-pressed)                                                                                                  |
-| Mots-clés d'ambiance, mots à éviter, valeurs                              | `.ap-tag` / `.ap-tag-list`                                                                                                        |
-| Cartes marque, idées, variations, produits                                | `.ap-card`, hover en bordure bleue                                                                                                |
-| Choix d'un preset ou d'un format (grille)                                 | `.ap-radio-card` (choix unique), `.ap-checkbox-container` dans une carte (multi-réseaux)                                          |
-| Onglets du détail marque (7)                                              | `.ap-tabs` + `.ap-counter`                                                                                                        |
-| Modales (créer, import, aperçu en contexte)                               | `.ap-dialog` + `.app-modal-backdrop`                                                                                              |
-| Confirmation de suppression                                               | `.ap-dialog` en rôle alertdialog, footer à droite, `.ap-button.danger`                                                            |
-| Sliders de poids et de taille                                             | `.ap-slider` (patch)                                                                                                              |
-| Upload de logos, références, photos                                       | `.ap-dropzone` (patch)                                                                                                            |
-| Toasts, erreurs transitoires                                              | `.ap-snackbar` dans une région `imst` dédiée                                                                                      |
-| « Génération échouée, réessayer », texte IA non supporté                  | `.ap-infobox.error` / `.warning`                                                                                                  |
-| Loaders                                                                   | `.ap-loader` (reskinné automatiquement en marque Archie : natif) + squelettes sur le pattern repo                                 |
-| Liste des calques                                                         | `.ap-list-panel` + `-item.selected` + `.ap-icon-button` (œil, verrou)                                                             |
-| Règles, do/don't                                                          | `.ap-accordion`                                                                                                                   |
-| Campagnes, historique                                                     | `.ap-table` (+ `.clickable-rows`)                                                                                                 |
-| Légende + limite de caractères                                            | `.ap-textarea-field` + `.ap-textarea-counter`                                                                                     |
-| Toggles (safe zones, heatmap, déverrouiller police)                       | `.ap-toggle-container`                                                                                                            |
-| Score de conformité / performance                                         | `.app-ring` (patch) **+ libellé texte** (règle « métrique nommée ») · `.ap-status` par problème                                   |
-| Actions sur une variation                                                 | `.ap-icon-button` + `.ap-tooltip` · Télécharger / Ouvrir : `.ap-button`                                                           |
-| CTA IA (Générer, Décliner partout, Appliquer la marque)                   | `.ap-button.primary.orange` · routinier (Créer une marque) : `.primary.blue`                                                      |
-
-**Non couverts, résolus par composition :** aucun nouveau composant DS. Chaque cas ci-dessous est signalé ; ton GO global vaut GO pour chacun.
-
-1. **Pastille couleur / color picker.** Un `button` carré avec une bordure grey-20, dont le fond est la couleur de la marque (c'est du contenu, pas du chrome), accompagné d'un `.ap-tooltip` qui affiche l'hex. L'édition passe par un `.ap-input-group` pour l'hex, plus un `input[type=color]` caché que la pastille déclenche.
-2. **Loader d'analyse progressif.** Une liste verticale d'étapes. Chaque étape passe par trois états : `.ap-loader.size-16` quand elle est active, `ap-icon-check` quand elle est faite, puis elle révèle ce qui a été détecté (pastilles, logo, police). L'étape active se lit en graisse, jamais en gris plus clair. `.ap-stepper`, horizontal et prévu pour un wizard, ne convient pas.
-3. **État vide.** Il n'existe pas de classe DS. On compose une icône `lg`, un titre au text-style subtitle, du body et un CTA `.primary.blue` de largeur auto, calqués sur `renderEmptyState` mais réécrits dans le module.
-4. **Surfaces de contenu propres au module** (ce ne sont pas des composants de chrome) : le stage de l'éditeur avec ses poignées, le cadre de ratio, les overlays de safe zones et de heatmap, les maquettes de feed et de story par réseau. Leur chrome n'utilise que des tokens DS ; les couleurs de marque ne servent qu'au contenu.
+Le module ne compose que des composants DS et les ports de `styles/ds-patches.css`, sans nouveau composant DS. Ses surfaces de contenu (stage de l'éditeur, cadre de ratio, overlays de safe zones et de heatmap, maquettes de feed) n'utilisent que des tokens DS pour leur chrome ; les couleurs de marque ne servent qu'au contenu. Un score est toujours nommé en texte.
 
 ## 4. Modèle de données (⟶ R2 : plus de `Brand`, c'est le Playbook)
 
@@ -183,69 +153,11 @@ Les ids sont préfixés par entité (`br_`, `st_`…). Les dates sont en ISO. Le
 
 ## 5. Wireframes (⟶ R2 : Onboarding, Mes marques et Détail marque sont remplacés par la création et la fiche Playbook)
 
-```
-HUB  /image-generator                                    [Marque: Brûlerie Nord ▾]
-┌───────────────────────────────────────────────────────────────────────────┐
-│ Campaign ideas                                         [↻ More ideas]     │
-│ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐                          │
-│ │ preview │ │ preview │ │ preview │ │ preview │  title · angle · ▢▯▭     │
-│ └─────────┘ └─────────┘ └─────────┘ └─────────┘                          │
-│ ┌───────────────────────────────────────────────────────────────────────┐ │
-│ │ Describe the visual…                                                  │ │
-│ │ [Style: Clay 3D ▾] [Product ▾] [Formats: 3 ▾] [Text: Layer ▾]  [Generate]│
-│ └───────────────────────────────────────────────────────────────────────┘ │
-│ RESULTS  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐                               │
-│          │ var1 │ │ var2 │ │ var3 │ │ var4 │  ↻ ≈ ✎ ⇲ ♡ ⤓                │
-│          └──────┘ └──────┘ └──────┘ └──────┘                               │
-└───────────────────────────────────────────────────────────────────────────┘
-
-ONBOARDING (aucune marque)
-┌──────────────── Let's set up your first brand ────────────────┐
-│ ( From your website )  ( From files )  ( Start from scratch ) │ ← radio-cards
-│ [ https://…                  ] [Analyze]                      │
-│ ✓ Logo found  ▣ ▣                                             │
-│ ✓ Colors      ● ● ● ●                                         │
-│ ◌ Fonts…                                                      │
-│ ○ Tone of voice                                               │
-└───────────────────────────────────────────────────────────────┘
-→ REVIEW : chaque bloc [✓ Keep] [Edit] → [Save brand]
-
-MES MARQUES  /image-generator/brands                         [Import] [New brand]
-┌────────────┐ ┌────────────┐ ┌────────────┐
-│ LOGO       │ │ LOGO       │ │  + sub-brand│
-│ ●●●●●      │ │ ●●●●       │ │   of …      │
-│ Name · Def.│ │ Name    ⋯  │ │             │   ⋯ = edit/duplicate/default/export/delete
-└────────────┘ └────────────┘ └────────────┘
-
-DÉTAIL MARQUE  /image-generator/brands/:id
-[Identity|Image style|Voice|Rules|Assets|Styles|Catalog]   (hérité ⇄ surchargé par champ)
-
-CRÉATEUR DE STYLE
-┌ Sources ────────────────┐┌ Preview (3 neutral subjects) ┐
-│ refs ▣▣▣  weight ──●──  ││  ┌───┐ ┌───┐ ┌───┐          │
-│ presets ▢▢  weight ─●── ││  └───┘ └───┘ └───┘          │
-│ Fidelity (•)Essential   ││           [Test style]       │
-│          ( )Composition ││                              │
-│ Style prompt [        ] ││                 [Save style] │
-└─────────────────────────┘└──────────────────────────────┘
-
-ÉDITEUR  /image-generator/editor/:id                [Apply brand] [Adapt everywhere]
-┌ Layers ──┐┌──────── Stage ────────┐┌ Properties ──────┐
-│ ▤ Logo 👁 ││                       ││ Font [Heading ▾] │
-│ T Hook 👁 ││   (safe zone overlay) ││ Color ● ● ● 🔓   │
-│ ▭ Band   ││                       ││ Size ──●──        │
-│ ▣ Image  ││                       ││ Align ≡ ≡ ≡ Band ☐│
-│ [+ Add ▾]│└───────────────────────┘│ Hooks ✨ 3 ideas  │
-└──────────┘ [Edit in words: "logo white bottom right" ][↵]  Regenerate: [Bg][Subject]
-Formats : [1:1 ✓][4:5][9:16][1.91:1][16:9]  ← déclinaisons côte à côte · [Preview in feed] [⤓ PNG]
-P2 : panneau Brand check (score + problèmes [Fix]) · Performance (score + heatmap)
-
-CAMPAGNES  /image-generator/campaigns   table : Campagne · Période · Créations · Màj  + Historique
-```
+Les écrans prévus en phase 0 : hub `/image-generator`, onboarding de marque, Mes marques, détail marque, créateur de style, éditeur à calques, campagnes. Tous supprimés depuis (R2, §9 à §12) ; le créateur de style vit aujourd'hui sous `/playbook/:id/styles/` (§12).
 
 ## 6. Questions ouvertes
 
-1. **Tokens `--app-*`.** Le brief n'autorise que `--ref`/`--sys`/`--comp`. Or le DS n'a aucune ombre en ref ni en sys, et toutes les cartes de l'app utilisent `--app-radius-card` (12px). Deux options : rester DS pur (`--ref-border-radius-md` à 8px, aucune ombre hors `--comp-*-shadow`, avec un rendu légèrement moins « natif »), ou autoriser `--app-*` pour les rayons, les ombres de popover et `--app-content`. Recommandation : autoriser `--app-*`, que je signalerai dans l'audit final.
+1. **Tokens `--app-*`.** Le brief n'autorise que `--ref`/`--sys`/`--comp`. Or le DS n'a aucune ombre en ref ni en sys, et l'app a ses propres tokens `--app-*`. Deux options : rester DS pur, ou autoriser `--app-*`. Recommandation : autoriser `--app-*`, que je signalerai dans l'audit final.
 2. **Scope Playbook.** Avec `playbookWorkspace` ON, le rail affiche le Playbook actif au-dessus d'un module qui l'ignore. Faut-il passer `/image-generator` en `account-scope` ? Ce serait une modification hors dossier (`isAccountScope`), et le rail disparaîtrait avec l'entrée de nav. Recommandation : laisser le module dans le workspace et documenter l'écart.
 3. **Langue.** L'UI d'Archie est en anglais, donc tout le copy du module sera en anglais, à la première personne quand c'est Archie qui parle.
 4. **CONCEPTS.md.** Faut-il y ajouter une note : « Brand (Image Generator) ≠ Playbook, pas de lien, par décision » ? Sinon, un futur lecteur verra un doublon du Playbook.
@@ -266,22 +178,21 @@ Les étapes 1 à 7 suivent l'ordre du brief. À la fin de chaque étape : `npm r
 
 ### Design System
 
-| Contrôle                                            | Résultat                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Couleurs en dur dans le CSS du module               | **0**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| Valeurs en px dans le CSS du module                 | Seulement les filets 1–2 px, le motif `sr-only` et 5 breakpoints (`768 / 1024 / 1200`) — le DS n'a pas de token pour ces trois cas                                                                                                                                                                                                                                                                                                                                                                            |
-| Tokens utilisés mais inexistants (échec silencieux) | **0** (`--imst-stage-ratio` et `--imst-swatch` sont posés en inline par le module)                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Icônes `ap-icon-*` inexistantes                     | **0** (trois corrigées en route : `-text` → `-alt-text`, `-undo` → `-rotate-left`, `-eye` n'a jamais été utilisé)                                                                                                                                                                                                                                                                                                                                                                                             |
-| Classes `.ap-*` redéclarées dans le module          | **0** — le module compose en `.imst-*`                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Règles maison                                       | Encre grey-80 → grey-100 ; filets grey-20 ; bleu = interactif ; hover de carte = bordure bleue, sans ombre ni barre d'accent ; pas de majuscules ; boutons auto-width ; chaque score nommé en texte (« Brand check score 82 / 100 », « Predicted performance 64 / 100 »)                                                                                                                                                                                                                                      |
-| Composants DS utilisés                              | `.ap-button`, `.ap-icon-button`, `.ap-tabs`, `.ap-select` (+ groupes, options à case), `.ap-action-dropdown`, `.ap-dialog`, `.ap-snackbar`, `.ap-infobox`, `.ap-card`, `.ap-radio-card`, `.ap-checkbox-container`, `.ap-toggle-container`, `.ap-input-group`, `.ap-textarea-field`, `.ap-form-field`, `.ap-form-message`, `.ap-tag`, `.ap-status`, `.ap-counter`, `.ap-table`, `.ap-loader` ; ports de `ds-patches.css` : `.ap-filter-chip`, `.ap-slider`, `.ap-dropzone`, `.app-ring`, `.app-modal-backdrop` |
-| Aucun nouveau composant DS                          | Compositions signalées en §3 : pastille couleur, état vide, liste de calques, stage, maquettes réseau, overlays (safe zones, heatmap)                                                                                                                                                                                                                                                                                                                                                                         |
+| Contrôle                                            | Résultat                                                                                                                                |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Couleurs en dur dans le CSS du module               | **0**                                                                                                                                   |
+| Valeurs en px dans le CSS du module                 | Seulement les filets 1–2 px, le motif `sr-only` et 5 breakpoints (`768 / 1024 / 1200`) — le DS n'a pas de token pour ces trois cas      |
+| Tokens utilisés mais inexistants (échec silencieux) | **0** (`--imst-stage-ratio` et `--imst-swatch` sont posés en inline par le module)                                                      |
+| Icônes `ap-icon-*` inexistantes                     | **0** (trois corrigées en route : `-text` → `-alt-text`, `-undo` → `-rotate-left`, `-eye` n'a jamais été utilisé)                       |
+| Classes `.ap-*` redéclarées dans le module          | **0** — le module compose en `.imst-*`                                                                                                  |
+| Règles maison                                       | Celles du skill `/design-guidelines` ; chaque score nommé en texte (« Brand check score 82 / 100 », « Predicted performance 64 / 100 ») |
+| Aucun nouveau composant DS                          | Compositions : pastille couleur, état vide, liste de calques, stage, maquettes réseau, overlays (safe zones, heatmap)                   |
 
 **Écarts assumés, à connaître :**
 
 - Le contenu généré (`render/`, `config/demo-data.js`, les mocks) contient des couleurs en dur : c'est du contenu, pas du chrome (exception du brief). Les maquettes réseau et la heatmap sont en tokens DS.
-- `--app-*` (largeur `--app-content`, rayons, `--app-shadow-popover-lg`, z-index) — autorisé en §6.1.
-- Le stage de l'éditeur est limité à `70vh` de haut ; l'interligne du texte sur l'image (1.2) est fixé pour que l'écran et l'export PNG coïncident.
+- `--app-*` — autorisé en §6.1.
+- L'interligne du texte sur l'image est fixé pour que l'écran et l'export PNG coïncident.
 - Les pastilles de couleur prennent leur tooltip du `[data-tooltip]` global d'Archie (dépendance douce : sans lui, l'`aria-label` reste).
 
 ### Ce qui a changé hors du module

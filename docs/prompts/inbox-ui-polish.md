@@ -22,7 +22,7 @@ Tu peux redessiner tout ce que tu veux. **Tu n'inventes aucune fonctionnalité.*
 
 - `CLAUDE.md` : règles du repo, `?v=`, DS, checks.
 - `~/.claude/CLAUDE.md` § UI : règles maison du DS.
-- `docs/reference/FEATURES.md` §21 : ce que fait chaque page et pourquoi, avec l'historique des retraits.
+- `docs/reference/FEATURES.md` §21 : ce que fait chaque page et pourquoi.
 - `docs/reference/DECISIONS.md` : « A settings surface must not aggregate » (le paragraphe Permissions)
   et « A flag that needs another one ».
 - `docs/reference/UI-PATTERNS.md`, `DESIGN-SYSTEM.md`.
@@ -38,9 +38,9 @@ Les cinq pages de l'Agentic Inbox, et tout ce qu'elles ouvrent : panneaux, drawe
 
 | Route                       | Page                                        | Fonction (`pages.js`)                   |
 | --------------------------- | ------------------------------------------- | --------------------------------------- |
-| `/inbox/agents`             | Overview, grille d'agents + panneau docké   | `overview`, `agentPanel`                |
+| `/inbox/agents`             | Overview + panneau d'agent                  | `overview`, `agentPanel`                |
 | `/inbox/review/:key`        | To review, file d'un agent                  | `agentPage`                             |
-| `/inbox/activity`           | Activity, table + détail docké              | `activityPage`, `actDetail`             |
+| `/inbox/activity`           | Activity + détail                           | `activityPage`, `actDetail`             |
 | `/inbox/escalations`        | Escalations                                 | `escPage`                               |
 | `/inbox/permissions[/:key]` | Permissions (Autonomy, réglages, Red lines) | `permsPage`, `agentConfig`, `escConfig` |
 
@@ -57,9 +57,7 @@ Hors périmètre : l'Inbox flag OFF (placeholders), le reste de l'app.
 ## Invariants (non négociables)
 
 - **Pas de nouvelle fonctionnalité** : aucune route, aucun état dans `S`, aucune donnée de mock, aucune
-  étape de flow, aucun bouton qui fait une chose nouvelle. Restent exclus aussi : New agent, une vue
-  liste de l'Overview, l'assignation, les presets globaux, les permissions par action, des stats sur
-  Permissions.
+  étape de flow, aucun bouton qui fait une chose nouvelle. Restent exclus aussi : New agent, l'assignation, les presets globaux, les permissions par action.
 - Toutes les actions existantes marchent encore, avec le même résultat. Avant de commencer, fais-en la
   liste depuis les branches du handler délégué de `screen.js` : chaque valeur de `data-ai-do`, chaque cible
   de `data-ai-go`, et les autres attributs `data-ai-*`
@@ -69,32 +67,14 @@ Hors périmètre : l'Inbox flag OFF (placeholders), le reste de l'app.
 - Règles maison :
   - orange pour l'IA / l'action spotlight (Switch to Auto), bleu pour le routinier ;
   - CTA en largeur auto ;
-  - pas de liseré d'accent, pas de majuscules, pas d'ombre dans la page ;
+  - pas de liseré d'accent, pas de majuscules ;
   - un chiffre est toujours nommé en texte ;
-  - jamais une carte dans une carte ;
   - pas de pills pour un choix 1-parmi-N (`.ap-tabs`).
 - Copy : anglais, sans tiret cadratin. La première personne vaut pour Archie seulement : les agents de
   l'Inbox sont nommés (« Moderation hid… »).
 - Event wiring en délégation sur la racine, `html` / `raw()` comme ailleurs.
 
 ### Les structures retirées sont rouvertes (décision du 2026-12-08)
-
-§21 dit « ne pas les reproposer ». Pour cette refonte, Matt les **rouvre**. Si tu en reprends une, fais
-trois choses :
-
-1. écris pourquoi elle sert mieux la hiérarchie que ce qui l'a remplacée ;
-2. montre-la dans l'artifact avant/après ;
-3. mets à jour §21 dans le même commit.
-
-| Structure retirée                                             | Raison du retrait                       |
-| ------------------------------------------------------------- | --------------------------------------- |
-| Permissions en master-detail gauche │ droite                  | retiré le jour même                     |
-| Permissions en accordéons sur une colonne                     | retiré le jour même                     |
-| Permissions en carte unique à filets                          | « visuellement super pauvre »           |
-| Bande Autonomy en 4 étapes (New item → agent → vous → envoyé) | « trop fourni, schémas trop complexes » |
-| Rangées d'Activity en cartes                                  | remplacées par la table DS              |
-| Rang `.ai-stats` et tableau d'activité en bas de To review    | activité déplacée dans Activity filtrée |
-| Colonne 2 de la nav (une rangée par agent)                    | « pas nécessaire du tout »              |
 
 Ce qui est rouvert, ce sont des **structures**, pas des fonctionnalités.
 
@@ -103,11 +83,6 @@ Ce qui est rouvert, ce sont des **structures**, pas des fonctionnalités.
 Unifier le code ne suffit pas. Une phase est réussie si les captures montrent un saut visible : la
 hiérarchie se lit en un coup d'œil, les groupes se voient sans lire, la page a l'air finie. Une page qui
 sort identique à l'œil, avec du code plus propre, est un échec de la phase.
-
-Références déjà retenues dans §21 :
-
-- l'anatomie du panneau d'objet et la table de l'Inbox de protopulse ;
-- l'écran « Agents » fourni par Matt pour la grille de l'Overview.
 
 Si le MCP Mobbin est disponible, cherches-y des écrans d'inbox, de file de revue et de réglages d'agent
 pour nourrir les têtes de page et les cartes. Pour chaque choix fort, garde une seule référence.
@@ -150,13 +125,11 @@ Dans ce qui suit, `<date>` est la date du jour où tu lances l'audit.
 
 **Pièces en plusieurs versions → une seule chacune, dans `ui.js` :**
 
-- **Avatar.** `agAvatar` (`.ai-agav` s24/32/40), `meAvatar`, « you » écrit en ligne en `ap-avatar size-24`,
-  le propriétaire en ligne, `teamAvatar`, `who()` à 56px. « Vous » est dessiné de deux façons. Il y a
-  aussi `agBadge` (`.ai-agb`) et, dans les onglets, l'icône colorée nue. → Une seule fonction
-  agent / personne avec une échelle de tailles DS.
+- **Avatar.** `agAvatar` (`.ai-agav`), `meAvatar`, « you » écrit en ligne en `ap-avatar size-24`,
+  le propriétaire en ligne, `teamAvatar`, `who()`. « Vous » est dessiné de deux façons. Il y a
+  aussi `agBadge` (`.ai-agb`) et, dans les onglets, l'icône colorée nue. → Une seule fonction agent / personne.
 - **Chiffre / métrique.** `stat()`, `row()` (deux copies identiques), `fig()`, `fact()`,
-  `.ai-eshead__n` (48px), `.ai-meter__legend b`, les comptes de `.ai-eshead__why`. → Un composant
-  « chiffre nommé » en deux ou trois tailles.
+  `.ai-eshead__n`, `.ai-meter__legend b`, les comptes de `.ai-eshead__why`. → Un composant « chiffre nommé ».
 - **Statut.**
   - `modePill` ;
   - `actStatus`, le statut en ligne de `logTable` et `statusPill` dans `panel()` : le même balisage ;
@@ -168,16 +141,15 @@ Dans ce qui suit, `<date>` est la date du jour où tu lances l'audit.
   `.ai-feed__said`. Il y a deux `thread()` (dans `pages.js` et dans `ui.js`) sur la même classe
   `.ai-thread`, définie deux fois en CSS avec des gaps différents. → Une bulle, un fil.
 - **Carte d'objet.** `.ai-card`, `escCard`, `.ai-pc`, `.ai-post`, `.ai-postcard`, `.ai-act__post`,
-  `.ai-agent`. La tête « auteur + méta » est répétée (`.ai-card__head`, `.ai-pc__head`). → Une
-  anatomie de carte (tête · corps · pied d'actions) et une tête d'auteur.
+  `.ai-agent`. La tête « auteur + méta » est répétée (`.ai-card__head`, `.ai-pc__head`). → Une carte et une tête d'auteur.
 - **Panneau latéral.**
   - Le docké `.ai-ovpanel` sert à l'Overview et à Activity, avec deux têtes quasi identiques.
   - Le fixe `.ai-panel` + `.ai-scrim` a des têtes dupliquées en CSS.
 
-  → Une anatomie de panneau (tête fixe, sections à filet), deux hôtes au plus.
+  → Un panneau, deux hôtes au plus.
 
 - **Table d'activité.** `logTable` (`.ai-log`, table brute) sur Escalations, `ap-table` sur Activity,
-  avec des colonnes qui se recoupent. → `ap-table` partout.
+  avec des colonnes qui se recoupent. → Une seule.
 - **Onglets d'agent.** `agentTabs`, `permTab`, et le `tab` d'Activity. Le `.ai-tabs` d'Activity n'a pas
   de CSS et ne défile pas ; To review emprunte `.ai-perms__tabs`. → Un helper, un style.
 - **Autres pièces en double.**
@@ -191,23 +163,7 @@ Dans ce qui suit, `<date>` est la date du jour où tu lances l'audit.
 
 - **Coquille de page.** Activity n'utilise pas `.ai-page`, avec son propre padding ; l'Overview emboîte
   `.ai-page` dans son scroller.
-- **Tête de page.** Chaque page a la sienne :
-
-  | Page        | Tête actuelle                      |
-  | ----------- | ---------------------------------- |
-  | Overview    | une infobox seulement              |
-  | To review   | onglets + `.ai-head` sans titre    |
-  | Escalations | grosse carte                       |
-  | Activity    | onglets + filtres                  |
-  | Permissions | `.ai-lede` sans CSS + onglets + h2 |
-
-- **Titres.** Un `h2` rend en body-bold, en h3 ou en h2 selon l'endroit.
-- **Cartes.** Trois rayons (`--app-radius-card` / `-lg` / `-md`), deux fonds (`.ai-eshead` en
-  `--app-surface`), deux paddings (`md` contre `sm`).
-- **Gaps.**
-  - `.ai-feed` (sm) contient `.ai-list` (md).
-  - Corps de panneau : `xs/sm` contre `md/md`.
-- **Fond des barres sticky.** `--app-surface` contre `--app-bg`.
+- **Tête de page.** Chaque page a la sienne.
 
 **Une action, un bouton :**
 
@@ -219,8 +175,7 @@ Dans ce qui suit, `<date>` est la date du jour où tu lances l'audit.
 - **Qui a agi** : écrit « Agent in Auto » sur Escalations et « On its own » sur Activity.
 
 **États vides.** `empty()` affiche toujours `rounded-check`, même pour « is off » et « No activity ».
-Ailleurs, l'état vide est une ligne de texte. → Un état vide DS (icône nue qui dit l'état, titre H3 =
-bénéfice, CTA bleu en largeur auto).
+Ailleurs, l'état vide est une ligne de texte. → Un état vide DS, une icône qui dit l'état.
 
 **Ménage.**
 
@@ -234,11 +189,10 @@ bénéfice, CTA bleu en largeur auto).
 
 Construis les pièces partagées et les échelles, sans changer la structure des pages.
 
-- **Coquille et têtes :** une coquille de page, une tête de page (titre de section dans la topbar ;
-  la page porte son contexte, son action principale et ses onglets dans un ordre fixe).
+- **Coquille et têtes :** une coquille de page, une tête de page.
 - **Pièces :** carte de section, panneau, avatar, chiffre nommé, statut, bulle et fil, tête d'auteur,
   état vide, pagination, onglets d'agent.
-- **Échelles :** une pour les titres (h1 topbar · h2 section · h3 carte · body-bold étiquette), une pour
+- **Échelles :** une pour les titres, une pour
   les rayons, une pour les espacements.
 
 Tout dans `ui.js` et `agentic-inbox.css`. Ajoute les tokens d'app qui manquent dans `styles/tokens.css`,
@@ -269,8 +223,7 @@ Puis :
 
 - Lance `/design-guidelines` en audit et `impeccable` en critique sur les cinq pages. Corrige.
 - Supprime le CSS mort. `.ai-*` doit sortir plus court.
-- Mets à jour `docs/reference/FEATURES.md` §21 (anatomie de chaque page, composants partagés,
-  structures rouvertes s'il y en a) et `UI-PATTERNS.md` si un pattern devient réutilisable.
+- Mets à jour `docs/reference/FEATURES.md` §21 (composants partagés) et `UI-PATTERNS.md` si un pattern devient réutilisable.
   Ne touche pas à `CLAUDE.md`.
 - Prends les captures « après », aux mêmes cadrages que les « avant ». Publie un **artifact avant/après**
   (une section par page, les deux captures côte à côte, ce qui a changé en trois lignes). Donne le lien.

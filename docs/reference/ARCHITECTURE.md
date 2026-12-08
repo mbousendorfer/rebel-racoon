@@ -75,7 +75,7 @@ src/
   file-kinds.js         — source kind → DS icon class
   figma-capture.js      — ?openModal= / ?openPanel= deep links for the Figma screen capture
   archie-loader.js      — swaps every spinner in the app for the animated Archie mark
-  archie-pixels.js      — <archie-pixels>: the image-generation loader (brand-colour field, a shimmering matrix of square pixels, narrated stages) and its focus-pull arrival
+  archie-pixels.js      — <archie-pixels>: the image-generation loader (narrated stages)
   mocks.js              — barrel over mocks/ — the single import path for seed data
   mocks/                — ALL seed data, one file per domain: sessions, top-posts,
                           sources, ideas, playbooks, topics, posts, threads,
@@ -153,7 +153,7 @@ src/
     dashboard.js, session.js, home.js, playbook.js,
     connectors.js, topics.js, topics-settings.js
     welcome-alt.js        — /welcome-alt: a redirect to the intro
-    welcome-alt-intro.js · welcome-alt-shell.js (the run's split screen, startFlow) ·
+    welcome-alt-intro.js · welcome-alt-shell.js (the run's shell, startFlow) ·
     welcome-alt-steps.js (one screen per step) · welcome-alt-explainer.js (each step's scene) ·
     welcome-alt-ready.js (the end of the run) · welcome-alt-recap.js (/recap + /voice, the
     run's sessionStorage helpers) · welcome-alt-review.js (the two reviews' shared screen)

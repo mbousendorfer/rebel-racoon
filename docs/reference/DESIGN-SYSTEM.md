@@ -36,7 +36,7 @@ Exception documentée : `.ap-icon-sparkles-mermaid` est un masque peint en `curr
 | **Orange** | AI / spotlight actions — "Ask", "Ask in a chat", primary AI CTA                      |
 | **Bleu**   | Routine list-page CTAs — Connect, Create a Playbook, navigation, submits Quickpicker |
 
-Réutiliser les primitives partagées : ex. tous les filter chips utilisent `.ap-filter-chip` (driven par `aria-pressed`). L'application au cas par cas (butter d'Archie, navy du fil, exceptions orange) : [`UI-PATTERNS.md` §5](UI-PATTERNS.md#5-convention-couleur-en-pratique).
+Réutiliser les primitives partagées : ex. tous les filter chips utilisent `.ap-filter-chip` (driven par `aria-pressed`). L'application au cas par cas (butter d'Archie, navy du fil, l'exception orange de Schedule) : [`UI-PATTERNS.md` §5](UI-PATTERNS.md#5-convention-couleur-en-pratique).
 
 ## Files DS (jsDelivr `@latest` — rien n'est vendorisé)
 

@@ -22,16 +22,16 @@ En amont, **optionnellement** : un **Topic**. Une Idea peut toujours venir direc
 
 Un **Topic** est ce qu'Archie assemble à partir du listening Agorapulse : une **accroche** (le constat), une **analyse écrite** en deux sections, et les **posts sources** qui la fondent. Il appartient au **feed** d'un Playbook (`feedId`) et à la source de listening qui l'a produit (`sourceId`, voir `topics-catalog.js`).
 
-| Champ                      | Rôle                                                                                            |
-| -------------------------- | ----------------------------------------------------------------------------------------------- |
-| `headline`                 | Le constat — titre de la carte (le repli quand le Topic n'a pas encore d'article, `topicTitle`) |
-| `summary`                  | Le paragraphe clampé sur la carte                                                               |
-| `article`                  | `{ title, subheads, paragraphs }` — l'analyse écrite ; son `title` prime sur `headline`         |
-| `posts[]`                  | Les **source posts** — les publications d'autrui qui servent de preuve                          |
-| `ageLabel`                 | L'âge relatif (« 2d ago ») : seule source de l'âge, groupe le feed (`groupTopicsByAge`)         |
-| `kind`                     | `ready` (To review) ou `later` (For later) — la classification du scan                          |
-| `isTrending` / `isUpdated` | Les deux signaux du scan                                                                        |
-| `history`                  | Ce que le scan a enregistré ; le triage du lecteur vit à part (`status`, `reason`, une `Map`)   |
+| Champ                      | Rôle                                                                                          |
+| -------------------------- | --------------------------------------------------------------------------------------------- |
+| `headline`                 | Le constat — le titre de repli quand le Topic n'a pas encore d'article (`topicTitle`)         |
+| `summary`                  | Le résumé court du Topic                                                                      |
+| `article`                  | `{ title, subheads, paragraphs }` — l'analyse écrite ; son `title` prime sur `headline`       |
+| `posts[]`                  | Les **source posts** — les publications d'autrui qui servent de preuve                        |
+| `ageLabel`                 | L'âge relatif (« 2d ago ») : seule source de l'âge, groupe le feed (`groupTopicsByAge`)       |
+| `kind`                     | `ready` (To review) ou `later` (For later) — la classification du scan                        |
+| `isTrending` / `isUpdated` | Les deux signaux du scan                                                                      |
+| `history`                  | Ce que le scan a enregistré ; le triage du lecteur vit à part (`status`, `reason`, une `Map`) |
 
 Terme **UI et code identiques** : `topic`, `topics-store`, `topicId`, `topic-feeds-store` — et c'est pour ça que le magazine a été supprimé plutôt que gardé derrière un flag, ce qui a libéré ces noms au lieu de forcer un troisième vocabulaire (`research` / `lane` / `brief`) sur du code neuf. ⚠️ `topic` reste **banni comme synonyme d'Idea** (voir [`../copy/copy-principles.md`](../copy/copy-principles.md)) — un Topic est un objet distinct, en amont. Ne pas dire **dossier** dans l'UI (tournure française, et ça collisionne avec `folders-store`).
 

@@ -78,7 +78,6 @@ Copy quality and "no cheesy AI text" praised by **Bex, Brad, Kami, Brooke, Mari*
 - **Solution:**
   - Add a hover/overflow action on the attached-image block in `post-card.js` (`data-post-image-download`) → triggers a download of the image (anchor with `download` attr; mock images are data/asset URLs).
   - Mirror it in the right-panel drafts mode for parity.
-  - DS: use an existing icon (`search_icons download`), `.ap-button.ghost` sizing.
   - Files: `src/components/post-card.js`, `src/components/right-panel.js`.
 
 ## 3 · Word count on draft cards
@@ -86,7 +85,7 @@ Copy quality and "no cheesy AI text" praised by **Bex, Brad, Kami, Brooke, Mari*
 - **Said by:** Mari ("at-a-glance word count for the generated social drafts").
 - **Status:** 🔴 No length indicator anywhere on the card.
 - **Solution:**
-  - Compute count from the draft body in `post-card.js` render; show a small muted metaline (e.g. `142 words · 980 chars`).
+  - Compute count from the draft body in `post-card.js` render; show it on the card (e.g. `142 words · 980 chars`).
   - Consider a per-network character ceiling hint later (X 280, LinkedIn 3000) — start with a plain count.
   - Files: `src/components/post-card.js` (+ a tiny helper in `src/utils.js` if reused).
 
@@ -119,10 +118,9 @@ Copy quality and "no cheesy AI text" praised by **Bex, Brad, Kami, Brooke, Mari*
 ## 16 · Distinct styling for the "why pick a profile" explainer
 
 - **Said by:** Mike's obs ("testers make that section too fast… the text that explains it is the same font treatment as the text around it and tends to blend together").
-- **Status:** 🟡 Explainer copy uses the same `.muted` treatment as every other caption (`_analyse-common.js`).
+- **Status:** 🟡 Explainer copy reads like every other caption (`_analyse-common.js`); testers skip past it.
 - **Solution:**
-  - Give the profile-selection rationale a distinct treatment — a small DS callout / info block above the options instead of an inline muted caption, or bolded lead-in.
-  - Check `get_component callout` on `ds-css`; style in `styles/screens/analyse.css`, not inline.
+  - Make the profile-selection rationale stand apart from the surrounding text so it gets read.
   - Files: `src/screens/_analyse-common.js`, `src/context-builder.js` (profile question), `styles/screens/analyse.css`.
 
 ## 17 · First-run onboarding nudge (don't skip setup)
@@ -272,7 +270,7 @@ Copy quality and "no cheesy AI text" praised by **Bex, Brad, Kami, Brooke, Mari*
 | Collapsible left nav (Cmd/Ctrl+B, persisted)             | **Bex**             | `src/components/sidebar.js`, `styles/components/sidebar.css` |
 | Drafts panel auto-opens on new batch                     | **Amanda Robinson** | `src/screens/session.js` (`openDraftsPanel`)                 |
 | Best-time-to-post scheduling (per-network optimal slots) | **Brooke**          | `src/components/schedule-modal.js` (`optimalSlots`)          |
-| Pill single vs multi-select now visually distinct        | **Mike**            | `src/screens/_analyse-common.js` (chevron vs check)          |
+| Pill single vs multi-select now distinguishable          | **Mike**            | `src/screens/_analyse-common.js`                             |
 | Deleted-draft reappear bug not reproduced                | **Amanda Robinson** | `src/posts-store.js` (`removePost`) — spot-check to confirm  |
 | "Sourced from website" badge appears removed             | **Mike**            | not found in current wizard — confirm                        |
 

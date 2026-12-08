@@ -19,7 +19,7 @@ overlays : `sidebar | contenu | right panel`.
 
 1. **Deux états** : étendue (~260px, complète) ou rétractée (~56px, rail
    d'icônes). Jamais cachée.
-2. **Toggle manuel** : bouton chevron en tête, ou **⌘B / Ctrl+B** (le raccourci
+2. **Toggle manuel** : bouton en tête, ou **⌘B / Ctrl+B** (le raccourci
    est ignoré quand on tape dans un champ texte).
 3. **État mémorisé** : le choix étendu/rétracté est retenu entre les sessions et
    appliqué dès l'ouverture (pas de flash).
@@ -30,7 +30,7 @@ overlays : `sidebar | contenu | right panel`.
 > le collapse laisse le rail seul (64). Largeurs : `html.new-nav` /
 > `.has-chats-nav` redéfinissent `--app-sidebar-width(-collapsed)`, donc
 > `layout.css` et `right-panel.js` suivent sans changement.
-> `/inbox/*` n'a pas de colonne 2 (la colonne des agents a été retirée le 2026-12-08).
+> `/inbox/*` n'a pas de colonne 2 (un tri par agent se fait dans la page).
 
 ---
 

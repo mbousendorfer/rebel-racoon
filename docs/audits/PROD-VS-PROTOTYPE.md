@@ -10,14 +10,13 @@
 
 ## Comment lire ce rapport
 
-Chaque écran est analysé selon 4 dimensions :
+Chaque écran est analysé selon 3 dimensions :
 
-| Dimension                     | Ce qu'on regarde                                                        |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| **Visuel / UI**               | Layout, couleurs, typo, espacements, états, iconographie, conformité DS |
-| **Fonctionnel**               | Présence/absence de features, parité des actions, comportement          |
-| **UX / copy / interactions**  | Microcopy, ordre des steps, modales, animations, raccourcis             |
-| **Architecture / data model** | Concepts, entités, hiérarchie, terminologie, intégrations               |
+| Dimension                     | Ce qu'on regarde                                               |
+| ----------------------------- | -------------------------------------------------------------- |
+| **Fonctionnel**               | Présence/absence de features, parité des actions, comportement |
+| **UX / copy / interactions**  | Microcopy, ordre des steps, modales, animations, raccourcis    |
+| **Architecture / data model** | Concepts, entités, hiérarchie, terminologie, intégrations      |
 
 Sévérité des écarts :
 
@@ -94,63 +93,14 @@ Direction de l'écart :
 
 ### 2.1 Sidebar interne
 
-**Prod (sous-sidebar Studio)** — comparant ce qui est _interne_ à Studio, hors shell Agorapulse :
+**Prod (sous-sidebar Studio)** — ce qui est _interne_ à Studio, hors shell Agorapulse : Archie BETA, Give feedback, + New conversation, Playbooks (2), recherche, Pinned / Recent (titres = horodatages, données de test), réglages.
 
-```
-┌─────────────────────────────┐
-│ Archie BETA              ← │
-│ ◆ Give feedback            │
-│ ┌─────────────────────────┐│
-│ │ + New conversation      ││  ← bouton plein
-│ └─────────────────────────┘│
-│ ✨ Playbooks            2  │
-│ ┌─────────────────────────┐│
-│ │ 🔍 Search…              ││
-│ └─────────────────────────┘│
-│ PINNED                     │
-│   ◯ Apr 15, 2026, 1:36 PM  │  ← pin icon en préfixe
-│ RECENT                     │
-│   May 28, 2026, 3:02 PM    │
-│   …                        │
-│   tezaazfazfaf             │  (data de test)
-│   test x4                  │
-│                          ⚙ │  ← gear bottom-right
-└─────────────────────────────┘
-```
-
-**Proto (sidebar standalone)** :
-
-```
-┌─────────────────────────────┐
-│ ✦ Archie BETA           ◀ │
-│ ◆ Give feedback            │
-│ ┌─────────────────────────┐│
-│ │ + New conversation      ││
-│ └─────────────────────────┘│
-│ 💬 Chats                   │
-│ 📁 Sources              3  │
-│ ✨ Ideas               28  │
-│ 📋 Contexts             3  │  ← label "Contexts", pas "Playbooks"
-│ ┌─────────────────────────┐│
-│ │ 🔍 Search…              ││
-│ └─────────────────────────┘│
-│ PINNED                     │
-│   ◯ Q2 launch announcement │  (orange dot = active)
-│ RECENT                     │
-│   Riverside customer story │
-│   State of Social → …      │
-│   Weekly engagement recap  │
-│                            │
-│ MB  Matt Bousendorfer    ⚙│  ← user chip + gear
-│     Studio · Team          │
-└─────────────────────────────┘
-```
+**Proto (sidebar standalone)** : Archie BETA, Give feedback, + New conversation, Chats, Sources (3), Ideas (28), Contexts (3) (label « Contexts », pas « Playbooks »), recherche, Pinned / Recent (titres éditoriaux), user chip + réglages.
 
 | Élément                              | Prod                                             | Proto                                                              | Écart                                                                                                                |
 | ------------------------------------ | ------------------------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | Brand "Archie BETA" + collapse arrow | ✔                                                | ✔                                                                  | OK                                                                                                                   |
 | "Give feedback" lien                 | ✔                                                | ✔                                                                  | OK                                                                                                                   |
-| "+ New conversation" CTA             | ✔ filled outline-style                           | ✔ filled outline-style (DS `.ap-button`)                           | Visuellement très proches                                                                                            |
 | Section navigation **Chats**         | ❌ implicite (la liste Pinned/Recent est la nav) | ✔ entrée dédiée                                                    | 🟡 **Mineur ↔ Décision produit** — proto a une nav structurée                                                        |
 | Entrée **Sources** (compteur)        | ❌ exposé uniquement comme right-panel pill      | ✔ compteur 3                                                       | 🟠 **Majeur** — proto donne un accès first-class aux sources globales (cross-session)                                |
 | Entrée **Ideas** (compteur)          | ❌ exposé uniquement comme right-panel pill      | ✔ compteur 28                                                      | 🟠 **Majeur** — proto offre une "Library" globale Ideas (cross-session)                                              |
@@ -160,27 +110,23 @@ Direction de l'écart :
 | Section RECENT                       | ✔ avec timestamps comme titres                   | ✔ avec titres custom + timestamps                                  | Proto a des **vrais titres** ("Q2 launch announcement"), prod n'a que des timestamps → l'item est moins identifiable |
 | Hover icons (pin, rename, delete)    | ✔ pencil + trash en hover                        | ✔ via `sidebar.js` (rename-modal + confirm-modal)                  | OK                                                                                                                   |
 | Footer user info                     | ❌ vit dans le shell Agorapulse                  | ✔ user chip + gear popmenu (Feedback / Bug / Shortcuts / Settings) | 🟠 **Majeur ↔ Décision produit** — proto gère son propre user/auth/settings ; prod délègue à Agorapulse              |
-| Settings cog                         | ⚙ minuscule en bottom-right (icône seule)        | ⚙ avec popmenu structuré                                           | 🟡 **Mineur → Aligner la prod** — le bouton prod est discret et peu découvrable                                      |
+| Settings cog                         | ⚙ icône seule, peu découvrable                   | ⚙ avec popmenu structuré                                           | 🟡 **Mineur → Aligner la prod** — le bouton prod est discret et peu découvrable                                      |
 
 🟠 **Majeur ↔ Décision produit (titres de session)** — Les titres "Jun 4, 2026, 4:40 PM" / "May 28, 2026, 3:02 PM" de la prod sont **inutilisables comme repères** quand on a 10+ conversations. Le proto auto-génère un titre éditorial (ex. "Q2 launch announcement") qui rend la liste scannable. **→ Aligner la prod** : exposer un rename inline + auto-naming depuis le sujet de la première saisie.
 
 ### 2.2 Topbar
 
-**Prod** : `[title]                                            [Sources] [Ideas] [Drafts (n)] [Admin]`
-
-**Proto** : `[☰] [title]                          [CONTEXT chip ▾]  [Drafts (n)] [Ideas]`
-
-| Élément                      | Prod                                   | Proto                                                                          | Écart                                                                                                                                                                           |
-| ---------------------------- | -------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Titre de l'écran             | "May 28, 2026, 3:02 PM" (timestamp)    | "Q2 launch announcement" (titre custom)                                        | Voir §2.1                                                                                                                                                                       |
-| Toggle sidebar (☰)          | ❌                                     | ✔ icône liste à gauche                                                         | 🟡 **Mineur**                                                                                                                                                                   |
-| **Context chip** dans topbar | ❌ — le chip est dans le composer      | ✔ chip prominent dans la topbar à droite du titre (`Acme · Q2 marketing ▾`)    | 🟠 **Majeur ↔ Décision produit** — proto rend le Playbook actif **visible en permanence dans la topbar** + permet de switcher ; prod ne montre le Playbook que dans le composer |
-| Pill **Sources**             | ✔ avec icône folder                    | ❌ — Sources est sidebar                                                       | Voir §2.1                                                                                                                                                                       |
-| Pill **Ideas**               | ✔ avec sparkles icône                  | ✔ avec sparkles icône                                                          | OK                                                                                                                                                                              |
-| Pill **Drafts** + compteur   | ✔ orange badge (count)                 | ✔ orange badge (count, `.ap-icon-pencil` + `.ap-icon-square-pencil`)           | OK                                                                                                                                                                              |
-| Chip **Admin**               | ✔ → ouvre le panneau event-log (debug) | ❌ en topbar (Admin est dans /settings → Admin section + chip au bottom-right) | 🟠 **Majeur ↔ Décision produit** — voir §10                                                                                                                                     |
-| Status card flottante        | ❌                                     | ✔ `conversation-status-card.js` (sources/ideas/drafts counts en cours)         | 🟠 **Majeur** — proto a un **indicateur de progression live** pendant qu'Archie travaille en arrière-plan ; prod n'a rien d'équivalent                                          |
-| Bouton retour (Back)         | ✔ contextuel (depuis playbook detail)  | ✔ sur `/playbook/:id` uniquement                                               | OK                                                                                                                                                                              |
+| Élément                      | Prod                                   | Proto                                                                  | Écart                                                                                                                                                                           |
+| ---------------------------- | -------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Titre de l'écran             | "May 28, 2026, 3:02 PM" (timestamp)    | "Q2 launch announcement" (titre custom)                                | Voir §2.1                                                                                                                                                                       |
+| Toggle sidebar (☰)          | ❌                                     | ✔                                                                      | 🟡 **Mineur**                                                                                                                                                                   |
+| **Context chip** dans topbar | ❌ — le chip est dans le composer      | ✔ dans la topbar (`Acme · Q2 marketing ▾`)                             | 🟠 **Majeur ↔ Décision produit** — proto rend le Playbook actif **visible en permanence dans la topbar** + permet de switcher ; prod ne montre le Playbook que dans le composer |
+| Pill **Sources**             | ✔                                      | ❌ — Sources est sidebar                                               | Voir §2.1                                                                                                                                                                       |
+| Pill **Ideas**               | ✔                                      | ✔                                                                      | OK                                                                                                                                                                              |
+| Pill **Drafts** + compteur   | ✔ compteur                             | ✔ compteur                                                             | OK                                                                                                                                                                              |
+| Chip **Admin**               | ✔ → ouvre le panneau event-log (debug) | ❌ en topbar (Admin est dans /settings → Admin section)                | 🟠 **Majeur ↔ Décision produit** — voir §10                                                                                                                                     |
+| Status card flottante        | ❌                                     | ✔ `conversation-status-card.js` (sources/ideas/drafts counts en cours) | 🟠 **Majeur** — proto a un **indicateur de progression live** pendant qu'Archie travaille en arrière-plan ; prod n'a rien d'équivalent                                          |
+| Bouton retour (Back)         | ✔ contextuel (depuis playbook detail)  | ✔ sur `/playbook/:id` uniquement                                       | OK                                                                                                                                                                              |
 
 ### 2.3 Composer
 
@@ -190,7 +136,6 @@ Direction de l'écart :
 | Boutton Add (📎 paperclip)  | ✔ menu : Attach PDF / Insert URL / Attach Video / Attach Audio (probablement Video Clip à scroller) | ✔ menu : Add source · Import from connector (si flag on) · …                                        |
 | Chip Playbook dans composer | ✔ "Agorapulse 🔒" (lock icon → Playbook lock) ou "No Playbook 🔒"                                   | ❌ — le Playbook est dans la topbar, pas le composer                                                |
 | Mentions @                  | ❌ pas vu                                                                                           | ✔ `composer-mentions.js` — chips @mention en pré-écriture                                           |
-| Bouton envoyer              | ✔ arrow circle                                                                                      | ✔ arrow circle                                                                                      |
 | Hint shortcuts              | "to send · Shift + for new line"                                                                    | "to send · Shift + for new line · sends from anywhere · drag a file anywhere to add it as a source" |
 
 | Écart                                                     | Sévérité                                                                                                                                                                                          |
@@ -203,9 +148,9 @@ Direction de l'écart :
 
 ### 2.4 DS / conformité visuelle
 
-Le proto utilise rigoureusement les classes DS : `.ap-button` (`.primary`, `.ghost`, `.stroked`, `.transparent`), `.ap-filter-chip`, `.ap-icon-*` et les tokens `--ref-*` / `--sys-*`. La prod (Studio) utilise aussi un tronc DS Agorapulse mais avec quelques composants custom plus avancés (preview LinkedIn-style des posts dans Drafts panel — voir §4.4).
+Le proto utilise les classes DS et les tokens `--ref-*` / `--sys-*`. La prod (Studio) utilise aussi un tronc DS Agorapulse mais avec quelques composants custom plus avancés (preview LinkedIn-style des posts dans Drafts panel — voir §4.4).
 
-Convention couleur **orange = AI / spotlight** vs **bleu = routine** — alignée entre les deux (CTA "+ New Playbook" orange dans les deux côtés ; chip Playbook orange filled ; CTA secondaires bleus).
+Convention couleur **orange = AI / spotlight** vs **bleu = routine** — alignée entre les deux.
 
 ---
 
@@ -244,7 +189,7 @@ C'est l'écran principal des deux produits — toute la suite des observations e
 **Prod** — `New conversation` ouvre :
 
 - Titre "Jun 4, 2026, 4:40 PM" (timestamp)
-- Body central : icône orange (megaphone-like), **"Hi! I'm ready to help you create posts."** + **"Select a source type below to get started."**
+- Body central : **"Hi! I'm ready to help you create posts."** + **"Select a source type below to get started."**
 - Source picker tabbé : **PDF · URL · Video · Audio · Video Clip**
 - Dropzone PDF "Drop PDF or click to upload"
 - Composer activé, chip Playbook "Agorapulse" pré-sélectionné
@@ -284,73 +229,25 @@ C'est l'écran principal des deux produits — toute la suite des observations e
 
 ### 4.3 Thread peuplé
 
-Structure commune :
+Structure commune : bulle utilisateur, texte assistant, reasoning chip dépliable (« Ran 2 tools · 0.1s » et la liste des outils : Select Theme, Propose Angles), carte POST MIX (« 1× LinkedIn, 1× X (2 total) »), notice système « Set Angle Mix · 0.0s », carte ACCOUNTS, notice « Set Publishing Accounts · 0.0s », puis le texte assistant « Your N posts are being generated and will be available in the Drafts tab. You can continue chatting in the meantime! ».
 
-```
-[user bubble pill]
-[assistant text]
-[reasoning chip : "Ran 2 tools · 0.1s ⌄"]     ← expandable
-  ├─ ⏵ Select Theme    · 0.0s
-  └─ ⏵ Propose Angles  · 0.0s
-[POST MIX card] (purple icon)
-  1× LinkedIn, 1× X (2 total)
-[Set Angle Mix · 0.0s]                         ← system notice (chip + check)
-[ACCOUNTS card] (person icon)
-  LinkedIn · X
-[Set Publishing Accounts · 0.0s]
-[assistant text : "Your N posts are being generated and will be available in the Drafts tab. You can continue chatting in the meantime!"]
-```
+Le proto a en **plus** une **handoff card** « 2 drafts ready · Across 2 networks · review, edit, and schedule **[View drafts >]** » en fin de thread, avec une CTA explicite vers le Drafts panel.
 
-Le proto a en **plus** :
-
-- Une **handoff card orange** "2 drafts ready · Across 2 networks · review, edit, and schedule **[View drafts >]**" en bas du thread
-- Cette card est l'élément visuel **le plus prominent** du thread proto, et fournit une CTA explicite vers le Drafts panel
-
-| Élément                                          | Prod                               | Proto                                         | Écart                                                                       |
-| ------------------------------------------------ | ---------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
-| User bubble (pill)                               | ✔ teal/blue background, pill       | ✔ teal/blue background, pill                  | Visuellement identique                                                      |
-| User bubble pour upload                          | ✔ icône folder + filename          | ✔ idem                                        | OK                                                                          |
-| Assistant text                                   | Sparkle icon (orange/red) à gauche | Sparkle icon à gauche                         | OK                                                                          |
-| Reasoning chip "Ran X tools · 0.1s"              | ✔ dot orange + chevron expand      | ✔ dot orange + chevron expand                 | OK                                                                          |
-| Tool calls listés (Select Theme, Propose Angles) | ✔ table compacte                   | ✔ table compacte                              | OK                                                                          |
-| POST MIX card (icône violette)                   | ✔                                  | ✔                                             | OK                                                                          |
-| ACCOUNTS card (icône personne)                   | ✔ "👤 DevTestCo"                   | ✔ "👤 LinkedIn · X" (mocks)                   | OK                                                                          |
-| System notice "Set X · 0.0s" (chip avec ✓)       | ✔                                  | ✔                                             | OK                                                                          |
-| **Handoff card "N drafts ready"**                | ❌ — seulement texte assistant     | ✔ orange filled card avec CTA "View drafts >" | 🟠 **Majeur → Aligner la prod** — la card est plus actionnable que le texte |
+| Élément                                          | Prod                           | Proto                           | Écart                                                                       |
+| ------------------------------------------------ | ------------------------------ | ------------------------------- | --------------------------------------------------------------------------- |
+| User bubble pour upload                          | ✔ filename                     | ✔ idem                          | OK                                                                          |
+| Reasoning chip "Ran X tools · 0.1s"              | ✔ dépliable                    | ✔ dépliable                     | OK                                                                          |
+| Tool calls listés (Select Theme, Propose Angles) | ✔                              | ✔                               | OK                                                                          |
+| POST MIX card                                    | ✔                              | ✔                               | OK                                                                          |
+| ACCOUNTS card                                    | ✔ "👤 DevTestCo"               | ✔ "👤 LinkedIn · X" (mocks)     | OK                                                                          |
+| System notice "Set X · 0.0s" (chip avec ✓)       | ✔                              | ✔                               | OK                                                                          |
+| **Handoff card "N drafts ready"**                | ❌ — seulement texte assistant | ✔ card avec CTA "View drafts >" | 🟠 **Majeur → Aligner la prod** — la card est plus actionnable que le texte |
 
 ### 4.4 Right panel — Drafts mode
 
 #### Prod (Drafts panel) — RICHE
 
-Structure d'une carte draft :
-
-```
-┌──────────────────────────────────────────────┐
-│ [☑] D · DevTestCo                  • Draft ready│
-│       LinkedIn Profile · Just now ·            │
-│                                          [📅]│  ← schedule
-│                                          [✎] │  ← edit
-│                                          [🖼] │  ← attach image
-│                                          [🗑] │  ← delete
-│ Visceral reactions are the most honest         │
-│ indicators of product-market fit 🤢            │
-│ When a beta tester looks at your new feature  │
-│ and says 'berk,' your first instinct is to    │
-│ defend the code….                              │
-│ …more                                          │
-│ [✨ + Generate an image]                       │  ← full-width CTA
-│ ◐◐◐ 24                          1 comment     │  ← engagement bar
-│ 👍 Like  💬 Comment  🔁 Repost  ➤ Send         │  ← LinkedIn-style actions
-│ D Add a comment…                               │
-│ Most relevant ⌄                                │
-│   DevTestCo (Author) · now                    │
-│   See how we build tools that actually solve  │
-│   SMM frustrations: https://agorapulse.com/…  │
-│   Like | Reply                                 │
-│ ◐ Generation context ⌄                         │  ← collapsible
-│ [Voice 10/10] [Practices 9/10] [Details ⌄]    │
-└──────────────────────────────────────────────┘
-```
+Structure d'une carte draft : case de sélection, compte et réseau (« LinkedIn Profile · Just now »), statut « Draft ready », actions schedule · edit · attach image · delete, corps tronqué (« …more »), « Generate an image », barre d'engagement, actions LinkedIn-style (Like · Comment · Repost · Send), composer et liste de commentaires (« Most relevant »), « Generation context » dépliable avec les scores Voice / Practices et Details.
 
 - Header panel : "Drafts" + close X
 - Tabs : "All posts (5)" / "Needs fixes (0)"
@@ -359,28 +256,7 @@ Structure d'une carte draft :
 
 #### Proto (Drafts panel) — MINIMAL
 
-Structure :
-
-```
-┌──────────────────────────────────────────────┐
-│ Drafts                                    ✕   │
-│ Drafts             ↻ Regenerate               │
-│ 2 posts · 2 selected                          │
-│ [📅 Schedule 2 posts]                         │
-│ LinkedIn 1                                    │
-│ ┌──────────────────────────────────────────┐ │
-│ │ [☑] in LinkedIn                  50/3000 │ │
-│ │ The three constraints that killed our    │ │
-│ │ first launch                              │ │
-│ └──────────────────────────────────────────┘ │
-│ X 1                                           │
-│ ┌──────────────────────────────────────────┐ │
-│ │ [☑] X                              50/280│ │
-│ │ The three constraints that killed our    │ │
-│ │ first launch                              │ │
-│ └──────────────────────────────────────────┘ │
-└──────────────────────────────────────────────┘
-```
+Structure : en-tête « Drafts » + « Regenerate », « 2 posts · 2 selected », « Schedule 2 posts », puis les drafts groupés par réseau (LinkedIn 1, X 1), chacun avec sa case, son réseau, son compteur de caractères (`50/3000`, `50/280`) et son titre.
 
 | Élément                                             | Prod                               | Proto                                                            | Écart                                                                                                          |
 | --------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -388,7 +264,7 @@ Structure :
 | Bouton "Generate an image" inline par draft         | ✔                                  | ✔ — CTA `data-post-image` sur la post-card, ouvre l'Image Studio | ✅ **Résolu**                                                                                                  |
 | Generation context (Voice X/10, Practices Y/10)     | ✔ — qualité signalée               | ❌                                                               | 🟠 **Majeur → Aligner le proto** — feedback de qualité utile                                                   |
 | Filtre "Needs fixes" tab                            | ✔ — distingue les drafts en erreur | ❌                                                               | 🟡 **Mineur → Aligner le proto**                                                                               |
-| Filtre par network                                  | ✔ dropdown                         | ✔ groupé par section (LinkedIn 1, X 1)                           | OK — proto a une variante visuelle                                                                             |
+| Filtre par network                                  | ✔ dropdown                         | ✔ groupé par section (LinkedIn 1, X 1)                           | OK                                                                                                             |
 | Compteur char count par network                     | ❌ visible dans la prod ?          | ✔ `50/3000`, `50/280`                                            | 🟡 **Mineur → Aligner la prod**                                                                                |
 | Re-generate all CTA                                 | ❌                                 | ✔ "↻ Regenerate"                                                 | 🟡 **Mineur → Aligner la prod**                                                                                |
 | Bouton "Save as draft" top-level                    | ✔                                  | ❌ (le proto les sauvegarde implicitement)                       | 🟡                                                                                                             |
@@ -402,14 +278,14 @@ Structure :
 
 - Header "✨ Ideas" + close X
 - Search bar
-- **Filter chips** (DS `.ap-filter-chip` pattern) : **All / Hooks / Stats / Quotes / Stories / Insights** — `aria-pressed` driven
+- **Filtres** : **All / Hooks / Stats / Quotes / Stories / Insights** — `aria-pressed` driven
 - Cards :
-  - Kind chip top-left ("HOOK", "INSIGHT", "STAT", "STORY", "QUOTE")
-  - Title (bold)
+  - Kind ("HOOK", "INSIGHT", "STAT", "STORY", "QUOTE")
+  - Title
   - Description
   - **Hashtags** chips (#webfeedback, #uxfrustration…)
   - Source filename "review-agorapulse-inbox-3-654-8f47acdd.pdf"
-  - CTA "↑ Use" à droite
+  - CTA "Use"
 
 **Proto** (right-panel mode + /ideas standalone) :
 
@@ -441,7 +317,7 @@ Structure :
   - Filename
   - Date "May 28"
   - Count badge "5"
-  - **Actions** (rangée de liens) : **Ask a question · 🔄 Extract more · 🚫 Remove**
+  - **Actions** : **Ask a question · 🔄 Extract more · 🚫 Remove**
 
 **Proto** :
 
@@ -501,20 +377,20 @@ Côté prod, des suggestions équivalentes existent mais sont rendues correcteme
 **Prod** (Studio → "Playbooks (2)" dans la sub-sidebar) :
 
 - Titre : **"Playbooks"** + subtitle "2 Playbooks · applied across 4 chats"
-- Search bar + CTA **"+ New Playbook"** (orange filled)
-- 3 cards dans une grid :
+- Search bar + CTA **"+ New Playbook"**
+- 3 Playbooks :
   - **Agorapulse**
     - Icône drapeau (🇬🇧 — language tag ?)
     - Brief (3 lignes) : "Agorapulse is an award-winning social media management platform designed for businesses, agencies, and marketers of all sizes. It provides a…"
     - Chips "2" et "6"
-    - **Dots couleur** (●●) — preview des brand colors (noir + orange)
+    - Preview des brand colors
     - Footer : "Updated 7 days ago"
   - **My first context**
     - Drapeau anglais
-    - Italic placeholder : "No brief yet — open this Playbook to add one."
-    - Chip "2" + dots (noir + orange)
+    - Placeholder : "No brief yet — open this Playbook to add one."
+    - Chip "2" + brand colors
     - "Updated 17 days ago"
-  - **+ New Playbook** card (add-style avec sparkle)
+  - **+ New Playbook** (entrée de création)
     - Subtitle : "One brand, one voice, one goal — Archie aligns."
 
 **Proto** (`/contexts`) :
@@ -523,10 +399,10 @@ Côté prod, des suggestions équivalentes existent mais sont rendues correcteme
 - LIBRARY · h1 **"Contexts"**
 - Subtitle "3 contexts · applied across 5 chats"
 - Search + CTA "+ **New context**" ← copy fix needed
-- 3 cards dans grid :
+- 3 Playbooks :
   - **Acme · Q2 marketing** (Acme)
-    - Header coloré gauche (orange) — color tag visuel
-    - "4 chats" badge top-right
+    - Color tag
+    - "4 chats"
     - Brief : "Drive awareness for Acme's Q2 launch. Lead with concrete time savings + customer outcomes, not feature lists."
     - **Style tags** : `[Direct]` `[Operator-first]`
     - **DO / DON'T** rules listées :
@@ -534,11 +410,9 @@ Côté prod, des suggestions équivalentes existent mais sont rendues correcteme
       - DON'T : No emoji in B2B contexts · Avoid jargon: "synergy", "leverage", "10x"
     - Footer actions : **Edit** | duplicate | delete
   - **Founder voice only** (Jamie Torres · Personal)
-    - Header bleu
     - "1 chat"
     - Brief, style tags, DO/DON'T
   - **Customer stories** (Acme)
-    - Header vert
     - "0 chats"
     - Brief, style tags, DO/DON'T
 
@@ -550,104 +424,18 @@ Côté prod, des suggestions équivalentes existent mais sont rendues correcteme
 | Workspace tag (ex "Acme" / "Jamie · Personal") | ❌                                   | ✔                                        | 🟠 **Majeur → Aligner la prod** — proto distingue Playbooks d'équipe vs perso |
 | Chips de stats (chats count)                   | ✔ "2" + "6" (ce que ça représente ?) | ✔ "4 chats" badge clair                  | 🟡 — proto est plus lisible                                                   |
 | Date "Updated X days ago"                      | ✔                                    | ❌ — pas affiché sur les cards proto     | 🟡                                                                            |
-| Add-card (+ New Playbook)                      | ✔ tile add-style                     | ❌ — proto a un bouton dans le header    | 🟡                                                                            |
+| Add-card (+ New Playbook)                      | ✔ entrée dédiée                      | ❌ — proto a un bouton                   | 🟡                                                                            |
 | "+ New" CTA                                    | ✔ "+ New Playbook"                   | ❌ "+ New context"                       | Vocabulary fix                                                                |
 
 ### 5.2 Détail / édition d'un Playbook
 
 #### Prod — modèle "identité de marque visuelle"
 
-Panneau latéral droit ouvrant sur le détail :
-
-```
-Agorapulse                                  [+ duplicate] [🗑]
-────────────────────────────────────────────────────────────
-[ Scrolled section :  Brand voice extracted from website ]
-
-FORMATTING STYLE
-The author employs a highly scannable and digestible formatting rhythm.
-Posts are broken into short paragraphs, typically 1-3 sentences long,
-separated by frequent line breaks. Bullet points (using ✦, ➜, ◆) are
-extensively used to list updates, key takeaways, or discussion points…
-
-VISUAL STYLE
-Emojis are a prominent feature, used liberally and strategically to add
-visual flair, convey emotion, or highlight key information. They often
-appear at the end of sentences or phrases (e.g., 🚀, 🎯, ✅, …)
-…
-
-📎 [Upload a brand document]     ← PDF/DOCX/TXT
-🔄 [Re-extract voice from Agorapulse]
-
-BRAND
-[Visual identity]
-"Archie picked these up from your site so visuals stay on-brand."
-
-BRAND COLORS
-  Primary    [█] #212E4A
-  Secondary  [ ] #000000
-  Accent     [█] #FF6726
-  Background [ ] #FFFFFF
-  Text       [█] #FF6726
-
-TYPOGRAPHY
-  Primary    Averta
-  Heading    Averta
-
-BRAND PERSONALITY
-  professional
-
-🔄 [Re-analyze from website]
-
-[Cancel]                                       [Save changes]
-```
+Panneau latéral : la voix extraite du site (formatting style, visual style), « Upload a brand document » (PDF / DOCX / TXT), « Re-extract voice from Agorapulse », puis la marque (brand colors : primary, secondary, accent, background, text ; typography : primary, heading ; brand personality) et « Re-analyze from website ». Enregistré par Cancel / Save changes.
 
 #### Proto — modèle "règles éditoriales"
 
-Panneau latéral droit :
-
-```
-Contexts                                    [duplicate] [🗑]
-Define brand, audience, brief and tone — Archie applies it every draft.
-────────────────────────────────────────────────────────────
-Acme · Q2 marketing
-
-COLOR TAG
-  ● ● ● ● ● ●        (orange selected — single color, no brand semantic)
-
-BRAND
-  Acme
-
-AUDIENCE
-  Who you're writing for. Affects vocabulary, examples, references.
-  [Operators and marketing leads at 50–200-person B2B startups.]
-
-CURRENT BRIEF
-  What posts in this context should accomplish. Update per campaign.
-  [Drive awareness for Acme's Q2 launch. Lead with concrete time
-   savings + customer outcomes, not feature lists.]
-
-TONE OF VOICE
-  Pick 1–3. Archie blends them.
-  Friendly  Professional  Bold  Witty
-  Inspirational  [Direct]  Conversational  Authoritative
-
-DO  (Patterns we always follow.)
-  [Use "we" and "you" — never third person                  ] [✕]
-  [Open with a hook or specific number                      ] [✕]
-  [End every post with a clear next step                    ] [✕]
-  [+ Add rule]
-
-DON'T  (Patterns we never use.)
-  [No emoji in B2B contexts                                 ] [✕]
-  [Avoid jargon: "synergy", "leverage", "10x"               ] [✕]
-  [+ Add rule]
-
-DEFAULT CTA
-  [Try Acme free for 30 days.]
-
-All changes saved
-```
+Panneau latéral : color tag, brand, audience, current brief, tone of voice (1 à 3 parmi 8, qu'Archie mélange), règles DO / DON'T, default CTA. Enregistré au fil de l'eau (« All changes saved »).
 
 #### Diff field-by-field
 
@@ -712,11 +500,10 @@ All changes saved
 |                              | Prod                                   | Proto                                                               |
 | ---------------------------- | -------------------------------------- | ------------------------------------------------------------------- |
 | Page Ideas standalone        | ❌ — Ideas est juste un right-panel    | ✔ `/ideas` — page dédiée plein écran                                |
-| Layout                       | Panel droit ~360px                     | Grid 3 colonnes pleine page                                         |
 | Filtres kind                 | ✔ chips                                | ✔ chips                                                             |
 | Search                       | ✔                                      | ✔                                                                   |
 | Sort                         | ❌                                     | ✔ "Most recent" dropdown                                            |
-| Re-mine sources              | ❌                                     | ✔ CTA top-right                                                     |
+| Re-mine sources              | ❌                                     | ✔                                                                   |
 | + New idea (manual creation) | ❌                                     | ✔                                                                   |
 | Idea card preview            | Title + desc + hashtags + source + Use | Title + desc + hashtags + **potential badge** + Draft Post + … menu |
 | Cross-session library        | ❌ — chaque session a ses ideas        | ✔ — la library est globale, partageable cross-session               |
@@ -764,20 +551,7 @@ All changes saved
 
 ### Proto — `/settings` (ou ouvert depuis sidebar gear popmenu)
 
-Side panel avec nav latérale gauche :
-
-```
-┌─────────────────────────────┐
-│ Settings              ✕    │
-│ ┌──────────┬─────────────┐ │
-│ │ ◆ Connectors          │ │
-│ │ ◇ Contexts            │ │
-│ │ ◇ Generation prefs    │ │
-│ │ ◇ Social accounts     │ │
-│ │ ◇ Notifications       │ │
-│ └──────────┴─────────────┘ │
-└─────────────────────────────┘
-```
+Panneau à cinq sections : Connectors, Contexts, Generation prefs, Social accounts, Notifications.
 
 - **Connectors** : list connectors (Slite/Notion connected, Drive/Slack disconnected) avec connect/disconnect
 - **Contexts** : summary cards (Acme · Q2 marketing avec chips [Voice][Brief][Brand], Founder voice only [Voice], Customer stories [Empty])
@@ -801,7 +575,7 @@ Toutes les préférences (notifications, social accounts, profile, password…) 
 
 ### Proto — `/welcome-alt` (déclenché pour `new-alt` user)
 
-- Layout **full-bleed** (corps avec `.onboarding` class — pas de sidebar/topbar)
+- Hors du shell (corps avec `.onboarding` class — pas de sidebar/topbar)
 - Étape 1/3 : "Welcome · Let's understand your brand. Point me at your website and I'll capture what makes your brand yours — then shape it into a Playbook that guides every post toward your voice. Voice · Audience · Brand colors"
 - Input "What's your website URL?"
 - Footer hint : "↑↓ navigate · 1–9 pick · Enter submit · Esc exit"

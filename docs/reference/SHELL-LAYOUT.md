@@ -94,7 +94,7 @@ Sinon : `rootEl.hidden = false` + `setShellLayout(true)`.
 Piloté par `.is-sidebar-collapsed` sur `#appShell`, persisté dans
 `localStorage["archie-sidebar-collapsed"]` (`"1"` = collapsed).
 
-- **Toggle** : bouton head (chevron ↔ view-list), ou **⌘B / Ctrl+B** — sauf quand
+- **Toggle** : bouton head, ou **⌘B / Ctrl+B** — sauf quand
   le focus est dans un input/textarea/contenteditable (laisse le raccourci
   plateforme gagner).
 - `setSidebarCollapsed(collapsed, { auto })` bascule la classe, écrit le
@@ -164,7 +164,7 @@ recopie ce plancher pour la prédiction du §3 — les deux doivent bouger ensem
 **Override runtime (drag-resize)** — `--app-right-panel-width-runtime` :
 
 - Posée inline sur `#appShell` **uniquement pendant le drag** de la poignée
-  `[data-rpanel-resize]` (séparateur de 4px sur le bord gauche du panel).
+  `[data-rpanel-resize]` (sur le bord gauche du panel).
 - Calcul : `next = innerWidth − clientX`, clampé entre :
   - **min** `PANEL_MIN_WIDTH = 380px`
   - **max** `innerWidth − PANEL_MAX_RIGHT_GAP` (`PANEL_MAX_RIGHT_GAP = 400px`,

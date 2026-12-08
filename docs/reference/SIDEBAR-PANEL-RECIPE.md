@@ -144,7 +144,7 @@ piloter jusqu'à la prochaine rétraction automatique.
 
 ## 4. (Optionnel) Drag-resize du panel
 
-Une poignée fine sur le **bord gauche** du panel permet de l'élargir / rétrécir.
+Une poignée sur le **bord gauche** du panel permet de l'élargir / rétrécir.
 Pendant le glissement, la largeur custom est calculée à partir de la position du
 curseur et **bornée** : jamais en dessous de **380px**, jamais au point de
 laisser moins de **400px** à l'ensemble sidebar + contenu.

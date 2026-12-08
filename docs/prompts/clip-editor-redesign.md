@@ -8,7 +8,7 @@ Rédigé le 2026-12-01. Les numéros de ligne cités datent de ce jour : vérifi
 
 ## Contexte commun (à coller en tête de chaque prompt)
 
-Repo `rebel-racoon` (prototype vanilla JS, pas de build). Lis `CLAUDE.md`, puis `docs/reference/FEATURES.md` §20 et `docs/reference/DECISIONS.md` § « The Clips space » pour savoir **ce qui existe et pourquoi**. Pour cette refonte, les décisions Clips passées (workspace desktop, timeline 4 pistes, inspecteur, Output/Original, pas de dark mode…) sont **rouvertes**, mais uniquement sous le flag `clipFreeExplo` : flag OFF, l'éditeur actuel ne bouge pas. Ce qui ne bouge pas non plus : le DS Agorapulse via `/design-guidelines` (mode `html-prototype`), les règles UI de `~/.claude/CLAUDE.md`, Archie parle à la première personne, l'éditeur reste centré sur le clip (Archie discret, fermé par défaut).
+Repo `rebel-racoon` (prototype vanilla JS, pas de build). Lis `CLAUDE.md`, puis `docs/reference/FEATURES.md` §20 et `docs/reference/DECISIONS.md` § « The Clips space » pour savoir **ce qui existe et pourquoi**. Pour cette refonte, les décisions Clips passées sont **rouvertes**, mais uniquement sous le flag `clipFreeExplo` : flag OFF, l'éditeur actuel ne bouge pas. Ce qui ne bouge pas non plus : le DS Agorapulse via `/design-guidelines` (mode `html-prototype`), les règles UI de `~/.claude/CLAUDE.md`, Archie parle à la première personne, l'éditeur reste centré sur le clip (Archie discret, fermé par défaut).
 
 **Objectif produit.** Un éditeur de clip court qu'on comprend en 5 secondes, delightful, smart, sans fioritures. Pas un Premiere / DaVinci / Final Cut. Le clip arrive déjà coupé, cadré, sous-titré : éditer = corriger, pas construire. Moins de 8 contrôles visibles à la fois.
 
@@ -16,11 +16,11 @@ Repo `rebel-racoon` (prototype vanilla JS, pas de build). Lis `CLAUDE.md`, puis 
 
 Ce qui peut sauter, c'est ce que le proto a ajouté **au-delà** de la prod : transport image par image, vitesse, 30+ raccourcis, menu clic droit, timeline multipiste, panneaux redimensionnables, Output/Original, safe-areas… Vérifie d'abord que la prod ne l'a pas, et justifie chaque survivant.
 
-**L'éditeur actuel, en bref.** `#/clips/:id/edit/:clipId`, `src/screens/clips/editor.js` (2 300 l.), `editor-panels.js`, `editor-timeline.js`, CSS `styles/screens/clip-editor.css` (`.nle-*`). Bibliothèque à 3 onglets (Transcript, Text, Brand), viewer avec barre Output/Original + safe-area + Format, transport complet, inspecteur selon la sélection (clip, texte, part de cadrage, sous-titres, brand), timeline Brand · Text · Subtitles · Video. Top bar : retour, titre, ‹ Clip i of n ›, Undo / Redo, Write a draft, Save changes. Le flag n'y ajoute aujourd'hui que la coupe au texte et les hooks seedés.
+**L'éditeur actuel, en bref.** `#/clips/:id/edit/:clipId`, `src/screens/clips/editor.js` (2 300 l.), `editor-panels.js`, `editor-timeline.js`, CSS `styles/screens/clip-editor.css` (`.nle-*`). Ce qu'il fait : transcript, texte, brand, sous-titres, cadrage, Format, Output/Original, transport, Undo / Redo, ‹ Clip i of n ›, Write a draft, Save changes. Le flag n'y ajoute aujourd'hui que la coupe au texte et les hooks seedés.
 
 **Benchmark déjà fait (ne pas refaire) :**
 
-- **Instagram Edits** : preview 9:16 au centre, une piste en bas, toolbar qui change selon la sélection (« ajouter » sans sélection, « modifier » avec), Apply all, undo juste au-dessus de la timeline.
+- **Instagram Edits** : une seule piste, toolbar qui change selon la sélection (« ajouter » sans sélection, « modifier » avec), Apply all, undo à portée de main.
 - **CapCut** : même grammaire, plafond du simple avant le « pro » (menus imbriqués).
 - **Opus Clip** : transcript édité comme un doc + timeline ; « ajouter une phrase d'accroche » depuis la vidéo source ; journal des changements IA, chacun annulable.
 - **Descript** : supprimer un mot coupe la vidéo ; la timeline est optionnelle.
@@ -30,7 +30,7 @@ Ce qui peut sauter, c'est ce que le proto a ajouté **au-delà** de la prod : tr
 - **Captions / Kapwing** : le prompt est une échappatoire, pas l'UI principale.
 - **YouTube Shorts** : timeline repliée, dépliée à la demande.
 
-Anti-patterns : multipiste par défaut, sidebars de 7+ panneaux, menus à 3 niveaux, IA qui agit sans diff ni undo, sous-titres qu'on ne corrige qu'en régénérant, ratio / export exposés alors que le réseau les décide.
+Anti-patterns : IA qui agit sans diff ni undo, sous-titres qu'on ne corrige qu'en régénérant, ratio / export exposés alors que le réseau les décide.
 
 **Code à réutiliser, pas à réécrire :**
 
@@ -49,7 +49,7 @@ Anti-patterns : multipiste par défaut, sidebars de 7+ panneaux, menus à 3 nive
 >
 > **Ta mission :** proposer **3 directions** radicalement différentes pour le nouvel éditeur, chacune bâtie sur un modèle d'interaction distinct :
 >
-> - **A. Preview + une bande** (Edits / CapCut) : 9:16 au centre, une seule bande en bas pour trimmer, toolbar contextuelle courte.
+> - **A. Preview + une bande** (Edits / CapCut) : on trimme sur une seule bande, toolbar contextuelle courte.
 > - **B. Transcript d'abord** (Descript / Opus) : on édite le clip en éditant ses mots ; la preview suit ; la timeline est absente ou réduite à une barre début / fin.
 > - **C. Libre** : ta meilleure idée. Par exemple des corrections proposées par Archie à accepter une par une, ou un flux en 3 temps Couper · Cadrer · Sous-titrer.
 >

@@ -93,18 +93,18 @@ lecteur de clip (9:16 pour TikTok et Instagram). Il n'y a pas d'aperçu natif pa
 
 Ce qui a été construit :
 
-| Élément                                                                                                                                                                                                         | État |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| `Post Preview` — carte 500px : avatar d'initiales, auteur / poste / `3h · Public`, corps, hashtags, compteur de caractères                                                                                      | ✅   |
-| Emplacement image vide : tuile grise, `Upload an image`, `Drop it here or browse.`, bouton **`.ap-button` variante AI/MermAId** (bordure dégradée, pas un bouton plein) et la ligne `Or open the Image Studio…` | ✅   |
-| Barre d'engagement (pastilles de réaction + `8 comments · 11 reposts`) et pied social décoratif `Like · Comment · Repost · Send`                                                                                | ✅   |
-| `Drafts — Filters bar` : onglets `All drafts 4` / `Needs fixes 2` + select `All networks` + fermeture                                                                                                           | ✅   |
-| `Drafts — Network group band` : case + logo + `LinkedIn` + `· 4 drafts`                                                                                                                                         | ✅   |
-| Rail d'actions latéral (**7** boutons, pas 6 : Reference · Regenerate · Image Studio · Upload · Save · Schedule · Delete)                                                                                       | ✅   |
-| Menu de réécriture (Shorter · Longer · Warmer · More formal · — · Regenerate)                                                                                                                                   | ✅   |
-| Infobox `needs_fixes` (la seule signalisation d'état du proto — pas de badge `Draft ready`)                                                                                                                     | ✅   |
-| Disclosure `Generation context` + son panneau (headline teintée + source idée)                                                                                                                                  | ✅   |
-| États image / carrousel / clip de la preview                                                                                                                                                                    | ❌   |
+| Élément                                                                                                                          | État |
+| -------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| `Post Preview` : avatar d'initiales, auteur / poste / `3h · Public`, corps, hashtags, compteur de caractères                     | ✅   |
+| Emplacement image vide : `Upload an image`, `Drop it here or browse.`, le bouton IA et la ligne `Or open the Image Studio…`      | ✅   |
+| Barre d'engagement (pastilles de réaction + `8 comments · 11 reposts`) et pied social décoratif `Like · Comment · Repost · Send` | ✅   |
+| `Drafts — Filters bar` : onglets `All drafts 4` / `Needs fixes 2` + select `All networks` + fermeture                            | ✅   |
+| `Drafts — Network group band` : case + logo + `LinkedIn` + `· 4 drafts`                                                          | ✅   |
+| Actions du draft (**7** boutons, pas 6 : Reference · Regenerate · Image Studio · Upload · Save · Schedule · Delete)              | ✅   |
+| Menu de réécriture (Shorter · Longer · Warmer · More formal · — · Regenerate)                                                    | ✅   |
+| Infobox `needs_fixes` (la seule signalisation d'état du proto — pas de badge `Draft ready`)                                      | ✅   |
+| Disclosure `Generation context` + son panneau (headline + source idée)                                                           | ✅   |
+| États image / carrousel / clip de la preview                                                                                     | ❌   |
 
 ## Modales — 20 dans l'app
 
@@ -118,25 +118,25 @@ Les 12 manquantes ont été **créées le 2026-09-16** comme instances de la `Mo
 largeur réelle, avec titre et sous-titre verbatim, et leur **slot `Content` a été rempli le
 2026-09-17**. Les pieds de page portent désormais les vrais libellés et les vrais styles DS.
 
-| Modale                         | Largeur | Corps rempli                                                        |
-| ------------------------------ | ------- | ------------------------------------------------------------------- |
-| `topic-ignore-modal`           | 520     | ✅ champ + placeholder                                              |
-| `skip-connect-modal`           | 680     | ✅ trio de tuiles + les 6 raisons                                   |
-| `topic-history-modal`          | 520     | ✅ la piste à deux versants (4 entrées, médaillons tonés)           |
-| `connect-account-modal`        | 480     | ✅ 2 comptes cochables + infobox « Nothing publishes… »             |
-| `save-folder-modal`            | 440     | ✅ 2 cartes radio + `ap-select` dossier rempli                      |
-| `fill-document-modal`          | 480     | ✅ dropzone + séparateur `or` + champ URL + infobox warning         |
-| `analyze-profiles-modal`       | 480     | ✅ recherche + 2 profils + infobox warning                          |
-| `chat-picker-modal`            | 560     | ✅ 5 options Quickpicker numérotées                                 |
-| `share-playbook-modal`         | 560     | ✅ General access → People with access → transfert                  |
-| `objective-modal`              | 640     | ✅ la phrase (Grow / over a) + « Measured by » vide + Add a measure |
-| `connectors-modal`             | 920     | ✅ recherche + 7 chips + 2 groupes de 6 cartes, sans pied           |
-| `topic-picker-modal`           | 960     | ✅ article 560 + panneau gris 400 des posts contributeurs           |
-| Add-source — onglet Connectors | —       | ✅ 2 frames : la liste et la vue « browse » d'un connecteur         |
+| Modale                         | Corps rempli                                                        |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `topic-ignore-modal`           | ✅ champ + placeholder                                              |
+| `skip-connect-modal`           | ✅ les 3 garanties + les 6 raisons                                  |
+| `topic-history-modal`          | ✅ l'historique (4 entrées)                                         |
+| `connect-account-modal`        | ✅ 2 comptes cochables + infobox « Nothing publishes… »             |
+| `save-folder-modal`            | ✅ le choix (2 options) + le dossier                                |
+| `fill-document-modal`          | ✅ dépôt de fichier + `or` + champ URL + infobox warning            |
+| `analyze-profiles-modal`       | ✅ recherche + 2 profils + infobox warning                          |
+| `chat-picker-modal`            | ✅ 5 options Quickpicker numérotées                                 |
+| `share-playbook-modal`         | ✅ General access → People with access → transfert                  |
+| `objective-modal`              | ✅ la phrase (Grow / over a) + « Measured by » vide + Add a measure |
+| `connectors-modal`             | ✅ recherche + 7 filtres + 2 groupes de 6 connecteurs, sans pied    |
+| `topic-picker-modal`           | ✅ l'article + les posts contributeurs                              |
+| Add-source — onglet Connectors | ✅ 2 frames : la liste et la vue « browse » d'un connecteur         |
 
-⚠️ **Divergence code ⇄ Figma relevée** : le `Modale` Figma a bien deux tailles (`Small` 528 /
-`Large` 832), alors que `css-ui` ne déclare **aucune** largeur de dialogue — chaque modale de l'app
-pose la sienne. Les largeurs ci-dessus sont celles du code, pas celles du DS Figma.
+⚠️ **Divergence code ⇄ Figma relevée** : le `Modale` Figma a bien deux tailles (`Small` /
+`Large`), alors que `css-ui` ne déclare **aucune** largeur de dialogue — chaque modale de l'app
+pose la sienne.
 
 ## Dropdowns, popovers, overlays
 
@@ -145,7 +145,7 @@ pose la sienne. Les largeurs ci-dessus sont celles du code, pas celles du DS Fig
 | Composer — menu Add                           | `Overlays › Composer — Add menu`                        | ✅                                                                   |
 | Sidebar — menu ⋯ d'un chat                    | `Overlays › Sidebar — Chat ⋯ menu`                      | ✅                                                                   |
 | Sidebar — menu « Sort & group »               | `Overlays › Sidebar — Sort & group menu`                | ✅ ⚠️ l'option DS n'a pas de coche de fin — l'actif n'est pas marqué |
-| Sidebar — popover Admin (cog)                 | `Small UI — Admin popover · Shortcuts · États vides`    | ✅ 320px, 4 sections, 9 flags                                        |
+| Sidebar — popover Admin (cog)                 | `Small UI — Admin popover · Shortcuts · États vides`    | ✅ 4 sections, 9 flags                                               |
 | `more-menu` des cartes (source / idée / clip) | `Overlays › Card — ⋯ menu (source / idea / clip)`       | ✅ les trois                                                         |
 | Topic Card — menu ⋯                           | `Overlays › Topic Card — ⋯ menu`                        | ✅ (option DS `2 Lines`)                                             |
 | `ap-select` ouvert                            | `Small UI — degraded chat · network grid · select open` | ✅ trigger focus + 2 options                                         |
@@ -195,10 +195,8 @@ détenues par le script — relire après.
 - **Insights n'a pas de vue « Report »** — elle a été supprimée le 2026-09-11 avec « Mob · Band » et
   « Cockpit bis ». Il reste **Cockpit**, **Mob · Index** et **Mob · Side**, et le sélecteur de vue vit
   dans la **topbar**, pas dans la page (il n'y a plus de barre de page).
-- **Sur `/home`, l'onglet Playbooks est un TABLEAU**, pas une grille de cartes. La grille de tuiles ne
-  survit que sur `/contexts` avec le flag OFF.
-- **Le DS ne ship aucune largeur de dialogue** : ni 528 ni 832 n'existent dans `css-ui`. Chaque modale
-  déclare la sienne côté app — 440 · 480 · 520 · 560 · 640 · 680 · 720/960 · 920.
+- **Le DS ne ship aucune largeur de dialogue** : les tailles du `Modale` Figma n'existent pas dans
+  `css-ui`. Chaque modale déclare la sienne côté app.
 
 ## Ce qui a été construit le 2026-09-17
 
@@ -210,30 +208,27 @@ Les corps des 12 modales, puis tout le reste du backlog.
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Image Studio — Advanced (the brief)`         | les chips `Options` / `Advanced`, l'eyebrow « The brief I sent », le bloc héros « Text on the image » + ses 7 blocs, **les 3 états de la note** (celle d'Archie / reprise à jour / reprise PÉRIMÉE) et l'état « Writing your brief… » |
 | `Image Studio — Options (the 6 setting rows)` | `Type & text` et `References` épinglés ouverts, `Branding`, `Style` (désactivé « From references »), `Format`, `Output`                                                                                                               |
-| `Image Studio — Edit tools & popovers`        | la palette verticale (Crop / Add text / Add image), la feuille « Add an image » (2 marques Playbook + upload + 16 presets), la mini-barre de texte et ses **4 popovers** (Colour, Font, Outline, Shadow)                              |
+| `Image Studio — Edit tools & popovers`        | la palette (Crop / Add text / Add image), la feuille « Add an image » (2 marques Playbook + upload + 16 presets), la mini-barre de texte et ses **4 popovers** (Colour, Font, Outline, Shadow)                                        |
 | `Image Studio — Brief guard`                  | (2026-09-16)                                                                                                                                                                                                                          |
 
 ✅ **Les 9 dessins SVG sont dans le fichier depuis le 2026-09-21** — voir la section du même jour.
 
 **Insights** (page `Insights`) — 2 frames qui s'ajoutent au `Cockpit` :
 
-- `Insights — Mob · Index` : la bande blanche (picker de Playbook + ligne de rollup), l'en-tête de
-  liste `Objectives 4` + les pastilles de tiers, et la grille 2 colonnes des 4 cartes d'objectif,
-  chacune avec sa courbe de 96px et sa ligne de cible pointillée.
-- `Insights — Mob · Side` : la bande (Playbook en 14/700 puis l'objectif en 24/700 + verdict +
-  `Fix this in a chat` / `Adjust`), les 2 report cards à 260px de graphe, la section des posts, et
-  la colonne de faits de 300px (Verdict · Window · Origin · Measures · Posts + le pied
-  « This Playbook »).
+- `Insights — Mob · Index` : le picker de Playbook + la ligne de rollup, l'en-tête de liste
+  `Objectives 4` + les tiers, et les 4 objectifs, chacun avec sa courbe et sa cible.
+- `Insights — Mob · Side` : le Playbook, l'objectif + verdict + `Fix this in a chat` / `Adjust`,
+  les 2 report cards, la section des posts, et les faits (Verdict · Window · Origin · Measures ·
+  Posts + le pied « This Playbook »).
 
 **Panneau de droite** (page `💠 Components`) :
 
-- `Right panel — Clips` : la barre d'onglets `Ideas 6` / `Clips 3`, la bande de sélection
-  (`· 2 selected`, `Draft posts`, corbeille) et 3 clip-cards complètes — vignette dégradée avec
-  chip de ratio, bornes `2:14 → 2:54` et durée, ligne de source avec le tag `clip`, titre, résumé,
+- `Right panel — Clips` : les onglets `Ideas 6` / `Clips 3`, la sélection
+  (`· 2 selected`, `Draft posts`, corbeille) et 3 clip-cards complètes — vignette avec
+  ratio, bornes `2:14 → 2:54` et durée, ligne de source avec le tag `clip`, titre, résumé,
   « Why this clip » replié, pouces + `Reference` + `Draft`.
-- `Right panel — Playbook brief (read)` : héros, grille de personnalité 2×2, `Voice profile` avec
-  son bandeau et ses **9 sous-cartes**, la barre d'essentiels (Language / CTA links), la vitrine
-  `Visual identity` (Colors · Typography · Images · Buttons · Personality) et le pied
+- `Right panel — Playbook brief (read)` : héros, personnalité, `Voice profile` avec ses
+  **9 sous-parties**, les essentiels (Language / CTA links), `Visual identity` (Colors · Typography · Images · Buttons · Personality) et le pied
   `Close` / `Edit Playbook`.
 
 **Objectifs** (section `Modals & Studios`) — 2 frames de plus que la coque vide :
@@ -241,19 +236,19 @@ Les corps des 12 modales, puis tout le reste du backlog.
 - `Adjust objective — with measures` : la phrase remplie, `Measured by 2`, et **2 cartes de mesure**
   — la forme `Grow from 14,800 → 20,000` avec sa ligne `Suggested · +35% · ~173/day`, et la forme
   taux `Hold above 5.0% now at 4.1%` — chacune avec son `Measured on` (le `measure-scope-field`).
-- `Add a measure — metric catalogue` : la recherche, les **8 familles sur 2 colonnes**, les rangées
-  `Already measured` grisées et les deux métriques indisponibles avec leur
+- `Add a measure — metric catalogue` : la recherche, les **8 familles**, les métriques
+  `Already measured` désactivées et les deux métriques indisponibles avec leur
   « Needs Google Analytics · use Link clicks ».
 
 **Petits bouts d'UI** — 3 planches :
 
 - `Drafts — post previews` : les 4 états de la carte de draft (média vide, image, carrousel, lecteur
-  de clip) avec la colonne d'actions à droite, le compteur de caractères, la barre d'engagement
+  de clip) avec les actions, le compteur de caractères, la barre d'engagement
   LinkedIn et la ligne `Generation context`.
-- `Small UI — Admin popover · Shortcuts · États vides` : le popover Admin 320px (3 items DS, puis
+- `Small UI — Admin popover · Shortcuts · États vides` : le popover Admin (3 items DS, puis
   User mode / Your role / les 9 feature flags / Docs), la légende des 8 raccourcis, et 4 états vides.
-- `Small UI — degraded chat · network grid · select open` : la `ap-status-card red` du chat dégradé,
-  la grille des 6 réseaux (Quickpicker `variant: cards`, 4 colonnes) et l'`ap-select` ouvert.
+- `Small UI — degraded chat · network grid · select open` : la carte d'état du chat dégradé,
+  les 6 réseaux (Quickpicker) et l'`ap-select` ouvert.
 
 ### Pièges d'API rencontrés ce jour-là
 
@@ -277,26 +272,24 @@ Les corps des 12 modales, puis tout le reste du backlog.
 
 ### L'Image Studio était la version SUPPRIMÉE du studio
 
-Le `COMPONENT_SET` « Image Studio » dessinait le brief en prose dans un composer bas avec les
-options épinglées dans un inspecteur de 284px. C'est exactement l'arrangement _classic_ que
+Le `COMPONENT_SET` « Image Studio » dessinait l'arrangement _classic_ que
 [`CLAUDE.md`](../CLAUDE.md) dit d'avoir **supprimé, pas mis derrière un flag** (`git log -S isv2-panel`).
 Les 3 variantes ont été refaites contre l'app qui tourne, et **2 variantes ajoutées** :
 
-| Variante              | Ce qu'elle montre                                                                                                                                                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Generate - Empty`    | colonne d'options 584px (Options/Advanced, `Type & text` et `References` épinglés) + colonne Preview 796px avec le placeholder « Your image appears here » ; pied **`Generate` primary BLEU** + `sparkles-mermaid` |
-| `Generate - Results`  | l'image générée 561×561 avec son texte incrusté et le lockup Acme, la bande de 2 vignettes ; pied `Regenerate` (stroked grey, à gauche) + `Use this image` (primary orange)                                        |
-| `Generate - Advanced` | le brief dérivé dans la colonne de gauche — les 8 blocs et la note « I wrote this from your options… »                                                                                                             |
-| `Generate - In feed`  | le segment `In feed` : « How this looks on LinkedIn » + la vraie carte de post                                                                                                                                     |
-| `Edit`                | pleine largeur, la palette flottante (Crop / Add text / Add image), le composer « Describe a change and I'll redraw it… » + `Redraw`, la ligne de raccourcis, pied `Undo` / `Use this image`                       |
+| Variante              | Ce qu'elle montre                                                                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Generate - Empty`    | les options (Options/Advanced, `Type & text` et `References` épinglés) + la preview avec le placeholder « Your image appears here » ; pied `Generate`              |
+| `Generate - Results`  | l'image générée avec son texte incrusté et le lockup Acme, les 2 vignettes ; pied `Regenerate` + `Use this image`                                                  |
+| `Generate - Advanced` | le brief dérivé — les 8 blocs et la note « I wrote this from your options… »                                                                                       |
+| `Generate - In feed`  | le segment `In feed` : « How this looks on LinkedIn » + la vraie carte de post                                                                                     |
+| `Edit`                | la palette (Crop / Add text / Add image), le composer « Describe a change and I'll redraw it… » + `Redraw`, la ligne de raccourcis, pied `Undo` / `Use this image` |
 
 Corrections de fond relevées en lisant l'app :
 
-- le CTA de génération est **bleu**, pas orange (c'est `Use this image` qui est orange) ;
 - le défaut est **`Visual hook`**, pas `Infographic` ; `Output` = **`2 variations`** ; `References` = **`Acme · Layout`** ;
 - il n'y a **aucun champ de prompt en prose** dans Generate.
 
-Supprimés parce qu'ils décrivaient l'arrangement mort : le `Settings panel` de 284px, la capture
+Supprimés parce qu'ils décrivaient l'arrangement mort : le `Settings panel`, la capture
 `CleanShot` posée sur le board, et la planche `Advanced (the brief)` que la variante remplace.
 
 Les images sont de vraies images (uploadées via `upload_assets` sur les nœuds cibles) —
@@ -305,8 +298,7 @@ Les images sont de vraies images (uploadées via `upload_assets` sur les nœuds 
 ### Rangement du fichier
 
 D'après `/design-guidelines` → `figma-authoring.md` §6 : sections en **diagramme** (lignes, pas une
-colonne), fond navy `#293348`, numérotation continue `00`, `01`, …, **160px** entre colonnes et
-**240px** entre lignes, titre de board à 48px au-dessus de la première ligne.
+colonne), numérotation continue `00`, `01`, …, titre de board au-dessus de la première ligne.
 
 ⚠️ **Les dropdowns ne sont plus regroupés entre eux.** Chaque popover est rangé avec la surface à
 laquelle il est accroché — c'est ce qui permet de comprendre d'où il sort :
@@ -334,18 +326,15 @@ de la section → poser les enfants en **relatif**.
 ### Passe de vérification (2026-09-17)
 
 Audit structurel des 5 pages rangées — **25 sections, 146 blocs, 0 anomalie** : aucun enfant hors de
-sa section, aucun chevauchement (ni entre blocs, ni entre sections), aucune section vide, fond navy
-partout. Seuls nœuds hors section : les titres de board, voulus.
+sa section, aucun chevauchement (ni entre blocs, ni entre sections), aucune section vide. Seuls nœuds hors section : les titres de board, voulus.
 
-Quatre défauts trouvés et corrigés au passage :
+Trois défauts trouvés et corrigés au passage :
 
 - **`Studio Console` portait une variante morte** `Mode=Generate` : un composer de **brief en prose**
   avec un bouton `Generate`. C'est encore l'arrangement supprimé. Supprimée ; le set est renommé
   `Studio Console — Edit (Redraw)` et ne garde que le composer du mode Edit.
 - **`Studio Variation Thumb` portait un `Type=Add`** — une tuile « + » que la bande de vignettes n'a
   pas (le « + » appartient aux références, et c'est un bouton). Supprimée.
-- **Les libellés posés directement dans une section étaient illisibles** — encre sombre sur le navy.
-  Passés en `#EDF0F5`, comme le demande la règle du board.
 - **Un chip gardait un gris 128,128,128** : `setBoundVariableForPaint` avait échoué en silence et
   laissé la couleur d'amorçage. Balayage de tout le fichier sur ce motif → plus aucune occurrence.
 
@@ -370,24 +359,19 @@ décrivaient un design mort.
 
 ### Largeurs — presque toutes fausses
 
-`Upload a file` **640** (était 528) · `Add a URL` **640** · `Paste text` **640** (manquait) ·
-`Confirm` **440** (était 528) · `Rename` **440** · `Send feedback` **640** · `Report a bug` **560** ·
-`Connect a social account` / `Analyze social profiles` / `Fill from a document` **470** (étaient 480) ·
-`Topic — Ignore` **510** (était 520) · `Skip connecting` **666** (était 680) ·
-`Connectors` **902** (était 920) · `Schedule` **960** (était 528) · `Suggested clips` **976** (était 832).
+Les largeurs des frames ont été recalées sur celles que l'app déclare. `Paste text` manquait et a
+été ajoutée.
 
 ### Chrome et copie remis d'aplomb
 
 - **Le lead n'est pas un sous-titre.** Sur `connect-account`, `analyze-profiles` et `fill-document`,
-  la phrase d'introduction est la **première ligne du corps** ; ces trois modales n'ont pas de
-  `ap-dialog-subtitle` du tout. Corrigé.
+  la phrase d'introduction est la **première ligne du corps**. Corrigé.
 - **`Upload a file` et `Chat picker` n'ont aucun bouton de pied** — le pied ne se peuple qu'une fois
   un fichier choisi. Les pieds inventés sont retirés.
-- **`Topic — Ignore`** : `Cancel` + `Ignore` **stroked grey** (pas un « Main action » orange), et la
+- **`Topic — Ignore`** : `Cancel` + `Ignore` (pas un « Main action »), et la
   note de fin « An ignored Topic stays off this list even if it starts trending… » manquait.
-- **`Skip connecting an account?`** : `Back` + `Skip` **primary bleu**, la ligne de clôture
-  « Skipping costs you nothing… » ajoutée, et les trois garanties repassées en **tuiles pleines** —
-  elles étaient dessinées en contour, ce que la doc du proto interdit explicitement.
+- **`Skip connecting an account?`** : `Back` + `Skip`, et la ligne de clôture
+  « Skipping costs you nothing… » ajoutée.
 - **`Share this Playbook`** : l'état par défaut de l'app est **org-wide**, pas « Invited people
   only ». Donc `Everyone at Agorapulse`, la note « All 12 today, and whoever joins next — the list
   follows the org. », **pas de picker « Add teammates… »** (il disparaît en org-wide) et **pas de
@@ -399,23 +383,22 @@ décrivaient un design mort.
 
 ### `Schedule` refaite de zéro
 
-Ce n'était pas une modale à une colonne de 528 : c'est **960 de large, en deux colonnes** — à gauche
-les deux cartes radio (`Optimal times` / `Custom`), les 5 chips de cadence, le champ
-« Or describe your own strategy », `Starting from` + `Compute best times` et le repli
-`Review dates` ; à droite un **calendrier de 320px** avec les dates retenues en bleu. Pied :
-`Clear all dates` à gauche, `Cancel` + `Schedule 4 posts` à droite.
+La frame a été refaite contre l'app : les deux modes (`Optimal times` / `Custom`), les 5 cadences,
+le champ « Or describe your own strategy », `Starting from` + `Compute best times`, le repli
+`Review dates` et un calendrier des dates retenues. Pied : `Clear all dates`, `Cancel` +
+`Schedule 4 posts`.
 
-> ⚠️ **Périmé depuis le 25/09/2026** : la modale a été refondue (une colonne, dates proposées à l'ouverture, réglages derrière _Adjust_, plus de calendrier) — voir [`FEATURES.md`](reference/FEATURES.md) §5. Le frame Figma est à refaire.
+> ⚠️ **Périmé depuis le 25/09/2026** : la modale a été refondue (dates proposées à l'ouverture, réglages derrière _Adjust_, plus de calendrier) — voir [`FEATURES.md`](reference/FEATURES.md) §5. Le frame Figma est à refaire.
 
 ### `Suggested clips` refaite
 
-976 de large, sous-titre `founder-keynote.mp4 · 5 clips worth posting · 24:18 of footage`,
-**5 clips** (il y en avait 2) avec leurs vrais titres et minutages, `Add clip` à gauche du pied et
-`Draft posts from 5 clips` à droite.
+Sous-titre `founder-keynote.mp4 · 5 clips worth posting · 24:18 of footage`,
+**5 clips** (il y en avait 2) avec leurs vrais titres et minutages, `Add clip` et
+`Draft posts from 5 clips` au pied.
 
 ### ⚠️ Un écart DS à remonter
 
-L'app utilise `.ap-button.primary.danger` — un **bouton rouge plein** (`#E81313`, libellé blanc) pour
+L'app utilise `.ap-button.primary.danger` — un **bouton rouge plein** — pour
 les actions destructives. La bibliothèque Figma **n'expose aucune variante `Primary / Red`** : la
 matrice s'arrête à `Stroked`, `Stroked with BG` et `Ghost` en rouge. La frame `Confirm — Delete
 source` utilise donc la variante DS la plus proche et le signale dans son nom, plutôt que de
@@ -452,13 +435,10 @@ manque.
 
 ### Le reste du détail, relevé sur l'app
 
-| Ce qui était grossier                                           | Ce que l'app fait                                                                                                                                          |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| des glyphes texte `ⓘ` `⌄` `✕` `✦`                               | de vraies instances V2 Icons — `info`, `chevron-up`, `close`, `sparkles-mermaid` (32 remplacées)                                                           |
-| les boutons portaient l'icône par défaut du DS                  | `sparkles-mermaid` sur _Suggest_ / _Generate_ / _Redraw_, `plus` sur _Add an image_, `refresh` sur _Regenerate_, `check` sur _Use this image_ (17 boutons) |
-| le cadre vide était blanc, bordure grey-20                      | **transparent**, `1px dashed` **grey-10**, radius 12                                                                                                       |
-| les 3 tuiles de référence en couleur, la retenue bordée de bleu | **toutes** bordées grey-10 — le bleu est sur la pastille radio, pas sur le cadre — et les non-retenues sont **désaturées + voile blanc à 60 %**            |
-| la rangée Style n'existait nulle part                           | une frame `Image Studio — Style (les 6 presets, rangée dépliée)` avec les 6 dessins                                                                        |
+| Ce qui était grossier                 | Ce que l'app fait                                                                                |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| des glyphes texte `ⓘ` `⌄` `✕` `✦`     | de vraies instances V2 Icons — `info`, `chevron-up`, `close`, `sparkles-mermaid` (32 remplacées) |
+| la rangée Style n'existait nulle part | une frame `Image Studio — Style (les 6 presets, rangée dépliée)` avec les 6 dessins              |
 
 Et deux valeurs par défaut fausses, déjà corrigées la veille mais confirmées ici : le type par défaut
 est **Visual hook** (pas Infographic) et `Output` vaut **2 variations** (pas Carousel · 4).
@@ -488,8 +468,8 @@ Les vrais ids, relevés en listant ce que le fichier utilise déjà :
 
 **323 nœuds rebindés** — 133 sur `Image Generation`, 147 sur `💠 Components`, 56 sur `Insights`,
 par correspondance (taille, graisse, interligne). Restent volontairement libres, parce qu'ils sont
-hors de l'échelle publiée : les chiffres display de 38px d'Insights, le texte incrusté sur l'image
-générée (31–34px), le logotype « Acme » de 30px et les titres de board de 48px.
+hors de l'échelle publiée : les chiffres display d'Insights, le texte incrusté sur l'image
+générée, le logotype « Acme » et les titres de board.
 
 **La leçon** : ne jamais entourer `setTextStyleIdAsync` d'un `catch` muet. Un id de style faux est
 exactement le même genre de panne silencieuse qu'un `--ref-color-*` inexistant.
