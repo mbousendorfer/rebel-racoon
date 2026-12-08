@@ -200,7 +200,6 @@ src/
                           only imports contentState + rerenderContentWorkspaceBody (kept, pending the user's call)
     source-card.js, idea-card.js, idea-card-compact.js, post-card.js, clip-card.js, empty-state.js
     topic-card.js         one Topic: the feed's card, the picker's card, the in-chat row
-    starter-card.js       the workflow starters of the new chat's hero
     social-post-card.js   someone ELSE's published post, as evidence (not top-post-card)
     top-post-card.js      MY published post that performed — the winners widget, its echo, Insights' card
     more-menu.js          installMoreMenu(): the shared ⋯ popover on source / idea / clip cards

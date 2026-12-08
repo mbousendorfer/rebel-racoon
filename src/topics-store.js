@@ -39,8 +39,6 @@
 //   getTopicsForFeed(feedId, filters?) → Topic[]  (newest first, filtered)
 //   groupTopicsByAge(topics)           → [{group, topics}] in AGE_GROUPS order
 //   countToReview(feedId)              → number   (the sidebar's unread mark)
-//   countFresh(feedId)                 → number   (the in-chat list's M)
-//   getFreshTopics(feedId)             → Topic[]  (the in-chat list, capped)
 //   getTopicById(id)                   → Topic | null
 //   topicTitle(topic)                  → string
 //   topicStates(topic)                 → string[]  (the six-state vocabulary)
@@ -49,10 +47,10 @@
 //   markUsed(id) / ignoreTopic(id, reason) / unignoreTopic(id)
 //   subscribe(fn)                      → unsubscribe
 
-import { topics as seed } from "./mocks.js?v=3043";
-import { isNewUser } from "./user-mode.js?v=3043";
-import { createNotifier } from "./store-utils.js?v=3043";
-import { DEFAULT_MARKED_IDS, LIVE_SOURCE_IDS, TOPIC_STATES, findTopicState, kindOf } from "./topics-catalog.js?v=3043";
+import { topics as seed } from "./mocks.js?v=3044";
+import { isNewUser } from "./user-mode.js?v=3044";
+import { createNotifier } from "./store-utils.js?v=3044";
+import { DEFAULT_MARKED_IDS, LIVE_SOURCE_IDS, TOPIC_STATES, findTopicState, kindOf } from "./topics-catalog.js?v=3044";
 
 const topics = (isNewUser() ? [] : seed).map(cloneTopic);
 
@@ -303,48 +301,6 @@ export function groupTopicsByAge(list) {
 // untriaged pile.
 export function countToReview(feedId) {
   return topics.filter((t) => t.feedId === feedId && getStatus(t.id) === "new" && kindOf(t) === "ready").length;
-}
-
-// ── The in-chat list ───────────────────────────────────────────────────────
-// Six, because eight filled the section past the point where the eye takes it in
-// as one group, and the closing row is a better answer than a longer scroll.
-const FRESH_MAX = 6;
-/** Age cut for "fresh": the same 7 days the feed's first age group uses. */
-const FRESH_DAYS = 7;
-const isFresh = (t) => ageMinutes(t.ageLabel) <= FRESH_DAYS * DAY;
-
-/**
- * Every Topic in this feed under a week old, WHATEVER its status. The
- * denominator of the in-chat list's "N out of M shown": M is what is fresh, not
- * what is untriaged, so the number does not drop as the reader works through the
- * list — it describes the week, not a to-do list. Counting every status is also
- * what keeps M ≥ N, since the list only draws the fresh to-review ones.
- */
-export function countFresh(feedId) {
-  return topics.filter((t) => t.feedId === feedId && isFresh(t)).length;
-}
-
-/**
- * Up to six Topics for the in-chat list, in the order they are shown: the
- * newest trending one, then the newest updated one, then the newest of the rest.
- *
- * The order is the point — the top row has to be the one most worth acting on.
- * Used and Ignored are excluded: both mean the reader has already answered.
- * Older-than-a-week is excluded too, or "Fresh topics to review" would be false.
- */
-export function getFreshTopics(feedId) {
-  const all = topics
-    .filter((t) => t.feedId === feedId)
-    .map(withTriage)
-    .filter((t) => t.status === "new" && isFresh(t));
-  const trending = all.filter((t) => t.isTrending).sort(byRecency)[0] || null;
-  const updated = all.filter((t) => t.isUpdated && t !== trending).sort(byRecency)[0] || null;
-  const picked = [trending, updated].filter(Boolean);
-  const rest = all
-    .filter((t) => t !== trending && t !== updated)
-    .sort(byRecency)
-    .slice(0, FRESH_MAX - picked.length);
-  return [...picked, ...rest].slice(0, FRESH_MAX);
 }
 
 /**

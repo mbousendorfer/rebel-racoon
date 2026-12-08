@@ -155,24 +155,6 @@ export const FLAGS = Object.freeze([
       "month calendar beside the list.",
   },
   {
-    id: "chatSuggestions",
-    group: "Chat & drafts",
-    tip: "A question you can leave unanswered sits in my turn with the message box still open: chips for a short choice, profile chips, the select's list for several.",
-    label: "Questions as suggestions",
-    // OFF: the question card takes the composer's place, as before. Mirrors
-    // prod's `content-studio-chat-suggestions` switch (PR agorapulse/platform#90590).
-    default: false,
-    hides:
-      "When ON, a question with a way out (Skip, Not now) is drawn in my turn " +
-      "and the message box stays open: writing past it closes it for good " +
-      "(« Question closed » on your side) and the message goes as usual. A " +
-      "single choice of up to six plain options is a row of blue chips under " +
-      "my line; two or three profiles are profile chips, plus Both / All; a " +
-      "multi-select is the DS select's list (checkbox rows, network groups). " +
-      "No Skip, no keyboard hints, no focus taken. A question with no way " +
-      "out still replaces the message box.",
-  },
-  {
     id: "draftMentions",
     group: "Chat & drafts",
     tip: "Ask Archie to mention people in a draft (« mention Notion and Jordan Lee in the LinkedIn post »): it opens a search on each draft's network, you tick the accounts, and it offers to when a draft names a brand.",
@@ -210,25 +192,6 @@ export const FLAGS = Object.freeze([
       "its end, whose grey box appears only once open. The footer holds the " +
       "actions alone, under a hairline, on the right; hovering the card " +
       "lights up its Draft post, since a click on the card drafts.",
-  },
-  {
-    id: "newChatHero",
-    group: "Onboarding",
-    tip: "A first-time user's new chat: the composer on the grey pixel field of the other empty states, example requests and New Start's two doors under it. Turning it on switches to First-time user.",
-    label: "UP-New chat: pixel field + example requests",
-    // OFF: the three big starter cards and six Topics. Deleted 2026-11-27
-    // morning, restored the same day behind this flag, OFF by default; its
-    // workflow rows and Topics removed that evening.
-    default: false,
-    hides:
-      "A first-time user (mode new-alt): turning it on switches to that mode, " +
-      "so everything is empty. The new chat keeps its wordmark, sub-line and " +
-      "composer, without the three big workflow cards nor Topics, on the grey " +
-      "page and the grey square-pixel field of the other empty states, still. " +
-      "Under it, New Start's example requests, three " +
-      "at a time, then its two doors: Sound like your Brand (only while there " +
-      "is no Playbook) and Turn a video into clips. / no longer sends " +
-      "a user with no Playbook into the setup run. New Start #4, if on, wins.",
   },
   {
     id: "interactivePlaybook",

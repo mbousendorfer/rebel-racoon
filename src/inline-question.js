@@ -87,15 +87,14 @@
 //   skipDisabled      bool    — Skip shown disabled (its label says when it unlocks); Esc → Back
 //   onBack()          fn      — called when ← Back is clicked; if omitted, no back btn
 //   onCard            string  — the thread message (a plan card) this footer-only question
-//                               answers: under chatSuggestions its actions sit in that
+//                               answers: its actions sit in that
 //                               card's footer, not in a card of their own
-//   blocking          bool    — keeps the composer's place under chatSuggestions (a step
+//   blocking          bool    — keeps the composer's place (a step
 //                               of a run the user started, e.g. the clip run)
 
-import { chatTurn } from "./screens/_analyse-common.js?v=3043";
-import { createSessionNotifier } from "./store-utils.js?v=3043";
-import { getThread, postAssistantMessage, postVoiceTurn, refreshThread } from "./assistant.js?v=3043";
-import { isFlagOn } from "./feature-flags.js?v=3043";
+import { chatTurn } from "./screens/_analyse-common.js?v=3044";
+import { createSessionNotifier } from "./store-utils.js?v=3044";
+import { getThread, postAssistantMessage, postVoiceTurn, refreshThread } from "./assistant.js?v=3044";
 
 const states = new Map(); // sessionId → opts
 const sessionNotifier = createSessionNotifier("inline-question");
@@ -362,7 +361,7 @@ export function isActive(sessionId) {
 // started (`blocking`), still takes the composer's place.
 export function isSuggestion(sessionId) {
   const s = states.get(sessionId);
-  return !!s && isFlagOn("chatSuggestions") && !!s.onSkip && !s.skipDisabled && !s.blocking;
+  return !!s && !!s.onSkip && !s.skipDisabled && !s.blocking;
 }
 
 // The actions of the open suggestion that answers the plan card `messageId`

@@ -14,9 +14,9 @@
 // ⚠️ Three class families are built by concatenation, as in the studio:
 // `__crop-handle--{nw,ne,sw,se}`, `__popover--{kind}`, `__tt-{kind}`.
 
-import { html, raw } from "../../lib/html.js?v=3043";
-import { EDIT_FONTS, TEXT_COLORS, outlineMetrics, shadowMetrics, textFamily } from "../../config/edit.js?v=3043";
-import { isBase, layerName } from "../../state/edit-doc.js?v=3043";
+import { html, raw } from "../../lib/html.js?v=3044";
+import { EDIT_FONTS, TEXT_COLORS, outlineMetrics, shadowMetrics, textFamily } from "../../config/edit.js?v=3044";
+import { isBase, layerName } from "../../state/edit-doc.js?v=3044";
 
 // ── The frame ───────────────────────────────────────────────────────────────
 

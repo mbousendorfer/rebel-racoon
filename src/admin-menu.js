@@ -6,12 +6,12 @@
 // the side-effecting actions wired by the panel's delegated listeners. Every
 // change reloads the app so the stores re-seed under the new mode / flag.
 
-import { html, raw, escapeHtml } from "./utils.js?v=3043";
-import { FLAGS, FLAG_GROUPS } from "./ff-catalog.js?v=3043";
-import { getFlags, setFlag, isFlagOn } from "./feature-flags.js?v=3043";
-import { getUserMode, setUserMode } from "./user-mode.js?v=3043";
-import { getRole, setRole, ORG } from "./org.js?v=3043";
-import { NETWORKS, isNetworkConnected, setNetworkConnected } from "./social-profiles.js?v=3043";
+import { html, raw, escapeHtml } from "./utils.js?v=3044";
+import { FLAGS, FLAG_GROUPS } from "./ff-catalog.js?v=3044";
+import { getFlags, setFlag, isFlagOn } from "./feature-flags.js?v=3044";
+import { getUserMode, setUserMode } from "./user-mode.js?v=3044";
+import { getRole, setRole, ORG } from "./org.js?v=3044";
+import { NETWORKS, isNetworkConnected, setNetworkConnected } from "./social-profiles.js?v=3044";
 
 // Which hat I'm wearing inside my organisation. Only meaningful once Playbooks
 // have owners, so the section only exists behind that flag.
@@ -77,11 +77,11 @@ export function networksSummary() {
 }
 
 // Flip a feature flag, then reload so every store / surface re-reads it.
-// New Start, the new chat's hero (newChatHero) and the run first
+// New Start and the run first
 // (interactivePlaybook) are first-time-user screens: turning one on also
 // switches to that mode (empty stores, no Playbook), or the flag would show a
 // populated account instead.
-const FIRST_TIME_FLAGS = (id) => id.startsWith("newStart") || id === "newChatHero" || id === "interactivePlaybook";
+const FIRST_TIME_FLAGS = (id) => id.startsWith("newStart") || id === "interactivePlaybook";
 export function toggleFlag(id) {
   const on = !getFlags()[id];
   setFlag(id, on);
