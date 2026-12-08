@@ -4,7 +4,7 @@
 // prompt) render here. The pure, dependency-free turns stay in thread-turns.js.
 // Moved out of session.js, unchanged.
 
-import { sessionPlaybookId } from "../../active-playbook.js?v=3076";
+import { sessionPlaybookId } from "../../active-playbook.js?v=3077";
 import {
   renderExtractingNotice,
   renderSourceIntakeTurn,
@@ -14,28 +14,28 @@ import {
   renderNotice,
   renderResultCard,
   renderFailedTurn,
-} from "./thread-turns.js?v=3076";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3076";
-import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=3076";
-import { getTopPost } from "../../top-posts-store.js?v=3076";
-import { getTopicById } from "../../topics-store.js?v=3076";
-import { renderTopicsWidget } from "../../components/topic-card.js?v=3076";
-import { renderProfileEchoCard, networkLabel, networkIcon } from "../../social-profiles.js?v=3076";
-import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=3076";
-import { getIdeas } from "../../library.js?v=3076";
-import { renderRefs, resolveRef } from "../../chat-refs.js?v=3076";
-import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=3076";
-import { getThread, toolName, toolDescription } from "../../assistant.js?v=3076";
-import { getPlans } from "../../post-plan-store.js?v=3076";
-import { getPosts } from "../../posts-store.js?v=3076";
-import { isFlagOn } from "../../feature-flags.js?v=3076";
-import { CURRENT_USER } from "../../org.js?v=3076";
-import { getContextById } from "../../contexts-store.js?v=3076";
-import { needsImageLook } from "../../modules/image-studio/index.js?v=3076";
-import { getFocusKey } from "../../components/right-panel.js?v=3076";
-import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=3076";
-import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=3076";
-import { cardActionsFor } from "../../inline-question.js?v=3076";
+} from "./thread-turns.js?v=3077";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3077";
+import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=3077";
+import { getTopPost } from "../../top-posts-store.js?v=3077";
+import { getTopicById } from "../../topics-store.js?v=3077";
+import { renderTopicsWidget } from "../../components/topic-card.js?v=3077";
+import { renderProfileEchoCard, networkLabel, networkIcon } from "../../social-profiles.js?v=3077";
+import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=3077";
+import { getIdeas } from "../../library.js?v=3077";
+import { renderRefs, resolveRef } from "../../chat-refs.js?v=3077";
+import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=3077";
+import { getThread, toolName, toolDescription } from "../../assistant.js?v=3077";
+import { getPlans } from "../../post-plan-store.js?v=3077";
+import { getPosts } from "../../posts-store.js?v=3077";
+import { isFlagOn } from "../../feature-flags.js?v=3077";
+import { CURRENT_USER } from "../../org.js?v=3077";
+import { getContextById } from "../../contexts-store.js?v=3077";
+import { needsImageLook } from "../../modules/image-studio/index.js?v=3077";
+import { getFocusKey } from "../../components/right-panel.js?v=3077";
+import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=3077";
+import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=3077";
+import { cardActionsFor } from "../../inline-question.js?v=3077";
 
 // Flag contentPanel — every result in the thread is a card that opens the side
 // panel on its own objects (data-content-card="kind:key:ids"), and stays

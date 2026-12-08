@@ -18,6 +18,14 @@
   container-type: inline-size;
 }
 
+/* The agent feed, Escalations and Permissions render .ai-page straight into
+   #app, which clips (layout.css); #app scrolls instead, so the position
+   survives paint() and the router resets it on a route change. The Overview
+   and Activity own their scrollports. */
+.app-content:has(> .ai-page) {
+  overflow-y: auto;
+}
+
 .ai-hint {
   margin: 0;
   color: var(--ref-color-grey-80);
