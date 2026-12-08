@@ -238,10 +238,6 @@
   height: 12px;
 }
 
-.ai-band__row.is-off .ai-band__dots > span {
-  background: var(--ref-color-grey-10);
-}
-
 .ai-band__row.is-off .ai-band__name b {
   color: var(--ref-color-grey-80);
 }

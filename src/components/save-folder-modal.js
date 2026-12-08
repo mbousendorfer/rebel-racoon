@@ -17,9 +17,9 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3126";
-import { getFolders, addFolder } from "../folders-store.js?v=3126";
-import { escapeHtml } from "../utils.js?v=3126";
+} from "../modal-coordinator.js?v=3128";
+import { getFolders, addFolder } from "../folders-store.js?v=3128";
+import { escapeHtml } from "../utils.js?v=3128";
 
 const MODAL_ID = "saveFolder";
 

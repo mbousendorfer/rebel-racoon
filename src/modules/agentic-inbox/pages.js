@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3126";
+} from "../../mocks.js?v=3128";
 import {
   AG,
   S,
@@ -31,7 +31,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3126";
+} from "./state.js?v=3128";
 import {
   DONE,
   KIND,
@@ -57,7 +57,7 @@ import {
   byWho,
   doneStatus,
   viewTabs,
-} from "./ui.js?v=3126";
+} from "./ui.js?v=3128";
 
 // ---------- Overview: a grid of agents, the picked one in a panel on the right
 const netIcon = (p) => `<i class="ap-icon-${NETI[PROF[p].net]}" title="${esc(PROF[p].label)}" aria-hidden="true"></i>`;
@@ -224,7 +224,8 @@ function activityBand() {
   const row = ({ k, days }) => {
     const max = Math.max(...days, 1),
       sum = days.reduce((x, y) => x + y, 0);
-    return `<div class="ai-band__row ${S.mode[k] === "off" ? "is-off" : ""}" style="--c: ${AG[k].color}">
+    const off = S.mode[k] === "off";
+    return `<div class="ai-band__row ${off ? "is-off" : ""}" style="--c: ${off ? "var(--ref-color-grey-40)" : AG[k].color}">
       <span class="ai-band__name">${AG[k].name}<b>${sum}</b></span>
       <span class="ai-band__dots" role="img" aria-label="${AG[k].name}: ${sum} handled in 14 days, ${days.at(-1)} today">${days
         .map(
