@@ -581,50 +581,129 @@
   margin: 0;
 }
 
-/* The last actions as a feed: who did it (the agent's mark or you), what, when; their words under it. */
-.ai-feed {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-sm);
+/* The last actions, as prod's post history: a card of lines, each a badge toned by
+   the action, the sentence with the time on the right, then their words. */
+.ai-hist {
   margin: 0;
-  padding: 0;
+  padding: var(--ref-spacing-xxxs) var(--ref-spacing-xs);
   list-style: none;
-}
-
-.ai-feed > li {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: var(--ref-spacing-xs);
-  align-items: start;
-}
-
-.ai-feed__main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxs);
-  min-width: 0;
-  padding-top: 2px;
-}
-
-.ai-feed__main > p {
-  margin: 0;
-}
-
-.ai-feed time {
-  margin-left: var(--ref-spacing-xs);
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-  white-space: nowrap;
-}
-
-.ai-feed__said {
-  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
   background: var(--ref-color-white);
   border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-md);
-  overflow: hidden;
+  border-radius: var(--ref-border-radius-md);
+}
+
+.ai-hist__row {
+  --tone-surface: var(--ref-color-grey-10);
+  --tone-ink: var(--ref-color-grey-100);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-xs) 0;
+}
+
+.ai-hist__row[data-tone="info"] {
+  --tone-surface: var(--ref-color-menthol-10);
+  --tone-ink: var(--ref-color-menthol-150);
+}
+
+.ai-hist__row[data-tone="success"] {
+  --tone-surface: var(--ref-color-green-10);
+  --tone-ink: var(--ref-color-green-150);
+}
+
+.ai-hist__row[data-tone="warning"] {
+  --tone-surface: var(--ref-color-tag-orange-10);
+  --tone-ink: var(--ref-color-tag-orange-150);
+}
+
+.ai-hist__row[data-tone="danger"] {
+  --tone-surface: var(--ref-color-red-10);
+  --tone-ink: var(--ref-color-red-150);
+}
+
+/* The divider starts after the badge. */
+.ai-hist__row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 44px;
+  height: 1px;
+  background: var(--ref-color-grey-20);
+}
+
+.ai-hist__badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--tone-surface);
+  color: var(--tone-ink);
+}
+
+.ai-hist__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+  min-width: 0;
+  padding-top: var(--ref-spacing-xxs);
+}
+
+.ai-hist__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+}
+
+.ai-hist__sentence {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--ref-color-grey-100);
+  font-size: var(--ref-font-size-sm);
+  line-height: var(--ref-font-line-height-sm);
+}
+
+.ai-hist__who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  vertical-align: top;
+}
+
+.ai-hist__verb {
+  color: var(--tone-ink);
+  font-weight: var(--ref-font-weight-bold);
+}
+
+.ai-hist__entity {
+  font-weight: var(--ref-font-weight-bold);
+}
+
+.ai-hist__head > time {
+  flex: none;
+  color: var(--ref-color-grey-80);
+  font-size: var(--ref-font-size-xs);
+  line-height: var(--ref-font-line-height-sm);
   white-space: nowrap;
-  text-overflow: ellipsis;
+}
+
+.ai-hist__quote {
+  margin: var(--ref-spacing-xxxs) 0 0;
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  color: var(--ref-color-grey-100);
+  font-size: var(--ref-font-size-sm);
+  line-height: var(--ref-font-line-height-sm);
+  background: var(--ref-color-grey-bg);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--sys-border-radius-sm);
+  font-style: normal;
+  overflow-wrap: anywhere;
 }
 
 /* The chart takes the agent's colour (--c, data): blue stays interactive. */
