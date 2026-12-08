@@ -565,8 +565,41 @@
   gap: var(--ref-spacing-sm);
 }
 
-.ai-viewtabs .ap-tabs-nav {
-  border-bottom: 0;
+.ai-viewsw {
+  display: inline-flex;
+  gap: var(--ref-spacing-xxxs);
+}
+
+.ai-qpos {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  white-space: nowrap;
+  color: var(--ref-color-grey-80);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-qpos b {
+  color: var(--ref-color-grey-100);
+}
+
+.ai-qpos__bar {
+  width: 120px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ref-color-grey-20);
+  overflow: hidden;
+}
+
+.ai-qpos__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--ref-color-grey-80);
+}
+
+.ai-stackfoot {
+  display: flex;
+  gap: var(--ref-spacing-md);
 }
 
 .ai-snav {
@@ -846,10 +879,6 @@
 .ai-bar--esc h2 {
   font-size: var(--sys-text-style-h3-size);
   line-height: var(--sys-text-style-h3-line-height);
-}
-
-.ai-bar--esc .ai-snav {
-  margin-top: 0;
 }
 
 /* ── The item card ──────────────────────────────────────────────────── */

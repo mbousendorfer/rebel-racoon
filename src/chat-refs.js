@@ -9,11 +9,11 @@
 // inline button (`.chat-ref`): hover previews the object (ref-preview.js),
 // click opens it in the right panel (session.js → focusInPanel).
 
-import { getPosts } from "./posts-store.js?v=3064";
-import { getIdeas, getSources } from "./library.js?v=3064";
-import { networkLabel } from "./social-profiles.js?v=3064";
-import { getQueue } from "./schedule-store.js?v=3064";
-import { escapeAttr, escapeHtml, formatDayLabel } from "./utils.js?v=3064";
+import { getPosts } from "./posts-store.js?v=3065";
+import { getIdeas, getSources } from "./library.js?v=3065";
+import { networkLabel } from "./social-profiles.js?v=3065";
+import { getQueue } from "./schedule-store.js?v=3065";
+import { escapeAttr, escapeHtml, formatDayLabel } from "./utils.js?v=3065";
 
 const TOKEN = /\[\[(post|idea|source):([^\]\s]+)\]\]/g;
 const GONE = { post: "a deleted draft", idea: "a deleted idea", source: "a deleted source" };

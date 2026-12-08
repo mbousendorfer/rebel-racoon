@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3064";
+import { escapeHtml as esc } from "../../utils.js?v=3065";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,8 +11,8 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3064";
-import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3064";
+} from "../../mocks.js?v=3065";
+import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3065";
 
 export { esc };
 export const ME = TEAM.me.i;
@@ -236,16 +236,28 @@ export function stack(cardHtml, rest) {
     .map((k) => `<span class="ai-stack__layer l${k}" aria-hidden="true"></span>`)
     .join("")}${cardHtml}</div>`;
 }
-export const viewTabs = (count) =>
-  `<div class="ap-tabs ai-viewtabs" role="tablist" aria-label="View"><div class="ap-tabs-nav">${[
-    ["stack", "Stack"],
-    ["list", "List"],
+// Stack │ List: two icon buttons, the current one pressed. The count is said
+// once, by the queue's own « 1 of N ».
+export const viewTabs = () =>
+  `<span class="ai-viewsw" role="group" aria-label="View">${[
+    ["stack", "view-cards", "One at a time"],
+    ["list", "view-list", "List"],
   ]
     .map(
-      ([v, l]) =>
-        `<button type="button" role="tab" class="ap-tabs-tab ${S.view === v ? "active" : ""}" aria-selected="${S.view === v}" data-ai-view="${v}">${l}${v === "list" && count ? `<span class="ap-counter normal grey">${count}</span>` : ""}</button>`,
+      ([v, i, l]) =>
+        `<button type="button" class="ap-icon-button ${S.view === v ? "stroked blue" : "transparent"}" aria-pressed="${S.view === v}" data-ai-view="${v}" aria-label="${l}" data-tooltip="${l}"><i class="ap-icon-${i}"></i></button>`,
     )
-    .join("")}</div></div>`;
+    .join("")}</span>`;
+// Where you are in the queue: « 1 of 6 » and a thin progress line.
+export const queuePos = (n, i) =>
+  n
+    ? `<span class="ai-qpos"><span><b>${i + 1}</b> of ${n}</span><span class="ai-qpos__bar" aria-hidden="true"><span style="width: ${((i + 1) / n) * 100}%"></span></span></span>`
+    : "";
+// Under the stacked card: step back, or skip to the next one.
+export const stackFoot = (n, attr) =>
+  n > 1
+    ? `<div class="ai-stackfoot"><button type="button" class="ap-link standalone" ${attr}="-1"><i class="ap-icon-arrow-left" aria-hidden="true"></i>Previous</button><button type="button" class="ap-link standalone" ${attr}="1">Skip</button></div>`
+    : "";
 export const stackNav = (n, i, attr) =>
   n
     ? `<span class="ai-snav"><span><b>${i + 1}</b> of ${n}</span><button type="button" class="ap-icon-button transparent" ${attr}="-1" aria-label="Previous" ${n < 2 ? "disabled" : ""}><i class="ap-icon-chevron-left"></i></button><button type="button" class="ap-icon-button transparent" ${attr}="1" aria-label="Next" ${n < 2 ? "disabled" : ""}><i class="ap-icon-chevron-right"></i></button></span>`
