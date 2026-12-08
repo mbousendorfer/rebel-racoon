@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3071";
+} from "../../mocks.js?v=3072";
 import {
   AG,
   S,
@@ -29,7 +29,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3071";
+} from "./state.js?v=3072";
 import {
   DONE,
   DONEC,
@@ -57,7 +57,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3071";
+} from "./ui.js?v=3072";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 

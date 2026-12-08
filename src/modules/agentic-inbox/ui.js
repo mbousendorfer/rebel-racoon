@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3071";
+import { escapeHtml as esc } from "../../utils.js?v=3072";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,8 +11,8 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3071";
-import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3071";
+} from "../../mocks.js?v=3072";
+import { AG, MIN, REVERSIBLE, S, agOf, items, queue } from "./state.js?v=3072";
 
 export { esc };
 export const ME = TEAM.me.i;
