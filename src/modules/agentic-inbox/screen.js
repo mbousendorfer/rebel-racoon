@@ -5,13 +5,13 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3047";
-import { isFlagOn } from "../../feature-flags.js?v=3047";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3047";
-import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3047";
-import { showToast } from "../../components/toast.js?v=3047";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3047";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3047";
+import { navigate, getPath } from "../../router.js?v=3051";
+import { isFlagOn } from "../../feature-flags.js?v=3051";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3051";
+import { setTopbarActions, renderTopbar } from "../../components/topbar.js?v=3051";
+import { showToast } from "../../components/toast.js?v=3051";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3051";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3051";
 import {
   AG,
   S,
@@ -24,9 +24,9 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3047";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3047";
-import { agentPage, escPage, filterOptions, overview } from "./pages.js?v=3047";
+} from "./state.js?v=3051";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3051";
+import { agentPage, escPage, filterOptions, overview } from "./pages.js?v=3051";
 
 let target = null;
 let pageKey = "";
@@ -267,7 +267,6 @@ function setMode(k, v, undoable) {
   const prev = S.mode[k];
   S.mode[k] = v;
   delete S.paused[k];
-  if (v === "off") S.logAg.delete(k);
   S.cur = null;
   commit();
   toast(
@@ -318,7 +317,7 @@ function onClick(ev) {
     S.menu = null;
     commit();
   }
-  if (!t.closest(".ai-page, .ai-panel, .ai-whypop, .ai-scrim")) return;
+  if (!t.closest(".ai-page, .ai-ovpanel, .ai-panel, .ai-whypop, .ai-scrim")) return;
   if (t.closest(".ai-scrim")) {
     S.panel = null;
     S.refusing = null;
@@ -367,16 +366,19 @@ function onClick(ev) {
     S.escEd = null;
     return commit();
   }
-  if (d.aiLogall !== undefined) {
-    S.logAg = new Set();
-    S.logN = 12;
-    S.flash = null;
+  if (d.aiOvmode) {
+    S.ovMode = d.aiOvmode;
     return commit();
   }
-  if (d.aiLogag) {
-    S.logAg.has(d.aiLogag) ? S.logAg.delete(d.aiLogag) : S.logAg.add(d.aiLogag);
-    S.logN = 12;
-    S.flash = null;
+  if (d.aiOvsel) {
+    S.ovSel = S.ovSel === d.aiOvsel ? null : d.aiOvsel;
+    S.ovMore = false;
+    commit();
+    return target.querySelector(`[data-ai-ovsel="${d.aiOvsel}"]`)?.focus();
+  }
+  if (d.aiOvclose !== undefined) return closeOverviewPanel();
+  if (d.aiOvmore !== undefined) {
+    S.ovMore = !S.ovMore;
     return commit();
   }
   if (d.aiLogmore !== undefined) {
@@ -598,7 +600,7 @@ function onClick(ev) {
 function onChange(ev) {
   const t = ev.target,
     d = t.dataset;
-  if (!t.closest(".ai-page, .ai-panel")) return;
+  if (!t.closest(".ai-page, .ai-ovpanel, .ai-panel")) return;
   if (d.aiOnoff) {
     const k = d.aiOnoff,
       n = AG[k].name;
@@ -715,6 +717,13 @@ function onInput(ev) {
   }
 }
 
+function closeOverviewPanel() {
+  const k = S.ovSel;
+  S.ovSel = null;
+  commit();
+  target.querySelector(`[data-ai-ovsel="${k}"]`)?.focus();
+}
+
 function onToggle(ev) {
   const dt = ev.target;
   if (!dt.matches?.(".ai-msel")) return;
@@ -727,10 +736,6 @@ function onToggle(ev) {
 }
 
 function onKey(ev) {
-  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.(".ai-agent[data-ai-go]")) {
-    ev.preventDefault();
-    return go(ev.target.dataset.aiGo);
-  }
   if (ev.key !== "Escape") return;
   if (S.why) {
     const id = S.why;
@@ -743,6 +748,7 @@ function onKey(ev) {
     S.refusing = null;
     return commit();
   }
+  if (S.ovSel && S.page === "overview") return closeOverviewPanel();
   if (S.pvOpen || S.menu) {
     S.pvOpen = false;
     S.menu = null;

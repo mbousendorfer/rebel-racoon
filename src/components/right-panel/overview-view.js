@@ -7,18 +7,18 @@
 // numbers in words and links to its tab. Render-only; the shell
 // (right-panel.js) owns the delegated clicks (data-rpanel-goto / -focus).
 
-import { escapeAttr, escapeText, formatClock, plural } from "../../utils.js?v=3047";
-import { IDEA_KIND_TAG } from "../idea-card-compact.js?v=3047";
-import { getThread } from "../../assistant.js?v=3047";
-import { getSources } from "../../sources-stream.js?v=3047";
-import { getIdeas } from "../../library.js?v=3047";
-import { getPosts } from "../../posts-store.js?v=3047";
-import { isPostValid } from "../../post-validation.js?v=3047";
-import { networkIcon, networkLabel } from "../../social-profiles.js?v=3047";
-import { iconFor } from "../../file-kinds.js?v=3047";
-import { thumbBackground } from "../clip-card.js?v=3047";
-import { pendingProcesses } from "../conversation-status-card.js?v=3047";
-import { activeSessionId } from "../right-panel.js?v=3047";
+import { escapeAttr, escapeText, formatClock, plural } from "../../utils.js?v=3051";
+import { IDEA_KIND_TAG } from "../idea-card-compact.js?v=3051";
+import { getThread } from "../../assistant.js?v=3051";
+import { getSources } from "../../sources-stream.js?v=3051";
+import { getIdeas } from "../../library.js?v=3051";
+import { getPosts } from "../../posts-store.js?v=3051";
+import { isPostValid } from "../../post-validation.js?v=3051";
+import { networkIcon, networkLabel } from "../../social-profiles.js?v=3051";
+import { iconFor } from "../../file-kinds.js?v=3051";
+import { thumbBackground } from "../clip-card.js?v=3051";
+import { pendingProcesses } from "../conversation-status-card.js?v=3051";
+import { activeSessionId } from "../right-panel.js?v=3051";
 
 // Live drafts only — the Drafts tab hides scheduled ones, so does its count.
 const liveDrafts = (sid) => getPosts(sid).filter((p) => p.status !== "scheduled");

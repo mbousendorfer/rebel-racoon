@@ -3,7 +3,7 @@
 // Plain strings escaped with esc(); every hook is a data-ai-* attribute that
 // screen.js handles by delegation.
 
-import { escapeHtml as esc } from "../../utils.js?v=3047";
+import { escapeHtml as esc } from "../../utils.js?v=3051";
 import {
   INBOX_ESCALATION_CASES as ECASE,
   INBOX_INTENTS as TH,
@@ -11,12 +11,17 @@ import {
   INBOX_PROFILES as PROF,
   INBOX_SOURCE_PAGES as PAGE,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3047";
-import { AG, MIN, S, agOf, items, queue } from "./state.js?v=3047";
+} from "../../mocks.js?v=3051";
+import { AG, MIN, S, agOf, items, queue } from "./state.js?v=3051";
 
 export { esc };
 export const ME = TEAM.me.i;
-const NETI = { IG: "instagram-official", FB: "facebook-official", TT: "tiktok-official", LI: "linkedin-official" };
+export const NETI = {
+  IG: "instagram-official",
+  FB: "facebook-official",
+  TT: "tiktok-official",
+  LI: "linkedin-official",
+};
 export const NETN = { IG: "Instagram", FB: "Facebook", TT: "TikTok", LI: "LinkedIn" };
 export const KIND = {
   comment: "Comment",
@@ -37,7 +42,7 @@ export const DONE = {
   refuse: "Suggestion refused",
   resolved: "Escalation resolved",
 };
-const DONEC = {
+export const DONEC = {
   edit: "green",
   reply: "green",
   like: "green",
