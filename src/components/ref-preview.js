@@ -8,11 +8,11 @@
 // uses, so the preview IS what a click opens. The card is inert: a picture of
 // the object, not a second set of its controls.
 
-import { resolveRef } from "../chat-refs.js?v=3123";
-import { getIdeas, getSources } from "../library.js?v=3123";
-import { renderPostEchoRow } from "./top-post-card.js?v=3123";
-import { renderCompactIdeaCard } from "./idea-card-compact.js?v=3123";
-import { renderSourceCard } from "./source-card.js?v=3123";
+import { resolveRef } from "../chat-refs.js?v=3124";
+import { getIdeas, getSources } from "../library.js?v=3124";
+import { renderPostEchoRow } from "./top-post-card.js?v=3124";
+import { renderCompactIdeaCard } from "./idea-card-compact.js?v=3124";
+import { renderSourceCard } from "./source-card.js?v=3124";
 
 const ANCHOR_SEL = "[data-chat-ref]";
 const DELAY = 250;
