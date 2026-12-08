@@ -331,21 +331,6 @@ html.new-nav .app-sidebar {
   border-top: 1px solid var(--ref-color-grey-20);
 }
 
-/* ── Column 2 on /inbox/* (flag agenticInbox): Overview, Escalations, agents ── */
-
-.new-nav__column-title {
-  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs) 0;
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-  font-weight: var(--sys-text-style-caption-bold-weight);
-}
-
-.new-nav__off {
-  margin-left: auto;
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-}
-
 /* ── Placeholder pages (screens/placeholder.js) ─────────────────────── */
 
 .placeholder-page {
