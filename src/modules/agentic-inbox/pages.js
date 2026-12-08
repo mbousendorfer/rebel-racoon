@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3053";
+} from "../../mocks.js?v=3054";
 import {
   AG,
   S,
@@ -26,7 +26,7 @@ import {
   REVERSIBLE,
   actCount,
   activityRows,
-} from "./state.js?v=3053";
+} from "./state.js?v=3054";
 import {
   DONE,
   DONEC,
@@ -52,19 +52,13 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3053";
+} from "./ui.js?v=3054";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 const section = (title, hint, body) =>
   `<section class="ai-panelcard" aria-label="${title.replace(/<[^>]+>/g, "").trim()}"><header><h3>${title}</h3>${hint ? `<p>${hint}</p>` : ""}</header>${body}</section>`;
 
 // ---------- Overview: a grid of agents, the picked one in a panel on the right
-const OVMODES = [
-  ["all", "All agents"],
-  ["suggest", "Suggest"],
-  ["auto", "Auto"],
-  ["off", "Off"],
-];
 const netIcon = (p) => `<i class="ap-icon-${NETI[PROF[p].net]}" title="${esc(PROF[p].label)}" aria-hidden="true"></i>`;
 function agentCard(k) {
   const a = AG[k],
@@ -133,17 +127,10 @@ function agentPanel(k) {
   </aside>`;
 }
 export function overview() {
-  const keys = Object.keys(AG),
-    shown = keys.filter((k) => S.ovMode === "all" || S.mode[k] === S.ovMode);
-  const tab = ([v, l]) => {
-    const n = v === "all" ? keys.length : keys.filter((k) => S.mode[k] === v).length;
-    return `<button type="button" role="tab" class="ap-tabs-tab ${S.ovMode === v ? "active" : ""}" aria-selected="${S.ovMode === v}" data-ai-ovmode="${v}">${l}<span class="ap-counter normal ${S.ovMode === v ? "blue" : "grey"}">${n}</span></button>`;
-  };
   return `<div class="ai-ov ${S.ovSel ? "has-panel" : ""}">
     <div class="ai-ov__main"><div class="ai-page">
-      <div class="ap-tabs ai-viewtabs" aria-label="Filter by mode"><div class="ap-tabs-nav" role="tablist">${OVMODES.map(tab).join("")}</div></div>
       ${escBand()}
-      <section class="ai-agents" aria-label="Agents">${shown.map(agentCard).join("") || `<p class="ai-hint">No agent in ${S.ovMode === "off" ? "Off" : S.ovMode === "auto" ? "Auto" : "Suggest"}.</p>`}</section>
+      <section class="ai-agents" aria-label="Agents">${Object.keys(AG).map(agentCard).join("")}</section>
     </div></div>
     ${S.ovSel ? agentPanel(S.ovSel) : ""}
   </div>`;

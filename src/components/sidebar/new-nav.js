@@ -10,8 +10,8 @@
 // the accordion). Collapse (⌘B, the slip, the R9 auto-collapse) minifies column 1
 // only; column 2 stays.
 
-import { isFlagOn } from "../../feature-flags.js?v=3053";
-import { inboxNav } from "../../modules/agentic-inbox/state.js?v=3053";
+import { isFlagOn } from "../../feature-flags.js?v=3054";
+import { inboxNav } from "../../modules/agentic-inbox/state.js?v=3054";
 
 const GROUPS = [
   {
