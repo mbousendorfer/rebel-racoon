@@ -6,13 +6,16 @@
 
 import {
   INBOX_ESCALATION_CASES as ECASE,
+  INBOX_INTENTS as INTENT,
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3079";
+} from "../../mocks.js?v=3088";
 import {
   AG,
   S,
+  agOf,
+  items,
   agDaily,
   agProfiles,
   agStats,
@@ -29,7 +32,7 @@ import {
   activityRows,
   afActive,
   afCount,
-} from "./state.js?v=3079";
+} from "./state.js?v=3088";
 import {
   DONE,
   DONEC,
@@ -57,7 +60,7 @@ import {
   teamAvatar,
   toggle,
   viewTabs,
-} from "./ui.js?v=3079";
+} from "./ui.js?v=3088";
 
 const stat = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
 
@@ -78,7 +81,7 @@ function agentCard(k) {
     ${chart(k, true)}
     <span class="ai-agent__profs"><span class="ai-agent__nets">${profs.map(netIcon).join("")}</span>Works on ${profs.length} profile${profs.length > 1 ? "s" : ""}</span>
   </button>
-  ${m !== "off" && st.todo ? `<div class="ai-agent__foot"><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review ${st.todo} ${m === "auto" ? "waiting for you" : st.todo > 1 ? "suggestions" : "suggestion"}</button></div>` : ""}
+  ${m !== "off" && st.todo ? `<div class="ai-agent__foot"><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review ${st.todo} ${m === "auto" ? "item" : "suggestion"}${st.todo > 1 ? "s" : ""}</button></div>` : ""}
   ${autoReady(k) ? readyStrip(k) : ""}
   </article>`;
 }
@@ -359,7 +362,7 @@ function emptyQueue(k) {
   if (S.mode[k] === "off")
     return empty(
       `${a.name} is off`,
-      "It doesn't read new items. They stay in your regular inbox. Turn it on with the toggle next to its name.",
+      "It doesn't read new items. They stay in your regular inbox. Turn it on with the toggle above.",
     );
   if (!isUnfiltered())
     return empty(
@@ -467,8 +470,8 @@ export function agentPage() {
 
 // ---------- Permissions: one tab per agent, then Red lines (/inbox/permissions/:key,
 // :key = an agent or "red-lines"; none = the first agent). One column: the
-// identity, Autonomy as the hero (three DS radio cards, each led by the agent
-// and you, sized by who does the work, so the difference reads without the text),
+// identity, Autonomy as the hero (a DS radio list beside one real item and
+// what happens to it in the chosen mode),
 // then one card per setting. Never a card in a card.
 const MODEN = (m) => Object.values(S.mode).filter((v) => v === m).length;
 const pcard = (icon, title, hint, body) =>
@@ -489,13 +492,33 @@ export function permsPage() {
   </div>`;
 }
 
-// The picture on each autonomy option: the agent and you, and only who carries
-// the work changes size (Off: you · Suggest: both · Auto: the agent). Decorative
-// (aria-hidden): the option's text says the same thing.
-const WHO = { off: ["sm", "lg"], suggest: ["lg", "lg"], auto: ["lg", "sm"] };
-function who(k, v) {
-  const [ag, me] = WHO[v];
-  return `<span class="ai-who" aria-hidden="true"><span class="is-${ag}">${agAvatar(k)}</span><span class="is-${me}"><span class="ai-agav ai-agav--me">${ME}</span></span></span>`;
+// Autonomy: a DS radio list beside one real item of this agent and what
+// happens to it in the chosen mode (the setting applies on click, so each option
+// keeps its one-line hint and the preview shows the live mode, not a what-if).
+const LIKE = { like: "Like it", hide: "Hide it", delete: "Delete it" };
+function preview(k) {
+  const a = AG[k],
+    m = S.mode[k],
+    x = items.find((i) => agOf(i) === k);
+  if (!x) return "";
+  const act = INTENT[x.th].act;
+  const them = `<div class="ai-thread__msg">${avatar(x.a, x.net, 32)}<div class="ai-thread__body"><span class="ai-thread__who"><b>${esc(x.a)}</b>${KIND[x.k]}</span><p class="ai-thread__bubble">${esc(x.t)}</p></div></div>`;
+  const line = (icon, txt) =>
+    `<div class="ai-thread__done"><i class="ap-icon-${icon}" aria-hidden="true"></i>${txt}</div>`;
+  const out = (who, cls = "") =>
+    `<div class="ai-thread__msg ai-thread__msg--out ${cls}" style="--c: ${a.color}"><div class="ai-thread__body"><span class="ai-thread__who">${who}</span><p class="ai-thread__bubble">${esc(x.d)}</p></div>${agAvatar(k)}</div>`;
+  const next =
+    m === "off"
+      ? line("user", `${a.name} doesn't read it. It waits in your inbox for you.`)
+      : act === "reply" && x.d
+        ? m === "suggest"
+          ? out(`Drafted by ${a.name} · waits for you to send it`, "is-draft")
+          : out(`Sent by ${a.name} on its own`)
+        : m === "suggest"
+          ? line("clock", `${a.name} suggests: ${LIKE[act] || "Reply"}. Waits for you.`)
+          : line(OUTCOME[act]?.[0] || "check", `${a.name} · ${OUTCOME[act]?.[1] || "Handled it"}, on its own`);
+  const foot = m === "auto" ? `<p class="ai-auto__foot">Not sure about one? It comes to you instead.</p>` : "";
+  return `<div class="ai-auto__preview" aria-live="polite"><p class="ai-auto__eyebrow">What happens to a new item</p><div class="ai-thread">${them}${next}</div>${foot}</div>`;
 }
 
 // ---------- an agent's configuration (its Permissions tab)
@@ -507,18 +530,23 @@ function agentConfig(k) {
     dirty = g !== S.guide[k];
   const rec = m === "suggest" && st.ready;
   const learned = S.log.filter((e) => e.ag === k && e.why && e.act !== "resolved").sort((x, y) => y.t - x.t);
-  const radio = (v) => `<label class="ap-radio-card card ai-radio ai-mode">
-      <input type="radio" name="ai-mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-ai-modeset="${k}:${v}">
-      <span class="ai-radio__text"><span class="ai-radio__title">${MODES[v][0]}${v === "auto" && rec ? `<span class="ap-status blue">Recommended</span>` : ""}</span>
-        <span>${MODES[v][1]}</span></span>
-      ${who(k, v)}
-    </label>`;
   const srcIcon = (x) => (/\.\w+\//.test(x) ? "link" : "file--text");
   return `
     <header class="ai-perms__id">${agAvatar(k, 40)}<div><h2>${a.name}</h2><p>${esc(a.role)}</p></div><button type="button" class="ap-button stroked grey" data-ai-go="/inbox/review/${k}">Review<i class="ap-icon-arrow-right"></i></button></header>
     <section class="ai-auto" aria-label="Autonomy">
       <header><h3>Autonomy</h3><p>How much ${a.name} does without asking you</p></header>
-      <div class="ai-radios ai-radios--3 ai-auto__opts" role="radiogroup" aria-label="${a.name} autonomy">${radio("off")}${radio("suggest")}${radio("auto")}</div>
+      <div class="ai-panelcard ai-auto__box"><div class="ai-auto__opts" role="radiogroup" aria-label="${a.name} autonomy">${[
+        "off",
+        "suggest",
+        "auto",
+      ]
+        .map(
+          (v) => `<label class="ai-auto__opt">
+          <span class="ap-radio-container"><input type="radio" name="ai-mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-ai-modeset="${k}:${v}"></span>
+          <span class="ai-auto__text"><b>${MODES[v][0]}${v === "auto" && rec ? `<span class="ap-status blue">Recommended</span>` : ""}</b><span>${MODES[v][1]}</span></span>
+        </label>`,
+        )
+        .join("")}</div>${preview(k)}</div>
       ${rec ? note("info", `<b>${a.name} is ready for Auto.</b> You accepted ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).`, `<button type="button" class="ap-link standalone" data-ai-agact="${k}:you">See what it would have done</button>`) : ""}
     </section>
     ${pcard(

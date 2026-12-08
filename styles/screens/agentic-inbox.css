@@ -1127,33 +1127,67 @@
   min-width: 240px;
 }
 
-.ai-card__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: var(--ref-spacing-md);
+/* The item card (To review and Escalations): a conversation read top to bottom. Their message on the
+   left, the suggested answer under it on the right, why under the answer. */
+.ai-rthread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
   padding: var(--ref-spacing-sm);
 }
 
-.ai-card__body.is-single {
-  grid-template-columns: minmax(0, 1fr);
+.ai-rthread__in {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xxs);
+  max-width: 80%;
 }
 
-@container (max-width: 760px) {
-  .ai-card__body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.ai-card__in,
-.ai-card__out {
+.ai-rthread__out {
+  align-self: flex-end;
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xxs);
-  min-width: 0;
+  width: 80%;
 }
 
-.ai-card__in {
-  align-items: flex-start;
+@container (max-width: 640px) {
+  .ai-rthread__in,
+  .ai-rthread__out {
+    max-width: none;
+    width: 100%;
+  }
+}
+
+/* Indented by the avatar's width + gap, so it lines up with the bubble. */
+.ai-rwhy {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ref-spacing-xxs);
+  margin: 0;
+  padding-right: calc(32px + var(--ref-spacing-xxs));
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.ai-rwhy > i {
+  flex: none;
+  align-self: center;
+}
+
+.ai-rwhy b {
+  color: var(--ref-color-grey-100);
+}
+
+.ai-rwhy.is-warn > i {
+  color: var(--ref-color-orange-100);
+}
+
+.ai-rwhy .ap-link {
+  flex: none;
+  font-size: inherit;
 }
 
 .ai-parent {
@@ -1180,10 +1214,6 @@
   display: flex;
   align-items: flex-end;
   gap: var(--ref-spacing-xxs);
-}
-
-.ai-why.is-warn i {
-  color: var(--ref-color-orange-100);
 }
 
 .ai-bubble {
@@ -2297,7 +2327,7 @@
   height: 40px;
 }
 
-/* Autonomy: the three options side by side, each led by who does the work. */
+/* Autonomy: the options beside what happens to a real item. */
 .ai-auto {
   display: flex;
   flex-direction: column;
@@ -2314,45 +2344,69 @@
   color: var(--ref-color-grey-80);
 }
 
-.ai-mode {
-  flex-wrap: wrap;
-  align-content: flex-start;
-  padding: var(--ref-spacing-sm);
+/* One card, two columns: the options on the left, on the right one real item
+   and what happens to it in the chosen mode. */
+.ai-auto__box {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--ref-spacing-lg);
+  padding: var(--ref-spacing-lg);
 }
 
-.ai-mode .ai-radio__text {
-  flex: 1;
-}
-
-.ai-who {
-  order: -1;
-  flex-basis: 100%;
+.ai-auto__opts {
   display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-md);
+}
+
+.ai-auto__opt {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+  cursor: pointer;
+}
+
+.ai-auto__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+}
+
+.ai-auto__text b {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  height: 104px;
-  margin-bottom: var(--ref-spacing-xs);
+  gap: var(--ref-spacing-xs);
+  color: var(--ref-color-grey-100);
+}
+
+.ai-auto__text > span {
+  color: var(--ref-color-grey-80);
+}
+
+.ai-auto__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-md);
   border-radius: var(--app-radius-md);
   background: var(--ref-color-grey-05);
 }
 
-/* The one who carries the work is full size; the other steps back. */
-.ai-who > span + span {
-  margin-left: calc(-1 * var(--ref-spacing-xs));
-}
-
-.ai-who .ai-agav {
-  width: 56px;
-  height: 56px;
-  box-shadow: 0 0 0 3px var(--ref-color-grey-05);
-  font-size: var(--sys-text-style-body-size);
-}
-
-.ai-who .is-sm .ai-agav {
-  width: 32px;
-  height: 32px;
+.ai-auto__eyebrow,
+.ai-auto__foot {
+  margin: 0;
+  color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
-  opacity: 0.45;
+}
+
+.ai-auto__preview .ai-thread__msg:not(.ai-thread__msg--out) .ai-thread__bubble {
+  background: var(--ref-color-white);
+}
+
+/* A draft is not sent yet: its bubble is dashed. */
+.ai-thread__msg.is-draft .ai-thread__bubble {
+  border-style: dashed;
+  background: var(--ref-color-white);
 }
 
 /* One card per setting, an icon tile leading its title. */
@@ -2372,6 +2426,10 @@
 }
 
 @container (max-width: 760px) {
+  .ai-auto__box {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .ai-perms .ai-radios--3 {
     grid-template-columns: minmax(0, 1fr);
   }
