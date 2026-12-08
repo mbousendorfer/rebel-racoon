@@ -9,13 +9,13 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3040";
-import { renderTopbar } from "../../components/topbar.js?v=3040";
-import { playbookForNewWork } from "../../active-playbook.js?v=3040";
-import { getPosts } from "../../posts-store.js?v=3040";
-import { escapeHtml, plural } from "../../utils.js?v=3040";
-import { isFlagOn } from "../../feature-flags.js?v=3040";
-import { renderAvatar } from "../../social-profiles.js?v=3040";
+import { navigate } from "../../router.js?v=3043";
+import { renderTopbar } from "../../components/topbar.js?v=3043";
+import { playbookForNewWork } from "../../active-playbook.js?v=3043";
+import { getPosts } from "../../posts-store.js?v=3043";
+import { escapeHtml, plural } from "../../utils.js?v=3043";
+import { isFlagOn } from "../../feature-flags.js?v=3043";
+import { renderAvatar } from "../../social-profiles.js?v=3043";
 import {
   getVideos,
   exampleVideo,
@@ -25,7 +25,7 @@ import {
   standInForUrl,
   retryAnalysis,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3040";
+} from "../../videos-store.js?v=3043";
 import {
   fmtMs,
   previewMarkup,
@@ -38,7 +38,7 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3040";
+} from "./shared.js?v=3043";
 
 let target = null;
 let disposeShowcase = null;

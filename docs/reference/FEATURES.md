@@ -645,6 +645,17 @@ Fichiers : [`screens/welcome-alt.js`](../../src/screens/welcome-alt.js) (le redi
 - **Footer** : bloc user, **Send feedback**, ⚙️ popmenu → Send feedback / Report a bug / Keyboard shortcuts (`?`) / **Admin menu** (voir §14).
 - **Raccourcis globaux** : ⌘/Ctrl+B toggle sidebar, ⇧⌘O new chat, Esc ferme le menu. Collapse persisté (`archie-sidebar-collapsed`).
 
+### Flag `newNav` — la navigation à deux niveaux ([`sidebar/new-nav.js`](../../src/components/sidebar/new-nav.js), [`new-nav.css`](../../styles/components/new-nav.css))
+
+Créé le 2026-12-08, OFF par défaut (demandé : « retravailler la navigation et amener une deuxième profondeur … Mets ça dans un FS: New Nav »). `renderSidebar()` bifurque tôt ; même `#sidebar`, deux colonnes.
+
+- **Colonne 1, la Left Nav du produit** (Figma V2 Molecules « Left Nav », variante Archie, node `6824:63288` ; recette design-guidelines organisms O5) : 180px, 64 minifiée, grey-bg. **Chats** · **Publishing** › Clips, Calendar, Drafts · **Inbox** › Agents, Escalations, puis Notifications (compteur mock), Add user/profile, **Help & resources** (le popmenu existant : Send feedback, Report a bug, Keyboard shortcuts) et le bouton user (→ `/account`). Pas de « Create post » (demandé), pas de sélecteur de workspace.
+- **Accordéon** : un groupe est ouvert quand un de ses sous-items est courant, ou quand on l'a ouvert (état de session, pas de clé persistée). Minifiée, la tuile d'un groupe ouvre son premier sous-item.
+- **Colonne 2, les chats** (260px), **sur les surfaces Archie seulement** (tout sauf Clips, Calendar, Drafts, Inbox, Notifications, Add user, Account — `hasChatsColumn()`) : New chat, Search… (⌘K, la modale ; pas de champ inline), Sort & group, la liste, **Playbooks** en pied. Chats est alors l'entrée active. **Pas de scope** : la liste n'est jamais filtrée par Playbook.
+- **Topic Feed, Connectors, Insights** quittent la nav (demandé) ; leurs URL marchent toujours et gardent la colonne des chats.
+- **Collapse** (⌘B, le slip, l'auto-collapse R9) minifie la colonne 1 seulement. **Panneau ouvert + collapse = le rail seul** (64px) : 64 + 260 + un panneau de 610 laissaient 346px au chat à 1280.
+- Les pages absentes du proto ouvrent un placeholder ([`screens/placeholder.js`](../../src/screens/placeholder.js), voir ROUTES).
+
 ### Topbar ([`topbar.js`](../../src/components/topbar.js))
 
 - **Gauche** : titre de route (session = **click-to-rename**). `/playbook/:id` → « ‹ Back to Playbooks ». Le créateur de style d'une fiche (`/playbook/:id/styles/…`) → « ‹ Back to <Playbook> ». Le run _Create a Playbook_ y pose _New Playbook_ et son stepper (§10).
@@ -700,6 +711,7 @@ Persistés en `localStorage` (`archie-feature-flags`), lus via `isFlagOn()` ([`f
 
 #### New surfaces
 
+- **`newNav`** — _New Nav_ — **OFF**. La navigation à deux niveaux : la Left Nav du produit + la colonne des chats sur les surfaces Archie (§12). Créé le 2026-12-08.
 - **`insightsHub`** — _Insights hub (/insights)_ — **OFF**. ON : toute la section Insights (§19). OFF : ni ligne de rail, ni vue ; un `/insights` tapé rebondit sur `/` ([`insights/shell.js`](../../src/screens/insights/shell.js), `sidebar.js`, `topbar.js`).
 - **`connectors`** — _Connectors (live MCP sources)_ — **OFF**. ON : toute la feature connecteurs (§11) — `/connectors` + sa ligne de rail, la modale, le sous-menu Add → _Connected sources_ du composer, le groupe _Live connectors_ du panneau Sources, l'onglet Connectors de la modale Add source, et l'étape _Connect brand documents_ de l'onboarding (`context-builder.js`, §10).
 - **`conversationStatusCard`** — _Conversation status card_ — **OFF**. ON : la carte de statut flottante ([`conversation-status-card.js`](../../src/components/conversation-status-card.js)) ; elle remplace alors l'onglet Overview du panneau (`hasOverview()`). Le toggle « i » de la topbar n'existe que si `contentPanel` est OFF ; sous `contentPanel`, la carte se montre tant que le panneau est fermé.

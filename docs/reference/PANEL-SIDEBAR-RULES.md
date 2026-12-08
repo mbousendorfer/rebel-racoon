@@ -24,6 +24,13 @@ overlays : `sidebar | contenu | right panel`.
 3. **État mémorisé** : le choix étendu/rétracté est retenu entre les sessions et
    appliqué dès l'ouverture (pas de flash).
 
+> **Flag `newNav`** : deux colonnes — la Left Nav (180 ↔ 64) + les chats (260,
+> surfaces Archie seulement). Les règles ci-dessous s'appliquent à la Left Nav :
+> le collapse la minifie, la colonne des chats reste — sauf panneau ouvert, où
+> le collapse laisse le rail seul (64). Largeurs : `html.new-nav` /
+> `.has-chats-nav` redéfinissent `--app-sidebar-width(-collapsed)`, donc
+> `layout.css` et `right-panel.js` suivent sans changement.
+
 ---
 
 ## Right panel

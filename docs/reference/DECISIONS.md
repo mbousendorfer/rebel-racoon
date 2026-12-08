@@ -9,6 +9,8 @@
 
 Three attempts at a general settings page were reverted here: the drawer (`2b0abcf`, the DS ships no side-drawer primitive), a Connectors section (`8cdd7e8`, it duplicated `/connectors`), then `/settings` itself (`6fca0b0`). Config belongs on the entity that owns it (a Playbook's fields live on `/playbook/:id`) or on a route scoped to one feature — never re-hosted in a global page.
 
+Under the `newNav` flag (2026-12-08), the Left Nav's user button opens `/account` (« User settings »). It is a **placeholder**, the product's own user menu stand-in: it must not grow into a place that gathers Playbook, connector or feed config.
+
 ## Playbook sharing: the store holds the facts, `playbook-access` holds the rights
 
 Behind the `playbookSharing` flag a Playbook has an owner and one of **three** scopes — `personal`,

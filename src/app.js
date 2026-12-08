@@ -1,64 +1,65 @@
-import { navigate, route, setAfterRender, start } from "./router.js?v=3040";
-import { initArchieLoader } from "./archie-loader.js?v=3040";
-import { renderInsights } from "./screens/insights/shell.js?v=3040";
-import { init as initObjectiveModal } from "./components/objective-modal.js?v=3040";
-import { init as initObjectiveCatalogPanel } from "./components/objective-catalog-panel.js?v=3040";
-import { initTopbar, renderTopbar } from "./components/topbar.js?v=3040";
-import { initSidebar, renderSidebar } from "./components/sidebar.js?v=3040";
-import { isFlagOn } from "./feature-flags.js?v=3040";
-import { init as initRightPanel } from "./components/right-panel.js?v=3040";
-import { init as initScheduleModal } from "./components/schedule-modal.js?v=3040";
-import { init as initLegacyScheduleModal } from "./components/schedule-modal-legacy.js?v=3040";
-import { init as initBugReportModal } from "./components/bug-report-modal.js?v=3040";
-import { init as initFeedbackModal } from "./components/feedback-modal.js?v=3040";
-import { init as initChatPickerModal } from "./components/chat-picker-modal.js?v=3040";
-import { init as initAddSourceModal } from "./components/add-source-modal.js?v=3040";
-import { init as initConnectorsModal } from "./components/connectors-modal.js?v=3040";
-import { init as initTopicIgnoreModal } from "./components/topic-ignore-modal.js?v=3040";
-import { init as initTopicHistoryModal } from "./components/topic-history-modal.js?v=3040";
-import { init as initTopicPickerModal } from "./components/topic-picker-modal.js?v=3040";
-import { init as initConfirmModal } from "./components/confirm-modal.js?v=3040";
-import { init as initRenameModal } from "./components/rename-modal.js?v=3040";
-import { init as initSaveFolderModal } from "./components/save-folder-modal.js?v=3040";
-import { init as initAdminPanel } from "./components/admin-panel.js?v=3040";
-import { init as initSharePlaybookModal } from "./components/share-playbook-modal.js?v=3040";
-import { init as initAssignModal } from "./components/assign-modal.js?v=3040";
-import { init as initAnalyzeProfilesModal } from "./components/analyze-profiles-modal.js?v=3040";
-import { init as initConnectAccountModal } from "./components/connect-account-modal.js?v=3040";
-import { init as initVoiceIntro, maybeOpenVoiceIntro } from "./components/voice-intro-modal.js?v=3040";
-import { init as initFillDocumentModal } from "./components/fill-document-modal.js?v=3040";
-import { init as initSearchModal } from "./components/search-modal.js?v=3040";
-import { init as initTooltip } from "./components/tooltip.js?v=3040";
-import { init as initRefPreview } from "./components/ref-preview.js?v=3040";
+import { navigate, route, setAfterRender, start } from "./router.js?v=3043";
+import { initArchieLoader } from "./archie-loader.js?v=3043";
+import { renderInsights } from "./screens/insights/shell.js?v=3043";
+import { init as initObjectiveModal } from "./components/objective-modal.js?v=3043";
+import { init as initObjectiveCatalogPanel } from "./components/objective-catalog-panel.js?v=3043";
+import { initTopbar, renderTopbar } from "./components/topbar.js?v=3043";
+import { initSidebar, renderSidebar } from "./components/sidebar.js?v=3043";
+import { isFlagOn } from "./feature-flags.js?v=3043";
+import { init as initRightPanel } from "./components/right-panel.js?v=3043";
+import { init as initScheduleModal } from "./components/schedule-modal.js?v=3043";
+import { init as initLegacyScheduleModal } from "./components/schedule-modal-legacy.js?v=3043";
+import { init as initBugReportModal } from "./components/bug-report-modal.js?v=3043";
+import { init as initFeedbackModal } from "./components/feedback-modal.js?v=3043";
+import { init as initChatPickerModal } from "./components/chat-picker-modal.js?v=3043";
+import { init as initAddSourceModal } from "./components/add-source-modal.js?v=3043";
+import { init as initConnectorsModal } from "./components/connectors-modal.js?v=3043";
+import { init as initTopicIgnoreModal } from "./components/topic-ignore-modal.js?v=3043";
+import { init as initTopicHistoryModal } from "./components/topic-history-modal.js?v=3043";
+import { init as initTopicPickerModal } from "./components/topic-picker-modal.js?v=3043";
+import { init as initConfirmModal } from "./components/confirm-modal.js?v=3043";
+import { init as initRenameModal } from "./components/rename-modal.js?v=3043";
+import { init as initSaveFolderModal } from "./components/save-folder-modal.js?v=3043";
+import { init as initAdminPanel } from "./components/admin-panel.js?v=3043";
+import { init as initSharePlaybookModal } from "./components/share-playbook-modal.js?v=3043";
+import { init as initAssignModal } from "./components/assign-modal.js?v=3043";
+import { init as initAnalyzeProfilesModal } from "./components/analyze-profiles-modal.js?v=3043";
+import { init as initConnectAccountModal } from "./components/connect-account-modal.js?v=3043";
+import { init as initVoiceIntro, maybeOpenVoiceIntro } from "./components/voice-intro-modal.js?v=3043";
+import { init as initFillDocumentModal } from "./components/fill-document-modal.js?v=3043";
+import { init as initSearchModal } from "./components/search-modal.js?v=3043";
+import { init as initTooltip } from "./components/tooltip.js?v=3043";
+import { init as initRefPreview } from "./components/ref-preview.js?v=3043";
 import {
   init as initConversationStatusCard,
   render as renderConversationStatusCard,
-} from "./components/conversation-status-card.js?v=3040";
-import { renderDashboard } from "./screens/dashboard.js?v=3040";
-import { renderSession } from "./screens/session.js?v=3040";
-import { renderContextsRoute } from "./screens/home.js?v=3040";
-import { renderTopics } from "./screens/topics.js?v=3040";
-import { renderTopicsSettings } from "./screens/topics-settings.js?v=3040";
-import { renderClipsLibrary } from "./screens/clips/library.js?v=3040";
-import { renderClipsProject } from "./screens/clips/project.js?v=3040";
-import { renderClipEditor } from "./screens/clips/editor.js?v=3040";
-import { renderConnectors } from "./screens/connectors.js?v=3040";
-import { renderWelcomeAlt } from "./screens/welcome-alt.js?v=3040";
+} from "./components/conversation-status-card.js?v=3043";
+import { renderDashboard } from "./screens/dashboard.js?v=3043";
+import { renderSession } from "./screens/session.js?v=3043";
+import { renderContextsRoute } from "./screens/home.js?v=3043";
+import { renderTopics } from "./screens/topics.js?v=3043";
+import { renderTopicsSettings } from "./screens/topics-settings.js?v=3043";
+import { renderClipsLibrary } from "./screens/clips/library.js?v=3043";
+import { renderClipsProject } from "./screens/clips/project.js?v=3043";
+import { renderClipEditor } from "./screens/clips/editor.js?v=3043";
+import { renderConnectors } from "./screens/connectors.js?v=3043";
+import { renderWelcomeAlt } from "./screens/welcome-alt.js?v=3043";
 // Settings route removed — the prototype Admin controls moved to the sidebar
 // cog popover (see admin-menu.js + sidebar.js); Social accounts page dropped.
-import { renderWelcomeAltRecap, renderWelcomeAltVoice } from "./screens/welcome-alt-recap.js?v=3040";
-import { renderWelcomeAltIntro } from "./screens/welcome-alt-intro.js?v=3040";
+import { renderWelcomeAltRecap, renderWelcomeAltVoice } from "./screens/welcome-alt-recap.js?v=3043";
+import { renderWelcomeAltIntro } from "./screens/welcome-alt-intro.js?v=3043";
 import {
   renderWelcomeAltBrand,
   renderWelcomeAltInterview,
   renderWelcomeAltLanguage,
   renderWelcomeAltDocuments,
   renderWelcomeAltVoiceFrom,
-} from "./screens/welcome-alt-steps.js?v=3040";
-import { renderWelcomeAltReady } from "./screens/welcome-alt-ready.js?v=3040";
-import { renderPlaybook } from "./screens/playbook.js?v=3040";
-import { initFigmaCapture } from "./figma-capture.js?v=3040";
-import { ROUTES as IMAGE_GENERATOR_ROUTES } from "./modules/image-studio/index.js?v=3040";
+} from "./screens/welcome-alt-steps.js?v=3043";
+import { renderWelcomeAltReady } from "./screens/welcome-alt-ready.js?v=3043";
+import { renderPlaybook } from "./screens/playbook.js?v=3043";
+import { PLACEHOLDERS, renderPlaceholder } from "./screens/placeholder.js?v=3043";
+import { initFigmaCapture } from "./figma-capture.js?v=3043";
+import { ROUTES as IMAGE_GENERATOR_ROUTES } from "./modules/image-studio/index.js?v=3043";
 
 // Route table.
 // Every screen is responsible for calling renderTopbar() itself so the crumb
@@ -103,6 +104,8 @@ route("/welcome-alt/ready", renderWelcomeAltReady);
 // Image Generator — a standalone module that owns its own
 // sub-routes; each handler gates itself. See docs/audits/image-studio-integration.md.
 for (const r of IMAGE_GENERATOR_ROUTES) route(r.pattern, r.handler);
+// Flag newNav — the pages the new navigation names but the prototype lacks.
+for (const path of Object.keys(PLACEHOLDERS)) route(path, renderPlaceholder(path));
 
 // Boot.
 // Swap every spinner in the app for the animated network-assemble mark
@@ -110,6 +113,9 @@ for (const r of IMAGE_GENERATOR_ROUTES) route(r.pattern, r.handler);
 initArchieLoader();
 // Flag uiIdeaCard — the idea card's scoped rules in styles/components/right-panel.css.
 document.body.classList.toggle("ui-idea-card", isFlagOn("uiIdeaCard"));
+// Flag newNav — on <html>, because right-panel.js reads --app-sidebar-width
+// from documentElement (styles/components/new-nav.css redefines it).
+document.documentElement.classList.toggle("new-nav", isFlagOn("newNav"));
 // Document-delegated, so every `[data-tooltip]` rendered by any screen — now or
 // after the next route change — is live without registering anything.
 initTooltip();

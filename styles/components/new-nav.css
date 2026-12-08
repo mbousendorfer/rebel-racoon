@@ -1,0 +1,366 @@
+/* Flag newNav — the two-level navigation (src/components/sidebar/new-nav.js).
+   Column 1: the product's Left Nav, Figma V2 Molecules « Left Nav » (Archie
+   variant, node 6824:63288), recipe design-guidelines organisms O5: 180 wide,
+   64 minified, grey-bg, 36px items, blue-20 fill for the current module (never
+   an edge bar), sub-items 32px indented. Column 2 (Archie surfaces only): the
+   chats, reusing the old sidebar's .app-sidebar__* rows as they are.
+
+   Widths ride in the two shell tokens so layout.css and right-panel.js
+   (predictedChatWidthWithSidebarExpanded reads documentElement) follow without
+   a change: html.new-nav = the rail; .has-chats-nav adds the chats column.
+   Collapse minifies the rail only. */
+
+html.new-nav {
+  --app-new-nav-rail: 180px;
+  --app-new-nav-rail-min: 64px;
+  --app-new-nav-chats: 260px;
+  --app-sidebar-width: var(--app-new-nav-rail);
+  --app-sidebar-width-collapsed: var(--app-new-nav-rail-min);
+}
+
+html.new-nav.has-chats-nav {
+  --app-sidebar-width: calc(var(--app-new-nav-rail) + var(--app-new-nav-chats));
+  --app-sidebar-width-collapsed: calc(var(--app-new-nav-rail-min) + var(--app-new-nav-chats));
+}
+
+/* Panel open + collapsed (R9's auto-collapse, or the user's): the rail alone,
+   minified. 64 + 260 + a 610 panel left a 346px chat at 1280; 64 alone leaves
+   606. Close the panel or expand (⌘B) and the chats come back. */
+html.new-nav .app-shell.is-right-panel-open.is-sidebar-collapsed {
+  --app-sidebar-width-collapsed: var(--app-new-nav-rail-min);
+}
+
+html.new-nav .app-shell.is-right-panel-open.is-sidebar-collapsed .new-nav__chats {
+  display: none;
+}
+
+html.new-nav .app-sidebar {
+  flex-direction: row;
+  border-right: 0;
+}
+
+/* ── Column 1: the rail ─────────────────────────────────────────────── */
+
+.new-nav__rail {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: var(--app-new-nav-rail);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ref-color-grey-bg);
+  border-right: 1px solid var(--ref-color-grey-20);
+}
+
+.new-nav__rail.is-collapsed {
+  width: var(--app-new-nav-rail-min);
+}
+
+.new-nav__rail * {
+  box-sizing: border-box;
+}
+
+/* Header: the topbar's height so the two share one baseline. */
+.new-nav__header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--app-topbar-height);
+  padding: 0 var(--ref-spacing-xxs);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+
+.new-nav__logo {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--ref-spacing-xxxs);
+  background: none;
+  border: 0;
+  border-radius: var(--ref-border-radius-sm);
+  cursor: pointer;
+}
+
+.new-nav__logo img {
+  display: block;
+  height: 18px;
+}
+
+.new-nav__rail.is-collapsed .new-nav__header {
+  justify-content: center;
+}
+
+.new-nav__rail.is-collapsed .new-nav__logo {
+  color: var(--ref-color-grey-100);
+}
+
+/* The slip: appears at the header's right edge while the rail is hovered. */
+.new-nav__toggle {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--ref-color-grey-bg);
+  border: 1px solid var(--ref-color-grey-20);
+  border-right: 0;
+  border-radius: var(--ref-border-radius-sm) 0 0 var(--ref-border-radius-sm);
+  color: var(--ref-color-grey-80);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--ref-animation-short) var(--app-ease-out);
+}
+
+.new-nav__rail:hover .new-nav__toggle,
+.new-nav__toggle:focus-visible {
+  opacity: 1;
+}
+
+.new-nav__rail.is-collapsed .new-nav__toggle {
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-right: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-sm);
+}
+
+.new-nav__rail.is-collapsed:hover .new-nav__logo {
+  opacity: 0;
+}
+
+/* Items */
+.new-nav__items {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-xxs);
+}
+
+.new-nav__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+}
+
+.new-nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  width: 100%;
+  height: 36px;
+  padding: var(--ref-spacing-xxs);
+  background: none;
+  border: 0;
+  border-radius: var(--ref-border-radius-sm);
+  font-family: inherit;
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+  color: var(--ref-color-grey-100);
+  text-align: left;
+  cursor: pointer;
+}
+
+.new-nav__item > i {
+  flex: 0 0 auto;
+  font-size: var(--sys-icon-css-sm);
+}
+
+.new-nav__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.new-nav__item:hover,
+.new-nav__user:hover {
+  background: var(--ref-color-electric-blue-10);
+}
+
+.new-nav__item:focus-visible,
+.new-nav__user:focus-visible,
+.new-nav__logo:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ref-color-electric-blue-100);
+}
+
+.new-nav__item.is-active {
+  background: var(--ref-color-electric-blue-20);
+  color: var(--ref-color-electric-blue-150);
+  font-weight: var(--ref-font-weight-bold);
+}
+
+.new-nav__sub {
+  height: 32px;
+  padding-left: var(--ref-spacing-lg);
+  color: var(--ref-color-grey-80);
+}
+
+.new-nav__group.has-current > .new-nav__item .new-nav__label {
+  font-weight: var(--ref-font-weight-bold);
+}
+
+.new-nav__chevron {
+  margin-left: auto;
+  transition: transform var(--ref-animation-short) var(--app-ease-out);
+}
+
+.new-nav__group.is-open > .new-nav__item .new-nav__chevron {
+  transform: rotate(180deg);
+}
+
+/* Options + user */
+.new-nav__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+  padding: var(--ref-spacing-xxs);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.new-nav__counter {
+  margin-left: auto;
+}
+
+.new-nav__user {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  width: 100%;
+  height: 40px;
+  margin-top: var(--ref-spacing-xxxs);
+  padding: var(--ref-spacing-xxs);
+  background: none;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-sm);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.new-nav__user.is-active {
+  border-color: var(--ref-color-electric-blue-100);
+}
+
+.new-nav__user-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-100);
+}
+
+/* Minified: 48×48 tiles, icons only, names in aria-label / title. */
+.new-nav__rail.is-collapsed .new-nav__items {
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+}
+
+.new-nav__rail.is-collapsed .new-nav__items .new-nav__item {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  justify-content: center;
+  padding: 0;
+}
+
+.new-nav__rail.is-collapsed .new-nav__label,
+.new-nav__rail.is-collapsed .new-nav__user-name {
+  display: none;
+}
+
+.new-nav__rail.is-collapsed .new-nav__chevron {
+  position: absolute;
+  right: 4px;
+  margin: 0;
+  font-size: var(--sys-icon-css-xs);
+  transform: rotate(-90deg);
+}
+
+.new-nav__rail.is-collapsed .new-nav__group.has-current > .new-nav__item {
+  background: var(--ref-color-electric-blue-20);
+  color: var(--ref-color-electric-blue-150);
+}
+
+.new-nav__rail.is-collapsed .new-nav__options {
+  align-items: center;
+}
+
+.new-nav__rail.is-collapsed .new-nav__options .new-nav__item {
+  position: relative;
+  width: 36px;
+  justify-content: center;
+  padding: 0;
+}
+
+.new-nav__rail.is-collapsed .new-nav__counter {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+}
+
+.new-nav__rail.is-collapsed .new-nav__user {
+  width: 40px;
+  justify-content: center;
+  padding: 0;
+}
+
+/* ── Column 2: the chats ────────────────────────────────────────────── */
+
+.new-nav__chats {
+  flex: 0 0 var(--app-new-nav-chats);
+  width: var(--app-new-nav-chats);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--app-color-sidebar-bg);
+  border-right: 1px solid var(--ref-color-grey-20);
+}
+
+.new-nav__chats-foot {
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+/* ── Placeholder pages (screens/placeholder.js) ─────────────────────── */
+
+.placeholder-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--ref-spacing-xl);
+  text-align: center;
+}
+
+.placeholder-page__icon {
+  font-size: var(--sys-icon-css-lg);
+  color: var(--ref-color-grey-80);
+  margin-bottom: var(--ref-spacing-lg);
+}
+
+.placeholder-page__title {
+  margin: 0 0 var(--ref-spacing-xxxs);
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+  font-weight: var(--sys-text-style-h3-weight);
+  color: var(--ref-color-grey-100);
+}
+
+.placeholder-page__body {
+  margin: 0;
+  max-width: 420px;
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+  color: var(--ref-color-grey-80);
+}

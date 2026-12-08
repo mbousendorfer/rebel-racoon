@@ -5,6 +5,21 @@ export const FLAG_GROUPS = Object.freeze(["New surfaces", "Playbook", "Chat & dr
 
 export const FLAGS = Object.freeze([
   {
+    id: "newNav",
+    group: "New surfaces",
+    tip: "Two-level navigation: the product's Left Nav (Chats, Publishing, Inbox…) and, on Archie surfaces, a second column with the chats and Playbooks.",
+    label: "New Nav",
+    default: false,
+    hides:
+      "When OFF, the one-column Archie sidebar. ON swaps it for the V2 Molecules " +
+      "Left Nav (Archie logo; Chats · Publishing › Clips, Calendar, Drafts · " +
+      "Inbox › Agents, Escalations; Notifications, Add user/profile, Help & " +
+      "resources, the user) and, on Archie surfaces (chats, Playbooks), a second " +
+      "column: New chat, Search, the chat list, Playbooks at the bottom. Topic " +
+      "Feed, Connectors and Insights leave the nav (their URLs still work). The " +
+      "pages the prototype doesn't have open a placeholder.",
+  },
+  {
     id: "insightsHub",
     group: "New surfaces",
     tip: "Adds /insights: the brand's objectives, their trajectory toward target, and the posts that moved them.",

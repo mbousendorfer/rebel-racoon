@@ -1,22 +1,22 @@
-import { html, newChatPath, raw } from "../utils.js?v=3040";
-import { navigate, getPath } from "../router.js?v=3040";
-import { open as openBugReportModal } from "./bug-report-modal.js?v=3040";
-import { open as openFeedbackModal } from "./feedback-modal.js?v=3040";
-import { open as openSearchModal } from "./search-modal.js?v=3040";
-import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3040";
-import { subscribe as subscribeSessions } from "../sessions-store.js?v=3040";
-import { isFlagOn } from "../feature-flags.js?v=3040";
-import { subscribe as subscribeContexts } from "../contexts-store.js?v=3040";
-import { playbookForNewWork } from "../active-playbook.js?v=3040";
+import { html, newChatPath, raw } from "../utils.js?v=3043";
+import { navigate, getPath } from "../router.js?v=3043";
+import { open as openBugReportModal } from "./bug-report-modal.js?v=3043";
+import { open as openFeedbackModal } from "./feedback-modal.js?v=3043";
+import { open as openSearchModal } from "./search-modal.js?v=3043";
+import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3043";
+import { subscribe as subscribeSessions } from "../sessions-store.js?v=3043";
+import { isFlagOn } from "../feature-flags.js?v=3043";
+import { subscribe as subscribeContexts } from "../contexts-store.js?v=3043";
+import { playbookForNewWork } from "../active-playbook.js?v=3043";
 // A Playbook nobody shared with me must not surface here either — the store
 // still holds it (see playbook-access.js), the sidebar just doesn't name it.
-import { visibleContexts } from "../playbook-access.js?v=3040";
-import { voicesToFinish } from "../voice-parts.js?v=3040";
-import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3040";
-import { countToReview, subscribe as subscribeTopics } from "../topics-store.js?v=3040";
-import { getConnectedConnectors, subscribe as subscribeConnectors } from "../connectors-store.js?v=3040";
-import { getVideos } from "../videos-store.js?v=3040";
-import { closePanel as closeRightPanel } from "./right-panel.js?v=3040";
+import { visibleContexts } from "../playbook-access.js?v=3043";
+import { voicesToFinish } from "../voice-parts.js?v=3043";
+import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3043";
+import { countToReview, subscribe as subscribeTopics } from "../topics-store.js?v=3043";
+import { getConnectedConnectors, subscribe as subscribeConnectors } from "../connectors-store.js?v=3043";
+import { getVideos } from "../videos-store.js?v=3043";
+import { closePanel as closeRightPanel } from "./right-panel.js?v=3043";
 import {
   deleteSidebarSession,
   matchSessionId,
@@ -24,7 +24,8 @@ import {
   renderRecentLists,
   startRenameSidebar,
   togglePinSidebar,
-} from "./sidebar/recent-chats.js?v=3040";
+} from "./sidebar/recent-chats.js?v=3043";
+import { hasChatsColumn, renderNewNav, toggleNavGroup } from "./sidebar/new-nav.js?v=3043";
 
 // Global app sidebar — Brand / + New conversation / Recent chats / User footer.
 // Rendered once at boot into #sidebar; re-rendered on every route change so the
@@ -179,6 +180,13 @@ export function initSidebar() {
     // the Search row intentionally isn't a route.
     if (event.target.closest("[data-sidebar-search-open]")) {
       openSearchModal();
+      return;
+    }
+    // Flag newNav — open / close a Publishing / Inbox accordion.
+    const navGroup = event.target.closest("[data-new-nav-group]");
+    if (navGroup) {
+      toggleNavGroup(navGroup.dataset.newNavGroup);
+      renderSidebar();
       return;
     }
     const navItem = event.target.closest("[data-sidebar-nav]");
@@ -379,6 +387,26 @@ export function renderSidebar() {
   const activeSessionId = matchSessionId(path);
   const collapsed = isSidebarCollapsed();
 
+  // Flag newNav — the two-level navigation (sidebar/new-nav.js). The chats
+  // column's width rides in --app-sidebar-width via html.has-chats-nav.
+  if (isFlagOn("newNav")) {
+    const chats = hasChatsColumn(path);
+    document.documentElement.classList.toggle("has-chats-nav", chats);
+    el.innerHTML = renderNewNav({
+      path,
+      collapsed,
+      chats,
+      parts: {
+        actions: NEW_CHAT_ITEM + SEARCH_ITEM,
+        organize: renderOrganizeHeader(),
+        list: renderRecentLists(activeSessionId),
+        playbooks: navItemHtml(NAV[0], path),
+        helpMenu: renderFootPopmenu(true),
+      },
+    });
+    return;
+  }
+
   if (collapsed) {
     el.innerHTML = html`
       <div class="app-sidebar__head app-sidebar__head--collapsed">
@@ -473,6 +501,17 @@ function renderFootMenu({ collapsed }) {
   const inner = `
     ${feedbackBtn}
     <div class="app-sidebar__foot-popmenu-wrap">
+      ${FOOT_TRIGGER}
+      ${renderFootPopmenu(collapsed)}
+    </div>
+  `;
+  // Collapsed mode keeps the icons stacked individually (vertical rail);
+  // expanded mode wraps them in a small bordered toolbar so the row reads
+  // as a grouped affordance next to the user meta.
+  return collapsed ? inner : `<div class="app-sidebar__foot-tools">${inner}</div>`;
+}
+
+const FOOT_TRIGGER = `
       <button
         type="button"
         class="ap-icon-button transparent"
@@ -483,7 +522,12 @@ function renderFootMenu({ collapsed }) {
         title="Help and feedback"
       >
         <i class="ap-icon-cog"></i>
-      </button>
+      </button>`;
+
+// The Help popmenu (Send feedback · Report a bug · Keyboard shortcuts). Shared
+// with the newNav rail's « Help & resources » (collapsed = opens to the right).
+function renderFootPopmenu(collapsed) {
+  return `
       <div
         class="ap-action-dropdown app-sidebar__foot-popmenu ${collapsed ? "app-sidebar__foot-popmenu--collapsed" : ""}"
         role="menu"
@@ -515,13 +559,7 @@ function renderFootMenu({ collapsed }) {
           </div>
           <kbd class="app-sidebar__foot-kbd">?</kbd>
         </button>
-      </div>
-    </div>
-  `;
-  // Collapsed mode keeps the icons stacked individually (vertical rail);
-  // expanded mode wraps them in a small bordered toolbar so the row reads
-  // as a grouped affordance next to the user meta.
-  return collapsed ? inner : `<div class="app-sidebar__foot-tools">${inner}</div>`;
+      </div>`;
 }
 
 // Library nav — Playbooks / Connectors standalone views. `count` resolves
@@ -609,12 +647,11 @@ const NAV = [
   },
 ];
 
-function renderNav(path) {
-  // Action rows at the top of the nav group: New conversation + Search.
-  // Both are verbs (not routes), so they live alongside Playbooks / Connectors
-  // but never carry the `.is-active` cue. Their ⇧⌘O / ⌘K kbd hints are
-  // hover-revealed (cf. sidebar.css — opacity 0 → 1 on :hover/:focus).
-  const newConversationItem = `
+// Action rows at the top of the nav group: New conversation + Search.
+// Both are verbs (not routes), so they live alongside Playbooks / Connectors
+// but never carry the `.is-active` cue. Their ⇧⌘O / ⌘K kbd hints are
+// hover-revealed (cf. sidebar.css — opacity 0 → 1 on :hover/:focus).
+const NEW_CHAT_ITEM = `
     <button
       type="button"
       class="app-sidebar__nav-item"
@@ -628,7 +665,7 @@ function renderNav(path) {
     </button>
   `;
 
-  const searchItem = `
+const SEARCH_ITEM = `
     <button
       type="button"
       class="app-sidebar__nav-item"
@@ -642,15 +679,22 @@ function renderNav(path) {
     </button>
   `;
 
+function renderNav(path) {
   const routeItems = NAV.filter((item) => !item.flag || [item.flag].flat().every(isFlagOn))
-    .map((item) => {
-      const count = item.count ? item.count() : 0;
-      const counter =
-        count > 0 ? `<span class="ap-counter normal ${item.tone || "grey"}" aria-hidden="true">${count}</span>` : "";
-      // The tooltip says what the section is FOR (the label already names it);
-      // the accessible name carries what the counter counts.
-      const counted = count > 0 && item.countLabel ? `, ${item.countLabel(count)}` : "";
-      return `
+    .map((item) => navItemHtml(item, path))
+    .join("");
+
+  return NEW_CHAT_ITEM + SEARCH_ITEM + routeItems;
+}
+
+function navItemHtml(item, path) {
+  const count = item.count ? item.count() : 0;
+  const counter =
+    count > 0 ? `<span class="ap-counter normal ${item.tone || "grey"}" aria-hidden="true">${count}</span>` : "";
+  // The tooltip says what the section is FOR (the label already names it);
+  // the accessible name carries what the counter counts.
+  const counted = count > 0 && item.countLabel ? `, ${item.countLabel(count)}` : "";
+  return `
       <button
         type="button"
         class="app-sidebar__nav-item ${item.match(path) ? "is-active" : ""}"
@@ -663,8 +707,4 @@ function renderNav(path) {
         ${counter}
       </button>
     `;
-    })
-    .join("");
-
-  return newConversationItem + searchItem + routeItems;
 }
