@@ -9,14 +9,14 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3201";
-import { renderTopbar } from "../../components/topbar.js?v=3201";
-import { playbookForNewWork } from "../../active-playbook.js?v=3201";
-import { getPosts } from "../../posts-store.js?v=3201";
-import { escapeHtml, plural } from "../../utils.js?v=3201";
-import { isFlagOn } from "../../feature-flags.js?v=3201";
-import { renderAvatar } from "../../social-profiles.js?v=3201";
-import { ratioNetworksMeta } from "../../clip-formats.js?v=3201";
+import { navigate } from "../../router.js?v=3202";
+import { renderTopbar } from "../../components/topbar.js?v=3202";
+import { playbookForNewWork } from "../../active-playbook.js?v=3202";
+import { getPosts } from "../../posts-store.js?v=3202";
+import { escapeHtml, plural } from "../../utils.js?v=3202";
+import { isFlagOn } from "../../feature-flags.js?v=3202";
+import { renderAvatar } from "../../social-profiles.js?v=3202";
+import { ratioNetworksMeta } from "../../clip-formats.js?v=3202";
 import {
   getVideos,
   exampleVideo,
@@ -27,7 +27,7 @@ import {
   retryAnalysis,
   clipLookOf,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3201";
+} from "../../videos-store.js?v=3202";
 import {
   fmtMs,
   previewMarkup,
@@ -42,8 +42,8 @@ import {
   formatLabel,
   presetLabel,
   SUBTITLE_IDS,
-} from "./shared.js?v=3201";
-import { getContextById } from "../../contexts-store.js?v=3201";
+} from "./shared.js?v=3202";
+import { getContextById } from "../../contexts-store.js?v=3202";
 
 let target = null;
 let disposeShowcase = null;
@@ -677,7 +677,7 @@ function renderCard(v) {
   const href = `#/clips/${encodeURIComponent(v.id)}${next?.tab || ""}`;
   return mediaCard({
     href,
-    attrs: `data-clips-card data-state="${stateOf(v)}" data-name="${escapeHtml(v.name.toLowerCase())}"`,
+    attrs: `data-clips-card data-state="${stateOf(v)}" data-name="${escapeHtml(v.name.toLowerCase())}"${explo && v.width && v.height ? ` style="--stage-ar:${(v.width / v.height).toFixed(4)}"` : ""}`,
     stage: thumb(v),
     over:
       v.status === "analyzing"
@@ -685,19 +685,14 @@ function renderCard(v) {
             attrs: `data-clips-progress="${escapeHtml(v.id)}"`,
           })
         : "",
-    // Under the flag the card's lower part names them: not twice.
-    bl: explo ? "" : chip(sourceFormat(v), "ap-icon-cropper"),
-    br: explo ? "" : chip(fmtMs(v.durationMs), "ap-icon-clock"),
+    bl: chip(sourceFormat(v), "ap-icon-cropper"),
+    br: chip(fmtMs(v.durationMs), "ap-icon-clock"),
     title: escapeHtml(v.name),
     titleTip: v.name,
     meta: [`Added ${addedOn(v)}`, ORIGIN[v.origin] || "Uploaded"],
-    // FS clipFreeExplo: what the video is, then what came out of it, as the
-    // same facts a clip's row shows (icon, value, its name). Only what the
-    // video carries: no size, no frame rate.
+    // What came out of the video first, then (FS clipFreeExplo) its
+    // definition: the one trait its thumbnail does not already say.
     facts: [
-      explo && v.durationMs ? fact("hourglass", `<b>${fmtMs(v.durationMs)}</b> long`) : "",
-      explo && v.width && v.height ? fact("cropper", `<b>${sourceFormat(v)}</b>`) : "",
-      explo && v.width && v.height ? fact("image", `<b>${v.width} × ${v.height}</b> px`) : "",
       ...(v.status === "ready"
         ? [
             fact("video", `<b>${n}</b> ${n === 1 ? "clip" : "clips"}`),
@@ -705,6 +700,7 @@ function renderCard(v) {
             scheduled ? fact("calendar", `<b>${scheduled}</b> scheduled`) : "",
           ]
         : []),
+      explo && v.width && v.height ? fact("image", `<b>${v.width} × ${v.height}</b> px`) : "",
     ],
     // The foot: where the card leads, and ⋯ with Remove (the clips go too —
     // confirmRemoveVideo says so).

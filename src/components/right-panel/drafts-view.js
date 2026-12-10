@@ -4,8 +4,8 @@
 // shell's delegated clicks write it through setDraftsFilter / setDraftsNetwork.
 // Moved out of right-panel.js, unchanged.
 
-import { sessionPlaybookId } from "../../active-playbook.js?v=3201";
-import { NETWORK_LABEL, networkMeta } from "../../social-profiles.js?v=3201";
+import { sessionPlaybookId } from "../../active-playbook.js?v=3202";
+import { NETWORK_LABEL, networkMeta } from "../../social-profiles.js?v=3202";
 import {
   getPosts,
   removePost,
@@ -14,27 +14,27 @@ import {
   attachImageToDraft,
   attachCarouselToDraft,
   undoRevision,
-} from "../../posts-store.js?v=3201";
-import { getContextById, getBrandKitGaps } from "../../contexts-store.js?v=3201";
-import { renderPostCard } from "../post-card.js?v=3201";
-import { isPostValid } from "../../post-validation.js?v=3201";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3201";
-import { html, raw } from "../../utils.js?v=3201";
-import { isFlagOn } from "../../feature-flags.js?v=3201";
-import { open as openNewScheduleModal } from "../schedule-modal.js?v=3201";
-import { open as openLegacyScheduleModal } from "../schedule-modal-legacy.js?v=3201";
-import { open as openConfirmModal } from "../confirm-modal.js?v=3201";
-import { open as openAssignModal } from "../assign-modal.js?v=3201";
-import { requireAccountFor } from "../connect-account-modal.js?v=3201";
-import { showToast } from "../toast.js?v=3201";
-import { addMention as addComposerMention } from "../../composer-mentions.js?v=3201";
-import { startDraftImageFlow } from "../../draft-image-flow.js?v=3201";
-import { openDraftStudio, quickImagePreset } from "../../modules/image-studio/index.js?v=3201";
-import { closeInline, activeSessionId, renderPanel } from "../right-panel.js?v=3201";
-import { navigate } from "../../router.js?v=3201";
-import { giveNetworkVoice } from "../../network-voice-flow.js?v=3201";
-import { startRewrite } from "../../draft-rewrite.js?v=3201";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3201";
+} from "../../posts-store.js?v=3202";
+import { getContextById, getBrandKitGaps } from "../../contexts-store.js?v=3202";
+import { renderPostCard } from "../post-card.js?v=3202";
+import { isPostValid } from "../../post-validation.js?v=3202";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3202";
+import { html, raw } from "../../utils.js?v=3202";
+import { isFlagOn } from "../../feature-flags.js?v=3202";
+import { open as openNewScheduleModal } from "../schedule-modal.js?v=3202";
+import { open as openLegacyScheduleModal } from "../schedule-modal-legacy.js?v=3202";
+import { open as openConfirmModal } from "../confirm-modal.js?v=3202";
+import { open as openAssignModal } from "../assign-modal.js?v=3202";
+import { requireAccountFor } from "../connect-account-modal.js?v=3202";
+import { showToast } from "../toast.js?v=3202";
+import { addMention as addComposerMention } from "../../composer-mentions.js?v=3202";
+import { startDraftImageFlow } from "../../draft-image-flow.js?v=3202";
+import { openDraftStudio, quickImagePreset } from "../../modules/image-studio/index.js?v=3202";
+import { closeInline, activeSessionId, renderPanel } from "../right-panel.js?v=3202";
+import { navigate } from "../../router.js?v=3202";
+import { giveNetworkVoice } from "../../network-voice-flow.js?v=3202";
+import { startRewrite } from "../../draft-rewrite.js?v=3202";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3202";
 
 // Drafts-mode local UI state — Lot 21 rich-card view. Filter strip at the
 // top of the panel head drives both axes : status (all / needs_fixes) and
@@ -571,7 +571,7 @@ export function onSectionSave(network) {
   if (snapshot.length === 0) return;
   const count = snapshot.length;
   const draftWord = count === 1 ? "draft" : "drafts";
-  Promise.all([import("../save-folder-modal.js?v=3201"), import("../../folders-store.js?v=3201")]).then(
+  Promise.all([import("../save-folder-modal.js?v=3202"), import("../../folders-store.js?v=3202")]).then(
     ([{ open: openSaveModal }, { addDraftsToFolder }]) => {
       openSaveModal({
         count,
@@ -1000,7 +1000,7 @@ export function handleDraftsClick(event) {
     if (!ref || !ref.sourceId || !ref.clipId) return true;
     const source = getStreamSources(sid).find((s) => s.id === ref.sourceId);
     if (!source) return true;
-    import("../../screens/clips/open-in-clips.js?v=3201").then(({ openInClips }) =>
+    import("../../screens/clips/open-in-clips.js?v=3202").then(({ openInClips }) =>
       openInClips(sid, source, ref.clipId),
     );
     return true;
