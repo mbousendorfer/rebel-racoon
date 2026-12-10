@@ -3,9 +3,9 @@
 // `message`-shaped object (or opts) and returns an HTML string. No store reads, no DOM, no side effects: the
 // store-coupled turns (extraction / clip-extraction / source resolution) stay
 // in session.js and pass their resolved data in as arguments.
-import { escapeHtml, escapeAttr as escapeHtmlAttr } from "../../utils.js?v=3257";
-import { iconFor } from "../../file-kinds.js?v=3257";
-import { SOURCE_USE_LABEL, SOURCE_USE_TONE } from "../../sources-stream.js?v=3257";
+import { escapeHtml, escapeAttr as escapeHtmlAttr } from "../../utils.js?v=3258";
+import { iconFor } from "../../file-kinds.js?v=3258";
+import { SOURCE_USE_LABEL, SOURCE_USE_TONE } from "../../sources-stream.js?v=3258";
 
 // Chat-switch skeleton — shown for ~340ms inside .session__assistant-thread
 // when switching chats, then swapped for the real thread.
@@ -36,9 +36,9 @@ export function renderMessageBubble(message) {
     .filter((a) => a.kind === "image")
     .map(
       (a) =>
-        `<a class="chat-attachment chat-attachment--image" href="${escapeHtmlAttr(a.url)}" target="_blank" rel="noopener" title="${escapeHtmlAttr(a.name)}">
-            <img src="${escapeHtmlAttr(a.url)}" alt="${escapeHtmlAttr(a.name)}" />
-          </a>`,
+        `<button type="button" class="chat-attachment chat-attachment--image" data-attachment-open data-name="${escapeHtmlAttr(a.name)}" aria-label="Preview ${escapeHtmlAttr(a.name)}" title="${escapeHtmlAttr(a.name)}">
+            <img src="${escapeHtmlAttr(a.url)}" alt="" />
+          </button>`,
     )
     .join("");
   const files = sent

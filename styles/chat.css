@@ -272,8 +272,75 @@
 
 .chat-attachment--image {
   display: block;
+  padding: 0;
+  border: 0;
   border-radius: var(--ref-border-radius-md);
+  background: none;
   overflow: hidden;
+  cursor: zoom-in;
+}
+
+/* The full-size preview of a sent picture (components/image-lightbox.js): a
+   white panel on the dialog's backdrop, its bar holding the name, the
+   position among the message's pictures and the DS icon buttons. */
+.image-lightbox {
+  max-width: min(960px, calc(100vw - 2 * var(--ref-spacing-md)));
+  max-height: calc(100vh - 2 * var(--ref-spacing-md));
+  padding: 0;
+  border: 0;
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+  color: var(--ref-color-grey-150);
+  box-shadow: var(--sys-elevation-floating);
+  overflow: hidden;
+}
+
+.image-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.image-lightbox::backdrop {
+  background: color-mix(in srgb, var(--ref-color-grey-150) 60%, transparent);
+}
+
+.image-lightbox__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xxs) var(--ref-spacing-xxs) var(--ref-spacing-sm);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+
+.image-lightbox__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: var(--sys-text-style-body-bold-weight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.image-lightbox__count {
+  flex-shrink: 0;
+  font-size: var(--sys-text-style-caption-size);
+  color: var(--ref-color-grey-80);
+}
+
+.image-lightbox__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 320px;
+  min-height: 0;
+  background: var(--ref-color-grey-05);
+}
+
+.image-lightbox__stage img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 2 * var(--ref-spacing-md) - 56px);
+  object-fit: contain;
 }
 
 .chat-attachment--image img {
