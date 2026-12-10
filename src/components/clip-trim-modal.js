@@ -24,9 +24,9 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3196";
-import { escapeHtml } from "../utils.js?v=3196";
-import { fmtMs } from "../screens/clips/shared.js?v=3196";
+} from "../modal-coordinator.js?v=3197";
+import { escapeHtml } from "../utils.js?v=3197";
+import { fmtMs } from "../screens/clips/shared.js?v=3197";
 
 const MODAL_ID = "clip-trim";
 const PAD = 120000;

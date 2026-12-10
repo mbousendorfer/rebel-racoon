@@ -14,8 +14,8 @@
 // ponytail: the catalogue is a hand-kept list — a new turn variant or route has
 // to be added here too, or it won't show in the menu.
 
-import { escapeHtml, fold } from "../../utils.js?v=3196";
-import { isFlagOn } from "../../feature-flags.js?v=3196";
+import { escapeHtml, fold } from "../../utils.js?v=3197";
+import { isFlagOn } from "../../feature-flags.js?v=3197";
 import {
   postAssistantMessage,
   postUserTurn,
@@ -35,25 +35,25 @@ import {
   getThread,
   refreshThread,
   postVoiceTurn,
-} from "../../assistant.js?v=3196";
-import { getSources, getIdeas } from "../../library.js?v=3196";
-import { getPosts } from "../../posts-store.js?v=3196";
-import { getTopPosts } from "../../top-posts-store.js?v=3196";
-import { getConnectedProfiles } from "../../social-profiles.js?v=3196";
-import { extractClipsForSource, updateSourceClips } from "../../sources-stream.js?v=3196";
-import { getConnectedConnectors } from "../../connectors-store.js?v=3196";
-import { detectUrlService } from "../../url-services.js?v=3196";
-import * as inlineQuestion from "../../inline-question.js?v=3196";
-import { startTopPostsInline } from "../../top-posts-flow.js?v=3196";
-import { startTopicPickerInline } from "../../topic-flow.js?v=3196";
-import { askConnector } from "../../connector-ask.js?v=3196";
-import { requireConnectedProfiles } from "../../connect-profiles-flow.js?v=3196";
-import { startIdeaDraft, askSourceUse } from "./draft-questions.js?v=3196";
-import { sessionPlaybookId } from "../../active-playbook.js?v=3196";
-import { getContextById } from "../../contexts-store.js?v=3196";
-import { voiceNetworks, networkVoice, adaptNetworkVoice } from "../../voice-parts.js?v=3196";
-import { requireNetworkVoices, giveNetworkVoice } from "../../network-voice-flow.js?v=3196";
-import { offerVoiceUpdate } from "../../components/feedback-control.js?v=3196";
+} from "../../assistant.js?v=3197";
+import { getSources, getIdeas } from "../../library.js?v=3197";
+import { getPosts } from "../../posts-store.js?v=3197";
+import { getTopPosts } from "../../top-posts-store.js?v=3197";
+import { getConnectedProfiles, NETWORKS, profileForNetwork } from "../../social-profiles.js?v=3197";
+import { extractClipsForSource, updateSourceClips } from "../../sources-stream.js?v=3197";
+import { getConnectedConnectors } from "../../connectors-store.js?v=3197";
+import { detectUrlService } from "../../url-services.js?v=3197";
+import * as inlineQuestion from "../../inline-question.js?v=3197";
+import { startTopPostsInline } from "../../top-posts-flow.js?v=3197";
+import { startTopicPickerInline } from "../../topic-flow.js?v=3197";
+import { askConnector } from "../../connector-ask.js?v=3197";
+import { requireConnectedProfiles } from "../../connect-profiles-flow.js?v=3197";
+import { startIdeaDraft, askSourceUse } from "./draft-questions.js?v=3197";
+import { sessionPlaybookId } from "../../active-playbook.js?v=3197";
+import { getContextById } from "../../contexts-store.js?v=3197";
+import { voiceNetworks, networkVoice, adaptNetworkVoice } from "../../voice-parts.js?v=3197";
+import { requireNetworkVoices, giveNetworkVoice } from "../../network-voice-flow.js?v=3197";
+import { offerVoiceUpdate } from "../../components/feedback-control.js?v=3197";
 
 // The intake sample plays the real lifecycle — loading, then ready — under a
 // sample id no source owns, so intake-lifecycle leaves it alone.
@@ -438,6 +438,38 @@ const MENTIONS = [
   },
 ].map((p) => ({ ...p, when: (sid) => flagOff("draftMentions") || needsDrafts(sid) }));
 
+// Drafts for a network with no account (flag genWithoutAccounts): the ask that
+// names its networks, the one that names none, then the account asked at Schedule.
+const noAccountOn = (nets) =>
+  nets.every(profileForNetwork) ? "Untick a network in Settings › Connected networks" : null;
+const NO_ACCOUNT = [
+  {
+    id: "na-named",
+    label: "Posts for named networks",
+    prompt: "Write LinkedIn and Instagram posts about our new pricing",
+    hint: "I write for the networks you name, account or not",
+    nets: ["linkedin", "instagram"],
+    when: (sid) => (getSources(sid).length ? "Only in a chat with no source" : null),
+  },
+  {
+    id: "na-pick",
+    label: "Posts, no network named",
+    prompt: "Write a post about our roadmap",
+    hint: "The accounts step lists a network with no account too",
+    when: (sid) => (getSources(sid).length ? "Only in a chat with no source" : null),
+  },
+  {
+    id: "na-schedule",
+    label: "Schedule a draft with no account",
+    prompt: "Schedule all the drafts",
+    hint: "I ask for the account first, one network at a time",
+    when: needsDrafts,
+  },
+].map((p) => ({
+  ...p,
+  when: (sid) => flagOff("genWithoutAccounts") || noAccountOn(p.nets || Object.keys(NETWORKS)) || p.when(sid),
+}));
+
 const asPrompt = (p) => ({ ...p, icon: "ap-icon-single-chat-bubble", run: (sid, session, send) => send(p.prompt) });
 
 const FLOWS = [
@@ -547,6 +579,7 @@ const GROUPS = [
   { title: "Typed asks", items: PROMPTS.map(asPrompt) },
   { title: "Edit a draft", items: EDITS.map((p) => ({ ...asPrompt(p), icon: "ap-icon-pen" })) },
   { title: "Mention someone", items: MENTIONS.map((p) => ({ ...asPrompt(p), icon: "ap-icon-at" })) },
+  { title: "Without an account", items: NO_ACCOUNT.map((p) => ({ ...asPrompt(p), icon: "ap-icon-user" })) },
   { title: "Flows", items: FLOWS },
   { title: "Voice", items: VOICE },
 ];
