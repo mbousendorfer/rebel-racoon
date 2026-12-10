@@ -203,6 +203,19 @@ export const FLAGS = Object.freeze([
       "account is a row). The account is asked at Schedule and Assign. Top posts and repurpose still need one.",
   },
   {
+    id: "composerAttachments",
+    group: "Chat & drafts",
+    tip: "Attach an image or a PDF to a message, from the composer: the Add menu, a paste or a drop.",
+    label: "Composer: attach an image or a PDF",
+    default: false,
+    hides:
+      "When ON, the composer's Add menu starts with Attach image or PDF, and a pasted " +
+      "or dropped image or PDF waits above the field until the message is sent. " +
+      "The file belongs to that message: it shows in the bubble and I answer it, " +
+      "but it is not a source (no ideas, not in the Sources panel). " +
+      "OFF (default): a dropped file becomes a source, as before.",
+  },
+  {
     id: "uiIdeaCard",
     group: "Chat & drafts",
     tip: "The idea card says what it is (Story idea), where it comes from (From notes.pdf) and what you can do with it.",

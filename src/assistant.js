@@ -6,16 +6,17 @@
 //
 // Subscribers re-render the thread DOM on any change — no global store.
 
-import { newId } from "./utils.js?v=3172";
-import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=3172";
-import { findConnector } from "./connectors-store.js?v=3172";
-import { createSessionNotifier } from "./store-utils.js?v=3172";
-import { addPostDraft } from "./posts-store.js?v=3172";
-import { showToast } from "./components/toast.js?v=3172";
-import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=3172";
-import { getContexts } from "./contexts-store.js?v=3172";
-import { offerMentions } from "./mention-flow.js?v=3172";
-import { getSources, subscribeSources } from "./sources-stream.js?v=3172";
+import { escapeHtml } from "./utils.js?v=3173";
+import { newId } from "./utils.js?v=3173";
+import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=3173";
+import { findConnector } from "./connectors-store.js?v=3173";
+import { createSessionNotifier } from "./store-utils.js?v=3173";
+import { addPostDraft } from "./posts-store.js?v=3173";
+import { showToast } from "./components/toast.js?v=3173";
+import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=3173";
+import { getContexts } from "./contexts-store.js?v=3173";
+import { offerMentions } from "./mention-flow.js?v=3173";
+import { getSources, subscribeSources } from "./sources-stream.js?v=3173";
 
 // How this module reads a session's ideas, injected rather than imported.
 //
@@ -69,8 +70,11 @@ export function clearSession(sessionId) {
   notifier.clear(sessionId, []);
 }
 
-export function sendMessage(sessionId, text, options = {}) {
-  if (!text || !text.trim()) return;
+export function sendMessage(sessionId, text = "", options = {}) {
+  // composerAttachments — a message can be its attachments alone.
+  text = text || "";
+  const attachments = options.attachments?.length ? options.attachments : null;
+  if (!text.trim() && !attachments) return;
   const thread = getThread(sessionId);
 
   // System messages (e.g. source intake notices) render inline and don't
@@ -104,6 +108,7 @@ export function sendMessage(sessionId, text, options = {}) {
     role: "user",
     meta: "You",
     text: text.trim(),
+    ...(attachments ? { attachments } : {}),
     status: "ready",
     createdAt: Date.now(),
   });
@@ -133,7 +138,9 @@ export function sendMessage(sessionId, text, options = {}) {
 
   const delay = 6000;
   setTimeout(() => {
-    const reply = mockAiReply({ prompt: text, sessionId });
+    const reply = attachments
+      ? mockAttachmentReply({ prompt: text.trim(), attachments })
+      : mockAiReply({ prompt: text, sessionId });
     const reasoning = thread.find((m) => m.id === reasoningId);
     if (reasoning) {
       reasoning.status = "ready";
@@ -1072,6 +1079,25 @@ function mockConnectorReply(connector, prompt) {
   }
 
   return { reasoning, text: body + sourcesBlock };
+}
+
+// composerAttachments — the reply to a message that carries files. The file is
+// that message's context, not a source: I answer from it, nothing is extracted.
+function mockAttachmentReply({ prompt, attachments }) {
+  const [first] = attachments;
+  const what =
+    attachments.length > 1
+      ? `your ${attachments.length} files`
+      : first.kind === "image"
+        ? "your image"
+        : `<strong>${escapeHtml(first.name)}</strong>`;
+  if (!prompt) return { text: `I've read ${what}. Tell me what you want to post.` };
+  return {
+    text:
+      first.kind === "image" && attachments.length === 1
+        ? `I looked at ${what}. I'd lead with what the picture shows, then one line on why it matters to your audience. Say "draft it" and I'll write the post.`
+        : `I read ${what}. I'd open on the strongest point, back it with one figure, and end on a question. Say "draft it" and I'll write the post.`,
+  };
 }
 
 // Scripted mock replies. Ported from the old prototype (src/mock-generators.js),

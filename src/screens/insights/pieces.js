@@ -8,10 +8,10 @@
 // Pure render helpers — strings in, strings out. No listeners: every action is
 // a `data-ins-*` hook the shell dispatches.
 
-import { escapeHtml as esc } from "../../utils.js?v=3172";
-import { renderTopPostCard } from "../../components/top-post-card.js?v=3172";
-import { getContexts } from "../../contexts-store.js?v=3172";
-import { signedPct } from "./model.js?v=3172";
+import { escapeHtml as esc } from "../../utils.js?v=3173";
+import { renderTopPostCard } from "../../components/top-post-card.js?v=3173";
+import { getContexts } from "../../contexts-store.js?v=3173";
+import { signedPct } from "./model.js?v=3173";
 
 // ── The page's head — the scope, worn as the heading ─────────────────────
 //

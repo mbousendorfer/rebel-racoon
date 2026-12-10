@@ -1417,13 +1417,119 @@ body.playbook-revoked .session__composer-card {
    muted grey — signals "nothing to send yet". As soon as the user types,
    :placeholder-shown stops matching and the default .ap-button.primary
    orange paint wins again. Pure CSS, no JS state to keep in sync. */
-.session__composer-card:has(.session__composer-input-field:placeholder-shown) .ap-button.session__composer-send {
+.session__composer-card:has(.session__composer-input-field:placeholder-shown):not(
+    :has(.session__composer-attachments:not([hidden]))
+  )
+  .ap-button.session__composer-send {
   background: var(--ref-color-grey-10);
   color: var(--ref-color-grey-60);
 }
 
-.session__composer-card:has(.session__composer-input-field:placeholder-shown) .ap-button.session__composer-send:hover {
+.session__composer-card:has(.session__composer-input-field:placeholder-shown):not(
+    :has(.session__composer-attachments:not([hidden]))
+  )
+  .ap-button.session__composer-send:hover {
   background: var(--ref-color-grey-20);
+}
+
+/* Waiting attachments (flag composerAttachments) — a row above the field:
+   an image is its thumbnail, a PDF a small file card. Each one carries its
+   own remove button. */
+.session__composer-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs);
+  padding: 0 var(--ref-spacing-xxs) var(--ref-spacing-xxs);
+}
+
+.session__composer-attachments[hidden] {
+  display: none;
+}
+
+.composer-attachment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  height: 56px;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-lg);
+  background: var(--ref-color-white);
+  overflow: hidden;
+}
+
+.composer-attachment--image {
+  width: 56px;
+}
+
+.composer-attachment--image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.composer-attachment--file {
+  max-width: 260px;
+  padding: 0 var(--ref-spacing-xl) 0 var(--ref-spacing-xxs);
+}
+
+.composer-attachment__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-surface-subtle);
+  color: var(--ref-color-grey-100);
+}
+
+.composer-attachment__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.composer-attachment__name {
+  font-weight: var(--sys-text-style-body-bold-weight);
+  color: var(--ref-color-grey-100);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.composer-attachment__meta {
+  font-size: var(--sys-text-style-caption-size);
+  color: var(--ref-color-grey-80);
+}
+
+.composer-attachment__remove {
+  position: absolute;
+  top: var(--ref-spacing-xxxs);
+  right: var(--ref-spacing-xxxs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-circle);
+  background: var(--ref-color-white);
+  color: var(--ref-color-grey-100);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.composer-attachment__remove:hover {
+  border-color: var(--ref-color-electric-blue-100);
+  color: var(--ref-color-electric-blue-100);
+}
+
+.composer-attachment__remove:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 1px;
 }
 
 /* Composer hint — small caption below the composer card listing the

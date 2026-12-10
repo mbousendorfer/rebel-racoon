@@ -9,7 +9,7 @@ import {
   INBOX_POSTS as POSTS,
   INBOX_PROFILES as PROF,
   INBOX_TEAM as TEAM,
-} from "../../mocks.js?v=3172";
+} from "../../mocks.js?v=3173";
 import {
   AG,
   S,
@@ -32,7 +32,7 @@ import {
   actions,
   afActive,
   afCount,
-} from "./state.js?v=3172";
+} from "./state.js?v=3173";
 import {
   DONE,
   KIND,
@@ -59,7 +59,7 @@ import {
   byWho,
   doneStatus,
   viewTabs,
-} from "./ui.js?v=3172";
+} from "./ui.js?v=3173";
 
 // ---------- Overview: a grid of agents, the picked one in a panel on the right
 const netIcon = (p) => `<i class="ap-icon-${NETI[PROF[p].net]}" title="${esc(PROF[p].label)}" aria-hidden="true"></i>`;

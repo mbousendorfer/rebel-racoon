@@ -243,6 +243,35 @@
   color: var(--ref-color-green-100);
 }
 
+/* Files sent with a message (flag composerAttachments) — above its words, on
+   your side: the image itself, a PDF as a .selection-echo card. */
+.chat-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-self: flex-end;
+  gap: var(--ref-spacing-xxs);
+  max-width: 420px;
+}
+
+.chat-attachment--image {
+  display: block;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-card);
+  overflow: hidden;
+}
+
+.chat-attachment--image:hover {
+  border-color: var(--ref-color-electric-blue-100);
+}
+
+.chat-attachment--image img {
+  display: block;
+  max-width: 240px;
+  max-height: 240px;
+  object-fit: cover;
+}
+
 /* Generic object-selection echo — icon + title + meta chip shown when the user
    picks a dynamic object (source / idea / clip / …). Right-aligned like the
    other user-turn echoes (renderSelectionEchoTurn in screens/session.js). */

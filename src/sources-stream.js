@@ -8,20 +8,20 @@
 // The state machine timers live here (not inside the modal) so uploads
 // continue in background after the user closes the modal.
 
-import { newId, prettyUrl } from "./utils.js?v=3172";
-import { sourcesBySession as seedByCsesssion } from "./mocks.js?v=3172";
-import { isNewUser } from "./user-mode.js?v=3172";
-import { createNotifier } from "./store-utils.js?v=3172";
-import { detectUrlService } from "./url-services.js?v=3172";
-import { showToast } from "./components/toast.js?v=3172";
+import { newId, prettyUrl } from "./utils.js?v=3173";
+import { sourcesBySession as seedByCsesssion } from "./mocks.js?v=3173";
+import { isNewUser } from "./user-mode.js?v=3173";
+import { createNotifier } from "./store-utils.js?v=3173";
+import { detectUrlService } from "./url-services.js?v=3173";
+import { showToast } from "./components/toast.js?v=3173";
 import {
   getVideo,
   importFromSource,
   chatClipOf,
   syncClipsFromChat,
   subscribe as subscribeVideos,
-} from "./videos-store.js?v=3172";
-import { sessionPlaybookId } from "./active-playbook.js?v=3172";
+} from "./videos-store.js?v=3173";
+import { sessionPlaybookId } from "./active-playbook.js?v=3173";
 
 // Canned extraction output attached to every Processed Video source.
 // Generic enough to plausibly come from any keynote / talk / demo video.
@@ -242,7 +242,7 @@ const EXT_MAP = {
   jpeg: { kind: "Image", iconKey: "image" },
 };
 
-const MAX_FILE_BYTES = 100 * 1024 * 1024;
+export const MAX_FILE_BYTES = 100 * 1024 * 1024;
 
 export function classifyFile(file) {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
@@ -257,7 +257,7 @@ export function classifyFile(file) {
   return { ok: true, kind: map.kind, iconKey: map.iconKey };
 }
 
-function formatSize(bytes) {
+export function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;

@@ -1,14 +1,14 @@
-import { escapeAttr as escapeHtmlAttr, escapeHtml, html, raw } from "../utils.js?v=3172";
-import { navigate } from "../router.js?v=3172";
-import { setImageLook } from "../modules/image-studio/index.js?v=3172";
-import { IMAGE_LOOK_CHAT_HANDOFF, startImageLookChat } from "../draft-image-flow.js?v=3172";
-import { answerLearnedVoice, answerVoiceAsk, finishNetworkVoices } from "../network-voice-flow.js?v=3172";
-import { renderTopbar } from "../components/topbar.js?v=3172";
-import { connectorDocs } from "../mocks.js?v=3172";
-import { getSessionById, getSessions } from "../sessions-store.js?v=3172";
-import { getContextById, getContexts, updateContext } from "../contexts-store.js?v=3172";
-import { playbookForNewWork } from "../active-playbook.js?v=3172";
-import { revokedContextFor, canView } from "../playbook-access.js?v=3172";
+import { escapeAttr as escapeHtmlAttr, escapeHtml, html, raw } from "../utils.js?v=3173";
+import { navigate } from "../router.js?v=3173";
+import { setImageLook } from "../modules/image-studio/index.js?v=3173";
+import { IMAGE_LOOK_CHAT_HANDOFF, startImageLookChat } from "../draft-image-flow.js?v=3173";
+import { answerLearnedVoice, answerVoiceAsk, finishNetworkVoices } from "../network-voice-flow.js?v=3173";
+import { renderTopbar } from "../components/topbar.js?v=3173";
+import { connectorDocs } from "../mocks.js?v=3173";
+import { getSessionById, getSessions } from "../sessions-store.js?v=3173";
+import { getContextById, getContexts, updateContext } from "../contexts-store.js?v=3173";
+import { playbookForNewWork } from "../active-playbook.js?v=3173";
+import { revokedContextFor, canView } from "../playbook-access.js?v=3173";
 import {
   getThread,
   sendMessage,
@@ -25,40 +25,49 @@ import {
   answerTopPostsWidget,
   toggleTopicsWidgetPick,
   answerTopicsWidget,
-} from "../assistant.js?v=3172";
-import { subscribe as subscribePostPlans } from "../post-plan-store.js?v=3172";
-import { iconFor as fileIconForKind } from "../file-kinds.js?v=3172";
-import { getSources, getIdeas } from "../library.js?v=3172";
-import { wireLibraryActions, renderSourcesBulkBar, renderIdeasBulkBar } from "../library-actions.js?v=3172";
+} from "../assistant.js?v=3173";
+import { subscribe as subscribePostPlans } from "../post-plan-store.js?v=3173";
+import { iconFor as fileIconForKind } from "../file-kinds.js?v=3173";
+import { getSources, getIdeas } from "../library.js?v=3173";
+import { wireLibraryActions, renderSourcesBulkBar, renderIdeasBulkBar } from "../library-actions.js?v=3173";
 import {
   renderInto as renderComposerMentions,
   removeMention as removeComposerMention,
   subscribe as subscribeComposerMentions,
   addMention as addComposerMention,
-} from "../composer-mentions.js?v=3172";
-import { setSubtitleStyle, getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3172";
-import { executeDraft } from "../draft-flow.js?v=3172";
-import * as topPostsFlow from "../top-posts-flow.js?v=3172";
-import { startPlaybookChat, handlePbAsk, handlePbSuggest, answerPbText } from "../playbook-chat-flow.js?v=3172";
-import * as sidebarWizard from "../sidebar-wizard.js?v=3172";
-import * as inlineQuestion from "../inline-question.js?v=3172";
-import { onPostImage, openScheduleForPosts } from "../components/right-panel/drafts-view.js?v=3172";
-import * as batchStudio from "../batch-studio.js?v=3172";
-import { askConnector } from "../connector-ask.js?v=3172";
-import { getConnectedConnectors, findConnector, setConnectorStatus } from "../connectors-store.js?v=3172";
-import { renderConnectorLogo } from "../connectors-view.js?v=3172";
+} from "../composer-mentions.js?v=3173";
+import {
+  renderInto as renderComposerAttachments,
+  addFiles as addComposerAttachments,
+  removeAttachment as removeComposerAttachment,
+  hasAttachments as hasComposerAttachments,
+  takeAttachments as takeComposerAttachments,
+  isAttachable,
+  subscribe as subscribeComposerAttachments,
+} from "../composer-attachments.js?v=3173";
+import { setSubtitleStyle, getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3173";
+import { executeDraft } from "../draft-flow.js?v=3173";
+import * as topPostsFlow from "../top-posts-flow.js?v=3173";
+import { startPlaybookChat, handlePbAsk, handlePbSuggest, answerPbText } from "../playbook-chat-flow.js?v=3173";
+import * as sidebarWizard from "../sidebar-wizard.js?v=3173";
+import * as inlineQuestion from "../inline-question.js?v=3173";
+import { onPostImage, openScheduleForPosts } from "../components/right-panel/drafts-view.js?v=3173";
+import * as batchStudio from "../batch-studio.js?v=3173";
+import { askConnector } from "../connector-ask.js?v=3173";
+import { getConnectedConnectors, findConnector, setConnectorStatus } from "../connectors-store.js?v=3173";
+import { renderConnectorLogo } from "../connectors-view.js?v=3173";
 import {
   getActiveConnector,
   clearActiveConnector,
   subscribe as subscribeComposerConnector,
-} from "../composer-connector.js?v=3172";
-import { isFlagOn } from "../feature-flags.js?v=3172";
-import { setChatGalleryHost } from "./session/chat-gallery.js?v=3172";
-import { renderPicker, chatTurn } from "./_analyse-common.js?v=3172";
-import { contentState, rerenderContentWorkspaceBody } from "../components/content-workspace.js?v=3172";
-import { open as openChatPickerModal } from "../components/chat-picker-modal.js?v=3172";
-import { open as openAddSourceModal } from "../components/add-source-modal.js?v=3172";
-import { open as openConnectorsModal } from "../components/connectors-modal.js?v=3172";
+} from "../composer-connector.js?v=3173";
+import { isFlagOn } from "../feature-flags.js?v=3173";
+import { setChatGalleryHost } from "./session/chat-gallery.js?v=3173";
+import { renderPicker, chatTurn } from "./_analyse-common.js?v=3173";
+import { contentState, rerenderContentWorkspaceBody } from "../components/content-workspace.js?v=3173";
+import { open as openChatPickerModal } from "../components/chat-picker-modal.js?v=3173";
+import { open as openAddSourceModal } from "../components/add-source-modal.js?v=3173";
+import { open as openConnectorsModal } from "../components/connectors-modal.js?v=3173";
 import {
   classifyFile,
   startFileUpload,
@@ -67,9 +76,9 @@ import {
   subscribeUploads,
   pushScriptedSource,
   completeScriptedSource,
-} from "../sources-stream.js?v=3172";
-import { onFeedbackClick } from "../components/feedback-control.js?v=3172";
-import { showToast } from "../components/toast.js?v=3172";
+} from "../sources-stream.js?v=3173";
+import { onFeedbackClick } from "../components/feedback-control.js?v=3173";
+import { showToast } from "../components/toast.js?v=3173";
 import {
   openDrafts as openDraftsPanel,
   openIdeas as openIdeasPanel,
@@ -78,26 +87,26 @@ import {
   openClips as openClipsPanel,
   getMode as getRightPanelMode,
   subscribe as subscribeRightPanel,
-} from "../components/right-panel.js?v=3172";
-import { setHandoff, consumeHandoff } from "../handoff.js?v=3172";
-import { attachTopicToChat, useTopicInChat, startTopicPickerInline, TOPIC_CHAT_HANDOFF } from "../topic-flow.js?v=3172";
-import { startObjectiveChat, OBJECTIVE_CHAT_HANDOFF } from "../objective-flow.js?v=3172";
-import { getTopicById, markUsed, subscribe as subscribeTopics } from "../topics-store.js?v=3172";
-import { openTopicArticle } from "../components/topic-picker-modal.js?v=3172";
-import { parseHashParams, setHashQuery } from "../url-state.js?v=3172";
-import { updateLoadingWatchdog, stopThinkingTimer } from "./session/thinking-chip.js?v=3172";
-import { startIntakeLifecycle } from "./session/intake-lifecycle.js?v=3172";
-import { attachClipsToChat } from "../clips-chat.js?v=3172";
-import { rebindWizardKeyboard } from "./session/wizard-keyboard.js?v=3172";
-import { SWITCH_SKELETON_HTML } from "./session/thread-turns.js?v=3172";
+} from "../components/right-panel.js?v=3173";
+import { setHandoff, consumeHandoff } from "../handoff.js?v=3173";
+import { attachTopicToChat, useTopicInChat, startTopicPickerInline, TOPIC_CHAT_HANDOFF } from "../topic-flow.js?v=3173";
+import { startObjectiveChat, OBJECTIVE_CHAT_HANDOFF } from "../objective-flow.js?v=3173";
+import { getTopicById, markUsed, subscribe as subscribeTopics } from "../topics-store.js?v=3173";
+import { openTopicArticle } from "../components/topic-picker-modal.js?v=3173";
+import { parseHashParams, setHashQuery } from "../url-state.js?v=3173";
+import { updateLoadingWatchdog, stopThinkingTimer } from "./session/thinking-chip.js?v=3173";
+import { startIntakeLifecycle } from "./session/intake-lifecycle.js?v=3173";
+import { attachClipsToChat } from "../clips-chat.js?v=3173";
+import { rebindWizardKeyboard } from "./session/wizard-keyboard.js?v=3173";
+import { SWITCH_SKELETON_HTML } from "./session/thread-turns.js?v=3173";
 import {
   handleBatchFiles,
   renderBatchStudio,
   repaintBatchRest,
   replayBatchSources,
   startBatchChat,
-} from "./session/batch-studio-view.js?v=3172";
-import { askRepurposeProfiles, askSourceUse, startIdeaDraft } from "./session/draft-questions.js?v=3172";
+} from "./session/batch-studio-view.js?v=3173";
+import { askRepurposeProfiles, askSourceUse, startIdeaDraft } from "./session/draft-questions.js?v=3173";
 import {
   extractionVerdict,
   extractionWhyOpen,
@@ -105,7 +114,7 @@ import {
   renderThread,
   repaintExtractionCard,
   watchTurnAvatars,
-} from "./session/thread-render.js?v=3172";
+} from "./session/thread-render.js?v=3173";
 import {
   animateBannerIn,
   animateBannerOut,
@@ -117,9 +126,9 @@ import {
   renderComposer,
   renderComposerConnector,
   renderComposerStatus,
-} from "./session/composer.js?v=3172";
-import { renderEmptyHero } from "./session/empty-hero.js?v=3172";
-import { routeTypedAsk, askSwitchPostPlan, openPlanInModal } from "./session/drafts-asks.js?v=3172";
+} from "./session/composer.js?v=3173";
+import { renderEmptyHero } from "./session/empty-hero.js?v=3173";
+import { routeTypedAsk, askSwitchPostPlan, openPlanInModal } from "./session/drafts-asks.js?v=3173";
 
 // Default composer placeholder — restored whenever no connector is attached.
 // A connected connector swaps it for "Ask {name} anything…".
@@ -933,6 +942,21 @@ function finishTopicPick(session, topicId) {
 // Called from wireAssistantPanel on first mount AND from
 // refreshAssistantAside after each wholesale swap of the
 // `.session__assistant` element (FIND-A).
+// composerAttachments — put files in the composer's waiting row; a refused one
+// says why in a toast.
+function attachToComposer(sessionId, files) {
+  const refused = addComposerAttachments(sessionId, files);
+  if (refused.length) showToast(refused[0]);
+}
+
+// Send is live with words OR a waiting attachment.
+function syncComposerSend(root, sessionId) {
+  const input = root.querySelector("#assistantInput");
+  const send = root.querySelector("[data-assistant-send]");
+  if (input && send)
+    send.setAttribute("aria-disabled", String(!input.value.trim() && !hasComposerAttachments(sessionId)));
+}
+
 function bindDragAndDrop(aside, session) {
   if (!aside) return;
   let dragDepth = 0;
@@ -963,9 +987,20 @@ function bindDragAndDrop(aside, session) {
       handleBatchFiles(session, files);
       return;
     }
+    // composerAttachments — an image or a PDF waits in the composer and goes
+    // with the next message; anything else is still a source.
+    let sourceFiles = files;
+    // No composer on screen (a wizard, a question card took its place): no row
+    // to show a waiting file, so the drop stays a source.
+    if (aside.querySelector("[data-composer-attachments]") && !revokedContextFor(session)) {
+      const attachable = files.filter(isAttachable);
+      if (attachable.length) attachToComposer(session.id, attachable);
+      sourceFiles = files.filter((f) => !isAttachable(f));
+      if (!sourceFiles.length) return;
+    }
     let started = 0;
     let firstReject = null;
-    for (const file of files) {
+    for (const file of sourceFiles) {
       const classification = classifyFile(file);
       if (classification.ok) {
         startFileUpload(file, classification, session.id);
@@ -976,7 +1011,7 @@ function bindDragAndDrop(aside, session) {
     }
     if (started > 0) {
       showToast(
-        started === 1 ? `Uploading "${files[0].name}"…` : `Uploading ${started} file${started === 1 ? "" : "s"}…`,
+        started === 1 ? `Uploading "${sourceFiles[0].name}"…` : `Uploading ${started} file${started === 1 ? "" : "s"}…`,
       );
     }
     if (firstReject) {
@@ -1026,6 +1061,14 @@ function wireAssistantPanel(root, session, attachedContext) {
   const unsubMentions = subscribeComposerMentions(session.id, () => {
     renderComposerMentions(root.querySelector("[data-composer-mentions]"), session.id);
   });
+
+  // Composer attachments (flag composerAttachments) — same render-then-subscribe.
+  const paintAttachments = () => {
+    renderComposerAttachments(root.querySelector("[data-composer-attachments]"), session.id);
+    syncComposerSend(root, session.id);
+  };
+  paintAttachments();
+  const unsubAttachments = subscribeComposerAttachments(session.id, paintAttachments);
 
   // Composer connector chip — "Ask a connector" attaches the connector here;
   // render once on mount, then re-render (and focus) when the active connector
@@ -1213,6 +1256,8 @@ function wireAssistantPanel(root, session, attachedContext) {
     // fresh element. Without this, dropping a file after any wizard
     // refresh became a silent no-op (FIND-A).
     bindDragAndDrop(root.querySelector(".session__assistant"), session);
+    // …and the fresh composer shows the files still waiting.
+    paintAttachments();
     // Wizard chat (inline-question / sidebar-wizard layouts) renders the
     // full thread above the picker — keep it pinned to the bottom on every
     // re-render so newly posted turns stay in view. Uses queueMicrotask so
@@ -1326,7 +1371,7 @@ function wireAssistantPanel(root, session, attachedContext) {
   // accounts question — see open-in-clips.js.
   const fromSpace = attachClipsToChat(session.id);
   if (fromSpace)
-    import("./session/clip-draft-flow.js?v=3172").then(({ startClipDraftFromSpace }) =>
+    import("./session/clip-draft-flow.js?v=3173").then(({ startClipDraftFromSpace }) =>
       setTimeout(() => startClipDraftFromSpace(session.id, fromSpace), 150),
     );
 
@@ -1444,6 +1489,7 @@ function wireAssistantPanel(root, session, attachedContext) {
     offPostPlans();
     offComposerUploads();
     unsubMentions();
+    unsubAttachments();
     unsubConnector();
     stopThinkingTimer();
   };
@@ -1586,6 +1632,15 @@ function bindSession(root, session) {
     const input = getInput();
     if (!input) return;
     const text = input.value.trim();
+    // composerAttachments — a message can be its files alone; with files it
+    // goes straight to the thread, past the typed-ask routing.
+    if (hasComposerAttachments(session.id)) {
+      inlineQuestion.closeUnanswered(session.id);
+      sendMessage(session.id, text, { attachments: takeComposerAttachments(session.id) });
+      input.value = "";
+      autosizeInput(input);
+      return;
+    }
     if (!text) return;
     // chatSuggestions — writing past an open question closes it for good.
     inlineQuestion.closeUnanswered(session.id);
@@ -1621,8 +1676,7 @@ function bindSession(root, session) {
   // (:placeholder-shown) and a click sends nothing, so aria-disabled matches.
   // Called from autosizeInput, which every value change goes through.
   function syncSendState(input) {
-    const send = input.closest(".session__composer-card")?.querySelector("[data-assistant-send]");
-    if (send) send.setAttribute("aria-disabled", String(!input.value.trim()));
+    if (input) syncComposerSend(root, session.id);
   }
 
   function autosizeInput(input) {
@@ -2368,7 +2422,7 @@ function bindSession(root, session) {
         // The clips open in the Clips space, the chat keeps them.
         const src = getSources(session.id).find((s) => s.id === openClipsBtn.dataset.clipCardOpen);
         if (src) {
-          import("./clips/open-in-clips.js?v=3172").then(({ openInClips }) => openInClips(session.id, src));
+          import("./clips/open-in-clips.js?v=3173").then(({ openInClips }) => openInClips(session.id, src));
           return;
         }
         openClipsPanel();
@@ -2431,6 +2485,23 @@ function bindSession(root, session) {
         event.preventDefault();
         event.stopPropagation();
         removeComposerMention(session.id, mentionRemove.dataset.composerMentionRemove);
+        return;
+      }
+
+      // composerAttachments — × on a waiting file.
+      const attachmentRemove = event.target.closest("[data-composer-attachment-remove]");
+      if (attachmentRemove) {
+        event.preventDefault();
+        removeComposerAttachment(session.id, attachmentRemove.dataset.composerAttachmentRemove);
+        return;
+      }
+
+      // composerAttachments — "Attach image or PDF" opens the native picker.
+      if (event.target.closest("[data-composer-attach]")) {
+        event.preventDefault();
+        const menu = root.querySelector("[data-assistant-attach-menu]");
+        if (menu) menu.hidden = true;
+        root.querySelector("[data-composer-attach-input]")?.click();
         return;
       }
 
@@ -2594,6 +2665,35 @@ function bindSession(root, session) {
   // answer, ticked rows) and their file inputs (playbook-chat-flow.js).
   root.addEventListener("submit", (event) => handlePbAsk(event), { signal });
   root.addEventListener("change", (event) => handlePbAsk(event), { signal });
+
+  // composerAttachments — the picker's files, and a pasted image or PDF. A
+  // pasted text has no files and goes on as before.
+  root.addEventListener(
+    "change",
+    (event) => {
+      if (!event.target.matches("[data-composer-attach-input]")) return;
+      attachToComposer(session.id, Array.from(event.target.files || []));
+      // Same file twice in a row must fire change again.
+      event.target.value = "";
+      getInput()?.focus();
+    },
+    { signal },
+  );
+  root.addEventListener(
+    "paste",
+    (event) => {
+      if (!isFlagOn("composerAttachments") || !event.target.matches("#assistantInput")) return;
+      if (revokedContextFor(session)) return;
+      // A paste from a doc or a sheet carries its text AND a picture of it:
+      // the text wins, as before.
+      if (Array.from(event.clipboardData?.types || []).includes("text/plain")) return;
+      const files = Array.from(event.clipboardData?.files || []);
+      if (!files.length) return;
+      event.preventDefault();
+      attachToComposer(session.id, files);
+    },
+    { signal },
+  );
 
   // Auto-grow the composer textarea as the user types — fires on
   // every input event (typing, paste, IME composition end, …) and

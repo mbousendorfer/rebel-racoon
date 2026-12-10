@@ -3,9 +3,9 @@
 // `message`-shaped object (or opts) and returns an HTML string. No store reads, no DOM, no side effects: the
 // store-coupled turns (extraction / clip-extraction / source resolution) stay
 // in session.js and pass their resolved data in as arguments.
-import { escapeHtml, escapeAttr as escapeHtmlAttr } from "../../utils.js?v=3172";
-import { iconFor } from "../../file-kinds.js?v=3172";
-import { SOURCE_USE_LABEL, SOURCE_USE_TONE } from "../../sources-stream.js?v=3172";
+import { escapeHtml, escapeAttr as escapeHtmlAttr } from "../../utils.js?v=3173";
+import { iconFor } from "../../file-kinds.js?v=3173";
+import { SOURCE_USE_LABEL, SOURCE_USE_TONE } from "../../sources-stream.js?v=3173";
 
 // Chat-switch skeleton — shown for ~340ms inside .session__assistant-thread
 // when switching chats, then swapped for the real thread.
@@ -29,12 +29,34 @@ export function renderMessageBubble(message) {
   const header = isAi
     ? `<i class="ap-icon-archie-official chat-turn-avatar" aria-hidden="true"></i>`
     : `<span class="chat-turn-role">You</span>`;
+  // composerAttachments — the files sent with the message, above its words:
+  // the image itself, a PDF as the object card of the other echoes.
+  const attachments = (message.attachments || [])
+    .map((a) =>
+      a.kind === "image"
+        ? `<a class="chat-attachment chat-attachment--image" href="${escapeHtmlAttr(a.url)}" target="_blank" rel="noopener" title="${escapeHtmlAttr(a.name)}">
+            <img src="${escapeHtmlAttr(a.url)}" alt="${escapeHtmlAttr(a.name)}" />
+          </a>`
+        : `<div class="selection-echo">
+            <span class="selection-echo__icon"><i class="ap-icon-file--pdf" aria-hidden="true"></i></span>
+            <span class="selection-echo__body">
+              <span class="selection-echo__title">${escapeHtml(a.name)}</span>
+              <span class="selection-echo__meta">PDF · ${escapeHtml(a.size)}</span>
+            </span>
+          </div>`,
+    )
+    .join("");
   return `
     <div class="chat-turn ${turnClass}">
       ${header}
-      <div class="chat-bubble ${bubbleClass}${loadingClass}">
+      ${attachments ? `<div class="chat-attachments">${attachments}</div>` : ""}
+      ${
+        message.text || !attachments
+          ? `<div class="chat-bubble ${bubbleClass}${loadingClass}">
         <div class="chat-bubble-text">${message.text}</div>
-      </div>
+      </div>`
+          : ""
+      }
     </div>
   `;
 }
