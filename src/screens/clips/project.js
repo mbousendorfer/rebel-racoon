@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3235";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3235";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3235";
-import { showToast } from "../../components/toast.js?v=3235";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3235";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3235";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3235";
-import { startRewrite } from "../../draft-rewrite.js?v=3235";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3235";
-import { renderPostCard } from "../../components/post-card.js?v=3235";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3235";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3235";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3235";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3235";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3235";
-import { open as openRename } from "../../components/rename-modal.js?v=3235";
-import { writePostsInChat } from "../../clips-chat.js?v=3235";
+import { navigate } from "../../router.js?v=3236";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3236";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3236";
+import { showToast } from "../../components/toast.js?v=3236";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3236";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3236";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3236";
+import { startRewrite } from "../../draft-rewrite.js?v=3236";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3236";
+import { renderPostCard } from "../../components/post-card.js?v=3236";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3236";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3236";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3236";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3236";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3236";
+import { open as openRename } from "../../components/rename-modal.js?v=3236";
+import { writePostsInChat } from "../../clips-chat.js?v=3236";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3235";
-import { escapeHtml, plural } from "../../utils.js?v=3235";
+} from "../../posts-store.js?v=3236";
+import { escapeHtml, plural } from "../../utils.js?v=3236";
 import {
   getVideo,
   draftKey,
@@ -50,8 +50,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3235";
-import { isFlagOn } from "../../feature-flags.js?v=3235";
+} from "../../videos-store.js?v=3236";
+import { isFlagOn } from "../../feature-flags.js?v=3236";
 import {
   fmtMs,
   netMs,
@@ -72,7 +72,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3235";
+} from "./shared.js?v=3236";
 
 let target = null;
 let videoId = null;
@@ -713,21 +713,12 @@ const renderingLine = (c) =>
       ? `Changing the subtitles to ${presetLabel(c.rendering.to)}…`
       : "Rendering your edited clip…";
 
-// FS clipFreeExplo (2026-12-10, direction C of « le loader ne va pas du
-// tout ») : the change shown on the footage — the new format's frame drawn
-// over it, or the new subtitles' style — the footage dimmed under it.
-function renderingOverlay(c) {
-  const r = c.rendering;
-  const mark =
-    r?.kind === "format"
-      ? `<span class="clip-render__frame${ratioOf(r.to) > 1 ? " is-wide" : ""}" style="aspect-ratio:${r.to.replace(":", "/")}"></span><span class="clip-render__chip">${escapeHtml(r.to)}</span>`
-      : r?.kind && r.to !== "none"
-        ? `<span class="clip-render__chip clip-render__chip--cap"><span class="cap-ed-preview-${escapeHtml(r.to)}">Aa</span></span>`
-        : "";
-  return `<span class="clip-render" aria-hidden="true">${mark}</span>`;
-}
+// A clip rendering again: its footage is only dimmed; the change is said in
+// words beside it (2026-12-10, « pas besoin de montrer les changements sur la
+// vignette, gardons l'ensemble simple »).
+const renderingOverlay = () => `<span class="clip-render" aria-hidden="true"></span>`;
 
-// …and in the selects' slot, the change in words (the old value struck, the
+// In the selects' slot, the change in words (the old value struck, the
 // new one), how long, the progress, and that the page can be left.
 function renderingStatus(c) {
   const r = c.rendering;
@@ -786,7 +777,7 @@ function renderClipRow(v, c) {
   return `<article class="clip-row ${c.selected ? "is-kept" : ""}${c.rendering ? " is-rendering" : ""}" data-clips-card="${id}">
       <label class="clip-row__keep" data-tooltip="Select"><span class="ap-checkbox-container"><input type="checkbox" data-clips-keep="${id}" ${c.selected ? "checked" : ""} aria-label="Select clip ${no}: ${title}" /><i></i></span></label>
       <span class="clips-num" aria-hidden="true">${no}</span>
-      <div class="clip-row__media ${wide ? "is-wide" : ""}">${previewMarkup(v, c, { captions: false })}${c.hook ? `<span class="clips-preview__hook">${escapeHtml(c.hook)}</span>` : ""}${c.rendering ? renderingOverlay(c) : ""}</div>
+      <div class="clip-row__media ${wide ? "is-wide" : ""}">${previewMarkup(v, c, { captions: false })}${c.hook ? `<span class="clips-preview__hook">${escapeHtml(c.hook)}</span>` : ""}${c.rendering ? renderingOverlay() : ""}</div>
       <div class="clip-row__body">
         <h3 class="clip-row__title">${title}</h3>
         <div class="media-card__facts">

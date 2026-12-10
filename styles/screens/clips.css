@@ -2462,31 +2462,13 @@ body.clips-editing .app-content {
   right: auto;
 }
 
-/* A clip rendering again (FS clipFreeExplo, direction C): on the footage,
-   dimmed, the change drawn — the new format's frame, or the new subtitles'
-   style; its name in a chip. */
+/* A clip rendering again (FS clipFreeExplo): its footage dimmed, nothing
+   drawn over it. */
 .clip-render {
   position: absolute;
   inset: 0;
   z-index: 1;
-  display: grid;
-  place-items: center;
   background: color-mix(in srgb, var(--ref-color-grey-100) 45%, transparent);
-}
-
-.clip-render__frame {
-  grid-area: 1 / 1;
-  max-width: 100%;
-  max-height: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  border: 2px dashed var(--ref-color-white);
-  border-radius: var(--app-radius-md);
-}
-
-.clip-render__frame.is-wide {
-  width: 100%;
-  height: auto;
 }
 
 /* The box and the number stay above it. */
@@ -2501,31 +2483,21 @@ body.clips-editing .app-content {
   z-index: 2;
 }
 
-.clip-render__chip {
-  grid-area: 1 / 1;
-  align-self: end;
-  margin-bottom: var(--ref-spacing-xs);
-  padding: 0 var(--ref-spacing-xs);
-  border-radius: var(--app-radius-lg);
-  background: var(--ref-color-white);
-  color: var(--ref-color-grey-100);
-  font-size: var(--sys-text-style-caption-size);
-  font-weight: 700;
-  line-height: 20px;
-}
-
-.clip-render__chip--cap {
-  align-self: center;
-  margin: 0;
-  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
-  background: var(--ref-color-grey-100);
-}
-
 /* The card itself reads as disabled meanwhile (« le background en
    disabled »). */
 .clip-row.is-rendering,
 .clip-row.is-rendering:hover {
   background: var(--ref-color-grey-05);
+}
+
+/* …and so does what it says about the clip: its title, facts and why go
+   to the disabled ink. The render status stays readable. */
+.clip-row.is-rendering .clip-row__title,
+.clip-row.is-rendering .media-card__facts,
+.clip-row.is-rendering .media-card__facts b,
+.clip-row.is-rendering .clips-why,
+.clip-row.is-rendering .clips-why__text {
+  color: var(--ref-color-grey-60);
 }
 
 /* In the selects' slot: the change in words, how long, the progress, and
