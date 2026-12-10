@@ -2713,3 +2713,34 @@ body.clips-editing .app-content {
 .clips-view--explo:not(.clips-project) .media-card__foot {
   padding-inline: calc(var(--ref-spacing-md) - var(--ref-spacing-xxxs));
 }
+
+/* ── FS clipFreeExplo: picking videos in the library ─────────────────
+   The box leads the tools row; while something is picked the row is the
+   bar of actions (count, then icon buttons). A picked card or row is
+   tinted on top of its blue border, so a hover never reads as a pick. */
+.clips-library__pick-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  color: var(--ref-color-grey-100);
+  cursor: pointer;
+}
+
+.clips-library__tools.is-bulk .clips-library__pick-all {
+  margin-right: var(--ref-spacing-xs);
+  font-weight: var(--sys-text-style-h4-weight);
+}
+
+.clips-view--explo .media-card.is-picked {
+  border-color: var(--ref-color-electric-blue-100);
+  background: var(--ref-color-electric-blue-05);
+}
+
+.clips-library__table .clips-library__pickcol {
+  width: 1%;
+  padding-right: 0;
+}
+
+.clips-library__table tr.is-picked > td {
+  background: var(--ref-color-electric-blue-05);
+}

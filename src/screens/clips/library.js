@@ -9,14 +9,15 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3203";
-import { renderTopbar } from "../../components/topbar.js?v=3203";
-import { playbookForNewWork } from "../../active-playbook.js?v=3203";
-import { getPosts } from "../../posts-store.js?v=3203";
-import { escapeHtml, plural } from "../../utils.js?v=3203";
-import { isFlagOn } from "../../feature-flags.js?v=3203";
-import { renderAvatar } from "../../social-profiles.js?v=3203";
-import { ratioNetworksMeta } from "../../clip-formats.js?v=3203";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3205";
+import { navigate } from "../../router.js?v=3205";
+import { renderTopbar } from "../../components/topbar.js?v=3205";
+import { playbookForNewWork } from "../../active-playbook.js?v=3205";
+import { getPosts } from "../../posts-store.js?v=3205";
+import { escapeHtml, plural } from "../../utils.js?v=3205";
+import { isFlagOn } from "../../feature-flags.js?v=3205";
+import { renderAvatar } from "../../social-profiles.js?v=3205";
+import { ratioNetworksMeta } from "../../clip-formats.js?v=3205";
 import {
   getVideos,
   exampleVideo,
@@ -25,9 +26,11 @@ import {
   lengthProblem,
   standInForUrl,
   retryAnalysis,
+  reanalyze,
+  removeVideo,
   clipLookOf,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3203";
+} from "../../videos-store.js?v=3205";
 import {
   fmtMs,
   previewMarkup,
@@ -42,8 +45,8 @@ import {
   formatLabel,
   presetLabel,
   SUBTITLE_IDS,
-} from "./shared.js?v=3203";
-import { getContextById } from "../../contexts-store.js?v=3203";
+} from "./shared.js?v=3205";
+import { getContextById } from "../../contexts-store.js?v=3205";
 
 let target = null;
 let disposeShowcase = null;
@@ -106,6 +109,7 @@ function paint() {
   disposeShowcase = null;
   const videos = getVideos(scope()?.id);
   signature = sig(videos);
+  [...picked].forEach((id) => videos.some((v) => v.id === id) || picked.delete(id));
   const showcase = videos.length ? null : exampleVideo();
   target.innerHTML = `
     <div class="clips-view${isFlagOn("clipFreeExplo") ? " clips-view--explo" : ""}">
@@ -128,6 +132,7 @@ function paint() {
     disposeShowcase = () => (stop(), unmount());
   }
   applySearch();
+  if (picked.size) patchPicks();
 }
 
 // ── The add box ──────────────────────────────────────────────────────
@@ -505,6 +510,115 @@ const stateOf = (v) =>
         ? "posts"
         : "pick";
 
+// ── FS clipFreeExplo: the videos picked for an action on several ─────
+// Held for as long as the page lives; a toggle patches in place (a repaint
+// would reload every thumbnail). Only videos on screen can be picked: a
+// search or a filter drops the ones it hides.
+const picked = new Set();
+// What can be analysed again: a run that stopped, or a ready video with no
+// drafts yet (posts point at clip ids, new clips would orphan them).
+const canReanalyze = (v) =>
+  v.status === "failed" ? v.failure?.kind === "crash" : v.status === "ready" && !getPosts(draftKey(v.id)).length;
+const shownIds = () =>
+  [...target.querySelectorAll("[data-clips-card][data-video-id]:not([hidden])")].map((n) => n.dataset.videoId);
+const pickBox = (v) =>
+  `<label class="media-card__keep" data-tooltip="Select"><span class="ap-checkbox-container"><input type="checkbox" data-clips-pick="${escapeHtml(v.id)}" ${picked.has(v.id) ? "checked" : ""} aria-label="Select &quot;${escapeHtml(v.name)}&quot;" /><i></i></span></label>`;
+
+function renderTools() {
+  const viewBtn = (id, icon, label) =>
+    `<button type="button" class="ap-icon-button ${list.view === id ? "stroked" : "transparent"} grey" data-clips-view="${id}" aria-pressed="${list.view === id}" aria-label="${label}" data-tooltip="${label}"><i class="ap-icon-${icon}" aria-hidden="true"></i></button>`;
+  const views = `${viewBtn("grid", "view-grid", "Grid")}${viewBtn("list", "view-list", "List")}`;
+  const n = picked.size;
+  // The house pattern: while something is picked, the bar of actions takes
+  // the place of the search, as icon buttons with their tooltips.
+  if (explo() && n) {
+    const videos = getVideos(scope()?.id).filter((v) => picked.has(v.id));
+    const again = videos.filter(canReanalyze).length;
+    const all = shownIds().every((id) => picked.has(id));
+    return `<div class="clips-library__tools is-bulk" data-clips-tools>
+        <label class="clips-library__pick-all"><span class="ap-checkbox-container${all ? "" : " indeterminate"}"><input type="checkbox" data-clips-pick-all ${all ? "checked" : ""} aria-label="Select all videos" /><i></i></span><span>${plural(n, "video")} selected</span></label>
+        <button type="button" class="ap-icon-button transparent grey" data-clips-bulk="reanalyze" ${again ? "" : "disabled"} aria-label="Analyze again" data-tooltip="${again ? "Analyze again" : "Nothing to analyze again here"}"><i class="ap-icon-refresh" aria-hidden="true"></i></button>
+        <button type="button" class="ap-icon-button transparent grey" data-clips-bulk="delete" aria-label="Delete" data-tooltip="Delete"><i class="ap-icon-trash" aria-hidden="true"></i></button>
+        <span class="clips-library__grow"></span>
+        ${views}
+      </div>`;
+  }
+  return `<div class="clips-library__tools" data-clips-tools>
+        ${
+          explo()
+            ? `<label class="clips-library__pick-all" data-tooltip="Select all"><span class="ap-checkbox-container"><input type="checkbox" data-clips-pick-all aria-label="Select all videos" /><i></i></span></label>`
+            : ""
+        }
+        <!-- Search on the left, how to see the videos on the right (2026-11-23). -->
+        <div class="ap-input-group clips-library__search">
+          <i class="ap-icon-search" aria-hidden="true"></i>
+          <input type="search" data-clips-search placeholder="Search videos" aria-label="Search videos" value="${escapeHtml(list.query)}" />
+        </div>
+        <span class="clips-library__grow"></span>
+        ${dsSelect({
+          label: "Sort",
+          valueHtml: escapeHtml(SORTS.find((x) => x.id === list.sort).label),
+          current: list.sort,
+          attr: "data-clips-sort",
+          options: SORTS,
+          ariaLabel: "Sort videos",
+          extraClass: "clips-library__sort",
+        })}
+        ${views}
+      </div>`;
+}
+
+// The picks, shown: the bar, each card's and row's box and tint.
+function patchPicks() {
+  if (!target) return;
+  const tools = target.querySelector("[data-clips-tools]");
+  if (tools) tools.outerHTML = renderTools();
+  target.querySelectorAll("[data-clips-card][data-video-id]").forEach((n) => {
+    const on = picked.has(n.dataset.videoId);
+    n.classList.toggle("is-picked", on);
+    const box = n.querySelector("[data-clips-pick]");
+    if (box) box.checked = on;
+  });
+  const all = target.querySelector("thead [data-clips-pick-all]");
+  if (all) {
+    const ids = shownIds();
+    all.checked = ids.length > 0 && ids.every((id) => picked.has(id));
+    all.closest(".ap-checkbox-container")?.classList.toggle("indeterminate", picked.size > 0 && !all.checked);
+  }
+}
+
+function bulkDelete() {
+  const videos = getVideos(scope()?.id).filter((v) => picked.has(v.id));
+  const clips = videos.reduce((n, v) => n + v.clips.length, 0);
+  openConfirm({
+    title: `Delete ${plural(videos.length, "video")}?`,
+    body: `${videos.length === 1 ? `"${videos[0].name}"` : `These ${videos.length} videos`}${clips ? ` and ${videos.length === 1 ? "its" : "their"} ${plural(clips, "clip")}` : ""} will be deleted. You can't undo this. Drafts already written in a chat stay.`,
+    confirmLabel: `Delete ${plural(videos.length, "video")}`,
+    cancelLabel: "Keep",
+    danger: true,
+    onConfirm: () => {
+      picked.clear();
+      videos.forEach((v) => removeVideo(v.id));
+    },
+  });
+}
+
+function runAgain(videos) {
+  const clips = videos.reduce((n, v) => n + v.clips.length, 0);
+  const left = picked.size > 1 ? [...picked].length - videos.length : 0;
+  openConfirm({
+    title: `Analyze ${videos.length === 1 ? "this video" : `${videos.length} videos`} again?`,
+    body: `I'll look for the best moments again.${clips ? ` The ${plural(clips, "clip")} ${videos.length === 1 ? "this video has" : "these videos have"} now will be replaced.` : ""}${left > 0 ? ` ${plural(left, "selected video")} stay${left === 1 ? "s" : ""} as ${left === 1 ? "it is" : "they are"}: already with drafts, or still being analyzed.` : ""}`,
+    confirmLabel: "Analyze again",
+    cancelLabel: "Cancel",
+    onConfirm: () => {
+      picked.clear();
+      videos.forEach((v) => reanalyze(v.id));
+      patchPicks();
+    },
+  });
+}
+
 function sorted(videos) {
   const by = {
     newest: (a, b) => b.addedAt.localeCompare(a.addedAt),
@@ -524,8 +638,6 @@ function renderCollection(videos) {
     (f) =>
       `<button type="button" class="ap-tabs-tab${list.filter === f.id ? " active" : ""}" role="tab" aria-selected="${list.filter === f.id}" data-clips-filter="${f.id}">${f.label} · ${count(f.id)}</button>`,
   );
-  const viewBtn = (id, icon, label) =>
-    `<button type="button" class="ap-icon-button ${list.view === id ? "stroked" : "transparent"} grey" data-clips-view="${id}" aria-pressed="${list.view === id}" aria-label="${label}" data-tooltip="${label}"><i class="ap-icon-${icon}" aria-hidden="true"></i></button>`;
   const items = sorted(videos);
   return `
     <section class="clips-library" aria-labelledby="clips-library-title">
@@ -534,28 +646,11 @@ function renderCollection(videos) {
         <span class="ap-counter normal grey">${videos.length}</span>
       </header>
       ${tabs.length ? `<div class="ap-tabs clips-library__filters"><div class="ap-tabs-nav" role="tablist" aria-label="Filter videos">${tabs.join("")}</div></div>` : ""}
-      <div class="clips-library__tools">
-        <!-- Search on the left, how to see the videos on the right (2026-11-23). -->
-        <div class="ap-input-group clips-library__search">
-          <i class="ap-icon-search" aria-hidden="true"></i>
-          <input type="search" data-clips-search placeholder="Search videos" aria-label="Search videos" value="${escapeHtml(list.query)}" />
-        </div>
-        <span class="clips-library__grow"></span>
-        ${dsSelect({
-          label: "Sort",
-          valueHtml: escapeHtml(SORTS.find((x) => x.id === list.sort).label),
-          current: list.sort,
-          attr: "data-clips-sort",
-          options: SORTS,
-          ariaLabel: "Sort videos",
-          extraClass: "clips-library__sort",
-        })}
-        ${viewBtn("grid", "view-grid", "Grid")}${viewBtn("list", "view-list", "List")}
-      </div>
+      ${renderTools()}
       ${
         list.view === "list"
           ? `<table class="ap-table outer-border header-background clickable-rows clips-library__table">
-              <thead><tr><th scope="col">Video</th><th scope="col">Status</th><th scope="col" class="right">Length</th><th scope="col" class="right">Clips</th><th scope="col" class="right">Kept</th><th scope="col" class="right">Drafts</th><th scope="col" class="right"><span class="clips-library__sr">Next</span></th></tr></thead>
+              <thead><tr>${explo() ? `<th scope="col" class="clips-library__pickcol"><span class="ap-checkbox-container"><input type="checkbox" data-clips-pick-all aria-label="Select all videos" /><i></i></span></th>` : ""}<th scope="col">Video</th><th scope="col">Status</th><th scope="col" class="right">Length</th><th scope="col" class="right">Clips</th><th scope="col" class="right">Kept</th><th scope="col" class="right">Drafts</th><th scope="col" class="right"><span class="clips-library__sr">Next</span></th></tr></thead>
               <tbody>${items.map(renderRow).join("")}</tbody></table>`
           : `<div class="clips-library__grid media-cards">${items.map(renderCard).join("")}</div>`
       }
@@ -574,8 +669,8 @@ function renderRow(v) {
     posts: `<span class="ap-status green">${plural(posts, "draft")}</span>`,
   }[st];
   const next = nextOf(v);
-  return `<tr data-clips-card data-state="${st}" data-name="${escapeHtml(v.name.toLowerCase())}" data-href="#/clips/${encodeURIComponent(v.id)}${next?.tab || ""}">
-    <td><span class="clips-library__vid"><span class="clips-library__thumb"><video src="${escapeHtml(v.url)}#t=${(v.posterMs || 0) / 1000}" preload="metadata" muted playsinline tabindex="-1" aria-hidden="true"></video></span><b>${escapeHtml(v.name)}</b></span></td>
+  return `<tr data-clips-card data-video-id="${escapeHtml(v.id)}" class="${picked.has(v.id) ? "is-picked" : ""}" data-state="${st}" data-name="${escapeHtml(v.name.toLowerCase())}" data-href="#/clips/${encodeURIComponent(v.id)}${next?.tab || ""}">
+    ${explo() ? `<td class="clips-library__pickcol">${pickBox(v)}</td>` : ""}<td><span class="clips-library__vid"><span class="clips-library__thumb"><video src="${escapeHtml(v.url)}#t=${(v.posterMs || 0) / 1000}" preload="metadata" muted playsinline tabindex="-1" aria-hidden="true"></video></span><b>${escapeHtml(v.name)}</b></span></td>
     <td>${status}</td>
     <td class="right clips-library__num">${fmtMs(v.durationMs)}</td>
     <td class="right clips-library__num">${v.status === "ready" ? v.clips.length : "–"}</td>
@@ -606,6 +701,14 @@ function applySearch() {
       ? `No videos match "${list.query.trim()}".`
       : "No videos yet. Add one above to start.";
   }
+  // A pick the search or the filter hides is dropped: an action on several
+  // never reaches a video that is not on screen.
+  const ids = new Set(shownIds());
+  const gone = [...picked].filter((id) => !ids.has(id));
+  if (gone.length) {
+    gone.forEach((id) => picked.delete(id));
+    patchPicks();
+  }
 }
 
 // A failed analysis is not a link: the card says why, in place, and holds its
@@ -616,7 +719,9 @@ function renderFailedCard(v) {
   const crash = v.failure?.kind === "crash";
   return mediaCard({
     tag: "div",
-    attrs: `data-clips-card data-state="empty" data-name="${escapeHtml(v.name.toLowerCase())}"`,
+    attrs: `data-clips-card data-video-id="${escapeHtml(v.id)}" data-state="empty" data-name="${escapeHtml(v.name.toLowerCase())}"`,
+    cls: picked.has(v.id) ? "is-picked" : "",
+    tl: explo() ? pickBox(v) : "",
     stage: thumb(v),
     over: veil(
       crash ? `Stopped at ${escapeHtml((v.failure?.stage || "the analysis").toLowerCase())}` : "No clips found",
@@ -677,7 +782,9 @@ function renderCard(v) {
   const href = `#/clips/${encodeURIComponent(v.id)}${next?.tab || ""}`;
   return mediaCard({
     href,
-    attrs: `data-clips-card data-state="${stateOf(v)}" data-name="${escapeHtml(v.name.toLowerCase())}"${explo && v.width && v.height ? ` style="--stage-ar:${(v.width / v.height).toFixed(4)}"` : ""}`,
+    cls: picked.has(v.id) ? "is-picked" : "",
+    tl: explo ? pickBox(v) : "",
+    attrs: `data-clips-card data-video-id="${escapeHtml(v.id)}" data-state="${stateOf(v)}" data-name="${escapeHtml(v.name.toLowerCase())}"${explo && v.width && v.height ? ` style="--stage-ar:${(v.width / v.height).toFixed(4)}"` : ""}`,
     stage: thumb(v),
     over:
       v.status === "analyzing"
@@ -710,6 +817,14 @@ function renderCard(v) {
       <details class="clips-more">
         <summary class="ap-icon-button transparent grey" aria-label="More actions for &quot;${escapeHtml(v.name)}&quot;" data-tooltip="More"><i class="ap-icon-more" aria-hidden="true"></i></summary>
         <div class="ap-action-dropdown clips-more__menu" role="menu">
+          ${
+            explo && canReanalyze(v)
+              ? `<button type="button" role="menuitem" class="ap-action-dropdown-item" data-clips-again="${escapeHtml(v.id)}">
+            <i class="ap-icon-refresh" aria-hidden="true"></i>
+            <div class="ap-action-dropdown-item-text"><div class="ap-action-dropdown-item-label-container"><span class="ap-action-dropdown-item-label">Analyze again</span></div></div>
+          </button>`
+              : ""
+          }
           <button type="button" role="menuitem" class="ap-action-dropdown-item red-mode" data-clips-remove-video="${escapeHtml(v.id)}">
             <i class="ap-icon-trash" aria-hidden="true"></i>
             <div class="ap-action-dropdown-item-text"><div class="ap-action-dropdown-item-label-container"><span class="ap-action-dropdown-item-label">Delete video</span></div></div>
@@ -805,6 +920,29 @@ function onClick(e) {
   if (sort) {
     list.sort = sort.dataset.clipsSort;
     return paint();
+  }
+  const pick = t.closest("[data-clips-pick]");
+  if (pick) {
+    picked[pick.checked ? "add" : "delete"](pick.dataset.clipsPick);
+    return patchPicks();
+  }
+  const pickAll = t.closest("[data-clips-pick-all]");
+  if (pickAll) {
+    const ids = shownIds();
+    const all = ids.length > 0 && ids.every((id) => picked.has(id));
+    picked.clear();
+    if (!all) ids.forEach((id) => picked.add(id));
+    return patchPicks();
+  }
+  // A box's own cell or label never opens the video.
+  if (t.closest(".clips-library__pickcol, .media-card__keep")) return undefined;
+  const bulk = t.closest("[data-clips-bulk]");
+  if (bulk?.dataset.clipsBulk === "delete") return bulkDelete();
+  if (bulk) return runAgain(getVideos(scope()?.id).filter((v) => picked.has(v.id) && canReanalyze(v)));
+  const again = t.closest("[data-clips-again]");
+  if (again) {
+    again.closest("details")?.removeAttribute("open");
+    return runAgain(getVideos(scope()?.id).filter((v) => v.id === again.dataset.clipsAgain));
   }
   const retry = t.closest("[data-clips-retry]");
   if (retry) return retryAnalysis(retry.dataset.clipsRetry);

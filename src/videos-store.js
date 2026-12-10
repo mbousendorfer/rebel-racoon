@@ -33,13 +33,13 @@
 //             (seeded from mocks/clip-hooks.js), cuts[] ({ startMs, endMs } in
 //             video time, inside the range: cut out of the clip) }
 
-import { newId } from "./utils.js?v=3203";
-import { seedVideos, clipHooks } from "./mocks.js?v=3203";
-import { isFlagOn } from "./feature-flags.js?v=3203";
-import { isNewUser } from "./user-mode.js?v=3203";
-import { createNotifier } from "./store-utils.js?v=3203";
-import { getDefaultContext, getContextById } from "./contexts-store.js?v=3203";
-import { captionStateFor } from "./clip-captions.js?v=3203";
+import { newId } from "./utils.js?v=3205";
+import { seedVideos, clipHooks } from "./mocks.js?v=3205";
+import { isFlagOn } from "./feature-flags.js?v=3205";
+import { isNewUser } from "./user-mode.js?v=3205";
+import { createNotifier } from "./store-utils.js?v=3205";
+import { getDefaultContext, getContextById } from "./contexts-store.js?v=3205";
+import { captionStateFor } from "./clip-captions.js?v=3205";
 
 const MIN_VIDEO_MS = 30 * 1000;
 const MAX_VIDEO_MS = 2 * 60 * 60 * 1000;
@@ -224,7 +224,9 @@ function runAnalysis(video) {
   const timer = setInterval(() => {
     const p = Math.min(1, (Date.now() - started) / ANALYZE_MS);
     video.progress = p;
-    video.stage = ANALYSIS_STAGES[Math.min(ANALYSIS_STAGES.length - 1, Math.floor(p * ANALYSIS_STAGES.length))];
+    // A video analysed again is already uploaded: its run starts after that step.
+    const stages = video.uploaded ? ANALYSIS_STAGES.slice(1) : ANALYSIS_STAGES;
+    video.stage = stages[Math.min(stages.length - 1, Math.floor(p * stages.length))];
     if (p >= 1) {
       clearInterval(timer);
       if (!video.clips.length) video.clips = launchRequest(video) ? focusedMoments(video) : momentsFor(video);
@@ -508,6 +510,27 @@ export function retryAnalysis(id) {
   const v = getVideo(id);
   if (!v || v.status !== "failed") return;
   Object.assign(v, { status: "analyzing", progress: 0, stage: ANALYSIS_STAGES[0], failure: null });
+  runAnalysis(v);
+  notify();
+}
+
+// FS clipFreeExplo: a video analysed again, past prod on purpose (prod has no
+// re-analysis). A failed run starts over; a ready video loses its clips for
+// new ones. The caller keeps a video with drafts out of it: posts point at
+// clip ids, and new clips would orphan them.
+export function reanalyze(id) {
+  const v = getVideo(id);
+  if (!v) return;
+  if (v.status === "failed") return retryAnalysis(id);
+  if (v.status !== "ready") return;
+  Object.assign(v, {
+    status: "analyzing",
+    progress: 0,
+    stage: ANALYSIS_STAGES[1],
+    clips: [],
+    removed: [],
+    uploaded: true,
+  });
   runAnalysis(v);
   notify();
 }
