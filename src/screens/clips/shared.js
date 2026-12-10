@@ -2,14 +2,14 @@
 // editor share: time formatting, the video-wide options (format, subtitles),
 // and the live reframed previews.
 
-import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3145";
-import { PROD_PRESET_IDS, presetById, captionStateFor, buildTranscript } from "../../clip-captions.js?v=3145";
-import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3145";
-import { escapeHtml } from "../../utils.js?v=3145";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3145";
-import { showToast } from "../../components/toast.js?v=3145";
-import { navigate } from "../../router.js?v=3145";
-import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3145";
+import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3146";
+import { PROD_PRESET_IDS, presetById, captionStateFor } from "../../clip-captions.js?v=3146";
+import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3146";
+import { escapeHtml } from "../../utils.js?v=3146";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3146";
+import { showToast } from "../../components/toast.js?v=3146";
+import { navigate } from "../../router.js?v=3146";
+import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3146";
 
 // A footage well shows a loading sheen until its first frame is in (clips.css,
 // `:not(.is-ready)`): every well is marked here, once, from the media events
@@ -253,8 +253,7 @@ function mountPreview(el, video, clip) {
   el.appendChild(v);
   let raf = 0;
   const startS = clip.startMs / 1000 + 0.4;
-  // FS clipFreeExplo: the teaser plays first, the cuts are jumped over, and a
-  // line of the transcript plays from where it's said (« clips:seek »).
+  // FS clipFreeExplo: the teaser plays first, the cuts are jumped over.
   const tz = clip.teaser?.on ? clip.teaser : null;
   let inTeaser = false;
 
@@ -297,12 +296,6 @@ function mountPreview(el, video, clip) {
     }
     run();
   };
-  const onSeek = (e) => {
-    inTeaser = false;
-    v.currentTime = e.detail.ms / 1000;
-    run();
-  };
-  el.addEventListener("clips:seek", onSeek);
   // data-autoplay: the clip plays on its own and keeps playing (the library's showcase).
   const auto = el.hasAttribute("data-autoplay") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const leave = () => {
@@ -319,7 +312,6 @@ function mountPreview(el, video, clip) {
   if (auto) enter();
   return () => {
     cancelAnimationFrame(raf);
-    el.removeEventListener("clips:seek", onSeek);
     el.removeEventListener("pointerenter", enter);
     el.removeEventListener("pointerleave", leave);
     v.pause();
@@ -350,43 +342,11 @@ export function confirmRemoveVideo(id, { onRemoved } = {}) {
   });
 }
 
-// ── FS clipFreeExplo: what a clip says, and what's cut out of it ────
-// The words: the clip's own once the editor saved them, else the synthetic
-// transcript (clip-captions buildTranscript, seconds from the clip's start).
-// ponytail: synthetic words (no real transcription in the proto); prod's
-// words.json would slot in here with its keyword flags.
-function clipWords(c) {
-  if (Array.isArray(c.transcript) && c.transcript.length) return c.transcript;
-  return buildTranscript({
-    id: c.id,
-    start: c.startMs / 1000,
-    end: c.endMs / 1000,
-    title: c.title,
-    summary: c.summary,
-    why: c.why,
-    said: c.said,
-  });
-}
-
 // The cut that holds a moment of the video (ms), if any.
 const cutAt = (c, ms) => (c.cuts || []).find((k) => ms >= k.startMs && ms < k.endMs);
-const isCutWord = (c, w) => !!cutAt(c, c.startMs + w.start * 1000 + 1);
 
 // How long the clip plays once its cuts are out.
 export const netMs = (c) => c.endMs - c.startMs - (c.cuts || []).reduce((s, k) => s + (k.endMs - k.startMs), 0);
-
-// The clip as sentences: where each starts in the video, its words (cut words
-// left out), my keywords (the transcript's marks) in bold.
-export function clipSentences(c) {
-  const out = [];
-  let cur = null;
-  for (const w of clipWords(c)) {
-    if (!cur) out.push((cur = { ms: c.startMs + Math.round(w.start * 1000), words: [] }));
-    if (!isCutWord(c, w)) cur.words.push(w.mark ? `<b>${escapeHtml(w.text)}</b>` : escapeHtml(w.text));
-    if (/[.!?]$/.test(w.text)) cur = null;
-  }
-  return out.filter((x) => x.words.length).map((x) => ({ ms: x.ms, html: x.words.join(" ") }));
-}
 
 // ── The media card ───────────────────────────────────────────────────
 // ONE card for everything that shows a video or a clip with its facts —

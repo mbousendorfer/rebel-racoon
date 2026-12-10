@@ -8,22 +8,22 @@ import {
   togglePin as togglePinSession,
   updateSession,
   deleteSession,
-} from "../../sessions-store.js?v=3145";
-import { isNewUser } from "../../user-mode.js?v=3145";
-import { escapeHtml } from "../../utils.js?v=3145";
-import { getContextById } from "../../contexts-store.js?v=3145";
-import { canView } from "../../playbook-access.js?v=3145";
-import { showToast } from "../toast.js?v=3145";
-import { open as openRenameModal } from "../rename-modal.js?v=3145";
-import { open as openConfirmModal } from "../confirm-modal.js?v=3145";
-import { clearSession as clearAssistantSession } from "../../assistant.js?v=3145";
-import { clearSession as clearPostsSession } from "../../posts-store.js?v=3145";
-import { clearSession as clearLibrarySession } from "../../library.js?v=3145";
-import { clearSession as clearSourcesSession } from "../../sources-stream.js?v=3145";
-import { clearSession as clearPostPlansSession } from "../../post-plan-store.js?v=3145";
-import { getPath, navigate } from "../../router.js?v=3145";
-import { closePanel as closeRightPanel } from "../right-panel.js?v=3145";
-import { getOrganizePrefs } from "../sidebar.js?v=3145";
+} from "../../sessions-store.js?v=3146";
+import { isNewUser } from "../../user-mode.js?v=3146";
+import { escapeHtml } from "../../utils.js?v=3146";
+import { getContextById } from "../../contexts-store.js?v=3146";
+import { canView } from "../../playbook-access.js?v=3146";
+import { showToast } from "../toast.js?v=3146";
+import { open as openRenameModal } from "../rename-modal.js?v=3146";
+import { open as openConfirmModal } from "../confirm-modal.js?v=3146";
+import { clearSession as clearAssistantSession } from "../../assistant.js?v=3146";
+import { clearSession as clearPostsSession } from "../../posts-store.js?v=3146";
+import { clearSession as clearLibrarySession } from "../../library.js?v=3146";
+import { clearSession as clearSourcesSession } from "../../sources-stream.js?v=3146";
+import { clearSession as clearPostPlansSession } from "../../post-plan-store.js?v=3146";
+import { getPath, navigate } from "../../router.js?v=3146";
+import { closePanel as closeRightPanel } from "../right-panel.js?v=3146";
+import { getOrganizePrefs } from "../sidebar.js?v=3146";
 
 // "Sort & group" control — options for the two rows. Grouping is limited to the
 // dimensions the session record supports: Playbook (contextId) and Date

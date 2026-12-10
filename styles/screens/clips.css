@@ -2040,51 +2040,6 @@ body.clips-editing .app-content {
   color: var(--ref-color-grey-100);
 }
 
-.clips-transcript__lines {
-  margin: 0;
-  padding: 0 var(--ref-spacing-xxs) var(--ref-spacing-xs);
-  overflow-y: auto;
-  list-style: none;
-}
-
-/* A line plays the clip from where it's said. */
-.clips-transcript__line {
-  display: grid;
-  grid-template-columns: 36px 1fr;
-  gap: var(--ref-spacing-xxs);
-  width: 100%;
-  padding: var(--ref-spacing-xxxs) var(--ref-spacing-xxs);
-  border: 0;
-  border-radius: var(--app-radius-sm);
-  background: none;
-  font: inherit;
-  line-height: 1.4;
-  text-align: left;
-  color: var(--ref-color-grey-80);
-  cursor: pointer;
-}
-
-.clips-transcript__line:hover,
-.clips-transcript__line.is-playing {
-  background: var(--ref-color-grey-05);
-  color: var(--ref-color-grey-100);
-}
-
-.clips-transcript__line:focus-visible {
-  outline: 2px solid var(--ref-color-electric-blue-100);
-  outline-offset: -2px;
-}
-
-.clips-transcript__line time {
-  font-size: var(--sys-text-style-caption-size);
-  font-variant-numeric: tabular-nums;
-  color: var(--ref-color-grey-80);
-}
-
-.clips-transcript__line b {
-  color: var(--ref-color-grey-100);
-}
-
 /* The examples on two columns: four short requests, not a tall list. */
 .clips-box__asks {
   display: grid;
@@ -2116,8 +2071,7 @@ body.clips-editing .app-content {
   cursor: pointer;
 }
 
-/* …but not on what doesn't keep it (a transcript line plays, the ⋯ menu). */
-.clips-view--explo .media-card .clips-script,
+/* …but not on what doesn't keep it (the ⋯ menu). */
 .clips-view--explo .media-card .clips-more__menu {
   cursor: auto;
 }
@@ -2174,14 +2128,14 @@ body.clips-editing .app-content {
 
 .clips-project.clips-view--explo .media-card {
   display: grid;
-  grid-template-columns: var(--clips-media-w) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: var(--clips-media-w) minmax(0, 1fr);
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   grid-template-areas:
-    "stage title  script"
-    "stage meta   script"
-    "stage desc   script"
-    "stage .      script"
-    "stage foot   script";
+    "stage title"
+    "stage meta"
+    "stage desc"
+    "stage ."
+    "stage foot";
   column-gap: var(--ref-spacing-md);
   padding: var(--ref-spacing-sm);
 }
@@ -2229,42 +2183,6 @@ body.clips-editing .app-content {
   margin-left: calc(-1 * var(--ref-spacing-xs));
   padding: 0;
   border-top: 0;
-}
-
-/* What it says: the transcript, named like the library's list of clips, on
-   the stage's height, scrolling only past it. A hairline parts it from the
-   clip's facts. */
-.clips-project.clips-view--explo .media-card .media-card__facts {
-  grid-area: script;
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxs);
-  height: calc(var(--clips-media-w) * 3 / 4);
-  min-height: 0;
-  margin: 0;
-  padding-left: var(--ref-spacing-md);
-  border-left: 1px solid var(--ref-color-grey-20);
-  font-size: inherit;
-}
-
-.clips-script__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: var(--sys-text-style-caption-size);
-  color: var(--ref-color-grey-80);
-}
-
-.clips-project.clips-view--explo .clips-script {
-  flex: 1;
-  min-height: 0;
-  margin: 0 calc(-1 * var(--ref-spacing-xxs));
-  padding: 0 0 var(--ref-spacing-md);
-  overflow-y: auto;
-  overscroll-behavior: auto;
-  list-style: none;
-  /* The last line fades out when there is more to scroll. */
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
 }
 
 /* The cards still to come: the same stage, two lines shimmering beside it. */
@@ -2391,42 +2309,12 @@ body.clips-editing .app-content {
   flex: none;
 }
 
-/* In a clip card, its two labels — « Why I picked it », « Transcript » —
-   share one style, under the title: caption, bold, the second ink. */
-.clips-project.clips-view--explo .media-card .clips-why,
-.clips-project.clips-view--explo .clips-script__head b {
+/* In a clip card, « Why I picked it » under the title: caption, bold, the
+   second ink. */
+.clips-project.clips-view--explo .media-card .clips-why {
   font-size: var(--sys-text-style-caption-size);
   font-weight: 700;
   color: var(--ref-color-grey-80);
-}
-
-/* Narrow cards (under ~820px): the transcript goes under the clip and what
-   it is, full width, instead of a column too thin to read. */
-.clips-project.clips-view--explo .media-cards {
-  container-type: inline-size;
-}
-
-@container (max-width: 820px) {
-  .clips-project.clips-view--explo .media-card:not(.is-waiting) {
-    grid-template-columns: var(--clips-media-w) minmax(0, 1fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      "stage title"
-      "stage meta"
-      "stage desc"
-      "stage ."
-      "stage foot"
-      "script script";
-  }
-
-  .clips-project.clips-view--explo .media-card .media-card__facts {
-    height: auto;
-    max-height: 200px;
-    margin-top: var(--ref-spacing-sm);
-    padding: var(--ref-spacing-sm) 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--ref-color-grey-20);
-  }
 }
 
 /* FS clipFreeExplo (2026-12-10): the clips' length and subtitles, asked in
