@@ -2762,20 +2762,33 @@ body.clips-editing .app-content {
 
 /* The way in stands out (2026-12-10, « mettre + en avant la partie
    drop/browse, avec un background gris ») : a grey panel, no border (« pas
-   besoin de pointillés »). A click on it opens Browse, except in the link
+   besoin de pointillés »), blue when pointed at. A click on it opens Browse, except in the link
    field, which keeps its text cursor. */
 .clips-box__field {
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xs);
   padding: var(--ref-spacing-md);
+  border: 1px solid transparent;
   border-radius: var(--app-radius-lg);
   background: var(--ref-color-grey-05);
   cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .clips-box__field .ap-input-group {
   cursor: text;
+}
+
+/* Pointed at, it lights up as what a click does (« au :hover il faudrait que
+   la zone s'active ») ; not over the link field, which is not a click to
+   Browse. */
+.clips-box__field:hover:not(:has(.ap-input-group:hover)),
+.clips-box.is-dragover .clips-box__field {
+  border-color: var(--ref-color-electric-blue-100);
+  background: var(--ref-color-electric-blue-05);
 }
 
 .clips-box__field-row {

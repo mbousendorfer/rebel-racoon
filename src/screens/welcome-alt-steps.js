@@ -14,8 +14,8 @@
 // Enter submits; nothing on these screens leaves the run by accident (no Esc
 // exit); Back always keeps what was answered.
 
-import { html, raw, escapeHtml } from "../utils.js?v=3249";
-import { navigate } from "../router.js?v=3249";
+import { html, raw, escapeHtml } from "../utils.js?v=3250";
+import { navigate } from "../router.js?v=3250";
 import {
   getDraft,
   patchDraft,
@@ -24,12 +24,12 @@ import {
   writeAltManually,
   analyzeAltInterview,
   setAltVoiceSource,
-} from "../context-builder.js?v=3249";
-import { nextInterviewQuestion } from "../context-mock-analysis.js?v=3249";
-import { LANGUAGE_OPTIONS, DEFAULT_LANGUAGE } from "../languages.js?v=3249";
-import { connectors as connectorMocks } from "../mocks.js?v=3249";
-import { ensureFlowDraft, goBack, goNext, mountShell, STEP_TEXT, voiceAccounts } from "./welcome-alt-shell.js?v=3249";
-import { networkIcon } from "../social-profiles.js?v=3249";
+} from "../context-builder.js?v=3250";
+import { nextInterviewQuestion } from "../context-mock-analysis.js?v=3250";
+import { LANGUAGE_OPTIONS, DEFAULT_LANGUAGE } from "../languages.js?v=3250";
+import { connectors as connectorMocks } from "../mocks.js?v=3250";
+import { ensureFlowDraft, goBack, goNext, mountShell, STEP_TEXT, voiceAccounts } from "./welcome-alt-shell.js?v=3250";
+import { networkIcon } from "../social-profiles.js?v=3250";
 
 // Wire one screen: the shell, a click handler, an optional submit / change.
 function screen(target, { step, left, onClick, onSubmit, onChange, onInput, onKeydown }) {
