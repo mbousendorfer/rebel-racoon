@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3214";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3214";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3214";
-import { showToast } from "../../components/toast.js?v=3214";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3214";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3214";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3214";
-import { startRewrite } from "../../draft-rewrite.js?v=3214";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3214";
-import { renderPostCard } from "../../components/post-card.js?v=3214";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3214";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3214";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3214";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3214";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3214";
-import { open as openRename } from "../../components/rename-modal.js?v=3214";
-import { writePostsInChat } from "../../clips-chat.js?v=3214";
+import { navigate } from "../../router.js?v=3224";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3224";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3224";
+import { showToast } from "../../components/toast.js?v=3224";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3224";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3224";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3224";
+import { startRewrite } from "../../draft-rewrite.js?v=3224";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3224";
+import { renderPostCard } from "../../components/post-card.js?v=3224";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3224";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3224";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3224";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3224";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3224";
+import { open as openRename } from "../../components/rename-modal.js?v=3224";
+import { writePostsInChat } from "../../clips-chat.js?v=3224";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3214";
-import { escapeHtml, plural } from "../../utils.js?v=3214";
+} from "../../posts-store.js?v=3224";
+import { escapeHtml, plural } from "../../utils.js?v=3224";
 import {
   getVideo,
   draftKey,
@@ -50,8 +50,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3214";
-import { isFlagOn } from "../../feature-flags.js?v=3214";
+} from "../../videos-store.js?v=3224";
+import { isFlagOn } from "../../feature-flags.js?v=3224";
 import {
   fmtMs,
   netMs,
@@ -72,7 +72,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3214";
+} from "./shared.js?v=3224";
 
 let target = null;
 let videoId = null;
@@ -232,6 +232,9 @@ function paint() {
   // Posts are written in a chat now: the « Write the posts » step only shows
   // for a video whose drafts were written here before (2026-11-20).
   const t = posts.length ? tab() : "clips";
+  // The page is its own scroller, rebuilt here: a repaint (a clip that starts
+  // or ends rendering) keeps where the reader was.
+  const scrolled = target.querySelector(".clips-view__page")?.scrollTop || 0;
   target.innerHTML = `
     <div class="clips-view clips-project${explo()}">
       <div class="clips-bar"${posts.length ? "" : " hidden"}>
@@ -243,6 +246,8 @@ function paint() {
       </div>
       ${t === "drafts" ? `<div class="clips-view__page">${renderDrafts(v, posts)}</div>` : renderPage(v)}
     </div>`;
+  const page = target.querySelector(".clips-view__page");
+  if (page) page.scrollTop = scrolled;
   if (t === "drafts") swapPlayers(v, posts);
   disposePreviews = mountPreviews(target, v);
 }
@@ -355,17 +360,15 @@ const allSelected = (v) => allScope(v).length > 0 && allScope(v).every((c) => c.
 const someSelected = (v) => !allSelected(v) && allScope(v).some((c) => c.selected);
 
 // FS clipFreeExplo: Format and Subtitles are actions on clips, not the
-// video's state (« ces 2 dropdown sont des actions en soi »). They apply to
-// the selected clips, or to every clip when none is; the bar says which.
-const applyTargets = (v) => (kept(v).length ? kept(v) : v.clips);
+// video's state (« ces 2 dropdown sont des actions en soi »). Each row has its
+// own; this bar is their bulk version, on the selected clips only (« ça reste
+// des bulk actions »): no selection, no bar (an empty mark keeps its place).
 const shared = (list, of) => (list.length && list.every((c) => of(c) === of(list[0])) ? of(list[0]) : null);
 function applyBar(v) {
-  const t = applyTargets(v);
-  const scope = kept(v).length
-    ? `Apply to ${plural(t.length, "selected clip")}`
-    : `Apply to all ${plural(t.length, "clip")}`;
+  const t = kept(v);
+  if (!t.length) return `<span data-clips-apply hidden></span>`;
   return `<span class="clips-apply" data-clips-apply>
-            <span class="clips-apply__scope">${scope}</span>
+            <span class="clips-apply__scope">Apply to ${plural(t.length, "selected clip")}</span>
             ${lookSelects(
               shared(t, (c) => clipRatioId(v, c)),
               shared(t, (c) => clipCaptionState(v, c).presetId),
@@ -384,7 +387,7 @@ function renderPage(v) {
   // everywhere in the product (« on met jamais le select all à droite »).
   const explo = isFlagOn("clipFreeExplo");
   const tools = explo
-    ? `<label class="clip-row__keep clips-select-all"><span class="ap-checkbox-container${someSelected(v) ? " indeterminate" : ""}"><input type="checkbox" data-clips-select-all ${allSelected(v) ? "checked" : ""} /><i></i></span><span>Select all</span></label>${v.clips.length ? applyBar(v) : ""}${viewSwitch()}`
+    ? `<label class="clip-row__keep clips-select-all"><span class="ap-checkbox-container${someSelected(v) ? " indeterminate" : ""}"><input type="checkbox" data-clips-select-all ${allSelected(v) ? "checked" : ""} /><i></i></span><span>Select all</span></label>${applyBar(v)}${viewSwitch()}`
     : `<span class="clips-group-sec__tools">
             <button type="button" class="ap-button ghost grey" data-clips-select-all>Keep all</button>
             ${addClipBtn("ghost")}
@@ -690,7 +693,7 @@ function renderCard(v, c) {
     attrs: `data-clips-card="${id}"`,
     cls: c.selected ? "is-kept" : "",
     stage: previewMarkup(v, c, { captions: false }),
-    over: c.rendering ? veil("Rendering your edited clip…", { attrs: 'role="status"' }) : "",
+    over: c.rendering ? veil(renderingLine(c), { attrs: 'role="status"' }) : "",
     tl: `<label class="media-card__keep"><span class="ap-checkbox-container"><input type="checkbox" data-clips-keep="${id}" ${c.selected ? "checked" : ""} aria-label="Keep &quot;${title}&quot;" /><i></i></span></label>`,
     bl: chip(escapeHtml(formatLabel(clipRatioId(v, c))), "ap-icon-cropper"),
     br: chip(fmtMs(c.endMs - c.startMs), "ap-icon-clock"),
@@ -705,15 +708,28 @@ function renderCard(v, c) {
   });
 }
 
+// What a clip rendering again shows on its preview: why (a format, subtitles,
+// from applyLook) or, after the editor, that it was edited.
+const renderingLine = (c) => (typeof c.rendering === "string" ? c.rendering : "Rendering your edited clip…");
+
 // Trim, Edit clip, ⋯ — the card's foot, both cards. FS clipFreeExplo
 // (2026-12-10, « pas d'action secondaire visible ») : Edit clip leads as the
 // card's one stroked action, Trim stays ghost beside it.
 function cardFoot(v, c, explo = false) {
   const id = escapeHtml(c.id);
   const title = escapeHtml(c.title);
-  const trim = `<button type="button" class="ap-button ghost grey" data-clips-trim="${id}"><i class="ap-icon-shorten" aria-hidden="true"></i><span>Trim</span></button>`;
+  // FS clipFreeExplo (2026-12-10, « en vue grid, c'est TRES LOURD ») : Edit
+  // clip is the row's one labelled action; Trim and Download are icons.
+  const trim = explo
+    ? `<button type="button" class="ap-icon-button transparent grey" data-clips-trim="${id}" aria-label="Trim &quot;${title}&quot;" data-tooltip="Trim"><i class="ap-icon-shorten" aria-hidden="true"></i></button>`
+    : `<button type="button" class="ap-button ghost grey" data-clips-trim="${id}"><i class="ap-icon-shorten" aria-hidden="true"></i><span>Trim</span></button>`;
   const edit = `<a class="ap-button ${explo ? "stroked" : "ghost"} grey" href="#/clips/${encodeURIComponent(v.id)}/edit/${encodeURIComponent(c.id)}"><i class="ap-icon-pen" aria-hidden="true"></i><span>Edit clip</span></a>`;
-  return `${explo ? edit + trim : trim + edit}
+  // FS clipFreeExplo: the clip's file, one click away on every clip. Not
+  // while an edit is still rendering: the file would be the old one.
+  const download = explo
+    ? `<button type="button" class="ap-icon-button transparent grey" data-clips-download="${id}" ${c.rendering ? "disabled" : ""} aria-label="Download &quot;${title}&quot;" data-tooltip="${c.rendering ? "Ready once the clip is rendered" : "Download"}"><i class="ap-icon-download" aria-hidden="true"></i></button>`
+    : "";
+  return `${explo ? edit + trim + download : trim + edit}
       <details class="clips-more">
         <summary class="ap-icon-button transparent grey" aria-label="More actions for &quot;${title}&quot;" data-tooltip="More"><i class="ap-icon-more" aria-hidden="true"></i></summary>
         <div class="ap-action-dropdown clips-more__menu" role="menu">
@@ -737,17 +753,21 @@ function renderClipRow(v, c) {
   return `<article class="clip-row ${c.selected ? "is-kept" : ""}" data-clips-card="${id}">
       <label class="clip-row__keep" data-tooltip="Select"><span class="ap-checkbox-container"><input type="checkbox" data-clips-keep="${id}" ${c.selected ? "checked" : ""} aria-label="Select clip ${no}: ${title}" /><i></i></span></label>
       <span class="clips-num" aria-hidden="true">${no}</span>
-      <div class="clip-row__media ${wide ? "is-wide" : ""}">${previewMarkup(v, c, { captions: false, hook: true })}${c.rendering ? veil("Rendering your edited clip…", { attrs: 'role="status"' }) : ""}</div>
+      <div class="clip-row__media ${wide ? "is-wide" : ""}">${previewMarkup(v, c, { captions: false, hook: true })}${c.rendering ? veil(renderingLine(c)) : ""}</div>
       <div class="clip-row__body">
         <h3 class="clip-row__title">${title}</h3>
-        <p class="media-card__facts">
+        <div class="media-card__facts">
           ${fact("hourglass", `<b>${fmtMs(netMs(c))}</b> long`)}
-          ${fact("cropper", `<b>${escapeHtml(formatLabel(clipRatioId(v, c)))}</b>`)}
           ${fact("clock", `<b>${fmtMs(c.startMs)} – ${fmtMs(c.endMs)}</b> in the video`)}
           ${tz ? fact("play", `<b>${Math.round((tz.endMs - tz.startMs) / 1000)}s</b> teaser`) : ""}
           ${c.trimmed ? fact("shorten", "Trimmed") : ""}
           ${cuts ? fact("shorten", `<b>${cuts}</b> ${cuts === 1 ? "cut" : "cuts"}`) : ""}
-        </p>
+        </div>
+        ${
+          c.rendering
+            ? `<p class="clip-row__rendering" role="status"><i class="ap-icon-refresh" aria-hidden="true"></i>I'm rendering the whole clip again. It can take a few minutes, and you can leave this page.</p>`
+            : ""
+        }
         ${
           // Why I picked it, as the idea cards say why (the content panel's
           // quiet line, « Why this idea »): a grey label, the reason under it.
@@ -755,8 +775,21 @@ function renderClipRow(v, c) {
             ? `<p class="clip-row__why"><span class="clips-why"><i class="ap-icon-info" aria-hidden="true"></i>Why I picked it</span><span class="clips-why__text">${escapeHtml(c.why)}</span></p>`
             : ""
         }
-        <div class="clip-row__acts">${cardFoot(v, c, true)}</div>
       </div>
+      ${
+        // Everything you do to the clip, in one column on the row's right
+        // (2026-12-10, « les actions sont éclatées un peu partout ») : its
+        // format and subtitles on top, asleep while it renders; Edit clip and
+        // its tools under them. In the gallery the column goes under the text.
+        `<div class="clip-row__side">
+          <span class="clips-row-look" data-clips-look-for="${id}" ${c.rendering ? "inert" : ""}>${lookSelects(
+            clipRatioId(v, c),
+            clipCaptionState(v, c).presetId,
+            { apply: true, bare: true, disabled: !!c.rendering, name: `clip ${no}: ${c.title}` },
+          )}</span>
+          <div class="clip-row__acts">${cardFoot(v, c, true)}</div>
+        </div>`
+      }
     </article>`;
 }
 // ── Drafts ───────────────────────────────────────────────────────────
@@ -1152,13 +1185,23 @@ function onClick(e) {
   const apply = t.closest("[data-clips-apply-ratio], [data-clips-apply-preset]");
   if (apply) {
     apply.closest("details")?.removeAttribute("open");
-    const ids = kept(v).length ? kept(v).map((c) => c.id) : null;
-    const n = applyTargets(v).length;
-    const what = apply.dataset.clipsApplyRatio
-      ? formatLabel(apply.dataset.clipsApplyRatio)
-      : presetLabel(apply.dataset.clipsApplyPreset);
-    applyLook(v.id, ids, { ratio: apply.dataset.clipsApplyRatio, subtitlePreset: apply.dataset.clipsApplyPreset });
-    return showToast(`${what} applied to ${ids ? plural(n, "clip") : `all ${plural(n, "clip")}`}`);
+    const row = apply.closest("[data-clips-look-for]")?.dataset.clipsLookFor;
+    const ids = row ? [row] : kept(v).map((c) => c.id);
+    const { clipsApplyRatio: ratio, clipsApplyPreset: preset } = apply.dataset;
+    const reason = ratio
+      ? `Reframing to ${formatLabel(ratio)}…`
+      : preset === "none"
+        ? "Removing the subtitles…"
+        : `Adding ${presetLabel(preset)} subtitles…`;
+    const n = applyLook(v.id, ids, { ratio, subtitlePreset: preset }, reason);
+    if (!n) return;
+    const what = ratio
+      ? `in ${formatLabel(ratio)}`
+      : preset === "none"
+        ? "without subtitles"
+        : `with ${presetLabel(preset)} subtitles`;
+    const c = ids.length === 1 && v.clips.find((x) => x.id === ids[0]);
+    return showToast(`Rendering ${c ? `"${c.title}"` : plural(n, "clip")} ${what}`);
   }
 
   const ratio = t.closest("[data-clips-ratio]");
@@ -1178,6 +1221,14 @@ function onClick(e) {
     const row = target.querySelector(`[data-clips-card="${CSS.escape(goto.dataset.clipsGoto)}"]`);
     row?.scrollIntoView({ behavior: "smooth", block: "center" });
     return row?.querySelector("[data-clips-keep]")?.focus({ preventScroll: true });
+  }
+
+  // ponytail: the prototype has no rendered file to hand over; the toast
+  // stands for the browser's download. Wire the real file when one exists.
+  const dl = t.closest("[data-clips-download]");
+  if (dl) {
+    const c = v.clips.find((x) => x.id === dl.dataset.clipsDownload);
+    return c && showToast(`Downloading "${c.title}.mp4"`);
   }
 
   const keep = t.closest("[data-clips-keep]");
