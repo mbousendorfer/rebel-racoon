@@ -2524,6 +2524,13 @@ body.clips-editing .app-content {
   background: var(--ref-color-grey-100);
 }
 
+/* The card itself reads as disabled meanwhile (« le background en
+   disabled »). */
+.clip-row.is-rendering,
+.clip-row.is-rendering:hover {
+  background: var(--ref-color-grey-05);
+}
+
 /* In the selects' slot: the change in words, how long, the progress, and
    that the page can be left. */
 .clip-render__status {

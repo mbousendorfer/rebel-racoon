@@ -33,13 +33,13 @@
 //             (seeded from mocks/clip-hooks.js), cuts[] ({ startMs, endMs } in
 //             video time, inside the range: cut out of the clip) }
 
-import { newId } from "./utils.js?v=3231";
-import { seedVideos, clipHooks } from "./mocks.js?v=3231";
-import { isFlagOn } from "./feature-flags.js?v=3231";
-import { isNewUser } from "./user-mode.js?v=3231";
-import { createNotifier } from "./store-utils.js?v=3231";
-import { getDefaultContext, getContextById } from "./contexts-store.js?v=3231";
-import { captionStateFor } from "./clip-captions.js?v=3231";
+import { newId } from "./utils.js?v=3232";
+import { seedVideos, clipHooks } from "./mocks.js?v=3232";
+import { isFlagOn } from "./feature-flags.js?v=3232";
+import { isNewUser } from "./user-mode.js?v=3232";
+import { createNotifier } from "./store-utils.js?v=3232";
+import { getDefaultContext, getContextById } from "./contexts-store.js?v=3232";
+import { captionStateFor } from "./clip-captions.js?v=3232";
 
 const MIN_VIDEO_MS = 30 * 1000;
 const MAX_VIDEO_MS = 2 * 60 * 60 * 1000;
@@ -578,7 +578,9 @@ export function restoreClip(videoId, clipId) {
 
 // An edited clip renders again when the editor closes (prod: the render job,
 // polled; « Rendering your edited clip… » on its card meanwhile).
-const RENDER_MS = 6000;
+// ponytail: a fixed 30 s, the wait the person expects for a re-render
+// (« l'attente est quand même de bien 30s ») ; prod polls its render job.
+const RENDER_MS = 30000;
 export function renderClip(videoId, clipId) {
   const c = getClip(videoId, clipId);
   if (!c) return;

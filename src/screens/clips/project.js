@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3231";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3231";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3231";
-import { showToast } from "../../components/toast.js?v=3231";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3231";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3231";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3231";
-import { startRewrite } from "../../draft-rewrite.js?v=3231";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3231";
-import { renderPostCard } from "../../components/post-card.js?v=3231";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3231";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3231";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3231";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3231";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3231";
-import { open as openRename } from "../../components/rename-modal.js?v=3231";
-import { writePostsInChat } from "../../clips-chat.js?v=3231";
+import { navigate } from "../../router.js?v=3232";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3232";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3232";
+import { showToast } from "../../components/toast.js?v=3232";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3232";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3232";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3232";
+import { startRewrite } from "../../draft-rewrite.js?v=3232";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3232";
+import { renderPostCard } from "../../components/post-card.js?v=3232";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3232";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3232";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3232";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3232";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3232";
+import { open as openRename } from "../../components/rename-modal.js?v=3232";
+import { writePostsInChat } from "../../clips-chat.js?v=3232";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3231";
-import { escapeHtml, plural } from "../../utils.js?v=3231";
+} from "../../posts-store.js?v=3232";
+import { escapeHtml, plural } from "../../utils.js?v=3232";
 import {
   getVideo,
   draftKey,
@@ -50,8 +50,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3231";
-import { isFlagOn } from "../../feature-flags.js?v=3231";
+} from "../../videos-store.js?v=3232";
+import { isFlagOn } from "../../feature-flags.js?v=3232";
 import {
   fmtMs,
   netMs,
@@ -72,7 +72,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3231";
+} from "./shared.js?v=3232";
 
 let target = null;
 let videoId = null;
@@ -740,7 +740,7 @@ function renderingStatus(c) {
     ? `<s class="clip-render__from">${escapeHtml(lookLabel(r.kind, r.from))}</s><i class="ap-icon-arrow-right" aria-hidden="true"></i><b>${escapeHtml(lookLabel(r.kind, r.to))}</b>`
     : "<b>Your edits</b>";
   return `<div class="clip-render__status" role="status" aria-label="${escapeHtml(renderingLine(c))}">
-      <span class="clip-render__what">${what}<span class="clip-render__eta">About a minute</span></span>
+      <span class="clip-render__what">${what}<span class="clip-render__eta">About 30 seconds</span></span>
       <span class="clips-progress__track is-indeterminate"><span class="clips-progress__fill"></span></span>
       <span class="clip-render__note">I'm rendering the whole clip again. You can leave this page.</span>
     </div>`;
@@ -788,7 +788,7 @@ function renderClipRow(v, c) {
   const cuts = (c.cuts || []).length;
   const tz = c.teaser?.on ? c.teaser : null;
   const wide = ratioOf(clipRatioId(v, c)) > 1;
-  return `<article class="clip-row ${c.selected ? "is-kept" : ""}" data-clips-card="${id}">
+  return `<article class="clip-row ${c.selected ? "is-kept" : ""}${c.rendering ? " is-rendering" : ""}" data-clips-card="${id}">
       <label class="clip-row__keep" data-tooltip="Select"><span class="ap-checkbox-container"><input type="checkbox" data-clips-keep="${id}" ${c.selected ? "checked" : ""} aria-label="Select clip ${no}: ${title}" /><i></i></span></label>
       <span class="clips-num" aria-hidden="true">${no}</span>
       <div class="clip-row__media ${wide ? "is-wide" : ""}">${previewMarkup(v, c, { captions: false, hook: true })}${c.rendering ? renderingOverlay(c) : ""}</div>
