@@ -6,18 +6,18 @@
 //
 // Subscribers re-render the thread DOM on any change — no global store.
 
-import { escapeHtml } from "./utils.js?v=3251";
-import { newId } from "./utils.js?v=3251";
-import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=3251";
-import { findConnector } from "./connectors-store.js?v=3251";
-import { createSessionNotifier } from "./store-utils.js?v=3251";
-import { addPostDraft } from "./posts-store.js?v=3251";
-import { showToast } from "./components/toast.js?v=3251";
-import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=3251";
-import { getContexts } from "./contexts-store.js?v=3251";
-import { offerMentions } from "./mention-flow.js?v=3251";
-import { offerAccounts } from "./connect-profiles-flow.js?v=3251";
-import { getSources, subscribeSources } from "./sources-stream.js?v=3251";
+import { escapeHtml } from "./utils.js?v=3252";
+import { newId } from "./utils.js?v=3252";
+import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=3252";
+import { findConnector } from "./connectors-store.js?v=3252";
+import { createSessionNotifier } from "./store-utils.js?v=3252";
+import { addPostDraft } from "./posts-store.js?v=3252";
+import { showToast } from "./components/toast.js?v=3252";
+import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=3252";
+import { getContexts } from "./contexts-store.js?v=3252";
+import { offerMentions } from "./mention-flow.js?v=3252";
+import { offerAccounts } from "./connect-profiles-flow.js?v=3252";
+import { getSources, subscribeSources } from "./sources-stream.js?v=3252";
 
 // How this module reads a session's ideas, injected rather than imported.
 //
@@ -820,10 +820,29 @@ export function postDraftResult(sessionId, { ideaTitle, drafts }) {
     createdAt: Date.now(),
   });
   notify(sessionId);
-  // Drafts for a network with no account: I offer to connect it (flag
-  // genWithoutAccounts). Then drafts that name a brand without mentioning it:
+  // Drafts for a network with no account: I offer to connect it, in the thread
+  // (flag genWithoutAccounts). Drafts that name a brand without mentioning it:
   // I offer to (flag draftMentions).
-  offerAccounts(sessionId, drafts, () => offerMentions(sessionId, drafts));
+  offerAccounts(sessionId, drafts);
+  offerMentions(sessionId, drafts);
+}
+
+// genWithoutAccounts — the offer to connect the networks the drafts have no
+// account on (connect-profiles-flow.js offerAccounts). Live: thread-render reads
+// which ones are connected now. `counts`: drafts per network, `total`: the batch.
+export function postConnectOffer(sessionId, { networks, counts, total }) {
+  getThread(sessionId).push({
+    id: newId("m"),
+    role: "assistant",
+    variant: "connect-offer",
+    meta: "Archie",
+    networks,
+    counts,
+    total,
+    status: "ready",
+    createdAt: Date.now(),
+  });
+  notify(sessionId);
 }
 
 // FS clipFreeExplo — the offer to plan a batch of clip drafts as a series

@@ -2039,3 +2039,57 @@ span.chat-bubble-choice-chip {
 /* Archie's cards keep their four corners (the thread's card anatomy, decided
    on 2026-12-01 with PR agorapulse/platform#90590): only the bubbles square the
    corner by their avatar. */
+
+/* genWithoutAccounts — the offer to connect, in Archie's turn: one row per
+   network (its glyph, « LinkedIn account », Connect), the account once it's
+   connected. A list on the card's surface, grey-20 hairlines. */
+.connect-offer {
+  display: flex;
+  flex-direction: column;
+  max-width: var(--app-chat-card);
+  margin: var(--ref-spacing-sm) 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--app-surface);
+}
+
+.connect-offer__row {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  min-height: 48px;
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+}
+
+.connect-offer__row + .connect-offer__row {
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.connect-offer__glyph {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.connect-offer__name {
+  flex: 1;
+  min-width: 0;
+  color: var(--ref-color-grey-100);
+  font-weight: 600;
+}
+
+.connect-offer__done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  color: var(--ref-color-grey-80);
+}
+
+.connect-offer__actions {
+  margin-top: var(--ref-spacing-xs);
+}
