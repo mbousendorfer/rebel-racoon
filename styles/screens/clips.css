@@ -2175,14 +2175,19 @@ body.clips-editing .app-content {
   margin-bottom: var(--ref-spacing-xxxs);
 }
 
-/* The actions close the « what it is » column; the ghost buttons' own inset
-   is taken back so their labels start on the title's edge. */
+/* The actions close the « what it is » column, Edit clip first on the
+   title's edge (stroked, its frame is its edge), then Trim and ⋯ beside it:
+   one group, not a button pushed to the far corner. */
 .clips-project.clips-view--explo .media-card .media-card__foot {
   grid-area: foot;
+  gap: var(--ref-spacing-xxs);
   min-height: 0;
-  margin-left: calc(-1 * var(--ref-spacing-xs));
   padding: 0;
   border-top: 0;
+}
+
+.clips-project.clips-view--explo .media-card .media-card__foot > .clips-more {
+  margin-left: 0;
 }
 
 /* The cards still to come: the same stage, two lines shimmering beside it. */
@@ -2268,6 +2273,37 @@ body.clips-editing .app-content {
    clips scrolling under it. */
 .clips-project.clips-view--explo .clips-ask:not(:focus-within) [data-clips-ask-try] {
   display: none;
+}
+
+/* FS clipFreeExplo (2026-12-10, « peu visible… du blanc sur du blanc ») :
+   the composer docks on a band of the page's own ground that fades in over
+   the clips, so the white card sits on grey, never on a white card; my mark
+   is the conversation's (white on my orange), not the faint butter disc. */
+.clips-project.clips-view--explo .clips-ask {
+  /* The page scrolls and its bottom padding (xxl) would leave a strip under
+     the band where the clips show through: the band reaches the edge. */
+  bottom: calc(-1 * var(--ref-spacing-xxl));
+  width: calc(100% + 2 * var(--ref-spacing-xl));
+  margin-inline: calc(-1 * var(--ref-spacing-xl));
+  padding: var(--ref-spacing-xl) var(--ref-spacing-xl) var(--ref-spacing-md);
+  background: linear-gradient(to bottom, transparent, var(--ref-color-grey-bg) var(--ref-spacing-xl));
+  pointer-events: none;
+}
+
+.clips-project.clips-view--explo .clips-ask .session__composer-card {
+  width: min(720px, 100%);
+  margin-inline: auto;
+  border-color: var(--ref-color-grey-40);
+  pointer-events: auto;
+}
+
+.clips-project.clips-view--explo .clips-ask .session__composer-card:focus-within {
+  border-color: var(--ref-color-electric-blue-100);
+}
+
+.clips-project.clips-view--explo .clips-ask__mark {
+  background: var(--app-archie-mark);
+  color: var(--ref-color-white);
 }
 
 /* ── FS clipFreeExplo: grouped by what each thing belongs to (2026-12-04,

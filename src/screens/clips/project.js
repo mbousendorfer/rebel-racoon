@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3146";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3146";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3146";
-import { showToast } from "../../components/toast.js?v=3146";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3146";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3146";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3146";
-import { startRewrite } from "../../draft-rewrite.js?v=3146";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3146";
-import { renderPostCard } from "../../components/post-card.js?v=3146";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3146";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3146";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3146";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3146";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3146";
-import { open as openRename } from "../../components/rename-modal.js?v=3146";
-import { writePostsInChat } from "../../clips-chat.js?v=3146";
+import { navigate } from "../../router.js?v=3150";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3150";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3150";
+import { showToast } from "../../components/toast.js?v=3150";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3150";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3150";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3150";
+import { startRewrite } from "../../draft-rewrite.js?v=3150";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3150";
+import { renderPostCard } from "../../components/post-card.js?v=3150";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3150";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3150";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3150";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3150";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3150";
+import { open as openRename } from "../../components/rename-modal.js?v=3150";
+import { writePostsInChat } from "../../clips-chat.js?v=3150";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3146";
-import { escapeHtml, plural } from "../../utils.js?v=3146";
+} from "../../posts-store.js?v=3150";
+import { escapeHtml, plural } from "../../utils.js?v=3150";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3146";
-import { isFlagOn } from "../../feature-flags.js?v=3146";
+} from "../../videos-store.js?v=3150";
+import { isFlagOn } from "../../feature-flags.js?v=3150";
 import {
   fmtMs,
   netMs,
@@ -69,7 +69,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3146";
+} from "./shared.js?v=3150";
 
 let target = null;
 let videoId = null;
@@ -329,9 +329,11 @@ function renderPage(v) {
   // Asked for at launch, the analysis cut no « best moments »: the section
   // goes, its tools move to the first request.
   const noBest = !best.length && requests.length > 0;
+  // FS clipFreeExplo: the group's tools are its secondary actions, stroked.
+  const tone = isFlagOn("clipFreeExplo") ? "stroked" : "ghost";
   const tools = `<span class="clips-group-sec__tools">
-            <button type="button" class="ap-button ghost grey" data-clips-select-all>Keep all</button>
-            <button type="button" class="ap-button ghost grey" data-clips-add-clip><i class="ap-icon-plus" aria-hidden="true"></i><span>Add a clip</span></button>
+            <button type="button" class="ap-button ${tone} grey" data-clips-select-all>Keep all</button>
+            <button type="button" class="ap-button ${tone} grey" data-clips-add-clip><i class="ap-icon-plus" aria-hidden="true"></i><span>Add a clip</span></button>
           </span>`;
   const groups = requests.map((r, i) => renderRequest(v, r, noBest && i === requests.length - 1 ? tools : "")).join("");
   return `
@@ -543,12 +545,15 @@ function renderCard(v, c) {
   });
 }
 
-// Trim, Edit clip, ⋯ — the card's foot, both cards.
-function cardFoot(v, c) {
+// Trim, Edit clip, ⋯ — the card's foot, both cards. FS clipFreeExplo
+// (2026-12-10, « pas d'action secondaire visible ») : Edit clip leads as the
+// card's one stroked action, Trim stays ghost beside it.
+function cardFoot(v, c, explo = false) {
   const id = escapeHtml(c.id);
   const title = escapeHtml(c.title);
-  return `<button type="button" class="ap-button ghost grey" data-clips-trim="${id}"><i class="ap-icon-shorten" aria-hidden="true"></i><span>Trim</span></button>
-      <a class="ap-button ghost grey" href="#/clips/${encodeURIComponent(v.id)}/edit/${encodeURIComponent(c.id)}"><i class="ap-icon-pen" aria-hidden="true"></i><span>Edit clip</span></a>
+  const trim = `<button type="button" class="ap-button ghost grey" data-clips-trim="${id}"><i class="ap-icon-shorten" aria-hidden="true"></i><span>Trim</span></button>`;
+  const edit = `<a class="ap-button ${explo ? "stroked" : "ghost"} grey" href="#/clips/${encodeURIComponent(v.id)}/edit/${encodeURIComponent(c.id)}"><i class="ap-icon-pen" aria-hidden="true"></i><span>Edit clip</span></a>`;
+  return `${explo ? edit + trim : trim + edit}
       <details class="clips-more">
         <summary class="ap-icon-button transparent grey" aria-label="More actions for &quot;${title}&quot;" data-tooltip="More"><i class="ap-icon-more" aria-hidden="true"></i></summary>
         <div class="ap-action-dropdown clips-more__menu" role="menu">
@@ -582,7 +587,7 @@ function renderReadableCard(v, c) {
       cuts ? plural(cuts, "cut") : "",
     ],
     desc: c.why ? `<span class="clips-why">Why I picked it</span> ${escapeHtml(c.why)}` : "",
-    foot: cardFoot(v, c),
+    foot: cardFoot(v, c, true),
   });
 }
 // ── Drafts ───────────────────────────────────────────────────────────
