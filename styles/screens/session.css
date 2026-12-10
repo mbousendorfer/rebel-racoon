@@ -1432,14 +1432,14 @@ body.playbook-revoked .session__composer-card {
   background: var(--ref-color-grey-20);
 }
 
-/* Waiting attachments (flag composerAttachments) — a row above the field:
-   an image is its thumbnail, a PDF a small file card. Each one carries its
-   own remove button. */
+/* Waiting attachments (flag composerAttachments) — a row above the field.
+   An image and a file share one height and one radius; each carries its own
+   remove button: inside the file card, over the image's corner. */
 .session__composer-attachments {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ref-spacing-xxs);
-  padding: 0 var(--ref-spacing-xxs) var(--ref-spacing-xxs);
+  padding: 0 var(--ref-spacing-xxxs) var(--ref-spacing-xs);
 }
 
 .session__composer-attachments[hidden] {
@@ -1451,15 +1451,14 @@ body.playbook-revoked .session__composer-card {
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xxs);
-  height: 56px;
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-lg);
-  background: var(--ref-color-white);
+  box-sizing: border-box;
+  height: 48px;
+  border-radius: var(--ref-border-radius-md);
   overflow: hidden;
 }
 
 .composer-attachment--image {
-  width: 56px;
+  width: 48px;
 }
 
 .composer-attachment--image img {
@@ -1469,8 +1468,10 @@ body.playbook-revoked .session__composer-card {
 }
 
 .composer-attachment--file {
-  max-width: 260px;
-  padding: 0 var(--ref-spacing-xl) 0 var(--ref-spacing-xxs);
+  max-width: 280px;
+  padding: 0 var(--ref-spacing-xxxs) 0 var(--ref-spacing-xxs);
+  border: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-white);
 }
 
 .composer-attachment__icon {
@@ -1480,8 +1481,8 @@ body.playbook-revoked .session__composer-card {
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  border-radius: var(--app-radius-pill);
-  background: var(--app-surface-subtle);
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-grey-05);
   color: var(--ref-color-grey-100);
 }
 
@@ -1493,7 +1494,7 @@ body.playbook-revoked .session__composer-card {
 
 .composer-attachment__name {
   font-weight: var(--sys-text-style-body-bold-weight);
-  color: var(--ref-color-grey-100);
+  color: var(--ref-color-grey-150);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1501,35 +1502,111 @@ body.playbook-revoked .session__composer-card {
 
 .composer-attachment__meta {
   font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
   color: var(--ref-color-grey-80);
 }
 
 .composer-attachment__remove {
-  position: absolute;
-  top: var(--ref-spacing-xxxs);
-  right: var(--ref-spacing-xxxs);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-circle);
-  background: var(--ref-color-white);
-  color: var(--ref-color-grey-100);
-  font-size: 12px;
+  border: 0;
+  border-radius: var(--ref-border-radius-sm);
+  background: transparent;
+  color: var(--ref-color-grey-80);
   cursor: pointer;
 }
 
 .composer-attachment__remove:hover {
-  border-color: var(--ref-color-electric-blue-100);
-  color: var(--ref-color-electric-blue-100);
+  background: var(--ref-color-grey-05);
+  color: var(--ref-color-grey-150);
 }
 
 .composer-attachment__remove:focus-visible {
   outline: 2px solid var(--ref-color-electric-blue-100);
-  outline-offset: 1px;
+  outline-offset: -2px;
+}
+
+/* Over a picture the button is a dark disc in the corner, so it reads on any
+   image. */
+.composer-attachment--image .composer-attachment__remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--app-radius-circle);
+  background: color-mix(in srgb, var(--ref-color-grey-150) 72%, transparent);
+  color: var(--ref-color-white);
+}
+
+.composer-attachment--image .composer-attachment__remove:hover {
+  background: var(--ref-color-grey-150);
+  color: var(--ref-color-white);
+}
+
+/* A file dragged over the chat (flag composerAttachments): the composer says
+   where it will land. It takes the card's place while the drag lasts, and the
+   whole panel still accepts the drop (bindDragAndDrop). */
+.session__composer-drop {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ref-spacing-xxxs);
+  min-height: 112px;
+  padding: var(--ref-spacing-xs);
+  border: 1px dashed var(--ref-color-electric-blue-100);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-electric-blue-10);
+  color: var(--ref-color-electric-blue-100);
+  text-align: center;
+}
+
+.session__composer-drop-lead {
+  font-weight: var(--sys-text-style-body-bold-weight);
+  color: var(--ref-color-grey-150);
+}
+
+.session__composer-drop-sub {
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+.session__assistant.is-drop-target .session__composer-card:has(.session__composer-drop) > * {
+  display: none;
+}
+
+.session__assistant.is-drop-target .session__composer-card:has(.session__composer-drop) {
+  padding: 0;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.session__assistant.is-drop-target .session__composer-card > .session__composer-drop {
+  display: flex;
+}
+
+/* The composer carries the drop state: the panel keeps its own ground. */
+.session__assistant.is-drop-target:has(.session__composer-drop) {
+  background: transparent;
+  outline: 0;
+}
+
+/* The Add menu's two groups (flag composerAttachments): what goes with the
+   message, what becomes a source. */
+.assistant-attach__caption {
+  margin: 0;
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs) var(--ref-spacing-xxxs);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+  white-space: nowrap;
 }
 
 /* Composer hint — small caption below the composer card listing the

@@ -4,19 +4,19 @@
 // session.js, unchanged; the mention picker stays there, since bindSession
 // writes its highlight state.
 
-import { isFlagOn } from "../../feature-flags.js?v=3252";
-import { getConnectedConnectors, findConnector } from "../../connectors-store.js?v=3252";
-import { escapeHtml, html, raw, escapeAttr as escapeHtmlAttr } from "../../utils.js?v=3252";
-import { renderConnectorLogo } from "../../connectors-view.js?v=3252";
-import { getSources, getIdeas } from "../../library.js?v=3252";
-import { getThread } from "../../assistant.js?v=3252";
-import { getActivePlan, getPlans } from "../../post-plan-store.js?v=3252";
-import { revokedContextFor } from "../../playbook-access.js?v=3252";
-import { getSessionById } from "../../sessions-store.js?v=3252";
-import { getActiveConnector } from "../../composer-connector.js?v=3252";
-import { COMPOSER_DEFAULT_PLACEHOLDER } from "../session.js?v=3252";
-import { renderTopicPickerRow } from "./empty-hero.js?v=3252";
-import { ATTACH_ACCEPT } from "../../composer-attachments.js?v=3252";
+import { isFlagOn } from "../../feature-flags.js?v=3254";
+import { getConnectedConnectors, findConnector } from "../../connectors-store.js?v=3254";
+import { escapeHtml, html, raw, escapeAttr as escapeHtmlAttr } from "../../utils.js?v=3254";
+import { renderConnectorLogo } from "../../connectors-view.js?v=3254";
+import { getSources, getIdeas } from "../../library.js?v=3254";
+import { getThread } from "../../assistant.js?v=3254";
+import { getActivePlan, getPlans } from "../../post-plan-store.js?v=3254";
+import { revokedContextFor } from "../../playbook-access.js?v=3254";
+import { getSessionById } from "../../sessions-store.js?v=3254";
+import { getActiveConnector } from "../../composer-connector.js?v=3254";
+import { COMPOSER_DEFAULT_PLACEHOLDER } from "../session.js?v=3254";
+import { renderTopicPickerRow } from "./empty-hero.js?v=3254";
+import { ATTACH_ACCEPT } from "../../composer-attachments.js?v=3254";
 
 function renderConnectorsSubmenu() {
   // Connectors are gated behind a feature flag (default OFF) — when off, the
@@ -341,7 +341,12 @@ export function renderComposer(attachedContext, session, selectable) {
           ></div>
           ${
             attachments
-              ? `<div class="session__composer-attachments" data-composer-attachments hidden></div>
+              ? `<div class="session__composer-drop" data-composer-drop aria-hidden="true">
+            <i class="ap-icon-paper-clip"></i>
+            <span class="session__composer-drop-lead">Drop to attach to this message</span>
+            <span class="session__composer-drop-sub">Images and PDFs go with your message. Any other file becomes a source.</span>
+          </div>
+          <div class="session__composer-attachments" data-composer-attachments hidden></div>
           <input type="file" hidden multiple accept="${ATTACH_ACCEPT}" data-composer-attach-input aria-label="Attach an image or a PDF" />`
               : ""
           }
@@ -375,22 +380,24 @@ export function renderComposer(attachedContext, session, selectable) {
               <div class="ap-action-dropdown assistant-attach__menu" data-assistant-attach-menu hidden role="menu">
                 ${
                   attachments
-                    ? `<button type="button" class="ap-action-dropdown-item" data-composer-attach role="menuitem">
+                    ? `<p class="assistant-attach__caption">Send with this message</p>
+                <button type="button" class="ap-action-dropdown-item" data-composer-attach role="menuitem">
                   <i class="ap-icon-paper-clip"></i>
                   <div class="ap-action-dropdown-item-text">
                     <div class="ap-action-dropdown-item-label-container">
-                      <span class="ap-action-dropdown-item-label">Attach image or PDF</span>
+                      <span class="ap-action-dropdown-item-label">Image or PDF</span>
                     </div>
                   </div>
                 </button>
-                <div class="ap-action-dropdown-divider" aria-hidden="true"></div>`
+                <div class="ap-action-dropdown-divider" aria-hidden="true"></div>
+                <p class="assistant-attach__caption">Add as a source, to extract ideas</p>`
                     : ""
                 }
                 <button type="button" class="ap-action-dropdown-item" data-add-source="pdf" role="menuitem">
                   <i class="ap-icon-file--pdf"></i>
                   <div class="ap-action-dropdown-item-text">
                     <div class="ap-action-dropdown-item-label-container">
-                      <span class="ap-action-dropdown-item-label">Add PDF</span>
+                      <span class="ap-action-dropdown-item-label">${attachments ? "PDF" : "Add PDF"}</span>
                     </div>
                   </div>
                 </button>
@@ -398,7 +405,7 @@ export function renderComposer(attachedContext, session, selectable) {
                   <i class="ap-icon-file--video"></i>
                   <div class="ap-action-dropdown-item-text">
                     <div class="ap-action-dropdown-item-label-container">
-                      <span class="ap-action-dropdown-item-label">Add video</span>
+                      <span class="ap-action-dropdown-item-label">${attachments ? "Video" : "Add video"}</span>
                     </div>
                   </div>
                 </button>
@@ -406,7 +413,7 @@ export function renderComposer(attachedContext, session, selectable) {
                   <i class="ap-icon-link"></i>
                   <div class="ap-action-dropdown-item-text">
                     <div class="ap-action-dropdown-item-label-container">
-                      <span class="ap-action-dropdown-item-label">Add URL</span>
+                      <span class="ap-action-dropdown-item-label">${attachments ? "URL" : "Add URL"}</span>
                     </div>
                   </div>
                 </button>

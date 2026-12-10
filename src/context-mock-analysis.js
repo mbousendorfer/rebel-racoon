@@ -8,8 +8,8 @@
 // Suggested values become menthol chips (AI-suggested). Other static
 // option lists come from the brief panel renderer.
 
-import { hostname } from "./utils.js?v=3252";
-import { objectivesInText } from "./objective-measures.js?v=3252";
+import { hostname } from "./utils.js?v=3254";
+import { objectivesInText } from "./objective-measures.js?v=3254";
 
 const AGORAPULSE = {
   name: "Agorapulse",

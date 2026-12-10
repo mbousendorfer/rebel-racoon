@@ -18,9 +18,9 @@
 // the stream is handled by re-looking up the target selector each tick
 // — when it disappears the stream stops and the content commits at once.
 
-import { getPosts, updatePostContent } from "./posts-store.js?v=3252";
-import { escapeText, plural } from "./utils.js?v=3252";
-import { DRAFT_TRANSLATIONS, DRAFT_TRANSLATION_FALLBACK } from "./mocks.js?v=3252";
+import { getPosts, updatePostContent } from "./posts-store.js?v=3254";
+import { escapeText, plural } from "./utils.js?v=3254";
+import { DRAFT_TRANSLATIONS, DRAFT_TRANSLATION_FALLBACK } from "./mocks.js?v=3254";
 
 const inFlight = new Map(); // postId → AbortController
 

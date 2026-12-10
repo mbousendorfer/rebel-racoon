@@ -210,7 +210,7 @@ export const FLAGS = Object.freeze([
     label: "Composer: attach an image or a PDF",
     default: false,
     hides:
-      "When ON, the composer's Add menu starts with Attach image or PDF, and a pasted " +
+      "When ON, the composer's Add menu opens on Send with this message (Image or PDF), and a pasted " +
       "or dropped image or PDF waits above the field until the message is sent. " +
       "The file belongs to that message: it shows in the bubble and I answer it, " +
       "but it is not a source (no ideas, not in the Sources panel). " +
