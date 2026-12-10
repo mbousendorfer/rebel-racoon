@@ -16,6 +16,8 @@
 //             failure: { kind: empty|crash, stage, reason } (status failed;
 //             « empty » is prod's NO_SPEECH: no clips, not a breakdown),
 //             settings: { ratio, subtitlePreset, cta }, analysis, fallback,
+//             clipLength (FS clipFreeExplo: auto|short|medium|long, asked at
+//             launch, read by the analysis; see CLIP_LENGTHS),
 //             clips[], requests[] (asked of Archie: { id, text, at, status:
 //             running|done|none }), summary (the recap's line, seed only),
 //             fromSource? }
@@ -31,12 +33,12 @@
 //             (seeded from mocks/clip-hooks.js), cuts[] ({ startMs, endMs } in
 //             video time, inside the range: cut out of the clip) }
 
-import { newId } from "./utils.js?v=3143";
-import { seedVideos, clipHooks } from "./mocks.js?v=3143";
-import { isFlagOn } from "./feature-flags.js?v=3143";
-import { isNewUser } from "./user-mode.js?v=3143";
-import { createNotifier } from "./store-utils.js?v=3143";
-import { getDefaultContext, getContextById } from "./contexts-store.js?v=3143";
+import { newId } from "./utils.js?v=3145";
+import { seedVideos, clipHooks } from "./mocks.js?v=3145";
+import { isFlagOn } from "./feature-flags.js?v=3145";
+import { isNewUser } from "./user-mode.js?v=3145";
+import { createNotifier } from "./store-utils.js?v=3145";
+import { getDefaultContext, getContextById } from "./contexts-store.js?v=3145";
 
 const MIN_VIDEO_MS = 30 * 1000;
 const MAX_VIDEO_MS = 2 * 60 * 60 * 1000;
@@ -180,6 +182,8 @@ export function addVideo({
   fallback = null,
   posterMs = null,
   focus = "",
+  clipLength = "auto",
+  subtitlePreset = null,
 }) {
   const video = {
     id: newId("vid"),
@@ -195,7 +199,12 @@ export function addVideo({
     status: "analyzing",
     progress: 0,
     stage: ANALYSIS_STAGES[0],
-    settings: { ratio: "9:16", subtitlePreset: clipLookOf(getContextById(contextId)).subtitlePreset, cta: "none" },
+    settings: {
+      ratio: "9:16",
+      subtitlePreset: subtitlePreset || clipLookOf(getContextById(contextId)).subtitlePreset,
+      cta: "none",
+    },
+    clipLength,
     analysis,
     fallback,
     fromSource: null,
@@ -244,10 +253,21 @@ const GENERIC_MOMENTS = [
   ["The closing line", "The takeaway, in one sentence.", "Ends on a line people repeat."],
 ];
 
+// FS clipFreeExplo: how long the clips should run, asked at launch. Auto is
+// prod's (30 to 60 s when the video leaves room); « Up to 30s » goes under
+// prod's 30 s floor on purpose. Ranges in ms.
+export const CLIP_LENGTHS = {
+  auto: [30000, 60000],
+  short: [15000, 30000],
+  medium: [30000, 60000],
+  long: [60000, 90000],
+};
+
 function momentsFor(video) {
   const n = clipCountFor(video.durationMs);
   const slot = video.durationMs / n;
-  const len = Math.min(slot * 0.9, Math.max(30000, Math.min(60000, slot * 0.7)));
+  const [min, max] = CLIP_LENGTHS[video.clipLength] || CLIP_LENGTHS.auto;
+  const len = Math.min(slot * 0.9, Math.max(min, Math.min(max, slot * 0.7)));
   return GENERIC_MOMENTS.slice(0, n).map(([title, summary, why], i) => {
     const startMs = Math.round(i * slot + (slot - len) / 2);
     return freshClip({

@@ -9,13 +9,14 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3143";
-import { renderTopbar } from "../../components/topbar.js?v=3143";
-import { playbookForNewWork } from "../../active-playbook.js?v=3143";
-import { getPosts } from "../../posts-store.js?v=3143";
-import { escapeHtml, plural } from "../../utils.js?v=3143";
-import { isFlagOn } from "../../feature-flags.js?v=3143";
-import { renderAvatar } from "../../social-profiles.js?v=3143";
+import { navigate } from "../../router.js?v=3145";
+import { renderTopbar } from "../../components/topbar.js?v=3145";
+import { playbookForNewWork } from "../../active-playbook.js?v=3145";
+import { getPosts } from "../../posts-store.js?v=3145";
+import { escapeHtml, plural } from "../../utils.js?v=3145";
+import { isFlagOn } from "../../feature-flags.js?v=3145";
+import { renderAvatar } from "../../social-profiles.js?v=3145";
+import { ratioNetworksMeta } from "../../clip-formats.js?v=3145";
 import {
   getVideos,
   exampleVideo,
@@ -24,8 +25,9 @@ import {
   lengthProblem,
   standInForUrl,
   retryAnalysis,
+  clipLookOf,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3143";
+} from "../../videos-store.js?v=3145";
 import {
   fmtMs,
   previewMarkup,
@@ -38,7 +40,10 @@ import {
   fact,
   veil,
   formatLabel,
-} from "./shared.js?v=3143";
+  presetLabel,
+  SUBTITLE_IDS,
+} from "./shared.js?v=3145";
+import { getContextById } from "../../contexts-store.js?v=3145";
 
 let target = null;
 let disposeShowcase = null;
@@ -137,7 +142,57 @@ const FOCUS_EXAMPLES = [
   "Make short clips, under 30 seconds each",
 ];
 // What the box holds until Find: a staged file, a YouTube link, a request.
-const add = { file: null, url: "", specific: false, focus: "" };
+// FS clipFreeExplo: also how long the clips run and their subtitles, asked
+// before Find (preset null = the Playbook's clip look).
+const add = { file: null, url: "", specific: false, focus: "", length: "auto", preset: null };
+const explo = () => isFlagOn("clipFreeExplo");
+
+// The lengths, each with the networks it suits (guidance, not a filter), as
+// the Clip Studio's setup had them.
+const LENGTHS = [
+  { id: "auto", label: "Auto", networks: [] },
+  { id: "short", label: "Up to 30s", networks: ["tiktok", "instagram"] },
+  { id: "medium", label: "30 to 60s", networks: ["instagram", "facebook"] },
+  { id: "long", label: "60 to 90s", networks: ["linkedin", "youtube"] },
+];
+
+// FS clipFreeExplo (2026-12-10): the clips' length and subtitles, set before
+// the analysis, in the box and never as a step. Both stay in the request mode.
+function renderSetup() {
+  if (!explo()) return "";
+  const preset = add.preset || clipLookOf(getContextById(scope()?.id)).subtitlePreset;
+  const len = LENGTHS.find((l) => l.id === add.length) || LENGTHS[0];
+  return `<div class="clips-box__setup">
+    ${dsSelect({
+      label: "Clip length",
+      valueHtml: escapeHtml(len.label),
+      current: len.id,
+      attr: "data-clips-len",
+      ariaLabel: "How long the clips should be",
+      options: LENGTHS.map((l) => ({
+        ...l,
+        meta: l.networks.length
+          ? ratioNetworksMeta(l)
+          : `<span class="ratio-nets"><span class="ratio-nets__label muted">I pick per clip</span></span>`,
+      })),
+    })}
+    ${dsSelect({
+      label: "Subtitles",
+      valueHtml: escapeHtml(presetLabel(preset)),
+      current: preset,
+      attr: "data-clips-sub",
+      ariaLabel: "Subtitle style",
+      options: SUBTITLE_IDS.map((id) => ({
+        id,
+        label: presetLabel(id),
+        lead:
+          id === "none"
+            ? `<span class="clips-preset-swatch"><i class="ap-icon-close" aria-hidden="true"></i></span>`
+            : `<span class="clips-preset-swatch"><span class="cap-ed-preview-${id}">Aa</span></span>`,
+      })),
+    })}
+  </div>`;
+}
 const ready = () => !!add.file || !!add.url.trim();
 
 // The box, rebuilt 2026-11-20 (« pauvre et mal foutu »), tightened 2026-11-26:
@@ -215,6 +270,7 @@ function renderAddBox() {
         <p class="clips-box__sub">I'll find its strongest moments and cut them into short clips, framed and subtitled for each network.</p>
       </header>
       ${body}
+      ${renderSetup()}
       <p class="ap-form-message error clips-hero__error" id="clipsAddError" role="alert" hidden></p>
       <input type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" data-clips-file hidden />
       ${specific}
@@ -222,7 +278,7 @@ function renderAddBox() {
         add.specific
           ? ""
           : `<footer class="clips-box__foot">
-        <span class="clips-box__hint">By default I pick 3 to 10 clips, about one per 2 minutes. Want a topic, a person or a length? Ask for it.</span>
+        <span class="clips-box__hint">${explo() ? "By default I pick 3 to 10 clips, about one per 2 minutes. Want a topic or a person? Ask for it." : "By default I pick 3 to 10 clips, about one per 2 minutes. Want a topic, a person or a length? Ask for it."}</span>
         <span class="clips-box__foot-end">
           <button type="button" class="ap-button stroked grey" data-clips-specific="on"><i class="ap-icon-sparkles" aria-hidden="true"></i><span>Ask for something specific</span></button>
           <button type="button" class="ap-button primary orange" data-clips-start>
@@ -256,8 +312,9 @@ function start() {
     return undefined;
   }
   const focus = add.specific ? add.focus.trim() : "";
+  const setup = explo() ? { clipLength: add.length, subtitlePreset: add.preset } : {};
   let v;
-  if (add.file) v = addVideo({ ...add.file, contextId: scope()?.id, focus });
+  if (add.file) v = addVideo({ ...add.file, contextId: scope()?.id, focus, ...setup });
   else {
     const url = add.url.trim();
     if (!/^(https?:\/\/)?(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/)|youtu\.be\/)[\w-]{6,}/i.test(url))
@@ -267,9 +324,9 @@ function start() {
       );
     // The prototype can't stream YouTube: a beta video stands in for the footage.
     const name = url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-    v = addVideo({ ...standInForUrl(), name, origin: "url", contextId: scope()?.id, focus });
+    v = addVideo({ ...standInForUrl(), name, origin: "url", contextId: scope()?.id, focus, ...setup });
   }
-  Object.assign(add, { file: null, url: "", specific: false, focus: "" });
+  Object.assign(add, { file: null, url: "", specific: false, focus: "", length: "auto", preset: null });
   navigate(`/clips/${v.id}`);
   return undefined;
 }
@@ -734,6 +791,13 @@ function onClick(e) {
     return paintBox("[data-clips-focus]");
   }
   if (t.closest("[data-clips-start]")) return start();
+  const len = t.closest("[data-clips-len]");
+  const sub = t.closest("[data-clips-sub]");
+  if (len || sub) {
+    if (len) add.length = len.dataset.clipsLen;
+    else add.preset = sub.dataset.clipsSub;
+    return paintBox(`.clips-box__setup .ap-select:${len ? "first" : "last"}-child summary`);
+  }
   const filter = t.closest("[data-clips-filter]");
   if (filter) {
     list.filter = filter.dataset.clipsFilter;

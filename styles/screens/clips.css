@@ -2428,3 +2428,29 @@ body.clips-editing .app-content {
     border-top: 1px solid var(--ref-color-grey-20);
   }
 }
+
+/* FS clipFreeExplo (2026-12-10): the clips' length and subtitles, asked in
+   the add box before Find. The box lets their dropdowns out (its drop
+   overlay is inset with its own radius, so nothing else needed the clip). */
+.clips-box:has(.clips-box__setup) {
+  overflow: visible;
+}
+
+.clips-box__setup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-sm);
+}
+
+.clips-box__setup > .ap-select {
+  width: auto;
+  flex: none;
+}
+
+.clips-box__setup .ap-select-dropdown {
+  min-width: 280px;
+}
+
+.clips-box__setup .ap-select-options {
+  max-height: min(60vh, 520px);
+}
