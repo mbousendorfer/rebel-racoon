@@ -21,7 +21,7 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3186";
+} from "../modal-coordinator.js?v=3188";
 
 const MODAL_ID = "rename";
 

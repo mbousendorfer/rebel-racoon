@@ -2649,25 +2649,30 @@ body.clips-editing .app-content {
   margin-left: auto;
 }
 
-/* The gallery: taller cards, the clip on top at a portrait slot, what it
+/* The gallery: taller cards, the clip on top in a square slot, what it
    is under it; the box and the number sit on the slot's corners. */
 .clips-project.clips-view--explo .clip-rows.is-gallery {
-  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  /* Four cards a line at most, fewer as the page narrows. */
+  grid-template-columns: repeat(auto-fill, minmax(max(232px, calc((100% - 3 * var(--ref-spacing-sm)) / 4)), 1fr));
   gap: var(--ref-spacing-sm);
 }
 
+/* The list's row aligns its cells to the top; as a column that would let
+   each part keep its own width and run out of the card. */
 .is-gallery > .clip-row {
   position: relative;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   row-gap: var(--ref-spacing-xs);
   padding: var(--ref-spacing-xs);
 }
 
+/* A square slot, as in the list: no format is favoured. */
 .is-gallery > .clip-row > .clip-row__media {
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
 }
 
 .is-gallery > .clip-row > .clip-row__keep,
@@ -2690,4 +2695,10 @@ body.clips-editing .app-content {
   flex: 1;
   min-height: 0;
   padding: 0 var(--ref-spacing-xxs) var(--ref-spacing-xxs);
+}
+
+/* A narrow card: the ⋯ menu opens toward the card, not past its edge. */
+.is-gallery .clip-row__acts .clips-more__menu {
+  left: auto;
+  right: 0;
 }
