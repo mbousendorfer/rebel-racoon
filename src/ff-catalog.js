@@ -112,6 +112,18 @@ export const FLAGS = Object.freeze([
       "one clip per slot, its accounts the same day, in video order.",
   },
   {
+    id: "voiceIntro",
+    group: "Playbook",
+    tip: "The « Give each network its own voice » dialog opens by itself once, on a Playbook whose networks use the default voice.",
+    label: "Voice: intro dialog on arrival",
+    // OFF (asked 2026-12-10: « tu peux désactiver ça ? ou mettre ça derrière un flag ? »).
+    default: false,
+    hides:
+      "When ON, the « Give each network its own voice » dialog opens by itself, once, on the first page load " +
+      "where the Playbook has a network still on the default voice. OFF: it never opens by itself; the " +
+      "links that open it on purpose still do.",
+  },
+  {
     id: "multilingualPlaybook",
     group: "Playbook",
     tip: "A Playbook holds several languages, and drafting asks which one to write in. Off: English only.",
