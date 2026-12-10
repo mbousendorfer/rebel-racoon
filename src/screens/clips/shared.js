@@ -2,14 +2,14 @@
 // editor share: time formatting, the video-wide options (format, subtitles),
 // and the live reframed previews.
 
-import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3216";
-import { PROD_PRESET_IDS, presetById, captionStateFor } from "../../clip-captions.js?v=3216";
-import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3216";
-import { escapeHtml } from "../../utils.js?v=3216";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3216";
-import { showToast } from "../../components/toast.js?v=3216";
-import { navigate } from "../../router.js?v=3216";
-import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3216";
+import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3219";
+import { PROD_PRESET_IDS, presetById, captionStateFor } from "../../clip-captions.js?v=3219";
+import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3219";
+import { escapeHtml } from "../../utils.js?v=3219";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3219";
+import { showToast } from "../../components/toast.js?v=3219";
+import { navigate } from "../../router.js?v=3219";
+import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3219";
 
 // A footage well shows a loading sheen until its first frame is in (clips.css,
 // `:not(.is-ready)`): every well is marked here, once, from the media events
@@ -93,8 +93,8 @@ export const CTA_OPTIONS = [
 // <select>. `attr` names the data attribute each option carries. The trigger's
 // name says the value too (« Format of this clip: Vertical 9:16 »); valueHtml
 // is already escaped, so only its tags are stripped.
-// `fact` (FS clipFreeExplo): the trigger reads as one of a card's facts —
-// its icon, the value in bold, a chevron — and the DS list opens under it.
+// `bare` (FS clipFreeExplo, a clip row's own pair): the DS trigger with its
+// icon and value only; the label stays in its name and tooltip.
 export function dsSelect({
   label,
   valueHtml,
@@ -104,7 +104,8 @@ export function dsSelect({
   ariaLabel,
   icon = "",
   extraClass = "",
-  fact = false,
+  bare = false,
+  disabled = false,
 }) {
   const items = options
     .map((o) => {
@@ -119,18 +120,9 @@ export function dsSelect({
     .replace(/<[^>]*>/g, "")
     .replace(/\s+/g, " ")
     .trim()}`;
-  if (fact)
-    return `<details class="ap-select ${extraClass} clips-fact-pick">
-    <summary class="media-card__fact clips-fact-pick__trigger" aria-label="${name}" data-tooltip="${escapeHtml(label)}">
-      <i class="${icon}" aria-hidden="true"></i><span><b>${valueHtml}</b></span><i class="ap-icon-chevron-down clips-fact-pick__arrow" aria-hidden="true"></i>
-    </summary>
-    <div class="ap-select-dropdown" role="listbox" aria-label="${escapeHtml(ariaLabel || label)}">
-      <div class="ap-select-options">${items}</div>
-    </div>
-  </details>`;
   return `<details class="ap-select ${extraClass}">
-    <summary class="ap-select-trigger" aria-label="${name}">
-      ${icon ? `<i class="${icon} ap-select-inline-icon" aria-hidden="true"></i>` : ""}<span class="ap-select-inline-label">${escapeHtml(label)}</span>
+    <summary class="ap-select-trigger${disabled ? " disabled" : ""}" aria-label="${name}"${bare ? ` data-tooltip="${escapeHtml(label)}"` : ""}>
+      ${icon ? `<i class="${icon} ap-select-inline-icon" aria-hidden="true"></i>` : ""}${bare ? "" : `<span class="ap-select-inline-label">${escapeHtml(label)}</span>`}
       <span class="ap-select-value">${valueHtml}</span>
       <i class="ap-icon-chevron-down ap-select-arrow" aria-hidden="true"></i>
     </summary>
@@ -223,13 +215,14 @@ export function lookSelect(ratio, preset) {
 // Subtitles, the same attributes as lookSelect so the page's handlers apply.
 // `apply` (FS clipFreeExplo): the same two selects as actions on clips. A
 // value the target clips do not share reads « Mixed », and none is ticked.
-// `name` (a row's own pair) names its clip in the labels; `fact` draws them
-// as the row's facts.
-export function lookSelects(ratio, preset, { apply = false, name = "", fact = false } = {}) {
+// `name` (a row's own pair) names its clip in the labels; `bare` drops the
+// visible labels.
+export function lookSelects(ratio, preset, { apply = false, name = "", bare = false, disabled = false } = {}) {
   const pair = `${dsSelect({
-    fact,
+    bare,
+    disabled,
     label: "Format",
-    icon: apply || fact ? "ap-icon-cropper" : "",
+    icon: apply ? "ap-icon-cropper" : "",
     valueHtml: ratio ? escapeHtml(formatLabel(ratio)) : "Mixed",
     current: ratio,
     attr: apply ? "data-clips-apply-ratio" : "data-clips-ratio",
@@ -237,9 +230,10 @@ export function lookSelects(ratio, preset, { apply = false, name = "", fact = fa
     extraClass: "clips-look",
     options: RATIO_IDS.map((id) => ({ id, label: formatLabel(id), meta: bestFor(id) })),
   })}${dsSelect({
-    fact,
+    bare,
+    disabled,
     label: "Subtitles",
-    icon: apply || fact ? "ap-icon-closed-captions" : "",
+    icon: apply ? "ap-icon-closed-captions" : "",
     valueHtml: preset ? escapeHtml(presetLabel(preset)) : "Mixed",
     current: preset,
     attr: apply ? "data-clips-apply-preset" : "data-clips-preset",
@@ -254,7 +248,7 @@ export function lookSelects(ratio, preset, { apply = false, name = "", fact = fa
           : `<span class="clips-preset-swatch"><span class="cap-ed-preview-${id}">Aa</span></span>`,
     })),
   })}`;
-  return fact ? pair : `<span class="clips-look-pair">${pair}</span>`;
+  return `<span class="clips-look-pair">${pair}</span>`;
 }
 
 // ── Live reframed previews ───────────────────────────────────────────

@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3216";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3216";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3216";
-import { showToast } from "../../components/toast.js?v=3216";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3216";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3216";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3216";
-import { startRewrite } from "../../draft-rewrite.js?v=3216";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3216";
-import { renderPostCard } from "../../components/post-card.js?v=3216";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3216";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3216";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3216";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3216";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3216";
-import { open as openRename } from "../../components/rename-modal.js?v=3216";
-import { writePostsInChat } from "../../clips-chat.js?v=3216";
+import { navigate } from "../../router.js?v=3219";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3219";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3219";
+import { showToast } from "../../components/toast.js?v=3219";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3219";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3219";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3219";
+import { startRewrite } from "../../draft-rewrite.js?v=3219";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3219";
+import { renderPostCard } from "../../components/post-card.js?v=3219";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3219";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3219";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3219";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3219";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3219";
+import { open as openRename } from "../../components/rename-modal.js?v=3219";
+import { writePostsInChat } from "../../clips-chat.js?v=3219";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3216";
-import { escapeHtml, plural } from "../../utils.js?v=3216";
+} from "../../posts-store.js?v=3219";
+import { escapeHtml, plural } from "../../utils.js?v=3219";
 import {
   getVideo,
   draftKey,
@@ -50,8 +50,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3216";
-import { isFlagOn } from "../../feature-flags.js?v=3216";
+} from "../../videos-store.js?v=3219";
+import { isFlagOn } from "../../feature-flags.js?v=3219";
 import {
   fmtMs,
   netMs,
@@ -72,7 +72,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3216";
+} from "./shared.js?v=3219";
 
 let target = null;
 let videoId = null;
@@ -759,12 +759,12 @@ function renderClipRow(v, c) {
         <div class="media-card__facts">
           ${fact("hourglass", `<b>${fmtMs(netMs(c))}</b> long`)}
           ${
-            // The clip's format and subtitles are facts you can change (« faits
-            // cliquables »), asleep while it renders.
+            // The clip's format and subtitles: two DS selects, icon and value
+            // only, on their own line under the facts; asleep while it renders.
             `<span class="clips-row-look" data-clips-look-for="${id}" ${c.rendering ? "inert" : ""}>${lookSelects(
               clipRatioId(v, c),
               clipCaptionState(v, c).presetId,
-              { apply: true, fact: true, name: `clip ${no}: ${c.title}` },
+              { apply: true, bare: true, disabled: !!c.rendering, name: `clip ${no}: ${c.title}` },
             )}</span>`
           }
           ${fact("clock", `<b>${fmtMs(c.startMs)} – ${fmtMs(c.endMs)}</b> in the video`)}
