@@ -2750,28 +2750,72 @@ body.clips-editing .app-content {
   flex: none;
 }
 
-/* FS clipFreeExplo (2026-12-10): the clips' length and subtitles, asked in
-   the add box before Find. The box lets their dropdowns out (its drop
+/* FS clipFreeExplo (2026-12-10, the card redesigned): one field for the
+   three ways in, the request under it when asked, then one footer on a
+   hairline: what Find will do, the length and subtitles beside it, the
+   actions grouped right. The box lets the selects' dropdowns out (its drop
    overlay is inset with its own radius, so nothing else needed the clip). */
-.clips-box:has(.clips-box__setup) {
+.clips-box--one {
+  gap: var(--ref-spacing-md);
   overflow: visible;
 }
 
-.clips-box__options {
+.clips-box__field {
   display: flex;
   flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+}
+
+.clips-box__field-row {
+  display: flex;
+  align-items: center;
   gap: var(--ref-spacing-xs);
 }
 
-.clips-box__options-title {
-  margin: 0;
+.clips-box__field-row .clips-box__link {
+  flex: 1;
+  min-width: 0;
+}
+
+.clips-box__field [hidden] {
+  display: none;
+}
+
+.clips-box__field .clips-box__rules,
+.clips-box__asks-line {
+  padding-left: var(--ref-spacing-xs);
+}
+
+.clips-box__ask-row {
+  align-items: flex-start;
+}
+
+.clips-box__asks-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-sm);
+  margin-top: var(--ref-spacing-xs);
+}
+
+.clips-box__plan-foot {
+  padding-top: var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.clips-box__plan {
+  display: flex;
+  flex: 1 1 320px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
   color: var(--ref-color-grey-80);
 }
 
 .clips-box__setup {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--ref-spacing-sm);
+  gap: var(--ref-spacing-xs);
 }
 
 .clips-box__setup > .ap-select {

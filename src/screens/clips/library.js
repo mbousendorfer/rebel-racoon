@@ -9,15 +9,15 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3240";
-import { navigate } from "../../router.js?v=3240";
-import { renderTopbar } from "../../components/topbar.js?v=3240";
-import { playbookForNewWork } from "../../active-playbook.js?v=3240";
-import { getPosts } from "../../posts-store.js?v=3240";
-import { escapeHtml, plural } from "../../utils.js?v=3240";
-import { isFlagOn } from "../../feature-flags.js?v=3240";
-import { renderAvatar } from "../../social-profiles.js?v=3240";
-import { ratioNetworksMeta } from "../../clip-formats.js?v=3240";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3241";
+import { navigate } from "../../router.js?v=3241";
+import { renderTopbar } from "../../components/topbar.js?v=3241";
+import { playbookForNewWork } from "../../active-playbook.js?v=3241";
+import { getPosts } from "../../posts-store.js?v=3241";
+import { escapeHtml, plural } from "../../utils.js?v=3241";
+import { isFlagOn } from "../../feature-flags.js?v=3241";
+import { renderAvatar } from "../../social-profiles.js?v=3241";
+import { ratioNetworksMeta } from "../../clip-formats.js?v=3241";
 import {
   getVideos,
   exampleVideo,
@@ -29,8 +29,9 @@ import {
   reanalyze,
   removeVideo,
   clipLookOf,
+  clipCountFor,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3240";
+} from "../../videos-store.js?v=3241";
 import {
   fmtMs,
   previewMarkup,
@@ -45,8 +46,8 @@ import {
   formatLabel,
   presetLabel,
   SUBTITLE_IDS,
-} from "./shared.js?v=3240";
-import { getContextById } from "../../contexts-store.js?v=3240";
+} from "./shared.js?v=3241";
+import { getContextById } from "../../contexts-store.js?v=3241";
 
 let target = null;
 let disposeShowcase = null;
@@ -167,16 +168,15 @@ function renderSetup() {
   if (!explo()) return "";
   const preset = add.preset || clipLookOf(getContextById(scope()?.id)).subtitlePreset;
   const len = LENGTHS.find((l) => l.id === add.length) || LENGTHS[0];
-  return `<div class="clips-box__options" role="group" aria-labelledby="clips-options-title">
-    <p class="ap-caption-bold clips-box__options-title" id="clips-options-title">Clip options</p>
-    <div class="clips-box__setup">
+  return `<span class="clips-box__setup">
     ${dsSelect({
       label: "Clip length",
       icon: "ap-icon-clock",
-      valueHtml: escapeHtml(len.label),
+      valueHtml: escapeHtml(len.id === "auto" ? "Any length" : len.label),
       current: len.id,
       attr: "data-clips-len",
       ariaLabel: "How long the clips should be",
+      bare: true,
       options: LENGTHS.map((l) => ({
         ...l,
         meta: l.networks.length
@@ -191,6 +191,7 @@ function renderSetup() {
       current: preset,
       attr: "data-clips-sub",
       ariaLabel: "Subtitle style",
+      bare: true,
       options: SUBTITLE_IDS.map((id) => ({
         id,
         label: presetLabel(id),
@@ -200,8 +201,76 @@ function renderSetup() {
             : `<span class="clips-preset-swatch"><span class="cap-ed-preview-${id}">Aa</span></span>`,
       })),
     })}
-    </div>
-  </div>`;
+  </span>`;
+}
+
+// FS clipFreeExplo (2026-12-10, the card redesigned): one field for the three
+// ways in (drop anywhere on the box, Browse files, or paste a YouTube link in
+// it), the video in its place once added, the request as a plain field under
+// it, closed by its own x, then one footer: what Find will do with the length
+// and subtitles beside it, the request and the CTA on the right. Asked: « si tu
+// devais redesign complètement cette card », then « Yes, port it ».
+function renderExploBox() {
+  const f = add.file;
+  const url = add.url.trim();
+  const way = f
+    ? `<div class="clips-box__staged">
+        <span class="clips-box__thumb"><video src="${escapeHtml(f.url)}#t=1" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video></span>
+        <span class="clips-box__staged-text"><b>${escapeHtml(f.name)}</b><span>${fmtMs(f.durationMs)} · ready to analyze</span></span>
+        <button type="button" class="ap-button ghost grey" data-clips-unstage><i class="ap-icon-close" aria-hidden="true"></i><span>Remove</span></button>
+      </div>`
+    : `<div class="clips-box__field">
+        <div class="clips-box__field-row">
+          <div class="ap-input-group clips-box__link">
+            <i class="ap-icon-upload" data-clips-way="file" aria-hidden="true" ${url ? "hidden" : ""}></i>
+            <i class="ap-icon-youtube-official" data-clips-way="link" aria-hidden="true" ${url ? "" : "hidden"}></i>
+            <input id="clipsUrl" type="url" data-clips-url aria-label="YouTube link" placeholder="Drop a video here, or paste a YouTube link" value="${escapeHtml(add.url)}" />
+          </div>
+          <button type="button" class="ap-button stroked grey" data-clips-browse><span>Browse files</span></button>
+        </div>
+        <p class="clips-box__rules" data-clips-way="file" ${url ? "hidden" : ""}>${RULES}</p>
+        <p class="clips-box__rules" data-clips-rights ${url ? "" : "hidden"}>Using a video you don't own may violate copyright laws. By continuing, you confirm this is your own content.</p>
+      </div>`;
+  const ask = add.specific
+    ? `<div class="clips-box__ask">
+        <div class="session__composer-card">
+          <div class="session__composer-input-row clips-box__ask-row">
+            <textarea class="session__composer-input-field" id="clipsFocus" data-clips-focus rows="2" aria-label="What should the clips be about?"
+              placeholder="What should the clips be about? A topic, a person, a part of the video, a length…">${escapeHtml(add.focus)}</textarea>
+            <button type="button" class="ap-icon-button transparent grey" data-clips-specific="off" aria-label="Drop the request" data-tooltip="Drop the request"><i class="ap-icon-close" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <p class="clips-box__rules clips-box__asks-line"><span>Or ask me something like:</span>${FOCUS_EXAMPLES.map(
+          (x) =>
+            `<button type="button" class="ap-link standalone small" data-clips-focus-try="${escapeHtml(x)}">${escapeHtml(x)}</button>`,
+        ).join("")}</p>
+      </div>`
+    : "";
+  const lead = add.specific
+    ? "The clips that match your request"
+    : f
+      ? `About ${clipCountFor(f.durationMs)} clips, one per 2 minutes`
+      : "3 to 10 clips, about one per 2 minutes";
+  return `
+    <section class="clips-box clips-box--one" data-clips-drop data-clips-addbox aria-labelledby="clips-box-title">
+      <header class="clips-box__head">
+        <h1 class="clips-box__title" id="clips-box-title">Turn a long video into clips</h1>
+        <p class="clips-box__sub">I'll find its strongest moments and cut them into short clips, framed and subtitled for each network.</p>
+      </header>
+      ${way}
+      ${ask}
+      <p class="ap-form-message error clips-hero__error" id="clipsAddError" role="alert" hidden></p>
+      <input type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" data-clips-file hidden />
+      <footer class="clips-box__foot clips-box__plan-foot">
+        <div class="clips-box__plan"><span class="clips-box__plan-lead">${lead}</span>${renderSetup()}</div>
+        <span class="clips-box__foot-end">
+          ${add.specific ? "" : `<button type="button" class="ap-button ghost grey" data-clips-specific="on"><i class="ap-icon-sparkles" aria-hidden="true"></i><span>Ask for something specific</span></button>`}
+          <button type="button" class="ap-button primary orange" data-clips-start>
+            <i class="ap-icon-archie-official" aria-hidden="true"></i><span>${add.specific ? "Find these moments" : "Find the best moments"}</span></button>
+        </span>
+      </footer>
+      <div class="clips-hero__drop" aria-hidden="true"><i class="ap-icon-upload"></i><span>Drop your video to start</span></div>
+    </section>`;
 }
 const ready = () => !!add.file || !!add.url.trim();
 
@@ -216,6 +285,7 @@ const ready = () => !!add.file || !!add.url.trim();
 // alone in the left corner went unseen) and the CTA. The CTA is never a pale disabled button:
 // clicked with nothing added, it says so under the box.
 function renderAddBox() {
+  if (explo()) return renderExploBox();
   const f = add.file;
   const body = f
     ? `<div class="clips-box__staged">
@@ -280,7 +350,6 @@ function renderAddBox() {
         <p class="clips-box__sub">I'll find its strongest moments and cut them into short clips, framed and subtitled for each network.</p>
       </header>
       ${body}
-      ${renderSetup()}
       <p class="ap-form-message error clips-hero__error" id="clipsAddError" role="alert" hidden></p>
       <input type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" data-clips-file hidden />
       ${specific}
@@ -309,15 +378,19 @@ function paintBox(focusSel) {
 }
 
 function syncGo() {
+  const url = !!add.url.trim();
   const rights = target.querySelector("[data-clips-rights]");
-  if (rights) rights.hidden = !add.url.trim();
+  if (rights) rights.hidden = !url;
+  target.querySelectorAll("[data-clips-way]").forEach((el) => {
+    el.hidden = (el.dataset.clipsWay === "link") !== url;
+  });
 }
 
 // Find: the staged video goes in, its analysis starts (prod: at once), with
 // the request when one was written.
 function start() {
   if (!ready()) {
-    addError("Add a video first: drop a file, browse for one, or paste a YouTube link.");
+    addError("Add a video first: drop a file, browse for one, or paste a YouTube link.", explo());
     target?.querySelector(".clips-box__drop")?.classList.add("is-asking");
     return undefined;
   }
@@ -911,7 +984,7 @@ function onClick(e) {
   if (len || sub) {
     if (len) add.length = len.dataset.clipsLen;
     else add.preset = sub.dataset.clipsSub;
-    return paintBox(`.clips-box__setup .ap-select:${len ? "first" : "last"}-child summary`);
+    return paintBox(`.clips-box__setup > .ap-select:${len ? "first" : "last"}-child summary`);
   }
   const filter = t.closest("[data-clips-filter]");
   if (filter) {
