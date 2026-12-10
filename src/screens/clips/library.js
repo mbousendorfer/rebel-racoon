@@ -9,15 +9,15 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3247";
-import { navigate } from "../../router.js?v=3247";
-import { renderTopbar } from "../../components/topbar.js?v=3247";
-import { playbookForNewWork } from "../../active-playbook.js?v=3247";
-import { getPosts } from "../../posts-store.js?v=3247";
-import { escapeHtml, plural } from "../../utils.js?v=3247";
-import { isFlagOn } from "../../feature-flags.js?v=3247";
-import { renderAvatar } from "../../social-profiles.js?v=3247";
-import { ratioNetworksMeta } from "../../clip-formats.js?v=3247";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3248";
+import { navigate } from "../../router.js?v=3248";
+import { renderTopbar } from "../../components/topbar.js?v=3248";
+import { playbookForNewWork } from "../../active-playbook.js?v=3248";
+import { getPosts } from "../../posts-store.js?v=3248";
+import { escapeHtml, plural } from "../../utils.js?v=3248";
+import { isFlagOn } from "../../feature-flags.js?v=3248";
+import { renderAvatar } from "../../social-profiles.js?v=3248";
+import { ratioNetworksMeta } from "../../clip-formats.js?v=3248";
 import {
   getVideos,
   exampleVideo,
@@ -31,7 +31,7 @@ import {
   clipLookOf,
   clipCountFor,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3247";
+} from "../../videos-store.js?v=3248";
 import {
   fmtMs,
   previewMarkup,
@@ -46,8 +46,8 @@ import {
   formatLabel,
   presetLabel,
   SUBTITLE_IDS,
-} from "./shared.js?v=3247";
-import { getContextById } from "../../contexts-store.js?v=3247";
+} from "./shared.js?v=3248";
+import { getContextById } from "../../contexts-store.js?v=3248";
 
 let target = null;
 let disposeShowcase = null;
@@ -206,7 +206,7 @@ function renderSetup() {
 
 // FS clipFreeExplo (2026-12-10, the card redesigned): one field for the three
 // ways in (drop anywhere on the box, Browse files, or paste a YouTube link in
-// it), the video in its place once added, the request as a plain field under
+// it, its YouTube icon always shown so the link reads at once), the video in its place once added, the request as a plain field under
 // it, closed by its own x, then one footer: what Find will do with the length
 // and subtitles beside it, the request and the CTA on the right. Asked: « si tu
 // devais redesign complètement cette card », then « Yes, port it ».
@@ -222,9 +222,8 @@ function renderExploBox() {
     : `<div class="clips-box__field">
         <div class="clips-box__field-row">
           <div class="ap-input-group clips-box__link">
-            <i class="ap-icon-upload" data-clips-way="file" aria-hidden="true" ${url ? "hidden" : ""}></i>
-            <i class="ap-icon-youtube-official" data-clips-way="link" aria-hidden="true" ${url ? "" : "hidden"}></i>
-            <input id="clipsUrl" type="url" data-clips-url aria-label="YouTube link" placeholder="Drop a video here, or paste a YouTube link" value="${escapeHtml(add.url)}" />
+            <i class="ap-icon-youtube-official" aria-hidden="true"></i>
+            <input id="clipsUrl" type="url" data-clips-url aria-label="YouTube link" placeholder="Paste a YouTube link, or drop a video here" value="${escapeHtml(add.url)}" />
           </div>
           <button type="button" class="ap-button stroked grey" data-clips-browse><span>Browse files</span></button>
         </div>

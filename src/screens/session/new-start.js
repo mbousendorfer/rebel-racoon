@@ -21,8 +21,8 @@
 // video door is the clips starter. What is local (the rotation, the typing)
 // lives in <archie-new-start>, which wires itself.
 
-import { seedVideos, chatStarters } from "../../mocks.js?v=3247";
-import { escapeHtml } from "../../utils.js?v=3247";
+import { seedVideos, chatStarters } from "../../mocks.js?v=3248";
+import { escapeHtml } from "../../utils.js?v=3248";
 
 const esc = escapeHtml;
 
