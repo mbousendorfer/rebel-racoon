@@ -26,11 +26,12 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3256";
-import { getContextById } from "../contexts-store.js?v=3256";
-import { playbookForNewWork } from "../active-playbook.js?v=3256";
-import { isNewUser } from "../user-mode.js?v=3256";
-import { networkLabel, networkIcon, renderAvatar } from "../social-profiles.js?v=3256";
+} from "../modal-coordinator.js?v=3257";
+import { getContextById } from "../contexts-store.js?v=3257";
+import { playbookForNewWork } from "../active-playbook.js?v=3257";
+import { isNewUser } from "../user-mode.js?v=3257";
+import { isFlagOn } from "../feature-flags.js?v=3257";
+import { networkLabel, networkIcon, renderAvatar } from "../social-profiles.js?v=3257";
 import {
   networkVoice,
   voiceNetworks,
@@ -39,7 +40,7 @@ import {
   baseValue,
   voiceItemsHtml,
   voiceNetTagHtml,
-} from "../voice-parts.js?v=3256";
+} from "../voice-parts.js?v=3257";
 import {
   proposeNetworkVoice,
   saveNetworkVoice,
@@ -48,11 +49,11 @@ import {
   voiceChoices,
   learnPhases,
   LEARN_PHASE_MS,
-} from "../network-voice-flow.js?v=3256";
-import { NETWORK_VOICE_SAMPLE, NETWORK_VOICE_TRAITS } from "../mocks.js?v=3256";
-import "../archie-pixels.js?v=3256";
-import { navigate } from "../router.js?v=3256";
-import { escapeHtml } from "../utils.js?v=3256";
+} from "../network-voice-flow.js?v=3257";
+import { NETWORK_VOICE_SAMPLE, NETWORK_VOICE_TRAITS } from "../mocks.js?v=3257";
+import "../archie-pixels.js?v=3257";
+import { navigate } from "../router.js?v=3257";
+import { escapeHtml } from "../utils.js?v=3257";
 
 const MODAL_ID = "voice-intro";
 const KEY = "archie-voice-intro-seen";
@@ -396,7 +397,7 @@ function injectOnce() {
 // Arriving in the app: once, for a returning user whose Playbook still has a
 // network on the default voice — and never over another dialog or the first run.
 export function maybeOpenVoiceIntro(path) {
-  if (introSeen() || isNewUser() || document.body.classList.contains("has-modal")) return;
+  if (!isFlagOn("voiceIntro") || introSeen() || isNewUser() || document.body.classList.contains("has-modal")) return;
   if (path.startsWith("/welcome-alt")) return;
   const ctx = playbookForNewWork();
   if (!ctx || !voiceNetworks(ctx).some((n) => networkVoice(ctx, n).state !== "own")) return;

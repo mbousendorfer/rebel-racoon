@@ -17,14 +17,15 @@ import {
   toggleNetwork,
   applyNetworks,
   networksSummary,
-} from "../admin-menu.js?v=3256";
-import { getFlagsShareUrl } from "../feature-flags.js?v=3256";
-import { showToast } from "./toast.js?v=3256";
+} from "../admin-menu.js?v=3257";
+import { getFlagsShareUrl } from "../feature-flags.js?v=3257";
+import { NETWORKS, isNetworkConnected } from "../social-profiles.js?v=3257";
+import { showToast } from "./toast.js?v=3257";
 import {
   renderChatGalleryPanel,
   runChatGalleryItem,
   filterChatGallery,
-} from "../screens/session/chat-gallery.js?v=3256";
+} from "../screens/session/chat-gallery.js?v=3257";
 
 let root = null;
 
@@ -109,7 +110,9 @@ export function init() {
       return;
     }
     if (event.target.closest("[data-admin-copy-flags]")) {
-      const url = getFlagsShareUrl();
+      // The networks connected right now ride along (genWithoutAccounts demos).
+      const all = Object.keys(NETWORKS);
+      const url = getFlagsShareUrl({ networks: all.filter(isNetworkConnected), all });
       navigator.clipboard
         .writeText(url)
         .then(() => showToast("Link copied. It opens with your flags."))

@@ -100,6 +100,7 @@ User mode (`user-mode.js`): `"returning"` (populated mocks, default) or `"new-al
 | `conversationStatusCard` | OFF     | the floating status card; with it, the panel has no Overview tab (`hasOverview()`)                                                                                        |
 | `contentPanel`           | **ON**  | the pills become the side panel's tabs (Overview │ Sources › Ideas, Clips › Drafts); results in the thread open the panel; it opens by itself only on drafts just written |
 | `clipFreeExplo`          | OFF     | Clips past prod, on purpose: the clip card you can read (hook, transcript), cutting by text in the editor, the clips planned as a series (FEATURES §20)                   |
+| `voiceIntro`             | OFF     | the « Give each network its own voice » dialog opening by itself on arrival; OFF, only on purpose                                                                         |
 | `multilingualPlaybook`   | OFF     | languages per Playbook, voice per language                                                                                                                                |
 | `playbookSharing`        | OFF     | ownership, three scopes, governance, the profile gate; its demo data seeds only under the flag                                                                            |
 | `newScheduleModal`       | **ON**  | the redesigned schedule modal; OFF = `schedule-modal-legacy.js`, deleted once the comparison ends                                                                         |
