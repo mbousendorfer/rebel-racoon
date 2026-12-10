@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3164";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3164";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3164";
-import { showToast } from "../../components/toast.js?v=3164";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3164";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3164";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3164";
-import { startRewrite } from "../../draft-rewrite.js?v=3164";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3164";
-import { renderPostCard } from "../../components/post-card.js?v=3164";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3164";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3164";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3164";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3164";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3164";
-import { open as openRename } from "../../components/rename-modal.js?v=3164";
-import { writePostsInChat } from "../../clips-chat.js?v=3164";
+import { navigate } from "../../router.js?v=3165";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3165";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3165";
+import { showToast } from "../../components/toast.js?v=3165";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3165";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3165";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3165";
+import { startRewrite } from "../../draft-rewrite.js?v=3165";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3165";
+import { renderPostCard } from "../../components/post-card.js?v=3165";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3165";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3165";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3165";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3165";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3165";
+import { open as openRename } from "../../components/rename-modal.js?v=3165";
+import { writePostsInChat } from "../../clips-chat.js?v=3165";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3164";
-import { escapeHtml, plural } from "../../utils.js?v=3164";
+} from "../../posts-store.js?v=3165";
+import { escapeHtml, plural } from "../../utils.js?v=3165";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3164";
-import { isFlagOn } from "../../feature-flags.js?v=3164";
+} from "../../videos-store.js?v=3165";
+import { isFlagOn } from "../../feature-flags.js?v=3165";
 import {
   fmtMs,
   netMs,
@@ -71,7 +71,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3164";
+} from "./shared.js?v=3165";
 
 let target = null;
 let videoId = null;
@@ -176,7 +176,9 @@ function patchSelection(v) {
   paintTopbarActions(v);
 }
 
-const ctaLabel = (n) => (n ? "Write drafts" : "Keep a clip to write drafts");
+// FS clipFreeExplo: the page says Select (its boxes, Select all), so does this.
+const ctaLabel = (n) =>
+  n ? "Write drafts" : isFlagOn("clipFreeExplo") ? "Select a clip to write drafts" : "Keep a clip to write drafts";
 
 // The topbar names the video and leads back. On the clips, its right side
 // counts what is kept and holds the page's way out, Write posts (the video's
@@ -514,7 +516,7 @@ function renderVideoClips(v) {
           <p class="media-card__facts">
             ${
               ready
-                ? `${fact("hourglass", `<b>${fmtMs(totalMs(v.clips))}</b> of clips`)}<span class="media-card__fact"><i class="clips-swatch" aria-hidden="true"></i><span><b data-clips-kept-n>${k.length}</b> of ${n} kept</span></span>`
+                ? `${fact("hourglass", `<b>${fmtMs(totalMs(v.clips))}</b> of clips`)}<span class="media-card__fact"><i class="clips-swatch" aria-hidden="true"></i><span><b data-clips-kept-n>${k.length}</b> of ${n} selected</span></span>`
                 : v.status === "analyzing"
                   ? fact("video", `<b>${comingCount(v)}</b> clips coming`)
                   : ""
@@ -689,7 +691,7 @@ function renderClipRow(v, c) {
         }
         <div class="clip-row__acts">${cardFoot(v, c, true)}</div>
       </div>
-      <label class="clip-row__keep"><span class="ap-checkbox-container"><input type="checkbox" data-clips-keep="${id}" ${c.selected ? "checked" : ""} aria-label="Keep clip ${no}: ${title}" /><i></i></span><span aria-hidden="true">Keep</span></label>
+      <label class="clip-row__keep"><span class="ap-checkbox-container"><input type="checkbox" data-clips-keep="${id}" ${c.selected ? "checked" : ""} aria-label="Select clip ${no}: ${title}" /><i></i></span><span aria-hidden="true">Select</span></label>
     </article>`;
 }
 // ── Drafts ───────────────────────────────────────────────────────────
