@@ -2190,26 +2190,32 @@ body.clips-editing .app-content {
   padding: var(--ref-spacing-sm);
 }
 
-/* The video's card and the cuts' card side by side, as tall as each other;
-   the row wraps when both can't keep a readable width. */
+/* The video's card, then the cuts' card under it; on a wide page, side by
+   side, the player on top of its card, and as tall as each other. */
 .clips-head {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--ref-spacing-xs);
   margin-bottom: var(--ref-spacing-sm);
 }
 
-.clips-source {
-  flex: 1 1 560px;
-  min-width: 0;
+@container (min-width: 900px) {
+  .clips-head:has(.clips-cuts) {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  }
+
+  .clips-head:has(.clips-cuts) .clips-recap__main {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
 }
 
-/* The cuts: a card of its own, the caption on top, the timeline at its foot. */
+/* The cuts: a card of its own, the caption on top. */
 .clips-cuts {
   display: flex;
-  flex: 1 1 380px;
   flex-direction: column;
-  justify-content: space-between;
+  gap: var(--ref-spacing-xs);
   min-width: 0;
   padding: var(--ref-spacing-sm);
 }
@@ -2229,9 +2235,8 @@ body.clips-editing .app-content {
   margin-top: var(--ref-spacing-xs);
 }
 
-/* The timeline's caption, over its numbers. */
 .clips-cuts .clips-tl__caption {
-  margin: 0 0 var(--ref-spacing-xs);
+  margin: 0;
 }
 
 .clips-source__under {
@@ -2258,34 +2263,58 @@ body.clips-editing .app-content {
   background: var(--ref-color-electric-blue-100);
 }
 
-/* The timeline: the video end to end; the numbers stand over their cuts. */
+/* The timeline: the video top to bottom (--tl-h), its times on the left,
+   then the rail, the lines, and the clips as an even list. */
 .clips-tl {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxs);
-  padding-top: calc(24px + var(--ref-spacing-xxs));
+  display: grid;
+  grid-template-columns: auto 24px 36px minmax(0, 1fr);
+  column-gap: var(--ref-spacing-xs);
+  height: var(--tl-h);
+  margin: auto 0;
+}
+
+.clips-tl__times {
+  position: relative;
+  min-width: 32px;
+  font-size: var(--sys-text-style-caption-size);
+  color: var(--ref-color-grey-80);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.clips-tl__times > span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.clips-tl__times > span:first-child {
+  transform: none;
+}
+
+.clips-tl__times > span:last-child {
+  transform: translateY(-100%);
 }
 
 .clips-tl__rail {
   position: relative;
-  height: 32px;
   border-radius: var(--app-radius-sm);
   background: var(--ref-color-grey-10);
 }
 
 .clips-tl__tick {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
+  left: 0;
+  right: 0;
+  height: 1px;
   background: var(--ref-color-grey-20);
 }
 
 /* A hairline of the rail's ground around each cut: two that touch stay two. */
 .clips-tl__cut {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  left: 0;
+  right: 0;
   padding: 0;
   border: 0;
   border-radius: 2px;
@@ -2298,49 +2327,96 @@ body.clips-editing .app-content {
   background: var(--ref-color-electric-blue-100);
 }
 
-.clips-tl__cut > .clips-num {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + var(--ref-spacing-xxs));
-  transform: translateX(-50%);
+.clips-tl__links {
+  overflow: visible;
 }
 
-/* The cut under the pointer, or whose row is: darker, never blue. Blue is
-   a selected clip, and a hover must not read as one. */
-.clips-tl__cut:hover,
-.clips-tl__cut.is-hot {
-  z-index: 1;
-  background: var(--ref-color-grey-100);
+.clips-tl__links path {
+  fill: none;
+  stroke: var(--ref-color-grey-20);
+  stroke-width: 1;
 }
 
-.clips-tl__cut.is-kept:hover,
-.clips-tl__cut.is-kept.is-hot {
-  background: var(--ref-color-electric-blue-150);
+.clips-tl__links path.is-kept {
+  stroke: var(--ref-color-electric-blue-100);
 }
 
-.clips-tl__cut:focus-visible {
-  z-index: 1;
-  outline: 2px solid var(--ref-color-electric-blue-100);
-  outline-offset: 2px;
+.clips-tl__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.clips-tl__cut:hover > .clips-num,
-.clips-tl__cut.is-hot > .clips-num {
-  border-color: var(--ref-color-grey-60);
-}
-
-.clips-tl__times {
-  position: relative;
+.clips-tl__item {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  width: 100%;
+  height: var(--tl-row);
+  padding: 0 var(--ref-spacing-xxs);
+  border: 0;
+  border-radius: var(--app-radius-sm);
+  background: none;
+  color: var(--ref-color-grey-100);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.clips-tl__item > .clips-num {
+  min-width: 20px;
+  height: 20px;
+  font-size: var(--sys-text-style-caption-size);
+}
+
+.clips-tl__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.clips-tl__range {
+  flex: none;
   font-size: var(--sys-text-style-caption-size);
   color: var(--ref-color-grey-80);
   font-variant-numeric: tabular-nums;
 }
 
-.clips-tl__times > span[style] {
-  position: absolute;
-  transform: translateX(-50%);
+/* The clip under the pointer, or whose row is: its cut, line and row darken,
+   never blue. Blue is a selected clip, and a hover must not read as one. */
+.clips-tl__cut.is-hot,
+.clips-tl__cut:hover {
+  z-index: 1;
+  background: var(--ref-color-grey-100);
+}
+
+.clips-tl__cut.is-kept.is-hot,
+.clips-tl__cut.is-kept:hover {
+  background: var(--ref-color-electric-blue-150);
+}
+
+.clips-tl__links path.is-hot {
+  stroke: var(--ref-color-grey-100);
+  stroke-width: 2;
+}
+
+.clips-tl__links path.is-kept.is-hot {
+  stroke: var(--ref-color-electric-blue-150);
+}
+
+.clips-tl__item.is-hot {
+  background: var(--ref-color-grey-05);
+}
+
+.clips-tl__item.is-hot > .clips-num {
+  border-color: var(--ref-color-grey-60);
+}
+
+.clips-tl__item:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: -2px;
 }
 
 /* The rows. The media slot is always a square, whatever the clips' format:

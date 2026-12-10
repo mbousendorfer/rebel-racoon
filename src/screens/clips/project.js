@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3237";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3237";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3237";
-import { showToast } from "../../components/toast.js?v=3237";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3237";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3237";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3237";
-import { startRewrite } from "../../draft-rewrite.js?v=3237";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3237";
-import { renderPostCard } from "../../components/post-card.js?v=3237";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3237";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3237";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3237";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3237";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3237";
-import { open as openRename } from "../../components/rename-modal.js?v=3237";
-import { writePostsInChat } from "../../clips-chat.js?v=3237";
+import { navigate } from "../../router.js?v=3239";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3239";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3239";
+import { showToast } from "../../components/toast.js?v=3239";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3239";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3239";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3239";
+import { startRewrite } from "../../draft-rewrite.js?v=3239";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3239";
+import { renderPostCard } from "../../components/post-card.js?v=3239";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3239";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3239";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3239";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3239";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3239";
+import { open as openRename } from "../../components/rename-modal.js?v=3239";
+import { writePostsInChat } from "../../clips-chat.js?v=3239";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3237";
-import { escapeHtml, plural } from "../../utils.js?v=3237";
+} from "../../posts-store.js?v=3239";
+import { escapeHtml, plural } from "../../utils.js?v=3239";
 import {
   getVideo,
   draftKey,
@@ -50,8 +50,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3237";
-import { isFlagOn } from "../../feature-flags.js?v=3237";
+} from "../../videos-store.js?v=3239";
+import { isFlagOn } from "../../feature-flags.js?v=3239";
 import {
   fmtMs,
   netMs,
@@ -72,7 +72,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3237";
+} from "./shared.js?v=3239";
 
 let target = null;
 let videoId = null;
@@ -168,7 +168,9 @@ function patchSelection(v) {
     target.querySelector(`[data-clips-card="${CSS.escape(c.id)}"]`)?.classList.toggle("is-kept", c.selected);
     const box = target.querySelector(`[data-clips-keep="${CSS.escape(c.id)}"]`);
     if (box) box.checked = c.selected;
-    target.querySelector(`[data-clips-band="${CSS.escape(c.id)}"]`)?.classList.toggle("is-kept", c.selected);
+    target
+      .querySelectorAll(`[data-clips-band="${CSS.escape(c.id)}"]`)
+      .forEach((el) => el.classList.toggle("is-kept", c.selected));
   }
   const all = target.querySelector("input[data-clips-select-all]");
   if (all) {
@@ -527,31 +529,62 @@ function ticks(ms) {
   return out;
 }
 
-// The timeline: the video end to end, each clip a cut on it under its
-// number, kept in blue. A cut leads to its row (onClick, data-clips-goto).
+// The timeline: the video top to bottom, each clip a cut on it, kept in
+// blue; beside it the clips as an even list, each tied to its cut by a line,
+// so clips close together stay readable (« si beaucoup de clips sont très
+// proches… »). The rail grows with the list, never the other way. A cut, its
+// line and its row share data-clips-band: they light and keep together; each
+// leads to the clip's row below (data-clips-goto).
+const TL_ROW = 28;
 function renderTimeline(v) {
-  const cuts = v.clips
-    .map((c) => {
-      const no = clipNo(v, c);
-      return `<button type="button" class="clips-tl__cut ${c.selected ? "is-kept" : ""}" data-clips-band="${escapeHtml(c.id)}" data-clips-goto="${escapeHtml(c.id)}" style="left:${(c.startMs / v.durationMs) * 100}%;width:max(4px, ${((c.endMs - c.startMs) / v.durationMs) * 100}%)" aria-label="Clip ${no}: ${escapeHtml(c.title)}, ${fmtMs(c.startMs)} to ${fmtMs(c.endMs)}" data-tooltip="${escapeHtml(c.title)}"><span class="clips-num">${no}</span></button>`;
-    })
-    .join("");
+  const h = Math.max(340, v.clips.length * TL_ROW);
+  const row = h / Math.max(1, v.clips.length);
+  const y = (ms) => (ms / v.durationMs) * h;
+  const items = v.clips.map((c, i) => {
+    const top = y(c.startMs);
+    const len = Math.max(4, y(c.endMs) - top);
+    return { c, no: clipNo(v, c), top, len, from: top + len / 2, to: i * row + row / 2 };
+  });
+  const id = (c) => escapeHtml(c.id);
+  const label = (it) => `Clip ${it.no}: ${escapeHtml(it.c.title)}, ${fmtMs(it.c.startMs)} to ${fmtMs(it.c.endMs)}`;
   const marks = ticks(v.durationMs);
   // The timeline's caption: what the cuts add up to, and the key of its blue.
   return `<p class="media-card__facts clips-tl__caption">
         ${fact("hourglass", `<b>${fmtMs(totalMs(v.clips))}</b> of clips`)}
         <span class="media-card__fact"><i class="clips-swatch" aria-hidden="true"></i><span><b data-clips-kept-n>${kept(v).length}</b> of ${v.clips.length} selected</span></span>
       </p>
-      <div class="clips-tl">
-        <div class="clips-tl__rail">
-          ${marks.map((t) => `<i class="clips-tl__tick" style="left:${(t / v.durationMs) * 100}%"></i>`).join("")}
-          ${cuts}
-        </div>
+      <div class="clips-tl" style="--tl-h:${h}px;--tl-row:${row}px">
         <div class="clips-tl__times" aria-hidden="true">
-          <span>0:00</span>
-          ${marks.map((t) => `<span style="left:${(t / v.durationMs) * 100}%">${fmtMs(t)}</span>`).join("")}
-          <span>${fmtMs(v.durationMs)}</span>
+          <span style="top:0">0:00</span>
+          ${marks.map((t) => `<span style="top:${y(t)}px">${fmtMs(t)}</span>`).join("")}
+          <span style="top:${h}px">${fmtMs(v.durationMs)}</span>
         </div>
+        <div class="clips-tl__rail">
+          ${marks.map((t) => `<i class="clips-tl__tick" style="top:${y(t)}px"></i>`).join("")}
+          ${items
+            .map(
+              (it) =>
+                `<button type="button" class="clips-tl__cut ${it.c.selected ? "is-kept" : ""}" data-clips-band="${id(it.c)}" data-clips-goto="${id(it.c)}" style="top:${it.top}px;height:${it.len}px" aria-label="${label(it)}" tabindex="-1"></button>`,
+            )
+            .join("")}
+        </div>
+        <svg class="clips-tl__links" width="36" height="${h}" viewBox="0 0 36 ${h}" aria-hidden="true">${items
+          .map(
+            (it) =>
+              `<path class="${it.c.selected ? "is-kept" : ""}" data-clips-band="${id(it.c)}" d="M0 ${it.from} C18 ${it.from} 18 ${it.to} 36 ${it.to}"></path>`,
+          )
+          .join("")}</svg>
+        <ol class="clips-tl__list">${items
+          .map(
+            (
+              it,
+            ) => `<li><button type="button" class="clips-tl__item ${it.c.selected ? "is-kept" : ""}" data-clips-band="${id(it.c)}" data-clips-goto="${id(it.c)}" aria-label="${label(it)}">
+              <span class="clips-num">${it.no}</span>
+              <span class="clips-tl__title">${escapeHtml(it.c.title)}</span>
+              <span class="clips-tl__range">${fmtMs(it.c.startMs)}–${fmtMs(it.c.endMs)}</span>
+            </button></li>`,
+          )
+          .join("")}</ol>
       </div>`;
 }
 
@@ -1489,14 +1522,17 @@ function renderRemoved(v) {
 }
 
 // The ask's composer sends on Enter, like the chat's.
-// A row under the pointer lights its cut on the timeline (nothing is kept
-// of it: a repaint starts clean).
+// A row under the pointer lights its cut on the timeline, and a cut or a
+// clip of the timeline's list lights the three of them (nothing is kept of
+// it: a repaint starts clean).
 function onRowHover(e) {
-  const id = e.target.closest?.("[data-clips-card]")?.dataset.clipsCard;
+  const id =
+    e.target.closest?.("[data-clips-card]")?.dataset.clipsCard ??
+    e.target.closest?.("[data-clips-band]")?.dataset.clipsBand;
   target
-    ?.querySelectorAll(".clips-tl__cut.is-hot")
+    ?.querySelectorAll("[data-clips-band].is-hot")
     .forEach((b) => b.classList.toggle("is-hot", b.dataset.clipsBand === id));
-  if (id) target?.querySelector(`[data-clips-band="${CSS.escape(id)}"]`)?.classList.add("is-hot");
+  if (id) target?.querySelectorAll(`[data-clips-band="${CSS.escape(id)}"]`).forEach((b) => b.classList.add("is-hot"));
 }
 
 function onAskKey(e) {

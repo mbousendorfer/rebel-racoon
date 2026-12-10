@@ -13,8 +13,8 @@
 // Empty in new-alt mode — a brand-new user has no published history yet, so the
 // "Use top performing posts" flow shows an empty-state message instead.
 
-import { topPosts as seed } from "./mocks.js?v=3237";
-import { isNewUser } from "./user-mode.js?v=3237";
+import { topPosts as seed } from "./mocks.js?v=3239";
+import { isNewUser } from "./user-mode.js?v=3239";
 
 let posts = null;
 

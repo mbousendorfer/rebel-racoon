@@ -47,10 +47,10 @@
 //   markUsed(id) / ignoreTopic(id, reason) / unignoreTopic(id)
 //   subscribe(fn)                      → unsubscribe
 
-import { topics as seed } from "./mocks.js?v=3237";
-import { isNewUser } from "./user-mode.js?v=3237";
-import { createNotifier } from "./store-utils.js?v=3237";
-import { DEFAULT_MARKED_IDS, LIVE_SOURCE_IDS, TOPIC_STATES, findTopicState, kindOf } from "./topics-catalog.js?v=3237";
+import { topics as seed } from "./mocks.js?v=3239";
+import { isNewUser } from "./user-mode.js?v=3239";
+import { createNotifier } from "./store-utils.js?v=3239";
+import { DEFAULT_MARKED_IDS, LIVE_SOURCE_IDS, TOPIC_STATES, findTopicState, kindOf } from "./topics-catalog.js?v=3239";
 
 const topics = (isNewUser() ? [] : seed).map(cloneTopic);
 

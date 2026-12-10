@@ -1,7 +1,7 @@
-import { getSessions } from "../sessions-store.js?v=3237";
-import { getContexts } from "../contexts-store.js?v=3237";
-import { isNewUser } from "../user-mode.js?v=3237";
-import { isFlagOn, isNewStartOn } from "../feature-flags.js?v=3237";
+import { getSessions } from "../sessions-store.js?v=3239";
+import { getContexts } from "../contexts-store.js?v=3239";
+import { isNewUser } from "../user-mode.js?v=3239";
+import { isFlagOn, isNewStartOn } from "../feature-flags.js?v=3239";
 
 // Dashboard route — pure redirect surface.
 //
