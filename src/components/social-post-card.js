@@ -23,8 +23,8 @@
 // colours baked into the icon (they're SVG data-URI backgrounds, not font
 // glyphs), so nothing here has to hardcode a third-party hex.
 
-import { compactNumber, html, raw } from "../utils.js?v=3185";
-import { networkMeta } from "../social-profiles.js?v=3185";
+import { compactNumber, html, raw } from "../utils.js?v=3186";
+import { networkMeta } from "../social-profiles.js?v=3186";
 
 // Avatar tints the card knows how to paint (see social-post-card.css). An
 // unknown accent falls back to grey rather than rendering an unstyled circle —

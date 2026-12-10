@@ -30,10 +30,10 @@
 // Caller wires its own input/change listeners and calls
 // rerenderContentWorkspaceBody(...) on each tick.
 
-import { html, raw } from "../utils.js?v=3185";
-import { renderSourceCard } from "./source-card.js?v=3185";
-import { renderIdeaCard } from "./idea-card.js?v=3185";
-import { renderEmptyState } from "./empty-state.js?v=3185";
+import { html, raw } from "../utils.js?v=3186";
+import { renderSourceCard } from "./source-card.js?v=3186";
+import { renderIdeaCard } from "./idea-card.js?v=3186";
+import { renderEmptyState } from "./empty-state.js?v=3186";
 
 export const contentState = { q: "", sort: "potential" };
 

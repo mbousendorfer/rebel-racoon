@@ -2643,7 +2643,9 @@ body.clips-editing .app-content {
    One markup, two layouts. The switch closes the group's tool line. */
 .clips-viewswitch {
   order: 11;
+  display: inline-flex;
   align-self: center;
+  gap: var(--ref-spacing-xs);
   margin-left: auto;
 }
 
