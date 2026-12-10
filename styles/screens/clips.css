@@ -2276,25 +2276,12 @@ body.clips-editing .app-content {
 }
 
 /* FS clipFreeExplo (2026-12-10, « peu visible… du blanc sur du blanc ») :
-   the composer docks on a band of the page's own ground that fades in over
-   the clips, so the white card sits on grey, never on a white card; my mark
-   is the conversation's (white on my orange), not the faint butter disc. */
-.clips-project.clips-view--explo .clips-ask {
-  /* The page scrolls and its bottom padding (xxl) would leave a strip under
-     the band where the clips show through: the band reaches the edge. */
-  bottom: calc(-1 * var(--ref-spacing-xxl));
-  width: calc(100% + 2 * var(--ref-spacing-xl));
-  margin-inline: calc(-1 * var(--ref-spacing-xl));
-  padding: var(--ref-spacing-xl) var(--ref-spacing-xl) var(--ref-spacing-md);
-  background: linear-gradient(to bottom, transparent, var(--ref-color-grey-bg) var(--ref-spacing-xl));
-  pointer-events: none;
-}
-
+   the floating composer stays a floating card (the docked band under it was
+   turned down the same day, « horrible »), framed a step darker than the
+   white cards it floats over, blue on focus, and my mark is the
+   conversation's (white on my orange), not the faint butter disc. */
 .clips-project.clips-view--explo .clips-ask .session__composer-card {
-  width: min(720px, 100%);
-  margin-inline: auto;
   border-color: var(--ref-color-grey-40);
-  pointer-events: auto;
 }
 
 .clips-project.clips-view--explo .clips-ask .session__composer-card:focus-within {

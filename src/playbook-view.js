@@ -14,9 +14,9 @@
 // via `cfg`; the edit state (editScope / snapshot) lives module-local and
 // is safe because only one route renders at a time.
 
-import { escapeHtml as esc, html, prettyUrl, raw } from "./utils.js?v=3151";
-import { brandCoverStyle, voiceSentence } from "./brand-cover.js?v=3151";
-import { conceptHint } from "./concepts.js?v=3151";
+import { escapeHtml as esc, html, prettyUrl, raw } from "./utils.js?v=3152";
+import { brandCoverStyle, voiceSentence } from "./brand-cover.js?v=3152";
+import { conceptHint } from "./concepts.js?v=3152";
 import {
   renderColorRole,
   colorRoleCaption,
@@ -31,13 +31,13 @@ import {
   kitSnapshot,
   renderImagesTab,
   setInlineChoices,
-} from "./playbook-brand-kit.js?v=3151";
-import { analyzeWebsite } from "./context-mock-analysis.js?v=3151";
-import { LANGUAGE_OPTIONS, emptyVoiceEntry } from "./languages.js?v=3151";
-import { isFlagOn } from "./feature-flags.js?v=3151";
-import { clipLookOf } from "./videos-store.js?v=3151";
-import { dsSelect, SUBTITLE_IDS, presetLabel } from "./screens/clips/shared.js?v=3151";
-import { parseHashParams } from "./url-state.js?v=3151";
+} from "./playbook-brand-kit.js?v=3152";
+import { analyzeWebsite } from "./context-mock-analysis.js?v=3152";
+import { LANGUAGE_OPTIONS, emptyVoiceEntry } from "./languages.js?v=3152";
+import { isFlagOn } from "./feature-flags.js?v=3152";
+import { clipLookOf } from "./videos-store.js?v=3152";
+import { dsSelect, SUBTITLE_IDS, presetLabel } from "./screens/clips/shared.js?v=3152";
+import { parseHashParams } from "./url-state.js?v=3152";
 import {
   isListPart,
   voiceParts,
@@ -56,26 +56,26 @@ import {
   ADAPTED_FROM,
   voiceHasRules,
   partQuestion,
-} from "./voice-parts.js?v=3151";
-import { showToast } from "./components/toast.js?v=3151";
-import { introSeen, voiceAskHtml, learnedVoiceHtml } from "./components/voice-intro-modal.js?v=3151";
+} from "./voice-parts.js?v=3152";
+import { showToast } from "./components/toast.js?v=3152";
+import { introSeen, voiceAskHtml, learnedVoiceHtml } from "./components/voice-intro-modal.js?v=3152";
 import {
   voiceChoices,
   saveNetworkVoice,
   learnPhases,
   LEARN_PHASE_MS,
   proposeNetworkVoice,
-} from "./network-voice-flow.js?v=3151";
-import { openVoiceProposal } from "./components/voice-proposal-modal.js?v=3151";
-import { consumeHandoff } from "./handoff.js?v=3151";
-import { open as openConfirmModal } from "./components/confirm-modal.js?v=3151";
+} from "./network-voice-flow.js?v=3152";
+import { openVoiceProposal } from "./components/voice-proposal-modal.js?v=3152";
+import { consumeHandoff } from "./handoff.js?v=3152";
+import { open as openConfirmModal } from "./components/confirm-modal.js?v=3152";
 import {
   networkLabel,
   networkIcon,
   getConnectedProfiles,
   normalizeNetwork,
   NETWORKS,
-} from "./social-profiles.js?v=3151";
+} from "./social-profiles.js?v=3152";
 import {
   ROSTERS,
   rosterOf,
@@ -89,7 +89,7 @@ import {
   stopRosterScan,
   handleRosterClick,
   handleInfAddInput,
-} from "./playbook-rosters.js?v=3151";
+} from "./playbook-rosters.js?v=3152";
 
 // Brief — chip fields (multi-value), in display order.
 const GOAL_FIELDS = [
