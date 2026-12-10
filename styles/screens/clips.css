@@ -2097,168 +2097,6 @@ body.clips-editing .app-content {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr));
 }
 
-/* ── FS clipFreeExplo: the clips page, redesigned (2026-12-03, « t'as genre
-   rien changé ? aucun redesign », « tu te focus beaucoup trop sur le format
-   vertical », « l'ui est vraiment pas ouf ») ───────────────────────────
-   One media column down the page: the recap's player and every clip's stage
-   share a width (--clips-media-w) and a left edge. A clip card is three
-   columns: the clip on the house's 4:3 stage (the one shape that holds the
-   five formats at a fair size, so mixed formats line up), what it is (title,
-   where it runs, why I picked it, then its actions), and what it says (its
-   transcript, named, on the card's height; a line plays the clip from
-   there). The cards still to come keep the stage and two shimmering lines. */
-.clips-project.clips-view--explo {
-  --clips-media-w: 320px;
-}
-
-.clips-project.clips-view--explo .clips-recap__main {
-  grid-template-columns: var(--clips-media-w) minmax(0, 1fr);
-  gap: var(--ref-spacing-md);
-}
-
-.clips-project.clips-view--explo .media-cards {
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ref-spacing-sm);
-}
-
-.clips-project.clips-view--explo .media-card {
-  display: grid;
-  grid-template-columns: var(--clips-media-w) minmax(0, 1fr);
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "stage title"
-    "stage meta"
-    "stage desc"
-    "stage ."
-    "stage foot";
-  column-gap: var(--ref-spacing-md);
-  padding: var(--ref-spacing-sm);
-}
-
-.clips-project.clips-view--explo .media-card .media-card__stage {
-  grid-area: stage;
-  align-self: start;
-  border-radius: var(--app-radius-md);
-}
-
-/* The body's parts sit in the card's own grid. */
-.clips-project.clips-view--explo .media-card:not(.is-waiting) .media-card__body {
-  display: contents;
-}
-
-.clips-project.clips-view--explo .media-card .media-card__title {
-  grid-area: title;
-  font-size: var(--sys-text-style-h3-size);
-  line-height: 1.3;
-}
-
-.clips-project.clips-view--explo .media-card .media-card__meta {
-  grid-area: meta;
-  margin-top: var(--ref-spacing-xxxs);
-}
-
-.clips-project.clips-view--explo .media-card .media-card__desc {
-  grid-area: desc;
-  margin-top: var(--ref-spacing-sm);
-  line-height: 1.5;
-  -webkit-line-clamp: 5;
-}
-
-/* « Why I picked it » heads its sentence, on its own line. */
-/* The actions close the « what it is » column, Edit clip first on the
-   title's edge (stroked, its frame is its edge), then Trim and ⋯ beside it:
-   one group, not a button pushed to the far corner. */
-.clips-project.clips-view--explo .media-card .media-card__foot {
-  grid-area: foot;
-  gap: var(--ref-spacing-xxs);
-  min-height: 0;
-  padding: 0;
-  border-top: 0;
-}
-
-.clips-project.clips-view--explo .media-card .media-card__foot > .clips-more {
-  margin-left: 0;
-}
-
-/* The cards still to come: the same stage, two lines shimmering beside it. */
-.clips-project.clips-view--explo .media-card.is-waiting {
-  grid-template-columns: var(--clips-media-w) minmax(0, 1fr);
-  grid-template-rows: auto;
-  grid-template-areas: "stage body";
-}
-
-.clips-project.clips-view--explo .media-card.is-waiting .media-card__body {
-  grid-area: body;
-  padding: 0;
-}
-
-@media (max-width: 1360px) {
-  .clips-project.clips-view--explo {
-    --clips-media-w: 288px;
-  }
-}
-
-/* Denser clip cards (2026-12-10, « on perd énormément de place avec ces
-   énormes cards »): a smaller stage, so a card is as tall as what it says;
-   the video's player above keeps its size. The stage sits at the card's
-   padding on three sides, the same as the player's in the block above, so
-   the footage keeps one left edge down the page. */
-.clips-project.clips-view--explo .media-cards .media-card {
-  --clips-media-w: 208px;
-  padding: var(--ref-spacing-sm);
-}
-
-/* What the clip is, one rhythm (2026-12-10, « les marges sont pas bonnes, les
-   infos sont balancées dedans sans hiérarchie »): the title; tight under it,
-   its facts; a step down, why I picked it; what is left before the actions,
-   which sit on the stage's bottom edge. One left edge for all. */
-.clips-project.clips-view--explo .media-cards .media-card .media-card__facts {
-  grid-area: meta;
-  margin-top: var(--ref-spacing-xxxs);
-}
-
-.clips-project.clips-view--explo .media-cards .media-card .media-card__desc {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxxs);
-  margin-top: var(--ref-spacing-xs);
-  overflow: visible;
-  -webkit-line-clamp: unset;
-}
-
-/* At least a step before the actions: with a reason on two lines, the
-   column still ends on the stage's bottom edge. */
-.clips-project.clips-view--explo .media-cards .media-card .media-card__foot {
-  margin-top: var(--ref-spacing-xs);
-}
-
-/* « Why I picked it », the idea card's quiet line (right-panel.css,
-   .is-content .rpanel-ideas__why): caption, the second ink, its mark; the
-   reason under it in caption, full ink, two lines at most. */
-.clips-project.clips-view--explo .clips-why {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxxs);
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
-  color: var(--ref-color-grey-80);
-}
-
-.clips-project.clips-view--explo .clips-why > i {
-  font-size: var(--sys-icon-css-xs);
-}
-
-.clips-project.clips-view--explo .clips-why__text {
-  max-width: 72ch;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
-  color: var(--ref-color-grey-100);
-}
-
 /* ── FS clipFreeExplo: the library's video card names its clips ───── */
 .clips-view--explo:not(.clips-project) .media-card__desc:has(.clips-peek) {
   display: block;
@@ -2367,51 +2205,308 @@ body.clips-editing .app-content {
   flex: none;
 }
 
-/* ── FS clipFreeExplo: the video and its clips, one block (2026-12-10,
-   « ça pourrait pas être fusionné ? j'ai pas l'impression d'être dans les
-   clips issus de cette vidéo ») ───────────────────────────────────────────
-   The player, then what came out of it: « 5 clips from this video », where
-   it came from, the clips' facts and their look. Under both, across the
-   block, the band: the video's timeline with the clips laid on it, its ends
-   and key in one line. More air under the block than between two groups. */
+/* ── FS clipFreeExplo: the clips page, around the video's timeline
+   (2026-12-10, « fais passer l'UI de cette page au niveau supérieur ») ────
+   One idea: a clip is a numbered cut on the video's timeline. The number
+   (.clips-num) is the same mark on the cut and on the clip's row, blue once
+   kept. The video and what was cut from it are one block: the player and
+   what came out of it, then the timeline under a hairline. A row shows the
+   clip at its true shape (no well), what it is, and Keep at its end. */
+
+/* The clip's number: one mark, on its cut and on its row. */
+.clips-num {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 var(--ref-spacing-xxxs);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-pill);
+  background: var(--ref-color-white);
+  font-size: var(--sys-text-style-caption-size);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ref-color-grey-100);
+  font-variant-numeric: tabular-nums;
+}
+
+.is-kept > .clips-num {
+  border-color: var(--ref-color-electric-blue-100);
+  background: var(--ref-color-electric-blue-100);
+  color: var(--ref-color-white);
+}
+
+/* The block: the video, then its cuts. */
+.clips-project.clips-view--explo .clips-recap__main {
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: var(--ref-spacing-md);
+  padding: var(--ref-spacing-sm);
+}
+
 .clips-source {
   margin-bottom: var(--ref-spacing-sm);
 }
 
-.clips-source .clips-recap__meta {
-  margin: 0;
-}
-
+.clips-source .clips-recap__meta,
 .clips-source .media-card__facts {
   margin: 0;
 }
 
 .clips-source .clips-look-pair {
   margin-top: auto;
+  padding-top: var(--ref-spacing-xs);
 }
 
-.clips-source__map {
+.clips-source__under {
+  padding: var(--ref-spacing-sm);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+/* The run's status sits under the block's own hairline. */
+.clips-source__under > .clips-run {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.clips-source .clips-recap__title {
+  white-space: normal;
+}
+
+/* « 1 of 5 kept » carries the timeline's key: the kept blue. */
+.clips-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--ref-color-electric-blue-100);
+}
+
+/* The timeline: the video end to end; the numbers stand over their cuts. */
+.clips-tl {
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xxs);
-  padding: 0 var(--ref-spacing-sm) var(--ref-spacing-sm);
+  padding-top: calc(24px + var(--ref-spacing-xxs));
 }
 
-.clips-source__map .clips-recap__band {
+.clips-tl__rail {
+  position: relative;
   height: 32px;
+  border-radius: var(--app-radius-sm);
+  background: var(--ref-color-grey-10);
 }
 
-.clips-source__map .clips-recap__band > span {
-  top: 6px;
-  bottom: 6px;
+.clips-tl__tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ref-color-grey-20);
 }
 
-.clips-source__map .clips-recap__ends {
+/* A hairline of the rail's ground around each cut: two that touch stay two. */
+.clips-tl__cut {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--ref-color-grey-60);
+  box-shadow: 0 0 0 1px var(--ref-color-grey-10);
+  cursor: pointer;
+}
+
+.clips-tl__cut.is-kept {
+  background: var(--ref-color-electric-blue-100);
+}
+
+.clips-tl__cut > .clips-num {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + var(--ref-spacing-xxs));
+  transform: translateX(-50%);
+}
+
+/* The cut under the pointer, or whose row is: ringed, and over its
+   neighbours when two numbers touch. */
+.clips-tl__cut:hover,
+.clips-tl__cut.is-hot,
+.clips-tl__cut:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 2px;
+}
+
+.clips-tl__cut:hover > .clips-num,
+.clips-tl__cut.is-hot > .clips-num {
+  border-color: var(--ref-color-electric-blue-100);
+}
+
+.clips-tl__times {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--sys-text-style-caption-size);
+  color: var(--ref-color-grey-80);
+  font-variant-numeric: tabular-nums;
+}
+
+.clips-tl__times > span[style] {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+/* The rows. The slot (--clip-w × --clip-h, set on the list from the video's
+   look) is the clip's shape, so the footage fills it. */
+.clips-project.clips-view--explo .clip-rows {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ref-spacing-xs);
+}
+
+.clip-row {
+  display: grid;
+  grid-template-columns: auto var(--clip-w) minmax(0, 1fr) auto;
+  column-gap: var(--ref-spacing-sm);
+  align-items: start;
+  padding: var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--app-radius-lg);
+  background: var(--ref-color-white);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+/* House rule: hover = the blue border; kept holds it. */
+.clip-row:hover,
+.clip-row:has(:focus-visible),
+.clip-row.is-kept {
+  border-color: var(--ref-color-electric-blue-100);
+}
+
+.clip-row.is-waiting,
+.clip-row.is-waiting:hover {
+  border-color: var(--ref-color-grey-20);
+  cursor: default;
+}
+
+.clip-row__media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--clip-w);
+  height: var(--clip-h);
+  border-radius: var(--app-radius-md);
+  background: var(--ref-color-grey-10);
+  overflow: hidden;
+}
+
+.clip-row__media .clips-preview {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+}
+
+.clip-row__media.is-wide .clips-preview {
+  width: 100%;
+  height: auto;
+}
+
+/* What the clip is, one rhythm and one left edge: the title; tight under it,
+   its facts; a step down, why I picked it; then its actions, on the footage's
+   bottom edge. */
+.clip-row__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: var(--clip-h);
+}
+
+.clip-row__title {
+  margin: 0;
+  font-size: var(--sys-text-style-h3-size);
+  font-weight: var(--sys-text-style-h3-weight);
+  line-height: 1.3;
+  color: var(--ref-color-grey-100);
+}
+
+.clip-row .media-card__facts {
+  margin: var(--ref-spacing-xxxs) 0 0;
+}
+
+.clip-row__why {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+  margin: var(--ref-spacing-xs) 0 0;
+}
+
+.clip-row__acts {
+  display: flex;
   align-items: center;
+  gap: var(--ref-spacing-xxs);
+  margin-top: auto;
+  padding-top: var(--ref-spacing-xs);
+  cursor: auto;
 }
 
-.clips-source__map .clips-recap__key {
-  margin-inline: auto;
+.clip-row__acts > .clips-more {
+  position: relative;
+}
+
+/* Keep, the page's verb: named, always at the row's end. */
+.clip-row__keep {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  min-height: 24px;
+  color: var(--ref-color-grey-100);
+  cursor: pointer;
+}
+
+/* The rows still to come: the slot and two lines, shimmering. */
+.clip-row.is-waiting .clip-row__media {
+  animation: media-card-pulse 1.4s ease-in-out infinite;
+}
+
+.clip-row.is-waiting .clip-row__body {
+  gap: var(--ref-spacing-xs);
+  min-height: 0;
+  padding-top: var(--ref-spacing-xxs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clip-row.is-waiting .clip-row__media {
+    animation: none;
+  }
+}
+
+/* « Why I picked it », the idea card's quiet line (right-panel.css,
+   .is-content .rpanel-ideas__why): caption, the second ink, its mark; the
+   reason under it in caption, full ink, two lines at most. */
+.clips-why {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+.clips-why > i {
+  font-size: var(--sys-icon-css-xs);
+}
+
+.clips-why__text {
+  max-width: 72ch;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-100);
 }
 
 /* FS clipFreeExplo: Format and Subtitles side by side, as in the add box. */

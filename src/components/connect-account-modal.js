@@ -26,15 +26,15 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3161";
-import { escapeHtml as esc } from "../utils.js?v=3161";
+} from "../modal-coordinator.js?v=3163";
+import { escapeHtml as esc } from "../utils.js?v=3163";
 import {
   getConnectableAccounts,
   connectAccounts,
   NETWORK_ICON_BY_PLATFORM,
   NETWORK_LABEL,
   BRAND_INITIALS,
-} from "../social-profiles.js?v=3161";
+} from "../social-profiles.js?v=3163";
 
 const MODAL_ID = "connect-account";
 

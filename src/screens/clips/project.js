@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3161";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3161";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3161";
-import { showToast } from "../../components/toast.js?v=3161";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3161";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3161";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3161";
-import { startRewrite } from "../../draft-rewrite.js?v=3161";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3161";
-import { renderPostCard } from "../../components/post-card.js?v=3161";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3161";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3161";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3161";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3161";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3161";
-import { open as openRename } from "../../components/rename-modal.js?v=3161";
-import { writePostsInChat } from "../../clips-chat.js?v=3161";
+import { navigate } from "../../router.js?v=3163";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3163";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3163";
+import { showToast } from "../../components/toast.js?v=3163";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3163";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3163";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3163";
+import { startRewrite } from "../../draft-rewrite.js?v=3163";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3163";
+import { renderPostCard } from "../../components/post-card.js?v=3163";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3163";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3163";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3163";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3163";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3163";
+import { open as openRename } from "../../components/rename-modal.js?v=3163";
+import { writePostsInChat } from "../../clips-chat.js?v=3163";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3161";
-import { escapeHtml, plural } from "../../utils.js?v=3161";
+} from "../../posts-store.js?v=3163";
+import { escapeHtml, plural } from "../../utils.js?v=3163";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3161";
-import { isFlagOn } from "../../feature-flags.js?v=3161";
+} from "../../videos-store.js?v=3163";
+import { isFlagOn } from "../../feature-flags.js?v=3163";
 import {
   fmtMs,
   netMs,
@@ -60,6 +60,7 @@ import {
   mountPreviews,
   bindSelectDismiss,
   clipRatioId,
+  ratioOf,
   clipCaptionState,
   formatLabel,
   presetLabel,
@@ -70,7 +71,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3161";
+} from "./shared.js?v=3163";
 
 let target = null;
 let videoId = null;
@@ -108,6 +109,7 @@ export function renderClipsProject(params, el) {
   el.addEventListener("change", onChange);
   el.addEventListener("submit", onSubmit);
   el.addEventListener("keydown", onAskKey);
+  el.addEventListener("mouseover", onRowHover);
   topbar?.addEventListener("click", onClick);
   disposers.push(
     subscribeVideos(onStore),
@@ -122,6 +124,7 @@ export function renderClipsProject(params, el) {
     el.removeEventListener("change", onChange);
     el.removeEventListener("submit", onSubmit);
     el.removeEventListener("keydown", onAskKey);
+    el.removeEventListener("mouseover", onRowHover);
     topbar?.removeEventListener("click", onClick);
     disposers.splice(0).forEach((d) => d());
     disposePreviews?.();
@@ -202,7 +205,7 @@ function paint() {
   // already there, the clips to come as waiting fiches.
   if (v.status !== "ready") {
     target.innerHTML = `<div class="clips-view clips-project${explo()}"><div class="clips-view__page clips-page">
-      ${renderRecap(v)}${v.status === "analyzing" ? renderComing(v) : ""}
+      ${isFlagOn("clipFreeExplo") ? renderVideoClips(v) : renderRecap(v)}${v.status === "analyzing" ? renderComing(v) : ""}
     </div></div>`;
     return;
   }
@@ -306,7 +309,7 @@ function renderComing(v) {
         <h2 class="clips-group-sec__title">${ask ? "From your request" : "The best moments"}</h2>
         <span class="clips-group-sec__meta">${ask ? `"${escapeHtml(ask.text)}" · ` : ""}${ask ? "the clips" : plural(n, "clip")}, as soon as I've found them</span>
       </header>
-      <div class="media-cards" aria-hidden="true">${waitingCard().repeat(n)}</div>
+      ${rowsOpen(v, 'aria-hidden="true"')}${waiting(n)}</div>
     </section>`;
 }
 
@@ -350,7 +353,7 @@ function renderPage(v) {
           <span class="clips-group-sec__meta">${isFlagOn("clipFreeExplo") && !requests.length ? "" : `${plural(best.length, "clip")} · `}in video order</span>
           ${tools}
         </header>
-        ${best.length ? `<div class="media-cards">${best.map((c) => renderCard(v, c)).join("")}</div>` : `<p class="clips-group-sec__none">No clips left. Add one, or ask for other clips.</p>`}
+        ${best.length ? `${rowsOpen(v)}${best.map((c) => renderCard(v, c)).join("")}</div>` : `<p class="clips-group-sec__none">No clips left. Add one, or ask for other clips.</p>`}
       </section>`
       }
       ${renderRemoved(v)}
@@ -423,15 +426,76 @@ function clipsMap(v) {
         </div>`;
 }
 
-// FS clipFreeExplo, ready (2026-12-10, « ça pourrait pas être fusionné ? j'ai
-// pas l'impression d'être dans les clips issus de cette vidéo »): the video
-// and the clips cut from it are one block. Its title says the relation (the
-// topbar's h1 names the video); the facts and the look are the clips'; the
-// band, under the player across the block, is the video's timeline with the
-// clips laid on it. While it analyzes, renderRecap still holds the video.
+// ── FS clipFreeExplo: the page, redesigned around the video's timeline
+// (2026-12-10, « fais passer l'UI de cette page au niveau supérieur ») ──
+// One idea: a clip is a numbered cut on the video's timeline. The number is
+// the clip's everywhere (the drafts step's « Clip 2 »): on its cut, on its
+// row. The video and what was cut from it are one block; the timeline is its
+// second half.
+
+// The clip's number: its place in the video (the store keeps them in order).
+const clipNo = (v, c) => v.clips.indexOf(c) + 1;
+
+// The rows' media slot takes the shape of the video's look, as large as a
+// row allows: the footage is the picture, no well around it. A clip with its
+// own look sits inside the same slot, so every row's text starts on one edge.
+function slotStyle(v) {
+  const r = ratioOf(v.settings.ratio);
+  const w = Math.min(240, Math.round(160 * r));
+  return ` style="--clip-w:${w}px;--clip-h:${Math.round(Math.min(160, w / r))}px"`;
+}
+
+const rowsOpen = (v, attrs = "") =>
+  isFlagOn("clipFreeExplo")
+    ? `<div class="media-cards clip-rows"${slotStyle(v)} ${attrs}>`
+    : `<div class="media-cards" ${attrs}>`;
+const waiting = (n) => (isFlagOn("clipFreeExplo") ? waitingRow() : waitingCard()).repeat(n);
+const waitingRow = () =>
+  `<div class="clip-row is-waiting" aria-hidden="true"><span class="clips-num"></span><span class="clip-row__media"></span><span class="clip-row__body"><span class="media-card__line"></span><span class="media-card__line is-short"></span></span></div>`;
+
+// Round times along the timeline, a handful at most; none crowding its end.
+function ticks(ms) {
+  const step = [5e3, 1e4, 15e3, 3e4, 6e4, 12e4, 3e5, 6e5, 9e5, 18e5, 36e5].find((s) => ms / s <= 6) || 36e5;
+  const out = [];
+  for (let t = step; t < ms * 0.94; t += step) out.push(t);
+  return out;
+}
+
+// The timeline: the video end to end, each clip a cut on it under its
+// number, kept in blue. A cut leads to its row (onClick, data-clips-goto).
+function renderTimeline(v) {
+  const cuts = v.clips
+    .map((c) => {
+      const no = clipNo(v, c);
+      return `<button type="button" class="clips-tl__cut ${c.selected ? "is-kept" : ""}" data-clips-band="${escapeHtml(c.id)}" data-clips-goto="${escapeHtml(c.id)}" style="left:${(c.startMs / v.durationMs) * 100}%;width:max(4px, ${((c.endMs - c.startMs) / v.durationMs) * 100}%)" aria-label="Clip ${no}: ${escapeHtml(c.title)}, ${fmtMs(c.startMs)} to ${fmtMs(c.endMs)}" data-tooltip="${escapeHtml(c.title)}"><span class="clips-num">${no}</span></button>`;
+    })
+    .join("");
+  const marks = ticks(v.durationMs);
+  return `<div class="clips-tl">
+        <div class="clips-tl__rail">
+          ${marks.map((t) => `<i class="clips-tl__tick" style="left:${(t / v.durationMs) * 100}%"></i>`).join("")}
+          ${cuts}
+        </div>
+        <div class="clips-tl__times" aria-hidden="true">
+          <span>0:00</span>
+          ${marks.map((t) => `<span style="left:${(t / v.durationMs) * 100}%">${fmtMs(t)}</span>`).join("")}
+          <span>${fmtMs(v.durationMs)}</span>
+        </div>
+      </div>`;
+}
+
+// The video and what was cut from it, one block: the player, what came out
+// of it and the look it comes out in; under them the timeline (while it
+// analyzes or when it failed, the run's status takes its place).
 function renderVideoClips(v) {
   const k = kept(v);
   const n = v.clips.length;
+  const ready = v.status === "ready";
+  const title = ready
+    ? `${n} ${n === 1 ? "clip" : "clips"} from this video`
+    : v.status === "analyzing"
+      ? "Finding the clips"
+      : "No clips from this video";
   return `
     <section class="clips-recap clips-source" aria-labelledby="clips-source-title">
       <div class="clips-recap__main">
@@ -440,21 +504,24 @@ function renderVideoClips(v) {
         </div>
         <div class="clips-recap__body">
           <div class="clips-recap__head">
-            <h2 class="clips-recap__title" id="clips-source-title">${n} ${n === 1 ? "clip" : "clips"} from this video</h2>
+            <h2 class="clips-recap__title" id="clips-source-title">${title}</h2>
             ${videoMore()}
           </div>
           <p class="media-card__meta clips-recap__meta">${fmtMs(v.durationMs)} long · Added ${added(v.addedAt)} · ${ORIGIN[v.origin] || "Uploaded"} · ${v.width}×${v.height}</p>
           ${v.summary ? `<p class="clips-recap__summary">${escapeHtml(v.summary)}</p>` : ""}
           <p class="media-card__facts">
-            ${fact("hourglass", `<b>${fmtMs(totalMs(v.clips))}</b> of clips`)}${fact("check", `<b data-clips-kept-n>${k.length}</b> of ${n} kept`)}
+            ${
+              ready
+                ? `${fact("hourglass", `<b>${fmtMs(totalMs(v.clips))}</b> of clips`)}<span class="media-card__fact"><i class="clips-swatch" aria-hidden="true"></i><span><b data-clips-kept-n>${k.length}</b> of ${n} kept</span></span>`
+                : v.status === "analyzing"
+                  ? fact("video", `<b>${comingCount(v)}</b> clips coming`)
+                  : ""
+            }
           </p>
           ${lookSelects(v.settings.ratio, v.settings.subtitlePreset)}
         </div>
       </div>
-      <div class="clips-source__map">
-        <div class="clips-recap__band" aria-hidden="true">${bandSpans(v)}</div>
-        <div class="clips-recap__ends"><span>0:00</span><span class="clips-recap__key"><i class="is-kept"></i>Kept <i></i>Not kept</span><span>${fmtMs(v.durationMs)}</span></div>
-      </div>
+      <div class="clips-source__under">${ready ? renderTimeline(v) : renderRunStatus(v)}</div>
     </section>`;
 }
 
@@ -515,7 +582,7 @@ function renderRequest(v, r, tools = "") {
     r.status === "speaker"
       ? renderSpeakerQuestion(r)
       : r.status === "running"
-        ? `<p class="clips-group-sec__meta" role="status">Finding these moments…</p><div class="media-cards" aria-hidden="true">${waitingCard().repeat(2)}</div>`
+        ? `<p class="clips-group-sec__meta" role="status">Finding these moments…</p>${rowsOpen(v, 'aria-hidden="true"')}${waiting(2)}</div>`
         : r.status === "none"
           ? // Prod's NO_MATCH, as the DS infobox; its × drops the request.
             `<div class="ap-infobox info has-title" role="status">
@@ -526,7 +593,7 @@ function renderRequest(v, r, tools = "") {
               </div></div>
               <button type="button" class="ap-infobox-close" data-clips-speaker-cancel="${escapeHtml(r.id)}" aria-label="Remove this request"><i class="ap-icon-close" aria-hidden="true"></i></button>
             </div>`
-          : `<div class="media-cards">${clips.map((c) => renderCard(v, c)).join("")}</div>`;
+          : `${rowsOpen(v)}${clips.map((c) => renderCard(v, c)).join("")}</div>`;
   return `<section class="clips-group-sec">${head}${body}</section>`;
 }
 
@@ -544,7 +611,7 @@ function menuItem(label, icon, attr, danger = false) {
 // length, why I picked it on two lines; then Trim, Edit clip and ⋯ (Rename,
 // Remove). Three to a row.
 function renderCard(v, c) {
-  if (isFlagOn("clipFreeExplo")) return renderReadableCard(v, c);
+  if (isFlagOn("clipFreeExplo")) return renderClipRow(v, c);
   const id = escapeHtml(c.id);
   const title = escapeHtml(c.title);
   // The shared media card (shared.js): the clip at its real shape on the
@@ -587,41 +654,41 @@ function cardFoot(v, c, explo = false) {
       </details>`;
 }
 
-// FS clipFreeExplo — the card you can read before it plays (VEED, Descript):
-// its hook on the footage, why I picked it, the teaser and the cuts named.
-// The transcript column left the card on 2026-12-10 (« ça, ne sert à rien »).
-function renderReadableCard(v, c) {
+// FS clipFreeExplo: a clip's row. Its number (the one on its cut), the clip at
+// its true shape with its hook, what it is (title, facts, why I picked it),
+// its actions; Keep, the page's verb, named and always at the row's end.
+// The transcript column left on 2026-12-10 (« ça, ne sert à rien »).
+function renderClipRow(v, c) {
   const id = escapeHtml(c.id);
   const title = escapeHtml(c.title);
+  const no = clipNo(v, c);
   const cuts = (c.cuts || []).length;
   const tz = c.teaser?.on ? c.teaser : null;
-  return mediaCard({
-    attrs: `data-clips-card="${id}"`,
-    cls: `${c.selected ? "is-kept" : ""} is-readable`,
-    stage: previewMarkup(v, c, { captions: false, hook: true }),
-    over: c.rendering ? veil("Rendering your edited clip…", { attrs: 'role="status"' }) : "",
-    tl: `<label class="media-card__keep"><span class="ap-checkbox-container"><input type="checkbox" data-clips-keep="${id}" ${c.selected ? "checked" : ""} aria-label="Keep &quot;${title}&quot;" /><i></i></span></label>`,
-    // 2026-12-10 (« les infos sont balancées dedans sans travail ni
-    // hiérarchie »): what the clip is, as the page's facts (an icon, the
-    // value in ink, its name in grey): its length and format first (they
-    // decide Keep), where it runs, then its states. The footage keeps only
-    // the box to keep it.
-    title,
-    facts: [
-      fact("hourglass", `<b>${fmtMs(netMs(c))}</b> long`),
-      fact("cropper", `<b>${escapeHtml(formatLabel(clipRatioId(v, c)))}</b>`),
-      fact("clock", `<b>${fmtMs(c.startMs)} – ${fmtMs(c.endMs)}</b> in the video`),
-      tz ? fact("play", `<b>${Math.round((tz.endMs - tz.startMs) / 1000)}s</b> teaser`) : "",
-      c.trimmed ? fact("shorten", "Trimmed") : "",
-      cuts ? fact("shorten", `<b>${cuts}</b> ${cuts === 1 ? "cut" : "cuts"}`) : "",
-    ],
-    // Why I picked it, as the idea cards say why (the content panel's quiet
-    // line, « Why this idea »): a grey label with its mark, the reason under it.
-    desc: c.why
-      ? `<span class="clips-why"><i class="ap-icon-info" aria-hidden="true"></i>Why I picked it</span><span class="clips-why__text">${escapeHtml(c.why)}</span>`
-      : "",
-    foot: cardFoot(v, c, true),
-  });
+  const wide = ratioOf(clipRatioId(v, c)) > ratioOf(v.settings.ratio);
+  return `<article class="clip-row ${c.selected ? "is-kept" : ""}" data-clips-card="${id}">
+      <span class="clips-num" aria-hidden="true">${no}</span>
+      <div class="clip-row__media ${wide ? "is-wide" : ""}">${previewMarkup(v, c, { captions: false, hook: true })}${c.rendering ? veil("Rendering your edited clip…", { attrs: 'role="status"' }) : ""}</div>
+      <div class="clip-row__body">
+        <h3 class="clip-row__title">${title}</h3>
+        <p class="media-card__facts">
+          ${fact("hourglass", `<b>${fmtMs(netMs(c))}</b> long`)}
+          ${fact("cropper", `<b>${escapeHtml(formatLabel(clipRatioId(v, c)))}</b>`)}
+          ${fact("clock", `<b>${fmtMs(c.startMs)} – ${fmtMs(c.endMs)}</b> in the video`)}
+          ${tz ? fact("play", `<b>${Math.round((tz.endMs - tz.startMs) / 1000)}s</b> teaser`) : ""}
+          ${c.trimmed ? fact("shorten", "Trimmed") : ""}
+          ${cuts ? fact("shorten", `<b>${cuts}</b> ${cuts === 1 ? "cut" : "cuts"}`) : ""}
+        </p>
+        ${
+          // Why I picked it, as the idea cards say why (the content panel's
+          // quiet line, « Why this idea »): a grey label, the reason under it.
+          c.why
+            ? `<p class="clip-row__why"><span class="clips-why"><i class="ap-icon-info" aria-hidden="true"></i>Why I picked it</span><span class="clips-why__text">${escapeHtml(c.why)}</span></p>`
+            : ""
+        }
+        <div class="clip-row__acts">${cardFoot(v, c, true)}</div>
+      </div>
+      <label class="clip-row__keep"><span class="ap-checkbox-container"><input type="checkbox" data-clips-keep="${id}" ${c.selected ? "checked" : ""} aria-label="Keep clip ${no}: ${title}" /><i></i></span><span aria-hidden="true">Keep</span></label>
+    </article>`;
 }
 // ── Drafts ───────────────────────────────────────────────────────────
 
@@ -1013,6 +1080,14 @@ function onClick(e) {
     return updateSettings(v.id, { subtitlePreset: preset.dataset.clipsPreset });
   }
 
+  // A cut on the timeline leads to its clip's row.
+  const goto = t.closest("[data-clips-goto]");
+  if (goto) {
+    const row = target.querySelector(`[data-clips-card="${CSS.escape(goto.dataset.clipsGoto)}"]`);
+    row?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return row?.querySelector("[data-clips-keep]")?.focus({ preventScroll: true });
+  }
+
   const keep = t.closest("[data-clips-keep]");
   if (keep) return reviewClip(v.id, keep.dataset.clipsKeep, keep.checked);
   // The card is the target, not just its box: a click anywhere on it that is not
@@ -1244,6 +1319,16 @@ function renderRemoved(v) {
 }
 
 // The ask's composer sends on Enter, like the chat's.
+// A row under the pointer lights its cut on the timeline (nothing is kept
+// of it: a repaint starts clean).
+function onRowHover(e) {
+  const id = e.target.closest?.("[data-clips-card]")?.dataset.clipsCard;
+  target
+    ?.querySelectorAll(".clips-tl__cut.is-hot")
+    .forEach((b) => b.classList.toggle("is-hot", b.dataset.clipsBand === id));
+  if (id) target?.querySelector(`[data-clips-band="${CSS.escape(id)}"]`)?.classList.add("is-hot");
+}
+
 function onAskKey(e) {
   if (e.key !== "Enter" || e.shiftKey || e.isComposing || !e.target.matches("[data-clips-ask-input]")) return;
   e.preventDefault();
