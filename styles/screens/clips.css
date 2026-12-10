@@ -2211,7 +2211,8 @@ body.clips-editing .app-content {
    (.clips-num) is the same mark on the cut and on the clip's row, blue once
    kept. The video and what was cut from it are one block: the player and
    what came out of it, then the timeline under a hairline. A row shows the
-   clip at its true shape (no well), what it is, and Keep at its end. */
+   clip in a square slot that favours no format, what it is, and Keep at
+   its end. */
 
 /* The clip's number: one mark, on its cut and on its row. */
 .clips-num {
@@ -2358,9 +2359,11 @@ body.clips-editing .app-content {
   transform: translateX(-50%);
 }
 
-/* The rows. The slot (--clip-w × --clip-h, set on the list from the video's
-   look) is the clip's shape, so the footage fills it. */
+/* The rows. The media slot is a square, the same for every format: a
+   vertical, a square and a landscape clip each fill one of its sides. */
 .clips-project.clips-view--explo .clip-rows {
+  --clip-w: 160px;
+  --clip-h: 160px;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ref-spacing-xs);
 }

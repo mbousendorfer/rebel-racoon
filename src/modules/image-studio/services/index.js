@@ -9,11 +9,11 @@
 // is the Playbook, and analysing a site or files is how a Playbook is CREATED —
 // src/context-mock-analysis.js (analyzeWebsite / analyzeBrandFiles).
 
-import * as imageGenerationMock from "./mock/image-generation.mock.js?v=3163";
-import * as copyMock from "./mock/copy.mock.js?v=3163";
-import * as storage from "./storage.js?v=3163";
+import * as imageGenerationMock from "./mock/image-generation.mock.js?v=3164";
+import * as copyMock from "./mock/copy.mock.js?v=3164";
+import * as storage from "./storage.js?v=3164";
 
 export const imageGenerationService = imageGenerationMock;
 export const copyService = copyMock;
 export const storageService = storage;
-export { buildPrompt } from "./prompt.js?v=3163";
+export { buildPrompt } from "./prompt.js?v=3164";

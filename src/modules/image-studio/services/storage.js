@@ -7,8 +7,8 @@
 //
 // Swappable: a real backend only has to honour the same function signatures.
 
-import { createNotifier } from "../state/notifier.js?v=3163";
-import { SCHEMA_VERSION } from "../model/schema.js?v=3163";
+import { createNotifier } from "../state/notifier.js?v=3164";
+import { SCHEMA_VERSION } from "../model/schema.js?v=3164";
 
 const PREFIX = "imageStudio:v2:";
 // No "brands": the brand is the Playbook. Every entity carries `brandId`, a Playbook id.

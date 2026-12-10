@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3163";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3163";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3163";
-import { showToast } from "../../components/toast.js?v=3163";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3163";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3163";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3163";
-import { startRewrite } from "../../draft-rewrite.js?v=3163";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3163";
-import { renderPostCard } from "../../components/post-card.js?v=3163";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3163";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3163";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3163";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3163";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3163";
-import { open as openRename } from "../../components/rename-modal.js?v=3163";
-import { writePostsInChat } from "../../clips-chat.js?v=3163";
+import { navigate } from "../../router.js?v=3164";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3164";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3164";
+import { showToast } from "../../components/toast.js?v=3164";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3164";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3164";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3164";
+import { startRewrite } from "../../draft-rewrite.js?v=3164";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3164";
+import { renderPostCard } from "../../components/post-card.js?v=3164";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3164";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3164";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3164";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3164";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3164";
+import { open as openRename } from "../../components/rename-modal.js?v=3164";
+import { writePostsInChat } from "../../clips-chat.js?v=3164";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3163";
-import { escapeHtml, plural } from "../../utils.js?v=3163";
+} from "../../posts-store.js?v=3164";
+import { escapeHtml, plural } from "../../utils.js?v=3164";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3163";
-import { isFlagOn } from "../../feature-flags.js?v=3163";
+} from "../../videos-store.js?v=3164";
+import { isFlagOn } from "../../feature-flags.js?v=3164";
 import {
   fmtMs,
   netMs,
@@ -71,7 +71,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3163";
+} from "./shared.js?v=3164";
 
 let target = null;
 let videoId = null;
@@ -167,6 +167,8 @@ function patchSelection(v) {
     if (box) box.checked = c.selected;
     target.querySelector(`[data-clips-band="${CSS.escape(c.id)}"]`)?.classList.toggle("is-kept", c.selected);
   }
+  const all = target.querySelector("[data-clips-select-all]");
+  if (all && isFlagOn("clipFreeExplo")) all.textContent = selectAllLabel(v);
   const num = target.querySelector("[data-clips-kept-n]");
   if (num) num.textContent = String(n);
   const step = target.querySelector("[data-clips-step-count]");
@@ -327,6 +329,14 @@ const added = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short
 // Prod's focus, one example per kind: a part of the video, a length, words.
 const ASK_EXAMPLES = ["In the first 10 minutes", "Under 30 seconds", "Where someone tells a story"];
 
+// « Keep all » acts on the best moments or, when the launch asked for
+// something, on every clip. FS clipFreeExplo: it is the list's select all,
+// and unselects them once they all are (« c'est plutôt un select all /
+// unselect all »).
+const allScope = (v) => (v.clips.some((c) => !c.requestId) ? v.clips.filter((c) => !c.requestId) : v.clips);
+const allSelected = (v) => allScope(v).length > 0 && allScope(v).every((c) => c.selected);
+const selectAllLabel = (v) => (allSelected(v) ? "Unselect all" : "Select all");
+
 function renderPage(v) {
   const requests = v.requests || [];
   const best = v.clips.filter((c) => !c.requestId);
@@ -336,7 +346,7 @@ function renderPage(v) {
   // FS clipFreeExplo: the group's tools are its secondary actions, stroked.
   const tone = isFlagOn("clipFreeExplo") ? "stroked" : "ghost";
   const tools = `<span class="clips-group-sec__tools">
-            <button type="button" class="ap-button ${tone} grey" data-clips-select-all>Keep all</button>
+            <button type="button" class="ap-button ${tone} grey" data-clips-select-all>${isFlagOn("clipFreeExplo") ? selectAllLabel(v) : "Keep all"}</button>
             <button type="button" class="ap-button ${tone} grey" data-clips-add-clip><i class="ap-icon-plus" aria-hidden="true"></i><span>Add a clip</span></button>
           </span>`;
   const groups = requests.map((r, i) => renderRequest(v, r, noBest && i === requests.length - 1 ? tools : "")).join("");
@@ -436,19 +446,11 @@ function clipsMap(v) {
 // The clip's number: its place in the video (the store keeps them in order).
 const clipNo = (v, c) => v.clips.indexOf(c) + 1;
 
-// The rows' media slot takes the shape of the video's look, as large as a
-// row allows: the footage is the picture, no well around it. A clip with its
-// own look sits inside the same slot, so every row's text starts on one edge.
-function slotStyle(v) {
-  const r = ratioOf(v.settings.ratio);
-  const w = Math.min(240, Math.round(160 * r));
-  return ` style="--clip-w:${w}px;--clip-h:${Math.round(Math.min(160, w / r))}px"`;
-}
-
+// The rows' list. The media slot is a square, the same for every format (CSS):
+// a vertical, a square and a landscape clip each fill one of its sides, none
+// is favoured (« tu te focus trop sur les preview verticales »).
 const rowsOpen = (v, attrs = "") =>
-  isFlagOn("clipFreeExplo")
-    ? `<div class="media-cards clip-rows"${slotStyle(v)} ${attrs}>`
-    : `<div class="media-cards" ${attrs}>`;
+  `<div class="media-cards${isFlagOn("clipFreeExplo") ? " clip-rows" : ""}" ${attrs}>`;
 const waiting = (n) => (isFlagOn("clipFreeExplo") ? waitingRow() : waitingCard()).repeat(n);
 const waitingRow = () =>
   `<div class="clip-row is-waiting" aria-hidden="true"><span class="clips-num"></span><span class="clip-row__media"></span><span class="clip-row__body"><span class="media-card__line"></span><span class="media-card__line is-short"></span></span></div>`;
@@ -664,7 +666,7 @@ function renderClipRow(v, c) {
   const no = clipNo(v, c);
   const cuts = (c.cuts || []).length;
   const tz = c.teaser?.on ? c.teaser : null;
-  const wide = ratioOf(clipRatioId(v, c)) > ratioOf(v.settings.ratio);
+  const wide = ratioOf(clipRatioId(v, c)) > 1;
   return `<article class="clip-row ${c.selected ? "is-kept" : ""}" data-clips-card="${id}">
       <span class="clips-num" aria-hidden="true">${no}</span>
       <div class="clip-row__media ${wide ? "is-wide" : ""}">${previewMarkup(v, c, { captions: false, hook: true })}${c.rendering ? veil("Rendering your edited clip…", { attrs: 'role="status"' }) : ""}</div>
@@ -1095,14 +1097,16 @@ function onClick(e) {
   const card = t.closest("[data-clips-card]");
   if (card && !t.closest("button, a, input, label, details, summary, [role=menuitem]"))
     return card.querySelector("[data-clips-keep]")?.click();
-  if (t.closest("[data-clips-select-all]"))
+  if (t.closest("[data-clips-select-all]")) {
+    const scope = allScope(v);
     return setSelection(
       v.id,
-      // The best moments, or, when the launch asked for something, those clips.
-      [...kept(v), ...(v.clips.some((c) => !c.requestId) ? v.clips.filter((c) => !c.requestId) : v.clips)].map(
-        (c) => c.id,
-      ),
+      (isFlagOn("clipFreeExplo") && allSelected(v)
+        ? kept(v).filter((c) => !scope.includes(c))
+        : [...kept(v), ...scope]
+      ).map((c) => c.id),
     );
+  }
   const tryAsk = t.closest("[data-clips-ask-try]");
   if (tryAsk) {
     const input = target.querySelector("[data-clips-ask-input]");
