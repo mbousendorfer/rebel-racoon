@@ -19,12 +19,12 @@ import {
   finishPending,
   postDraftResult,
   GENERATION_TOOLS,
-} from "./assistant.js?v=3205";
-import { addPostDraft } from "./posts-store.js?v=3205";
-import { draftDestinations, networksNamedIn, networkLabel } from "./social-profiles.js?v=3205";
-import { requireNetworkVoices } from "./network-voice-flow.js?v=3205";
-import { matchPlanAsk, planAskNetworks } from "./post-plan-flow.js?v=3205";
-import { waitForText } from "./playbook-chat-flow.js?v=3205";
+} from "./assistant.js?v=3206";
+import { addPostDraft } from "./posts-store.js?v=3206";
+import { draftDestinations, networksNamedIn, networkLabel } from "./social-profiles.js?v=3206";
+import { requireNetworkVoices } from "./network-voice-flow.js?v=3206";
+import { matchPlanAsk, planAskNetworks } from "./post-plan-flow.js?v=3206";
+import { waitForText } from "./playbook-chat-flow.js?v=3206";
 
 // A beat before I speak, the way a reply lands.
 const say = (sessionId, text) => window.setTimeout(() => postAssistantMessage(sessionId, text), 600);
@@ -42,15 +42,28 @@ export function startPostChat(sessionId, text) {
 
 // ponytail: the answers are read with two regexes (the networks named, a bare
 // "no"); a model reads them for real.
-function askNetworks(sessionId, ask, question) {
+// A message that is its own ask, not an answer to mine: it goes to the router.
+// ponytail: a verb list; a model tells an answer from a new ask.
+const isNewAsk = (text) =>
+  !!matchPlanAsk(text) ||
+  /^\s*(schedule|delete|regenerate|rewrite|translate|mention|remove|send|compare|plan|draft|write|make|add)\b/i.test(
+    text,
+  );
+
+// Asked twice at most: a second reply that names no network lets go of the question.
+function askNetworks(sessionId, ask, question, again = false) {
   say(sessionId, question);
-  waitForText(sessionId, (reply) => {
-    const networks = networksNamedIn(reply);
-    if (!networks.length) {
-      return askNetworks(sessionId, ask, "Which ones? LinkedIn, X, Instagram, Facebook, TikTok or YouTube.");
-    }
-    askFact(sessionId, { ...ask, networks });
-  });
+  waitForText(
+    sessionId,
+    (reply) => {
+      const networks = networksNamedIn(reply);
+      if (!networks.length) {
+        return askNetworks(sessionId, ask, "Which ones? LinkedIn, X, Instagram, Facebook, TikTok or YouTube.", true);
+      }
+      askFact(sessionId, { ...ask, networks });
+    },
+    (reply) => !isNewAsk(reply) && (!again || networksNamedIn(reply).length > 0),
+  );
 }
 
 function askFact(sessionId, ask, lead = "") {
@@ -58,17 +71,21 @@ function askFact(sessionId, ask, lead = "") {
     sessionId,
     `${lead}Is there a fact I should build it on: a number, a date, a price? If there isn't, say so and I'll keep it general.`,
   );
-  waitForText(sessionId, (reply) => {
-    const said = String(reply || "").trim();
-    const fact = /^(no|none|nope|nothing|not really|i don'?t|there isn'?t|go)\b/i.test(said) ? "" : said;
-    const destinations = draftDestinations(ask.networks);
-    // Every network gets its voice before a word is written.
-    requireNetworkVoices(
-      sessionId,
-      destinations.map((d) => d.platform),
-      () => write(sessionId, ask.topic, fact, destinations),
-    );
-  });
+  waitForText(
+    sessionId,
+    (reply) => {
+      const said = String(reply || "").trim();
+      const fact = /^(no|none|nope|nothing|not really|i don'?t|there isn'?t|go)\b/i.test(said) ? "" : said;
+      const destinations = draftDestinations(ask.networks);
+      // Every network gets its voice before a word is written.
+      requireNetworkVoices(
+        sessionId,
+        destinations.map((d) => d.platform),
+        () => write(sessionId, ask.topic, fact, destinations),
+      );
+    },
+    (reply) => !isNewAsk(reply),
+  );
 }
 
 function write(sessionId, topic, fact, destinations) {
