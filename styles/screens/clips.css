@@ -2761,22 +2761,21 @@ body.clips-editing .app-content {
 }
 
 /* The way in stands out (2026-12-10, « mettre + en avant la partie
-   drop/browse, avec un background gris ») : a grey panel, dashed because a
-   drop lands there (the whole box takes it), blue when pointed at. */
+   drop/browse, avec un background gris ») : a grey panel, no border (« pas
+   besoin de pointillés »). A click on it opens Browse, except in the link
+   field, which keeps its text cursor. */
 .clips-box__field {
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xs);
   padding: var(--ref-spacing-md);
-  border: 1px dashed var(--ref-color-grey-20);
   border-radius: var(--app-radius-lg);
   background: var(--ref-color-grey-05);
-  transition: border-color 0.15s ease;
+  cursor: pointer;
 }
 
-.clips-box__field:hover,
-.clips-box.is-dragover .clips-box__field {
-  border-color: var(--ref-color-electric-blue-100);
+.clips-box__field .ap-input-group {
+  cursor: text;
 }
 
 .clips-box__field-row {

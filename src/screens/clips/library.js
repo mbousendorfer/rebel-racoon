@@ -9,15 +9,15 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3248";
-import { navigate } from "../../router.js?v=3248";
-import { renderTopbar } from "../../components/topbar.js?v=3248";
-import { playbookForNewWork } from "../../active-playbook.js?v=3248";
-import { getPosts } from "../../posts-store.js?v=3248";
-import { escapeHtml, plural } from "../../utils.js?v=3248";
-import { isFlagOn } from "../../feature-flags.js?v=3248";
-import { renderAvatar } from "../../social-profiles.js?v=3248";
-import { ratioNetworksMeta } from "../../clip-formats.js?v=3248";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3249";
+import { navigate } from "../../router.js?v=3249";
+import { renderTopbar } from "../../components/topbar.js?v=3249";
+import { playbookForNewWork } from "../../active-playbook.js?v=3249";
+import { getPosts } from "../../posts-store.js?v=3249";
+import { escapeHtml, plural } from "../../utils.js?v=3249";
+import { isFlagOn } from "../../feature-flags.js?v=3249";
+import { renderAvatar } from "../../social-profiles.js?v=3249";
+import { ratioNetworksMeta } from "../../clip-formats.js?v=3249";
 import {
   getVideos,
   exampleVideo,
@@ -31,7 +31,7 @@ import {
   clipLookOf,
   clipCountFor,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3248";
+} from "../../videos-store.js?v=3249";
 import {
   fmtMs,
   previewMarkup,
@@ -46,8 +46,8 @@ import {
   formatLabel,
   presetLabel,
   SUBTITLE_IDS,
-} from "./shared.js?v=3248";
-import { getContextById } from "../../contexts-store.js?v=3248";
+} from "./shared.js?v=3249";
+import { getContextById } from "../../contexts-store.js?v=3249";
 
 let target = null;
 let disposeShowcase = null;
@@ -219,7 +219,7 @@ function renderExploBox() {
         <span class="clips-box__staged-text"><b>${escapeHtml(f.name)}</b><span>${fmtMs(f.durationMs)} · ready to analyze</span></span>
         <button type="button" class="ap-button ghost grey" data-clips-unstage><i class="ap-icon-close" aria-hidden="true"></i><span>Remove</span></button>
       </div>`
-    : `<div class="clips-box__field">
+    : `<div class="clips-box__field" data-clips-panel>
         <div class="clips-box__field-row">
           <div class="ap-input-group clips-box__link">
             <i class="ap-icon-youtube-official" aria-hidden="true"></i>
@@ -962,7 +962,10 @@ function clearAddError() {
 
 function onClick(e) {
   const t = e.target;
-  if (t.closest("[data-clips-browse]")) return target.querySelector("[data-clips-file]")?.click();
+  // The grey panel of the way in opens Browse too, except its link field
+  // (« le clic sur la zone grise… ouvre le browse »).
+  if (t.closest("[data-clips-browse]") || (t.closest("[data-clips-panel]") && !t.closest(".ap-input-group")))
+    return target.querySelector("[data-clips-file]")?.click();
   if (t.closest("[data-clips-unstage]")) {
     add.file = null;
     return paintBox();
