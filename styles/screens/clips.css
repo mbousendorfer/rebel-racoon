@@ -2190,17 +2190,27 @@ body.clips-editing .app-content {
   padding: var(--ref-spacing-sm);
 }
 
+/* The video's card and the cuts' card side by side, as tall as each other;
+   the row wraps when both can't keep a readable width. */
+.clips-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xs);
+  margin-bottom: var(--ref-spacing-sm);
+}
+
 .clips-source {
-  margin-bottom: var(--ref-spacing-sm);
+  flex: 1 1 560px;
+  min-width: 0;
 }
 
-/* The cuts: a card of its own, close under the video's. */
-.clips-source:has(+ .clips-cuts) {
-  margin-bottom: calc(var(--ref-spacing-xs) - var(--ref-spacing-md));
-}
-
+/* The cuts: a card of its own, the caption on top, the timeline at its foot. */
 .clips-cuts {
-  margin-bottom: var(--ref-spacing-sm);
+  display: flex;
+  flex: 1 1 380px;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
   padding: var(--ref-spacing-sm);
 }
 
