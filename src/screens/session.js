@@ -1182,8 +1182,10 @@ function wireAssistantPanel(root, session, attachedContext) {
       // panel open. A toast (auto-dismiss) + the persistent topbar Drafts count
       // do the announcing; "Review" opens the panel pinned to this batch.
       const n = latestDraft.count ?? (latestDraft.drafts ? latestDraft.drafts.length : 0);
-      // Under contentPanel the drafts card in the thread + the Content dot announce it.
-      if (!isFlagOn("contentPanel"))
+      // Under contentPanel the panel opens on the batch (asked 2026-12-10: « faut
+      // ouvrir le panel de drafts une fois générés »), the card stays in the thread.
+      if (isFlagOn("contentPanel")) openDraftsPanel({ sessionId: session.id, messageId: latestDraft.id });
+      else
         showToast(`${n} draft${n === 1 ? "" : "s"} ready to review`, {
           action: {
             label: "Review",

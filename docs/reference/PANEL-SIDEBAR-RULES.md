@@ -48,7 +48,7 @@ overlays : `sidebar | contenu | right panel`.
    précédent/suivant.
 7. **Fermeture** : bouton de fermeture du panel, ou **Échap** (Échap ferme
    d'abord une modale ouverte par-dessus ou un menu contextuel, puis le panel).
-8. **Flag `contentPanel`** (ON par défaut) : les onglets du panel sont **dans la topbar**, juste au-dessus de lui (Overview │ Sources › Ideas, Clips (s'il y en a) › Drafts, avec leurs compteurs, puis le close quand il est ouvert ; désactivés sur un chat vide) — le panel n'a pas de rangée d'en-tête. Un onglet l'ouvre sur lui, l'onglet ouvert le ferme. Le panel ne s'ouvre jamais tout seul : les cartes du fil l'ouvrent sur leurs objets.
+8. **Flag `contentPanel`** (ON par défaut) : les onglets du panel sont **dans la topbar**, juste au-dessus de lui (Overview │ Sources › Ideas, Clips (s'il y en a) › Drafts, avec leurs compteurs, puis le close quand il est ouvert ; désactivés sur un chat vide) — le panel n'a pas de rangée d'en-tête. Un onglet l'ouvre sur lui, l'onglet ouvert le ferme. Le panel ne s'ouvre tout seul que sur des drafts qui viennent d'être écrits, sur leur batch (demandé le 2026-12-10 : « faut ouvrir le panel de drafts une fois générés ») ; sinon les cartes du fil l'ouvrent sur leurs objets.
 
 ---
 

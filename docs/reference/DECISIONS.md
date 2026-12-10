@@ -181,7 +181,7 @@ identity nobody connected (the mock author, the brand's initials). Flag OFF, the
 conversation, propose de connecter les accounts une fois les drafts générés »). `offerAccounts()` in
 [`connect-profiles-flow.js`](../../src/connect-profiles-flow.js), called by `postDraftResult`, so every
 chat path that writes drafts makes it: one sentence naming the networks with no account, then Not now ·
-Connect. Connect opens the same consent dialog, one network at a time (backing out skips that network);
+Connect, as a suggestion in the thread (the composer stays open; writing past it closes it). Connect opens the same consent dialog, one network at a time (backing out skips that network);
 the accounts echo as a user turn and the Drafts panel repaints (it listens to `social-profiles`). An offer,
 never a gate: Not now leaves the drafts as they are, Schedule / Assign still ask, and I don't offer again
 in that chat. The mention offer (`draftMentions`) waits until this one is answered.

@@ -145,6 +145,9 @@ export function offerAccounts(sessionId, drafts, then = () => {}) {
       { value: "no", label: "Not now", stroked: true },
       { value: "yes", label: one ? `Connect ${names}` : "Connect accounts", primary: true },
     ],
+    // A way out makes it a suggestion (chatSuggestions): drawn in the thread,
+    // the composer stays open. Writing past it closes it.
+    onSkip: () => {},
     onPick: (choice) => {
       if (choice === "yes") return connectInTurn(sessionId, missing, [], then, { yours, them });
       declined.add(sessionId);
