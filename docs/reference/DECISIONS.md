@@ -177,6 +177,14 @@ and repurpose still ask: they read an account's published history. The ask itsel
 opens (a dialog can't open from inside another one): the same consent dialog, for the draft's network, one
 network at a time; backing out of any of them schedules nothing. A draft with no account never shows an
 identity nobody connected (the mock author, the brand's initials). Flag OFF, the rule above holds unchanged.
+**Once the drafts are written, I offer to connect** (asked 2026-12-10: « il faudrait qu'archie, dans la
+conversation, propose de connecter les accounts une fois les drafts générés »). `offerAccounts()` in
+[`connect-profiles-flow.js`](../../src/connect-profiles-flow.js), called by `postDraftResult`, so every
+chat path that writes drafts makes it: one sentence naming the networks with no account, then Not now ·
+Connect. Connect opens the same consent dialog, one network at a time (backing out skips that network);
+the accounts echo as a user turn and the Drafts panel repaints (it listens to `social-profiles`). An offer,
+never a gate: Not now leaves the drafts as they are, Schedule / Assign still ask, and I don't offer again
+in that chat. The mention offer (`draftMentions`) waits until this one is answered.
 
 The Clips space's draft step is the one that can't use the shared step — it has no thread, so it renders
 the SAME network cards (`connectableNetworkCards`) in its own chrome instead. (The Clip Studio did the

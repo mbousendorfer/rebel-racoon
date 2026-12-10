@@ -14,13 +14,20 @@
 // always the case with the flag off, so this module is a no-op there. That
 // single short-circuit is why callers can wrap unconditionally.
 
-import { sessionPlaybookId } from "./active-playbook.js?v=3240";
-import * as inlineQuestion from "./inline-question.js?v=3240";
-import { postAssistantMessage, postUserProfilesTurn } from "./assistant.js?v=3240";
-import { getConnectedProfiles, getConnectableNetworks, normalizeNetwork } from "./social-profiles.js?v=3240";
-import { getContextById } from "./contexts-store.js?v=3240";
-import { playbookNetworks } from "./voice-parts.js?v=3240";
-import { open as openConnectAccountModal } from "./components/connect-account-modal.js?v=3240";
+import { sessionPlaybookId } from "./active-playbook.js?v=3244";
+import * as inlineQuestion from "./inline-question.js?v=3244";
+import { postAssistantMessage, postUserProfilesTurn } from "./assistant.js?v=3244";
+import {
+  getConnectedProfiles,
+  getConnectableNetworks,
+  normalizeNetwork,
+  profileForNetwork,
+  networkLabel,
+} from "./social-profiles.js?v=3244";
+import { isFlagOn } from "./feature-flags.js?v=3244";
+import { getContextById } from "./contexts-store.js?v=3244";
+import { playbookNetworks } from "./voice-parts.js?v=3244";
+import { open as openConnectAccountModal } from "./components/connect-account-modal.js?v=3244";
 
 // The connect step's cards — one per NETWORK, laid out like Agorapulse's own
 // "Add new social profiles" grid: the network's full-colour glyph, its name,
@@ -99,5 +106,69 @@ export function requireConnectedProfiles(sessionId, { stepLabel = "Account", onR
     },
     onBack: typeof onBack === "function" ? onBack : undefined,
     onSkip: () => {},
+  });
+}
+
+// genWithoutAccounts: drafts just written for a network with no account. I
+// offer to connect it now, in the chat, so they're ready to schedule. An offer,
+// never a gate: « Not now » leaves the drafts as they are, Schedule / Assign
+// still ask (requireAccountFor), and I don't offer again in this chat.
+// `then` runs once the offer is answered, or at once when there is none (the
+// next offer waits its turn: one question at a time).
+const declined = new Set(); // sessionIds
+
+export function offerAccounts(sessionId, drafts, then = () => {}) {
+  const connectable = new Set(getConnectableNetworks().map((n) => n.platform));
+  const missing = [...new Set(drafts.map((d) => normalizeNetwork(d.network)))].filter(
+    (n) => connectable.has(n) && !profileForNetwork(n),
+  );
+  if (
+    !isFlagOn("genWithoutAccounts") ||
+    !missing.length ||
+    declined.has(sessionId) ||
+    inlineQuestion.isActive(sessionId)
+  )
+    return then();
+  const names = new Intl.ListFormat("en").format(missing.map(networkLabel));
+  const one = missing.length === 1;
+  const yours = drafts.length === 1 ? "your draft is" : "your drafts are";
+  const them = drafts.length === 1 ? "it" : "them";
+  postAssistantMessage(
+    sessionId,
+    `${names} ${one ? "has" : "have"} no account yet. Connect ${one ? "it" : "them"} now and ${yours} ready to schedule.`,
+  );
+  inlineQuestion.ask(sessionId, {
+    title: one ? `Connect your ${names} account?` : "Connect your accounts?",
+    stepLabel: "Account",
+    items: [],
+    actions: [
+      { value: "no", label: "Not now", stroked: true },
+      { value: "yes", label: one ? `Connect ${names}` : "Connect accounts", primary: true },
+    ],
+    onPick: (choice) => {
+      if (choice === "yes") return connectInTurn(sessionId, missing, [], then, { yours, them });
+      declined.add(sessionId);
+      postAssistantMessage(sessionId, `Okay. I'll ask when you schedule ${them}.`);
+      then();
+    },
+  });
+}
+
+// One dialog per network, in turn. Backing out of one skips that network.
+function connectInTurn(sessionId, [network, ...rest], connected, then, say) {
+  if (!network) {
+    if (connected.length) {
+      postUserProfilesTurn(sessionId, connected);
+      const ready = say.yours[0].toUpperCase() + say.yours.slice(1);
+      postAssistantMessage(sessionId, `Connected. ${ready} ready to schedule.`);
+    } else postAssistantMessage(sessionId, `Okay, nothing connected. I'll ask when you schedule ${say.them}.`);
+    return then();
+  }
+  openConnectAccountModal({
+    network,
+    preselected: accountIdsForNetwork(network),
+    lead: `Your ${networkLabel(network)} drafts will publish on this account.`,
+    onConfirm: (accounts) => connectInTurn(sessionId, rest, [...connected, ...accounts], then, say),
+    onDismiss: () => connectInTurn(sessionId, rest, connected, then, say),
   });
 }
