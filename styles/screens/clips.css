@@ -2667,30 +2667,49 @@ body.clips-editing .app-content {
   right: 0;
 }
 
-/* FS clipFreeExplo: the library card's three levels of type. The video's
-   name leads, its facts read at body size, when it was added stays small. */
+/* ── FS clipFreeExplo: the library's video card, composed ─────────────
+   Top to bottom, one descending ramp: the video's name (one line, so every
+   card's rows sit at the same height), what came out of it and its
+   definition on a two-column grid that lines up across cards, then where it
+   came from, smallest. The thumbnail takes the source's own format (kept
+   between 4:5 and 16:9): no band around a landscape or a vertical video. */
+.clips-view--explo:not(.clips-project) .media-card__stage {
+  aspect-ratio: clamp(0.8, var(--stage-ar, 1.3333), 1.7778);
+  padding: 0;
+}
+
+.clips-view--explo:not(.clips-project) .media-card__body {
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+}
+
 .clips-view--explo:not(.clips-project) .media-card__title {
+  display: block;
   font-size: var(--sys-text-style-h3-size);
   line-height: var(--sys-text-style-h3-line-height);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .clips-view--explo:not(.clips-project) .media-card__facts {
-  gap: var(--ref-spacing-xs) var(--ref-spacing-md);
-  margin-top: var(--ref-spacing-sm);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-sm);
+  margin-top: 0;
   font-size: var(--sys-text-style-body-size);
 }
 
-/* Room to read: the body and the foot share one wider inset. */
-.clips-view--explo:not(.clips-project) .media-card__body {
+.clips-view--explo:not(.clips-project) .media-card__fact {
   gap: var(--ref-spacing-xxs);
-  padding: var(--ref-spacing-md) var(--ref-spacing-md) var(--ref-spacing-sm);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.clips-view--explo:not(.clips-project) .media-card__meta {
+  order: 1;
 }
 
 /* The link carries its own inset: its text lands on the title's edge. */
 .clips-view--explo:not(.clips-project) .media-card__foot {
   padding-inline: calc(var(--ref-spacing-md) - var(--ref-spacing-xxxs));
-}
-
-.clips-view--explo:not(.clips-project) .media-card__fact {
-  gap: var(--ref-spacing-xxs);
 }

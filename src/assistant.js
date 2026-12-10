@@ -6,17 +6,17 @@
 //
 // Subscribers re-render the thread DOM on any change — no global store.
 
-import { escapeHtml } from "./utils.js?v=3204";
-import { newId } from "./utils.js?v=3204";
-import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=3204";
-import { findConnector } from "./connectors-store.js?v=3204";
-import { createSessionNotifier } from "./store-utils.js?v=3204";
-import { addPostDraft } from "./posts-store.js?v=3204";
-import { showToast } from "./components/toast.js?v=3204";
-import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=3204";
-import { getContexts } from "./contexts-store.js?v=3204";
-import { offerMentions } from "./mention-flow.js?v=3204";
-import { getSources, subscribeSources } from "./sources-stream.js?v=3204";
+import { escapeHtml } from "./utils.js?v=3205";
+import { newId } from "./utils.js?v=3205";
+import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=3205";
+import { findConnector } from "./connectors-store.js?v=3205";
+import { createSessionNotifier } from "./store-utils.js?v=3205";
+import { addPostDraft } from "./posts-store.js?v=3205";
+import { showToast } from "./components/toast.js?v=3205";
+import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=3205";
+import { getContexts } from "./contexts-store.js?v=3205";
+import { offerMentions } from "./mention-flow.js?v=3205";
+import { getSources, subscribeSources } from "./sources-stream.js?v=3205";
 
 // How this module reads a session's ideas, injected rather than imported.
 //
