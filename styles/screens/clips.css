@@ -2030,11 +2030,6 @@ body.clips-editing .app-content {
   pointer-events: none;
 }
 
-.clips-why {
-  font-weight: 700;
-  color: var(--ref-color-grey-100);
-}
-
 .media-card__desc b {
   font-weight: 700;
   color: var(--ref-color-grey-100);
@@ -2170,11 +2165,6 @@ body.clips-editing .app-content {
 }
 
 /* « Why I picked it » heads its sentence, on its own line. */
-.clips-project.clips-view--explo .clips-why {
-  display: block;
-  margin-bottom: var(--ref-spacing-xxxs);
-}
-
 /* The actions close the « what it is » column, Edit clip first on the
    title's edge (stroked, its frame is its edge), then Trim and ⋯ beside it:
    one group, not a button pushed to the far corner. */
@@ -2387,12 +2377,23 @@ body.clips-editing .app-content {
   flex: none;
 }
 
-/* In a clip card, « Why I picked it » under the title: caption, bold, the
-   second ink. */
-.clips-project.clips-view--explo .media-card .clips-why {
-  font-size: var(--sys-text-style-caption-size);
-  font-weight: 700;
-  color: var(--ref-color-grey-80);
+/* In a clip card, « Why I picked it » is the idea card's Why block
+   (right-panel.css .rpanel-ideas__why), open and not a toggle here. */
+.clips-project.clips-view--explo .media-card .media-card__desc:has(.clips-why-block) {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.clips-why-block .rpanel-ideas__why-head {
+  cursor: auto;
+}
+
+.clips-why-block .rpanel-ideas__why-rationale {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 
 /* FS clipFreeExplo (2026-12-10): the clips' length and subtitles, asked in

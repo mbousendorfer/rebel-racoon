@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3157";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3157";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3157";
-import { showToast } from "../../components/toast.js?v=3157";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3157";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3157";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3157";
-import { startRewrite } from "../../draft-rewrite.js?v=3157";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3157";
-import { renderPostCard } from "../../components/post-card.js?v=3157";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3157";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3157";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3157";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3157";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3157";
-import { open as openRename } from "../../components/rename-modal.js?v=3157";
-import { writePostsInChat } from "../../clips-chat.js?v=3157";
+import { navigate } from "../../router.js?v=3158";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3158";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3158";
+import { showToast } from "../../components/toast.js?v=3158";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3158";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3158";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3158";
+import { startRewrite } from "../../draft-rewrite.js?v=3158";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3158";
+import { renderPostCard } from "../../components/post-card.js?v=3158";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3158";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3158";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3158";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3158";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3158";
+import { open as openRename } from "../../components/rename-modal.js?v=3158";
+import { writePostsInChat } from "../../clips-chat.js?v=3158";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3157";
-import { escapeHtml, plural } from "../../utils.js?v=3157";
+} from "../../posts-store.js?v=3158";
+import { escapeHtml, plural } from "../../utils.js?v=3158";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3157";
-import { isFlagOn } from "../../feature-flags.js?v=3157";
+} from "../../videos-store.js?v=3158";
+import { isFlagOn } from "../../feature-flags.js?v=3158";
 import {
   fmtMs,
   netMs,
@@ -70,7 +70,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3157";
+} from "./shared.js?v=3158";
 
 let target = null;
 let videoId = null;
@@ -601,16 +601,23 @@ function renderReadableCard(v, c) {
     stage: previewMarkup(v, c, { captions: false, hook: true }),
     over: c.rendering ? veil("Rendering your edited clip…", { attrs: 'role="status"' }) : "",
     tl: `<label class="media-card__keep"><span class="ap-checkbox-container"><input type="checkbox" data-clips-keep="${id}" ${c.selected ? "checked" : ""} aria-label="Keep &quot;${title}&quot;" /><i></i></span></label>`,
-    tr: tz ? chip(`Teaser ${Math.round((tz.endMs - tz.startMs) / 1000)}s`) : "",
-    bl: chip(escapeHtml(formatLabel(clipRatioId(v, c))), "ap-icon-cropper"),
-    br: chip(fmtMs(netMs(c)), "ap-icon-clock"),
+    // 2026-12-10 (« on pourrait mettre les infos qui sont sur la thumbnail
+    // dans la card »): its length, format and teaser are read with the rest,
+    // the footage keeps only the box to keep it.
     title,
     meta: [
+      `${fmtMs(netMs(c))} long`,
+      escapeHtml(formatLabel(clipRatioId(v, c))),
       `${fmtMs(c.startMs)} – ${fmtMs(c.endMs)} in the video`,
+      tz ? `Teaser ${Math.round((tz.endMs - tz.startMs) / 1000)}s` : "",
       c.trimmed ? "Trimmed" : "",
       cuts ? plural(cuts, "cut") : "",
     ],
-    desc: c.why ? `<span class="clips-why">Why I picked it</span> ${escapeHtml(c.why)}` : "",
+    // Why I picked it, in the idea card's block (« du même style que dans
+    // les idées extraites depuis des sources »): open, the clip has the room.
+    desc: c.why
+      ? `<span class="rpanel-ideas__why clips-why-block"><span class="rpanel-ideas__why-head"><i class="ap-icon-info rpanel-ideas__why-info" aria-hidden="true"></i><span class="rpanel-ideas__why-title">Why I picked it</span></span><span class="rpanel-ideas__why-rationale">${escapeHtml(c.why)}</span></span>`
+      : "",
     foot: cardFoot(v, c, true),
   });
 }

@@ -9,16 +9,16 @@
 // the fiche's live data object, exactly like every other Brand row, and are
 // committed by the section's Save (snapshotEditable carries the fields).
 
-import { escapeHtml as esc } from "./utils.js?v=3157";
-import { openImageLookChat } from "./draft-image-flow.js?v=3157";
-import { COLOR_ROLES, LOGO_VARIANTS, getContextById } from "./contexts-store.js?v=3157";
+import { escapeHtml as esc } from "./utils.js?v=3158";
+import { openImageLookChat } from "./draft-image-flow.js?v=3158";
+import { COLOR_ROLES, LOGO_VARIANTS, getContextById } from "./contexts-store.js?v=3158";
 import {
   handlePlaybookImagesClick,
   renderPresetLookPicker,
   renderImagesGenerate,
   renderImagesReferences,
   renderImagesStyles,
-} from "./modules/image-studio/index.js?v=3157";
+} from "./modules/image-studio/index.js?v=3158";
 
 const ROLE_LABELS = {
   primary: "Primary",
