@@ -2446,24 +2446,40 @@ body.clips-editing .app-content {
   position: relative;
 }
 
-/* The row's own Format and Subtitles, read as two of its facts: a fact's
-   look, a chevron, the DS list under it. */
+/* The row's own Format and Subtitles, two facts you can change, together on
+   their own line under the others: a fact's look, a chevron, the DS list. */
 .clips-row-look {
-  display: contents;
+  order: 10;
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs);
 }
 
 .clip-row .clips-fact-pick {
   width: auto;
 }
 
+/* A fact you can change reads as a control (« on ne comprend pas que c'est
+   interactif ») : a small outlined pill, its value and chevron in blue, the
+   house colour of what can be clicked. */
 .clips-fact-pick__trigger {
   cursor: pointer;
+  padding: 1px var(--ref-spacing-xxs);
+  border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-white);
 }
 
-.clips-fact-pick__trigger:hover b,
-.clips-fact-pick[open] .clips-fact-pick__trigger b {
+.clips-fact-pick__trigger b,
+.clips-fact-pick__arrow {
   color: var(--ref-color-electric-blue-100);
+}
+
+.clips-fact-pick__trigger:hover,
+.clips-fact-pick[open] .clips-fact-pick__trigger {
+  border-color: var(--ref-color-electric-blue-40);
+  background: var(--ref-color-electric-blue-05);
 }
 
 .clips-fact-pick__trigger:focus-visible {
@@ -2483,6 +2499,15 @@ body.clips-editing .app-content {
 
 .clips-row-look[inert] .clips-fact-pick__arrow {
   display: none;
+}
+
+.clips-row-look[inert] .clips-fact-pick__trigger {
+  border-color: transparent;
+  background: none;
+}
+
+.clips-row-look[inert] .clips-fact-pick__trigger b {
+  color: inherit;
 }
 
 /* A clip rendering again says why and how long, under its facts. */
