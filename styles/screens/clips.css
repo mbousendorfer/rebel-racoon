@@ -2345,6 +2345,18 @@ body.clips-editing .app-content {
   flex: none;
 }
 
+/* FS clipFreeExplo: Format and Subtitles side by side, as in the add box. */
+.clips-look-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xs);
+}
+
+.clips-look-pair > .ap-select {
+  width: auto;
+  flex: none;
+}
+
 /* In a clip card, « Why I picked it » under the title: caption, bold, the
    second ink. */
 .clips-project.clips-view--explo .media-card .clips-why {

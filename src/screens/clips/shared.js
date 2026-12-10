@@ -2,14 +2,14 @@
 // editor share: time formatting, the video-wide options (format, subtitles),
 // and the live reframed previews.
 
-import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3150";
-import { PROD_PRESET_IDS, presetById, captionStateFor } from "../../clip-captions.js?v=3150";
-import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3150";
-import { escapeHtml } from "../../utils.js?v=3150";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3150";
-import { showToast } from "../../components/toast.js?v=3150";
-import { navigate } from "../../router.js?v=3150";
-import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3150";
+import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3151";
+import { PROD_PRESET_IDS, presetById, captionStateFor } from "../../clip-captions.js?v=3151";
+import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3151";
+import { escapeHtml } from "../../utils.js?v=3151";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3151";
+import { showToast } from "../../components/toast.js?v=3151";
+import { navigate } from "../../router.js?v=3151";
+import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3151";
 
 // A footage well shows a loading sheen until its first frame is in (clips.css,
 // `:not(.is-ready)`): every well is marked here, once, from the media events
@@ -194,6 +194,36 @@ export function lookSelect(ratio, preset) {
       </div>
     </div>
   </details>`;
+}
+
+// FS clipFreeExplo (2026-12-10, « cette partie devrait être 2 sélecteurs,
+// comme sur la 1ère page ») : the look as two DS selects, Format then
+// Subtitles, the same attributes as lookSelect so the page's handlers apply.
+export function lookSelects(ratio, preset) {
+  return `<span class="clips-look-pair">${dsSelect({
+    label: "Format",
+    valueHtml: escapeHtml(formatLabel(ratio)),
+    current: ratio,
+    attr: "data-clips-ratio",
+    ariaLabel: "Format of every clip without its own",
+    extraClass: "clips-look",
+    options: RATIO_IDS.map((id) => ({ id, label: formatLabel(id), meta: bestFor(id) })),
+  })}${dsSelect({
+    label: "Subtitles",
+    valueHtml: escapeHtml(presetLabel(preset)),
+    current: preset,
+    attr: "data-clips-preset",
+    ariaLabel: "Subtitles of every clip without its own",
+    extraClass: "clips-look",
+    options: SUBTITLE_IDS.map((id) => ({
+      id,
+      label: presetLabel(id),
+      lead:
+        id === "none"
+          ? `<span class="clips-preset-swatch"><i class="ap-icon-close" aria-hidden="true"></i></span>`
+          : `<span class="clips-preset-swatch"><span class="cap-ed-preview-${id}">Aa</span></span>`,
+    })),
+  })}</span>`;
 }
 
 // ── Live reframed previews ───────────────────────────────────────────
