@@ -5,7 +5,7 @@
 // two modals (with z-index races and Esc behaviour undefined).
 //
 // Usage:
-//   import { requestOpen, notifyClose } from "./modal-coordinator.js?v=3152";
+//   import { requestOpen, notifyClose } from "./modal-coordinator.js?v=3153";
 //
 //   export function open() {
 //     requestOpen("bugReport", close);   // closes the active overlay first

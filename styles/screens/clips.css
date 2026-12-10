@@ -2293,6 +2293,29 @@ body.clips-editing .app-content {
   color: var(--ref-color-white);
 }
 
+/* One line: the mark, the field and the send, centred on one row. */
+.clips-ask--line .session__composer-card {
+  padding: var(--ref-spacing-xxs);
+}
+
+.clips-ask--line .session__composer-input-row {
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+}
+
+.clips-ask--line .clips-ask__mark {
+  margin: 0 0 0 var(--ref-spacing-xxxs);
+}
+
+.clips-ask--line .session__composer-input-field {
+  min-height: 0;
+  max-height: 120px;
+}
+
+.clips-ask--line .session__composer-send {
+  flex: none;
+}
+
 /* ── FS clipFreeExplo: grouped by what each thing belongs to (2026-12-04,
    « améliore la hiérarchie visuelle et regroupe les éléments en fonction des
    relations qu'ils entretiennent entre eux ») ───────────────────────────

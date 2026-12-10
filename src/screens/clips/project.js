@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3152";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3152";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3152";
-import { showToast } from "../../components/toast.js?v=3152";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3152";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3152";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3152";
-import { startRewrite } from "../../draft-rewrite.js?v=3152";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3152";
-import { renderPostCard } from "../../components/post-card.js?v=3152";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3152";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3152";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3152";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3152";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3152";
-import { open as openRename } from "../../components/rename-modal.js?v=3152";
-import { writePostsInChat } from "../../clips-chat.js?v=3152";
+import { navigate } from "../../router.js?v=3153";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3153";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3153";
+import { showToast } from "../../components/toast.js?v=3153";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3153";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3153";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3153";
+import { startRewrite } from "../../draft-rewrite.js?v=3153";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3153";
+import { renderPostCard } from "../../components/post-card.js?v=3153";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3153";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3153";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3153";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3153";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3153";
+import { open as openRename } from "../../components/rename-modal.js?v=3153";
+import { writePostsInChat } from "../../clips-chat.js?v=3153";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3152";
-import { escapeHtml, plural } from "../../utils.js?v=3152";
+} from "../../posts-store.js?v=3153";
+import { escapeHtml, plural } from "../../utils.js?v=3153";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3152";
-import { isFlagOn } from "../../feature-flags.js?v=3152";
+} from "../../videos-store.js?v=3153";
+import { isFlagOn } from "../../feature-flags.js?v=3153";
 import {
   fmtMs,
   netMs,
@@ -70,7 +70,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3152";
+} from "./shared.js?v=3153";
 
 let target = null;
 let videoId = null;
@@ -460,6 +460,22 @@ function renderClipsSet(v) {
 // The same card, field and orange send; the examples in its toolbar. Enter
 // sends, Shift+Enter a new line.
 function renderAsk() {
+  // FS clipFreeExplo (2026-12-10, « plus petit, sur une ligne, avec le enter
+  // en bout de ligne ») : my mark, the field on one line, the send at its end;
+  // no examples (they grew the card on focus).
+  if (isFlagOn("clipFreeExplo"))
+    return `<form class="clips-ask clips-ask--line" data-clips-ask novalidate aria-label="Ask for other clips">
+      <div class="session__composer-card">
+        <div class="session__composer-input-row">
+          <span class="clips-ask__mark" aria-hidden="true"><i class="ap-icon-archie-official"></i></span>
+          <textarea class="session__composer-input-field" data-clips-ask-input rows="1" aria-label="Ask for other clips"
+            placeholder="Ask me for other clips: a topic, a person, a part of the video, a length…"></textarea>
+          <button type="submit" class="ap-button primary orange session__composer-send" aria-label="Find clips" title="Find clips (Enter)">
+            <i class="ap-icon-arrow-up" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </form>`;
   return `<form class="clips-ask" data-clips-ask novalidate aria-label="Ask for other clips">
       <div class="session__composer-card">
         <div class="session__composer-input-row">
