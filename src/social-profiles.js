@@ -7,10 +7,10 @@
 // as the muted caption, and a DS avatar carrying the brand photo plus a
 // corner network badge.
 
-import { socialAccounts, demoManyProfiles } from "./mocks.js?v=3228";
-import { escapeHtml } from "./utils.js?v=3228";
-import { createNotifier } from "./store-utils.js?v=3228";
-import { isFlagOn } from "./feature-flags.js?v=3228";
+import { socialAccounts, demoManyProfiles } from "./mocks.js?v=3231";
+import { escapeHtml } from "./utils.js?v=3231";
+import { createNotifier } from "./store-utils.js?v=3231";
+import { isFlagOn } from "./feature-flags.js?v=3231";
 
 // THE network table — every surface that names, badges, counts or colours a
 // network reads it, so a network is spelled one way everywhere. It replaced

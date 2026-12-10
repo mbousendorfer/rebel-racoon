@@ -19,22 +19,22 @@
 // id used to apply the focus pulse animation when navigating in via
 // `?focusPost=<id>`.
 
-import { html, raw, formatClock, escapeText, escapeAttr } from "../utils.js?v=3228";
-import { isPortraitFormat } from "../clip-formats.js?v=3228";
-import { presetById } from "../clip-captions.js?v=3228";
-import { renderFeedbackControl } from "./feedback-control.js?v=3228";
+import { html, raw, formatClock, escapeText, escapeAttr } from "../utils.js?v=3231";
+import { isPortraitFormat } from "../clip-formats.js?v=3231";
+import { presetById } from "../clip-captions.js?v=3231";
+import { renderFeedbackControl } from "./feedback-control.js?v=3231";
 import {
   networkLabel,
   normalizeNetwork,
   profileForNetwork,
   renderProfileTag,
   BRAND_INITIALS,
-} from "../social-profiles.js?v=3228";
-import { validatePost, usedCharacters, youtubeTitle } from "../post-validation.js?v=3228";
-import { REVEAL_MS } from "../archie-pixels.js?v=3228";
-import { diffWords, diffParagraphs, hasChanges } from "../word-diff.js?v=3228";
-import { languageOf } from "../draft-rewrite.js?v=3228";
-import { isFlagOn } from "../feature-flags.js?v=3228";
+} from "../social-profiles.js?v=3231";
+import { validatePost, usedCharacters, youtubeTitle } from "../post-validation.js?v=3231";
+import { REVEAL_MS } from "../archie-pixels.js?v=3231";
+import { diffWords, diffParagraphs, hasChanges } from "../word-diff.js?v=3231";
+import { languageOf } from "../draft-rewrite.js?v=3231";
+import { isFlagOn } from "../feature-flags.js?v=3231";
 
 // genWithoutAccounts: a draft written for a network nobody connected. Derived,
 // like the account itself: connecting one later resolves it.
