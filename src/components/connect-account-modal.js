@@ -26,8 +26,8 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3250";
-import { escapeHtml as esc } from "../utils.js?v=3250";
+} from "../modal-coordinator.js?v=3251";
+import { escapeHtml as esc } from "../utils.js?v=3251";
 import {
   getConnectableAccounts,
   connectAccounts,
@@ -36,8 +36,8 @@ import {
   BRAND_INITIALS,
   normalizeNetwork,
   profileForNetwork,
-} from "../social-profiles.js?v=3250";
-import { isFlagOn } from "../feature-flags.js?v=3250";
+} from "../social-profiles.js?v=3251";
+import { isFlagOn } from "../feature-flags.js?v=3251";
 
 const MODAL_ID = "connect-account";
 const LEAD = "I write each draft for the network it publishes on, which sets its format and length.";

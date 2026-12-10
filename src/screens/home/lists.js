@@ -2,12 +2,12 @@
 // and the first-run scene (whose word-by-word text the Topic Feed and Insights
 // reuse).
 
-import { isMine, accessLabel, canEdit, canManageSharing, canDelete, canView } from "../../playbook-access.js?v=3250";
-import { escapeAttr, escapeText } from "../../utils.js?v=3250";
-import { brandCoverStyle, voiceSentence } from "../../brand-cover.js?v=3250";
-import { renderEmptyState } from "../../components/empty-state.js?v=3250";
-import { voicesToFinish } from "../../voice-parts.js?v=3250";
-import { networkIcon, networkLabel, renderAvatar } from "../../social-profiles.js?v=3250";
+import { isMine, accessLabel, canEdit, canManageSharing, canDelete, canView } from "../../playbook-access.js?v=3251";
+import { escapeAttr, escapeText } from "../../utils.js?v=3251";
+import { brandCoverStyle, voiceSentence } from "../../brand-cover.js?v=3251";
+import { renderEmptyState } from "../../components/empty-state.js?v=3251";
+import { voicesToFinish } from "../../voice-parts.js?v=3251";
+import { networkIcon, networkLabel, renderAvatar } from "../../social-profiles.js?v=3251";
 
 // The brand's own mark where the analysis found a logo, its initials where it
 // didn't — so the column keeps one width and one shape, and never a stretched

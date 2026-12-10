@@ -2751,9 +2751,8 @@ body.clips-editing .app-content {
 }
 
 /* FS clipFreeExplo (2026-12-10, the card redesigned): one field for the
-   three ways in, the request under it when asked, then one footer on a
-   hairline: what Find will do, the length and subtitles beside it, the
-   actions grouped right. The box lets the selects' dropdowns out (its drop
+   three ways in, the request under it when asked, then one footer: what
+   Find will do, then the length and subtitles left and the actions right. The box lets the selects' dropdowns out (its drop
    overlay is inset with its own radius, so nothing else needed the clip). */
 .clips-box--one {
   gap: var(--ref-spacing-md);
@@ -2823,18 +2822,25 @@ body.clips-editing .app-content {
   margin-top: var(--ref-spacing-xs);
 }
 
+/* No hairline over it (« pas besoin du séparateur ») : what Find will do,
+   then one row, the selects on the left and the actions on the right, all
+   on one centre line. */
 .clips-box__plan-foot {
-  padding-top: var(--ref-spacing-md);
-  border-top: 1px solid var(--ref-color-grey-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
 }
 
-.clips-box__plan {
+.clips-box__plan-lead {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+}
+
+.clips-box__plan-row {
   display: flex;
-  flex: 1 1 320px;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ref-spacing-xs);
-  color: var(--ref-color-grey-80);
+  gap: var(--ref-spacing-sm);
 }
 
 .clips-box__setup {
