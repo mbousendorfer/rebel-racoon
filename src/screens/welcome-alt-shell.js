@@ -9,11 +9,11 @@
 // the session id the recap already uses (`welcomeAltSessionId`), and persisted
 // on every change so a reload lands on the same step with the same answers.
 
-import { html, raw } from "../utils.js?v=3193";
-import { getPath, navigate } from "../router.js?v=3193";
-import { parseHashParams } from "../url-state.js?v=3193";
-import { altSteps, createAltDraft, getDraft, restoreDraft, subscribeDraft } from "../context-builder.js?v=3193";
-import { getConnectedProfiles } from "../social-profiles.js?v=3193";
+import { html, raw } from "../utils.js?v=3196";
+import { getPath, navigate } from "../router.js?v=3196";
+import { parseHashParams } from "../url-state.js?v=3196";
+import { altSteps, createAltDraft, getDraft, restoreDraft, subscribeDraft } from "../context-builder.js?v=3196";
+import { getConnectedProfiles } from "../social-profiles.js?v=3196";
 import {
   readSessionId,
   isIntegrated,
@@ -23,9 +23,9 @@ import {
   LOADING_STAGES,
   FILE_LOADING_STAGES,
   INTERVIEW_LOADING_STAGES,
-} from "./welcome-alt-recap.js?v=3193";
-import { paintExplainer } from "./welcome-alt-explainer.js?v=3193";
-import { setTopbarActions } from "../components/topbar.js?v=3193";
+} from "./welcome-alt-recap.js?v=3196";
+import { paintExplainer } from "./welcome-alt-explainer.js?v=3196";
+import { setTopbarActions } from "../components/topbar.js?v=3196";
 
 const PREFILLED_URL = "https://nicesoap.com";
 const SESSION_KEY = "welcomeAltSessionId";

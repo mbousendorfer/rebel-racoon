@@ -2102,40 +2102,6 @@ body.clips-editing .app-content {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr));
 }
 
-/* ── FS clipFreeExplo: the library's video card says what the video is ──
-   Its traits and what came out of it, one per line: the name on the left,
-   the value on the right, so a column of cards compares at a glance. */
-.clips-view--explo:not(.clips-project) .media-card__desc:has(.clips-specs) {
-  display: block;
-  -webkit-line-clamp: unset;
-  margin-top: var(--ref-spacing-xs);
-}
-
-.clips-specs {
-  display: grid;
-  row-gap: var(--ref-spacing-xxs);
-  padding-top: var(--ref-spacing-xs);
-  border-top: 1px solid var(--ref-color-grey-20);
-  font-variant-numeric: tabular-nums;
-}
-
-.clips-specs__row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  column-gap: var(--ref-spacing-sm);
-}
-
-.clips-specs__k {
-  color: var(--ref-color-grey-80);
-}
-
-.clips-specs__v {
-  color: var(--ref-color-grey-100);
-  font-weight: var(--sys-text-style-h4-weight);
-  text-align: right;
-}
-
 /* FS clipFreeExplo: the floating composer keeps its examples for when it is
    used — at rest it is the field and its send, so it covers less of the
    clips scrolling under it. */

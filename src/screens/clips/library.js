@@ -9,14 +9,14 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3193";
-import { renderTopbar } from "../../components/topbar.js?v=3193";
-import { playbookForNewWork } from "../../active-playbook.js?v=3193";
-import { getPosts } from "../../posts-store.js?v=3193";
-import { escapeHtml, plural } from "../../utils.js?v=3193";
-import { isFlagOn } from "../../feature-flags.js?v=3193";
-import { renderAvatar } from "../../social-profiles.js?v=3193";
-import { ratioNetworksMeta } from "../../clip-formats.js?v=3193";
+import { navigate } from "../../router.js?v=3196";
+import { renderTopbar } from "../../components/topbar.js?v=3196";
+import { playbookForNewWork } from "../../active-playbook.js?v=3196";
+import { getPosts } from "../../posts-store.js?v=3196";
+import { escapeHtml, plural } from "../../utils.js?v=3196";
+import { isFlagOn } from "../../feature-flags.js?v=3196";
+import { renderAvatar } from "../../social-profiles.js?v=3196";
+import { ratioNetworksMeta } from "../../clip-formats.js?v=3196";
 import {
   getVideos,
   exampleVideo,
@@ -27,7 +27,7 @@ import {
   retryAnalysis,
   clipLookOf,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3193";
+} from "../../videos-store.js?v=3196";
 import {
   fmtMs,
   previewMarkup,
@@ -42,8 +42,8 @@ import {
   formatLabel,
   presetLabel,
   SUBTITLE_IDS,
-} from "./shared.js?v=3193";
-import { getContextById } from "../../contexts-store.js?v=3193";
+} from "./shared.js?v=3196";
+import { getContextById } from "../../contexts-store.js?v=3196";
 
 let target = null;
 let disposeShowcase = null;
@@ -634,24 +634,6 @@ function renderFailedCard(v) {
 }
 
 const ORIGIN = { upload: "Uploaded", url: "From YouTube", chat: "From a chat", seed: "Uploaded" };
-// What the video is, then what came out of it: one trait a line, named.
-// Only what the video really carries (no size, no frame rate: not in the data).
-function videoSpecs(v, posts, scheduled) {
-  const row = (k, val) =>
-    val
-      ? `<span class="clips-specs__row"><span class="clips-specs__k">${k}</span><span class="clips-specs__v">${val}</span></span>`
-      : "";
-  const ready = v.status === "ready";
-  return `<span class="clips-specs">${[
-    row("Length", v.durationMs ? fmtMs(v.durationMs) : ""),
-    row("Format", v.width && v.height ? sourceFormat(v) : ""),
-    row("Resolution", v.width && v.height ? `${v.width} × ${v.height}` : ""),
-    row("Clips", ready ? String(v.clips.length) : ""),
-    row("Drafts", ready && posts.length ? String(posts.length) : ""),
-    row("Scheduled", ready && scheduled ? String(scheduled) : ""),
-  ].join("")}</span>`;
-}
-
 const addedOn = (v) => new Date(v.addedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 // A source video's format, named like a clip's (« Landscape 16:9 »).
 function sourceFormat(v) {
@@ -709,16 +691,21 @@ function renderCard(v) {
     title: escapeHtml(v.name),
     titleTip: v.name,
     meta: [`Added ${addedOn(v)}`, ORIGIN[v.origin] || "Uploaded"],
-    // FS clipFreeExplo: the video's traits and what came out of it, named.
-    desc: explo ? videoSpecs(v, posts, scheduled) : "",
-    facts:
-      v.status === "ready" && !explo
+    // FS clipFreeExplo: what the video is, then what came out of it, as the
+    // same facts a clip's row shows (icon, value, its name). Only what the
+    // video carries: no size, no frame rate.
+    facts: [
+      explo && v.durationMs ? fact("hourglass", `<b>${fmtMs(v.durationMs)}</b> long`) : "",
+      explo && v.width && v.height ? fact("cropper", `<b>${sourceFormat(v)}</b>`) : "",
+      explo && v.width && v.height ? fact("image", `<b>${v.width} × ${v.height}</b> px`) : "",
+      ...(v.status === "ready"
         ? [
             fact("video", `<b>${n}</b> ${n === 1 ? "clip" : "clips"}`),
             posts.length ? fact("file--text", `<b>${posts.length}</b> ${posts.length === 1 ? "draft" : "drafts"}`) : "",
             scheduled ? fact("calendar", `<b>${scheduled}</b> scheduled`) : "",
           ]
-        : [],
+        : []),
+    ],
     // The foot: where the card leads, and ⋯ with Remove (the clips go too —
     // confirmRemoveVideo says so).
     foot: `${next ? `<a class="media-card__next" href="${href}">${next.text}<i class="ap-icon-arrow-right" aria-hidden="true"></i></a>` : ""}

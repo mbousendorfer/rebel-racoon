@@ -14,8 +14,8 @@
 //   • addToQueue(entries)       — push one or many {id, network, text, when}
 //   • busyCountsByDay(start,end)— Map<dateKey, count> for calendar dots
 
-import { scheduledQueue as SEED } from "./mocks.js?v=3193";
-import { createNotifier } from "./store-utils.js?v=3193";
+import { scheduledQueue as SEED } from "./mocks.js?v=3196";
+import { createNotifier } from "./store-utils.js?v=3196";
 
 let queue = SEED.slice();
 const notifier = createNotifier("schedule-store");
