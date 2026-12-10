@@ -1123,3 +1123,15 @@ button.ap-link {
   flex-shrink: 0;
   white-space: nowrap;
 }
+
+/* A select used as an action (the Clips page's « Apply to… » lists): its
+   trigger names the action and shows no value, so the inline label loses
+   the divider that would lead to one. */
+.ap-select.is-action .ap-select-value {
+  display: none;
+}
+
+.ap-select.is-action .ap-select-inline-label {
+  padding-right: 0;
+  border-right: 0;
+}

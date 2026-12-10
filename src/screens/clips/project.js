@@ -7,35 +7,36 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3178";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3178";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3178";
-import { showToast } from "../../components/toast.js?v=3178";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3178";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3178";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3178";
-import { startRewrite } from "../../draft-rewrite.js?v=3178";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3178";
-import { renderPostCard } from "../../components/post-card.js?v=3178";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3178";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3178";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3178";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3178";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3178";
-import { open as openRename } from "../../components/rename-modal.js?v=3178";
-import { writePostsInChat } from "../../clips-chat.js?v=3178";
+import { navigate } from "../../router.js?v=3181";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3181";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3181";
+import { showToast } from "../../components/toast.js?v=3181";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3181";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3181";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3181";
+import { startRewrite } from "../../draft-rewrite.js?v=3181";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3181";
+import { renderPostCard } from "../../components/post-card.js?v=3181";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3181";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3181";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3181";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3181";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3181";
+import { open as openRename } from "../../components/rename-modal.js?v=3181";
+import { writePostsInChat } from "../../clips-chat.js?v=3181";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3178";
-import { escapeHtml, plural } from "../../utils.js?v=3178";
+} from "../../posts-store.js?v=3181";
+import { escapeHtml, plural } from "../../utils.js?v=3181";
 import {
   getVideo,
   draftKey,
   updateSettings,
+  applyLook,
   addClip,
   removeClip,
   restoreClip,
@@ -49,8 +50,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3178";
-import { isFlagOn } from "../../feature-flags.js?v=3178";
+} from "../../videos-store.js?v=3181";
+import { isFlagOn } from "../../feature-flags.js?v=3181";
 import {
   fmtMs,
   netMs,
@@ -71,7 +72,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3178";
+} from "./shared.js?v=3181";
 
 let target = null;
 let videoId = null;
@@ -139,7 +140,7 @@ const explo = () => (isFlagOn("clipFreeExplo") ? " clips-view--explo" : "");
 const tab = () => (parseHashParams().get("tab") === "drafts" ? "drafts" : "clips");
 const path = () => `/clips/${videoId}`;
 const sig = (v) =>
-  `${v.status}:${v.clips.map((c) => `${c.id}${c.startMs}${c.endMs}${c.title}${c.rendering ? "r" : ""}`).join()}:${JSON.stringify(v.settings)}:${(v.requests || []).map((r) => r.status).join()}:${(v.removed || []).length}`;
+  `${v.status}:${v.clips.map((c) => `${c.id}${c.startMs}${c.endMs}${c.title}${c.rendering ? "r" : ""}${c.ratio || ""}${c.captionState?.presetId || ""}`).join()}:${JSON.stringify(v.settings)}:${(v.requests || []).map((r) => r.status).join()}:${(v.removed || []).length}`;
 
 function onStore() {
   const v = getVideo(videoId);
@@ -172,6 +173,8 @@ function patchSelection(v) {
     all.checked = allSelected(v);
     all.parentElement.classList.toggle("indeterminate", someSelected(v));
   }
+  const bar = target.querySelector("[data-clips-apply]");
+  if (bar) bar.outerHTML = applyBar(v);
   const num = target.querySelector("[data-clips-kept-n]");
   if (num) num.textContent = String(n);
   const step = target.querySelector("[data-clips-step-count]");
@@ -287,7 +290,7 @@ function renderRunStatus(v) {
   if (v.status === "analyzing")
     return `<div class="clips-run" aria-live="polite">
         <ol class="clips-run__steps" data-clips-steps>${runSteps(v)}</ol>
-        <p class="clips-run__note">It can take a few minutes. You can leave this page: I'll tell you when the clips are ready. Set the look now, the clips come out in it.</p>
+        <p class="clips-run__note">It can take a few minutes. You can leave this page: I'll tell you when the clips are ready.${isFlagOn("clipFreeExplo") ? "" : " Set the look now, the clips come out in it."}</p>
       </div>`;
   const empty = v.failure?.kind !== "crash";
   return `<div class="clips-run">
@@ -349,6 +352,26 @@ const allScope = (v) => (v.clips.some((c) => !c.requestId) ? v.clips.filter((c) 
 const allSelected = (v) => allScope(v).length > 0 && allScope(v).every((c) => c.selected);
 const someSelected = (v) => !allSelected(v) && allScope(v).some((c) => c.selected);
 
+// FS clipFreeExplo: Format and Subtitles are actions on clips, not the
+// video's state (« ces 2 dropdown sont des actions en soi »). They apply to
+// the selected clips, or to every clip when none is; the bar says which.
+const applyTargets = (v) => (kept(v).length ? kept(v) : v.clips);
+const shared = (list, of) => (list.length && list.every((c) => of(c) === of(list[0])) ? of(list[0]) : null);
+function applyBar(v) {
+  const t = applyTargets(v);
+  const scope = kept(v).length
+    ? `Apply to ${plural(t.length, "selected clip")}`
+    : `Apply to all ${plural(t.length, "clip")}`;
+  return `<span class="clips-apply" data-clips-apply>
+            <span class="clips-apply__scope">${scope}</span>
+            ${lookSelects(
+              shared(t, (c) => clipRatioId(v, c)),
+              shared(t, (c) => clipCaptionState(v, c).presetId),
+              { apply: true },
+            )}
+          </span>`;
+}
+
 function renderPage(v) {
   const requests = v.requests || [];
   const best = v.clips.filter((c) => !c.requestId);
@@ -359,7 +382,7 @@ function renderPage(v) {
   // everywhere in the product (« on met jamais le select all à droite »).
   const explo = isFlagOn("clipFreeExplo");
   const tools = explo
-    ? `<label class="clip-row__keep clips-select-all"><span class="ap-checkbox-container${someSelected(v) ? " indeterminate" : ""}"><input type="checkbox" data-clips-select-all ${allSelected(v) ? "checked" : ""} /><i></i></span><span>Select all</span></label>`
+    ? `<label class="clip-row__keep clips-select-all"><span class="ap-checkbox-container${someSelected(v) ? " indeterminate" : ""}"><input type="checkbox" data-clips-select-all ${allSelected(v) ? "checked" : ""} /><i></i></span><span>Select all</span></label>${v.clips.length ? applyBar(v) : ""}`
     : `<span class="clips-group-sec__tools">
             <button type="button" class="ap-button ghost grey" data-clips-select-all>Keep all</button>
             ${addClipBtn("ghost")}
@@ -536,7 +559,6 @@ function renderVideoClips(v) {
             ${v.status === "analyzing" ? fact("video", `<b>${comingCount(v)}</b> clips coming`) : ""}
           </p>
           ${v.summary ? `<p class="clips-recap__summary">${escapeHtml(v.summary)}</p>` : ""}
-          ${lookSelects(v.settings.ratio, v.settings.subtitlePreset)}
         </div>
       </div>
       ${ready ? "" : `<div class="clips-source__under">${renderRunStatus(v)}</div>`}
@@ -1088,6 +1110,18 @@ function onClick(e) {
 
   const tabBtn = t.closest("[data-clips-tab]");
   if (tabBtn) return setHashQuery(path(), tabBtn.dataset.clipsTab === "drafts" ? { tab: "drafts" } : {});
+
+  const apply = t.closest("[data-clips-apply-ratio], [data-clips-apply-preset]");
+  if (apply) {
+    apply.closest("details")?.removeAttribute("open");
+    const ids = kept(v).length ? kept(v).map((c) => c.id) : null;
+    const n = applyTargets(v).length;
+    const what = apply.dataset.clipsApplyRatio
+      ? formatLabel(apply.dataset.clipsApplyRatio)
+      : presetLabel(apply.dataset.clipsApplyPreset);
+    applyLook(v.id, ids, { ratio: apply.dataset.clipsApplyRatio, subtitlePreset: apply.dataset.clipsApplyPreset });
+    return showToast(`${what} applied to ${ids ? plural(n, "clip") : `all ${plural(n, "clip")}`}`);
+  }
 
   const ratio = t.closest("[data-clips-ratio]");
   if (ratio) {

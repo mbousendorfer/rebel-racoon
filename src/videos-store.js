@@ -33,12 +33,13 @@
 //             (seeded from mocks/clip-hooks.js), cuts[] ({ startMs, endMs } in
 //             video time, inside the range: cut out of the clip) }
 
-import { newId } from "./utils.js?v=3178";
-import { seedVideos, clipHooks } from "./mocks.js?v=3178";
-import { isFlagOn } from "./feature-flags.js?v=3178";
-import { isNewUser } from "./user-mode.js?v=3178";
-import { createNotifier } from "./store-utils.js?v=3178";
-import { getDefaultContext, getContextById } from "./contexts-store.js?v=3178";
+import { newId } from "./utils.js?v=3181";
+import { seedVideos, clipHooks } from "./mocks.js?v=3181";
+import { isFlagOn } from "./feature-flags.js?v=3181";
+import { isNewUser } from "./user-mode.js?v=3181";
+import { createNotifier } from "./store-utils.js?v=3181";
+import { getDefaultContext, getContextById } from "./contexts-store.js?v=3181";
+import { captionStateFor } from "./clip-captions.js?v=3181";
 
 const MIN_VIDEO_MS = 30 * 1000;
 const MAX_VIDEO_MS = 2 * 60 * 60 * 1000;
@@ -289,6 +290,32 @@ export function updateSettings(id, partial) {
   if (!v) return;
   v.settings = { ...v.settings, ...partial };
   if ("subtitlePreset" in partial) for (const c of v.clips) if (!c.captionCustom) c.captionState = null;
+  notify();
+}
+
+// FS clipFreeExplo: a format or subtitles applied to clips, as an action
+// (« appliquer ce format et subtitles à tout ou partie des clips »). `clipIds`
+// null = every clip, and the video's own setting follows so a clip added
+// later is born in it. A new format re-frames the clip (segments are cut for
+// one ratio); new subtitles keep the clip's silenced zones.
+export function applyLook(videoId, clipIds, { ratio, subtitlePreset } = {}) {
+  const v = getVideo(videoId);
+  if (!v) return;
+  const all = !clipIds;
+  for (const c of v.clips) {
+    if (!all && !clipIds.includes(c.id)) continue;
+    if (ratio) {
+      if ((c.ratio || v.settings.ratio) !== ratio) c.segments = null;
+      c.ratio = all ? null : ratio;
+    }
+    if (subtitlePreset) {
+      const deadZones = c.captionState?.deadZones;
+      const own = !all || !!deadZones?.length;
+      c.captionState = own ? { ...captionStateFor(subtitlePreset), ...(deadZones ? { deadZones } : {}) } : null;
+      c.captionCustom = own;
+    }
+  }
+  if (all) v.settings = { ...v.settings, ...(ratio ? { ratio } : {}), ...(subtitlePreset ? { subtitlePreset } : {}) };
   notify();
 }
 

@@ -6,12 +6,12 @@
 //     selected, the clip itself (its range, format, teaser).
 // Both are HTML builders; editor.js owns the events (data-nle-* delegation).
 
-import { ed, fmtTC, clipLen, netLen, selTexts, selSeg, capSourceHTML, ratio } from "./editor.js?v=3178";
-import { autoKind, cameraShort } from "./editor-timeline.js?v=3178";
-import { LAYOUTS, twoBlockedReason, cameraName } from "../../clip-framing.js?v=3178";
-import { dsSelect, presetLabel } from "./shared.js?v=3178";
-import * as ce from "../../caption-editor.js?v=3178";
-import { escapeHtml } from "../../utils.js?v=3178";
+import { ed, fmtTC, clipLen, netLen, selTexts, selSeg, capSourceHTML, ratio } from "./editor.js?v=3181";
+import { autoKind, cameraShort } from "./editor-timeline.js?v=3181";
+import { LAYOUTS, twoBlockedReason, cameraName } from "../../clip-framing.js?v=3181";
+import { dsSelect, presetLabel } from "./shared.js?v=3181";
+import * as ce from "../../caption-editor.js?v=3181";
+import { escapeHtml } from "../../utils.js?v=3181";
 
 // The few glyphs the DS doesn't ship (scissors, blade, magnet, speaker, frame
 // steps, loop, in / out): drawn here on the DS's 16 px grid, in currentColor.
