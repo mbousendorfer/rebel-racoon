@@ -2200,14 +2200,63 @@ body.clips-editing .app-content {
 
 /* Denser clip cards (2026-12-10, « on perd énormément de place avec ces
    énormes cards »): a smaller stage, so a card is as tall as what it says;
-   the video's player above keeps its size. */
+   the video's player above keeps its size. The stage sits at the card's
+   padding on three sides, the same as the player's in the block above, so
+   the footage keeps one left edge down the page. */
 .clips-project.clips-view--explo .media-cards .media-card {
   --clips-media-w: 208px;
-  padding: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm);
+}
+
+/* What the clip is, one rhythm (2026-12-10, « les marges sont pas bonnes, les
+   infos sont balancées dedans sans hiérarchie »): the title; tight under it,
+   its facts; a step down, why I picked it; what is left before the actions,
+   which sit on the stage's bottom edge. One left edge for all. */
+.clips-project.clips-view--explo .media-cards .media-card .media-card__facts {
+  grid-area: meta;
+  margin-top: var(--ref-spacing-xxxs);
 }
 
 .clips-project.clips-view--explo .media-cards .media-card .media-card__desc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
   margin-top: var(--ref-spacing-xs);
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+/* At least a step before the actions: with a reason on two lines, the
+   column still ends on the stage's bottom edge. */
+.clips-project.clips-view--explo .media-cards .media-card .media-card__foot {
+  margin-top: var(--ref-spacing-xs);
+}
+
+/* « Why I picked it », the idea card's quiet line (right-panel.css,
+   .is-content .rpanel-ideas__why): caption, the second ink, its mark; the
+   reason under it in caption, full ink, two lines at most. */
+.clips-project.clips-view--explo .clips-why {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+.clips-project.clips-view--explo .clips-why > i {
+  font-size: var(--sys-icon-css-xs);
+}
+
+.clips-project.clips-view--explo .clips-why__text {
+  max-width: 72ch;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-100);
 }
 
 /* ── FS clipFreeExplo: the library's video card names its clips ───── */
@@ -2375,25 +2424,6 @@ body.clips-editing .app-content {
 .clips-look-pair > .ap-select {
   width: auto;
   flex: none;
-}
-
-/* In a clip card, « Why I picked it » is the idea card's Why block
-   (right-panel.css .rpanel-ideas__why), open and not a toggle here. */
-.clips-project.clips-view--explo .media-card .media-card__desc:has(.clips-why-block) {
-  display: block;
-  -webkit-line-clamp: unset;
-  overflow: visible;
-}
-
-.clips-why-block .rpanel-ideas__why-head {
-  cursor: auto;
-}
-
-.clips-why-block .rpanel-ideas__why-rationale {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
 }
 
 /* FS clipFreeExplo (2026-12-10): the clips' length and subtitles, asked in
