@@ -2,14 +2,14 @@
 // editor share: time formatting, the video-wide options (format, subtitles),
 // and the live reframed previews.
 
-import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3190";
-import { PROD_PRESET_IDS, presetById, captionStateFor } from "../../clip-captions.js?v=3190";
-import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3190";
-import { escapeHtml } from "../../utils.js?v=3190";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3190";
-import { showToast } from "../../components/toast.js?v=3190";
-import { navigate } from "../../router.js?v=3190";
-import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3190";
+import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3191";
+import { PROD_PRESET_IDS, presetById, captionStateFor } from "../../clip-captions.js?v=3191";
+import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3191";
+import { escapeHtml } from "../../utils.js?v=3191";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3191";
+import { showToast } from "../../components/toast.js?v=3191";
+import { navigate } from "../../router.js?v=3191";
+import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3191";
 
 // A footage well shows a loading sheen until its first frame is in (clips.css,
 // `:not(.is-ready)`): every well is marked here, once, from the media events
@@ -204,6 +204,7 @@ export function lookSelect(ratio, preset) {
 export function lookSelects(ratio, preset, { apply = false } = {}) {
   return `<span class="clips-look-pair">${dsSelect({
     label: "Format",
+    icon: apply ? "ap-icon-cropper" : "",
     valueHtml: ratio ? escapeHtml(formatLabel(ratio)) : "Mixed",
     current: ratio,
     attr: apply ? "data-clips-apply-ratio" : "data-clips-ratio",
@@ -212,6 +213,7 @@ export function lookSelects(ratio, preset, { apply = false } = {}) {
     options: RATIO_IDS.map((id) => ({ id, label: formatLabel(id), meta: bestFor(id) })),
   })}${dsSelect({
     label: "Subtitles",
+    icon: apply ? "ap-icon-closed-captions" : "",
     valueHtml: preset ? escapeHtml(presetLabel(preset)) : "Mixed",
     current: preset,
     attr: apply ? "data-clips-apply-preset" : "data-clips-preset",

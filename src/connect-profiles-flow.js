@@ -14,13 +14,13 @@
 // always the case with the flag off, so this module is a no-op there. That
 // single short-circuit is why callers can wrap unconditionally.
 
-import { sessionPlaybookId } from "./active-playbook.js?v=3190";
-import * as inlineQuestion from "./inline-question.js?v=3190";
-import { postAssistantMessage, postUserProfilesTurn } from "./assistant.js?v=3190";
-import { getConnectedProfiles, getConnectableNetworks, normalizeNetwork } from "./social-profiles.js?v=3190";
-import { getContextById } from "./contexts-store.js?v=3190";
-import { playbookNetworks } from "./voice-parts.js?v=3190";
-import { open as openConnectAccountModal } from "./components/connect-account-modal.js?v=3190";
+import { sessionPlaybookId } from "./active-playbook.js?v=3191";
+import * as inlineQuestion from "./inline-question.js?v=3191";
+import { postAssistantMessage, postUserProfilesTurn } from "./assistant.js?v=3191";
+import { getConnectedProfiles, getConnectableNetworks, normalizeNetwork } from "./social-profiles.js?v=3191";
+import { getContextById } from "./contexts-store.js?v=3191";
+import { playbookNetworks } from "./voice-parts.js?v=3191";
+import { open as openConnectAccountModal } from "./components/connect-account-modal.js?v=3191";
 
 // The connect step's cards — one per NETWORK, laid out like Agorapulse's own
 // "Add new social profiles" grid: the network's full-colour glyph, its name,

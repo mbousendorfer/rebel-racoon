@@ -2355,10 +2355,19 @@ body.clips-editing .app-content {
   transform: translateX(-50%);
 }
 
-/* The cut under the pointer, or whose row is: ringed, and over its
-   neighbours when two numbers touch. */
+/* The cut under the pointer, or whose row is: darker, never blue. Blue is
+   a selected clip, and a hover must not read as one. */
 .clips-tl__cut:hover,
-.clips-tl__cut.is-hot,
+.clips-tl__cut.is-hot {
+  z-index: 1;
+  background: var(--ref-color-grey-100);
+}
+
+.clips-tl__cut.is-kept:hover,
+.clips-tl__cut.is-kept.is-hot {
+  background: var(--ref-color-electric-blue-150);
+}
+
 .clips-tl__cut:focus-visible {
   z-index: 1;
   outline: 2px solid var(--ref-color-electric-blue-100);
@@ -2367,7 +2376,7 @@ body.clips-editing .app-content {
 
 .clips-tl__cut:hover > .clips-num,
 .clips-tl__cut.is-hot > .clips-num {
-  border-color: var(--ref-color-electric-blue-100);
+  border-color: var(--ref-color-grey-60);
 }
 
 .clips-tl__times {
@@ -2420,6 +2429,11 @@ body.clips-editing .app-content {
 .clip-row:has(:focus-visible),
 .clip-row.is-kept {
   border-color: var(--ref-color-electric-blue-100);
+}
+
+/* Selected is more than the hover's border: the card is tinted too. */
+.clip-row.is-kept {
+  background: var(--ref-color-electric-blue-05);
 }
 
 .clip-row.is-waiting,
