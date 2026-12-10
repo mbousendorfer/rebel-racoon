@@ -2355,6 +2355,68 @@ body.clips-editing .app-content {
   flex: none;
 }
 
+/* The top's hierarchy (2026-12-10, « visuellement pauvre, mal faite »).
+   The video is the source: its card hugs the player and what it is (length
+   first, then where it came from), no wide empty card. The clips are the
+   page's subject: their head, then the band as the one strong thing, a
+   timeline of the video with the clips laid on it, its ends and key in one
+   line under it. More air above the first group than inside the set. */
+.clips-project.clips-view--explo .clips-page > .clips-recap {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.clips-project.clips-view--explo .clips-page > .clips-recap .clips-recap__body {
+  max-width: 60ch;
+  padding-block: var(--ref-spacing-xxs);
+}
+
+.clips-recap__length {
+  flex: 1;
+  margin: 0;
+  font-size: var(--sys-text-style-h3-size);
+  color: var(--ref-color-grey-80);
+}
+
+.clips-recap__length b {
+  color: var(--ref-color-grey-100);
+}
+
+.clips-project.clips-view--explo .clips-recap__head .clips-more {
+  margin-left: auto;
+}
+
+.clips-project.clips-view--explo .clips-recap__meta {
+  margin: 0;
+}
+
+.clips-set__map {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+}
+
+.clips-set__map .clips-recap__band {
+  height: 32px;
+}
+
+.clips-set__map .clips-recap__band > span {
+  top: 6px;
+  bottom: 6px;
+}
+
+.clips-set__map .clips-recap__ends {
+  align-items: center;
+}
+
+.clips-set__map .clips-recap__key {
+  margin-inline: auto;
+}
+
+.clips-project.clips-view--explo .clips-set {
+  padding-bottom: var(--ref-spacing-md);
+}
+
 /* FS clipFreeExplo: Format and Subtitles side by side, as in the add box. */
 .clips-look-pair {
   display: flex;
