@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3223";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3223";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3223";
-import { showToast } from "../../components/toast.js?v=3223";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3223";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3223";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3223";
-import { startRewrite } from "../../draft-rewrite.js?v=3223";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3223";
-import { renderPostCard } from "../../components/post-card.js?v=3223";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3223";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3223";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3223";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3223";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3223";
-import { open as openRename } from "../../components/rename-modal.js?v=3223";
-import { writePostsInChat } from "../../clips-chat.js?v=3223";
+import { navigate } from "../../router.js?v=3226";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3226";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3226";
+import { showToast } from "../../components/toast.js?v=3226";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3226";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3226";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3226";
+import { startRewrite } from "../../draft-rewrite.js?v=3226";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3226";
+import { renderPostCard } from "../../components/post-card.js?v=3226";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3226";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3226";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3226";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3226";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3226";
+import { open as openRename } from "../../components/rename-modal.js?v=3226";
+import { writePostsInChat } from "../../clips-chat.js?v=3226";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3223";
-import { escapeHtml, plural } from "../../utils.js?v=3223";
+} from "../../posts-store.js?v=3226";
+import { escapeHtml, plural } from "../../utils.js?v=3226";
 import {
   getVideo,
   draftKey,
@@ -50,8 +50,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3223";
-import { isFlagOn } from "../../feature-flags.js?v=3223";
+} from "../../videos-store.js?v=3226";
+import { isFlagOn } from "../../feature-flags.js?v=3226";
 import {
   fmtMs,
   netMs,
@@ -72,7 +72,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3223";
+} from "./shared.js?v=3226";
 
 let target = null;
 let videoId = null;
@@ -775,21 +775,18 @@ function renderClipRow(v, c) {
             ? `<p class="clip-row__why"><span class="clips-why"><i class="ap-icon-info" aria-hidden="true"></i>Why I picked it</span><span class="clips-why__text">${escapeHtml(c.why)}</span></p>`
             : ""
         }
-      </div>
-      ${
-        // Everything you do to the clip, in one column on the row's right
-        // (2026-12-10, « les actions sont éclatées un peu partout ») : its
-        // format and subtitles on top, asleep while it renders; Edit clip and
-        // its tools under them. In the gallery the column goes under the text.
-        `<div class="clip-row__side">
-          <span class="clips-row-look" data-clips-look-for="${id}" ${c.rendering ? "inert" : ""}>${lookSelects(
+        ${
+          // The clip's format and subtitles, on the footage's bottom edge
+          // under what it is; its actions face them on the right (2026-12-10,
+          // « je pense faut bouger ces selects »). Asleep while it renders.
+          `<span class="clips-row-look" data-clips-look-for="${id}" ${c.rendering ? "inert" : ""}>${lookSelects(
             clipRatioId(v, c),
             clipCaptionState(v, c).presetId,
             { apply: true, bare: true, disabled: !!c.rendering, name: `clip ${no}: ${c.title}` },
-          )}</span>
-          <div class="clip-row__acts">${cardFoot(v, c, true)}</div>
-        </div>`
-      }
+          )}</span>`
+        }
+      </div>
+      <div class="clip-row__side"><div class="clip-row__acts">${cardFoot(v, c, true)}</div></div>
     </article>`;
 }
 // ── Drafts ───────────────────────────────────────────────────────────
