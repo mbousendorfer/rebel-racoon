@@ -10,8 +10,8 @@
 // the accordion). Collapse (⌘B, the slip, the R9 auto-collapse) minifies column 1
 // only; column 2 stays.
 
-import { isFlagOn } from "../../feature-flags.js?v=3171";
-import { allPending } from "../../modules/agentic-inbox/state.js?v=3171";
+import { isFlagOn } from "../../feature-flags.js?v=3172";
+import { allPending } from "../../modules/agentic-inbox/state.js?v=3172";
 
 // What the Inbox agents wait on you for, across agents (flag agenticInbox).
 export const reviewCount = () => allPending().length;

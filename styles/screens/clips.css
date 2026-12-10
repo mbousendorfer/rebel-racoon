@@ -2375,7 +2375,7 @@ body.clips-editing .app-content {
 
 .clip-row {
   display: grid;
-  grid-template-columns: 16px auto var(--clip-w) minmax(0, 1fr);
+  grid-template-columns: 16px var(--clip-w) minmax(0, 1fr);
   column-gap: var(--ref-spacing-sm);
   align-items: start;
   padding: var(--ref-spacing-sm);
@@ -2461,6 +2461,23 @@ body.clips-editing .app-content {
 
 .clip-row__acts > .clips-more {
   position: relative;
+}
+
+/* The clip's number sits on its slot's corner: one column less. */
+.clip-row > .clips-num,
+.clip-row > .clip-row__media {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.clip-row > .clips-num {
+  z-index: 1;
+  justify-self: start;
+  margin: var(--ref-spacing-xxs);
+}
+
+.clip-row > .clip-row__body {
+  grid-column: 3;
 }
 
 /* Select: the box leads the row, on the left as everywhere in the product. */
