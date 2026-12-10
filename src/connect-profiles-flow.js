@@ -14,20 +14,20 @@
 // always the case with the flag off, so this module is a no-op there. That
 // single short-circuit is why callers can wrap unconditionally.
 
-import { sessionPlaybookId } from "./active-playbook.js?v=3254";
-import * as inlineQuestion from "./inline-question.js?v=3254";
-import { postAssistantMessage, postUserProfilesTurn } from "./assistant.js?v=3254";
+import { sessionPlaybookId } from "./active-playbook.js?v=3255";
+import * as inlineQuestion from "./inline-question.js?v=3255";
+import { postAssistantMessage, postUserProfilesTurn, postConnectOffer, getThread } from "./assistant.js?v=3255";
 import {
   getConnectedProfiles,
   getConnectableNetworks,
   normalizeNetwork,
   profileForNetwork,
   networkLabel,
-} from "./social-profiles.js?v=3254";
-import { isFlagOn } from "./feature-flags.js?v=3254";
-import { getContextById } from "./contexts-store.js?v=3254";
-import { playbookNetworks } from "./voice-parts.js?v=3254";
-import { open as openConnectAccountModal } from "./components/connect-account-modal.js?v=3254";
+} from "./social-profiles.js?v=3255";
+import { isFlagOn } from "./feature-flags.js?v=3255";
+import { getContextById } from "./contexts-store.js?v=3255";
+import { playbookNetworks } from "./voice-parts.js?v=3255";
+import { open as openConnectAccountModal } from "./components/connect-account-modal.js?v=3255";
 
 // The connect step's cards — one per NETWORK, laid out like Agorapulse's own
 // "Add new social profiles" grid: the network's full-colour glyph, its name,
@@ -110,68 +110,53 @@ export function requireConnectedProfiles(sessionId, { stepLabel = "Account", onR
 }
 
 // genWithoutAccounts: drafts just written for a network with no account. I
-// offer to connect it now, in the chat, so they're ready to schedule. An offer,
-// never a gate: « Not now » leaves the drafts as they are, Schedule / Assign
-// still ask (requireAccountFor), and I don't offer again in this chat.
-// `then` runs once the offer is answered, or at once when there is none (the
-// next offer waits its turn: one question at a time).
-const declined = new Set(); // sessionIds
-
-export function offerAccounts(sessionId, drafts, then = () => {}) {
+// offer, in the thread, one row per network (« LinkedIn account » · Connect):
+// a turn that stays live (variant connect-offer, thread-render.js), never a
+// gate. Each row connects its own network; Not now folds the offer and
+// Schedule / Assign still ask (requireAccountFor). A network already offered in
+// this chat and still unconnected isn't offered again: its row still works.
+export function offerAccounts(sessionId, drafts) {
+  if (!isFlagOn("genWithoutAccounts")) return;
   const connectable = new Set(getConnectableNetworks().map((n) => n.platform));
-  const missing = [...new Set(drafts.map((d) => normalizeNetwork(d.network)))].filter(
-    (n) => connectable.has(n) && !profileForNetwork(n),
+  const pending = new Set(
+    getThread(sessionId)
+      .filter((m) => m.variant === "connect-offer" && !m.dismissed)
+      .flatMap((m) => m.networks),
   );
-  if (
-    !isFlagOn("genWithoutAccounts") ||
-    !missing.length ||
-    declined.has(sessionId) ||
-    inlineQuestion.isActive(sessionId)
-  )
-    return then();
-  const names = new Intl.ListFormat("en").format(missing.map(networkLabel));
-  const one = missing.length === 1;
-  const yours = drafts.length === 1 ? "your draft is" : "your drafts are";
-  const them = drafts.length === 1 ? "it" : "them";
-  postAssistantMessage(
-    sessionId,
-    `${names} ${one ? "has" : "have"} no account yet. Connect ${one ? "it" : "them"} now and ${yours} ready to schedule.`,
-  );
-  inlineQuestion.ask(sessionId, {
-    title: one ? `Connect your ${names} account?` : "Connect your accounts?",
-    stepLabel: "Account",
-    items: [],
-    actions: [
-      { value: "no", label: "Not now", stroked: true },
-      { value: "yes", label: one ? `Connect ${names}` : "Connect accounts", primary: true },
-    ],
-    // A way out makes it a suggestion (chatSuggestions): drawn in the thread,
-    // the composer stays open. Writing past it closes it.
-    onSkip: () => {},
-    onPick: (choice) => {
-      if (choice === "yes") return connectInTurn(sessionId, missing, [], then, { yours, them });
-      declined.add(sessionId);
-      postAssistantMessage(sessionId, `Okay. I'll ask when you schedule ${them}.`);
-      then();
+  const counts = {};
+  for (const d of drafts) {
+    const n = normalizeNetwork(d.network);
+    if (connectable.has(n) && !profileForNetwork(n) && !pending.has(n)) counts[n] = (counts[n] || 0) + 1;
+  }
+  const networks = Object.keys(counts);
+  if (networks.length) postConnectOffer(sessionId, { networks, counts, total: drafts.length });
+}
+
+// A row's Connect: its network's dialog, then I say it's done (the row shows
+// the account once the thread repaints).
+export function connectFromOffer(sessionId, messageId, network) {
+  const msg = getThread(sessionId).find((m) => m.id === messageId);
+  if (!msg) return;
+  const label = networkLabel(network);
+  const n = msg.counts?.[network] || 1;
+  openConnectAccountModal({
+    network,
+    preselected: accountIdsForNetwork(network),
+    lead: `Your ${label} ${n === 1 ? "draft" : "drafts"} will publish on this account.`,
+    onConfirm: (accounts) => {
+      if (!accounts.length) return;
+      postAssistantMessage(
+        sessionId,
+        `Connected. Your ${label} ${n === 1 ? "draft is" : "drafts are"} ready to schedule.`,
+      );
     },
   });
 }
 
-// One dialog per network, in turn. Backing out of one skips that network.
-function connectInTurn(sessionId, [network, ...rest], connected, then, say) {
-  if (!network) {
-    if (connected.length) {
-      postUserProfilesTurn(sessionId, connected);
-      const ready = say.yours[0].toUpperCase() + say.yours.slice(1);
-      postAssistantMessage(sessionId, `Connected. ${ready} ready to schedule.`);
-    } else postAssistantMessage(sessionId, `Okay, nothing connected. I'll ask when you schedule ${say.them}.`);
-    return then();
-  }
-  openConnectAccountModal({
-    network,
-    preselected: accountIdsForNetwork(network),
-    lead: `Your ${networkLabel(network)} drafts will publish on this account.`,
-    onConfirm: (accounts) => connectInTurn(sessionId, rest, [...connected, ...accounts], then, say),
-    onDismiss: () => connectInTurn(sessionId, rest, connected, then, say),
-  });
+// Not now: the offer folds to its sentence, the rows go.
+export function dismissConnectOffer(sessionId, messageId) {
+  const msg = getThread(sessionId).find((m) => m.id === messageId);
+  if (!msg || msg.dismissed) return;
+  msg.dismissed = true;
+  postAssistantMessage(sessionId, `Okay. I'll ask when you schedule ${msg.total === 1 ? "it" : "them"}.`);
 }

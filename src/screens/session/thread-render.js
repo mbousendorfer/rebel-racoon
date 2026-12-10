@@ -4,7 +4,7 @@
 // prompt) render here. The pure, dependency-free turns stay in thread-turns.js.
 // Moved out of session.js, unchanged.
 
-import { sessionPlaybookId } from "../../active-playbook.js?v=3254";
+import { sessionPlaybookId } from "../../active-playbook.js?v=3255";
 import {
   renderExtractingNotice,
   renderSourceIntakeTurn,
@@ -14,28 +14,34 @@ import {
   renderNotice,
   renderResultCard,
   renderFailedTurn,
-} from "./thread-turns.js?v=3254";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3254";
-import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=3254";
-import { getTopPost } from "../../top-posts-store.js?v=3254";
-import { getTopicById } from "../../topics-store.js?v=3254";
-import { renderTopicsWidget } from "../../components/topic-card.js?v=3254";
-import { renderProfileEchoCard, networkLabel, networkIcon } from "../../social-profiles.js?v=3254";
-import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=3254";
-import { getIdeas } from "../../library.js?v=3254";
-import { renderRefs, resolveRef } from "../../chat-refs.js?v=3254";
-import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=3254";
-import { getThread, toolName, toolDescription } from "../../assistant.js?v=3254";
-import { getPlans } from "../../post-plan-store.js?v=3254";
-import { getPosts } from "../../posts-store.js?v=3254";
-import { isFlagOn } from "../../feature-flags.js?v=3254";
-import { CURRENT_USER } from "../../org.js?v=3254";
-import { getContextById } from "../../contexts-store.js?v=3254";
-import { needsImageLook } from "../../modules/image-studio/index.js?v=3254";
-import { getFocusKey } from "../../components/right-panel.js?v=3254";
-import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=3254";
-import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=3254";
-import { cardActionsFor } from "../../inline-question.js?v=3254";
+} from "./thread-turns.js?v=3255";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3255";
+import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=3255";
+import { getTopPost } from "../../top-posts-store.js?v=3255";
+import { getTopicById } from "../../topics-store.js?v=3255";
+import { renderTopicsWidget } from "../../components/topic-card.js?v=3255";
+import {
+  renderProfileEchoCard,
+  networkLabel,
+  networkIcon,
+  profileForNetwork,
+  renderAvatar,
+} from "../../social-profiles.js?v=3255";
+import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=3255";
+import { getIdeas } from "../../library.js?v=3255";
+import { renderRefs, resolveRef } from "../../chat-refs.js?v=3255";
+import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=3255";
+import { getThread, toolName, toolDescription } from "../../assistant.js?v=3255";
+import { getPlans } from "../../post-plan-store.js?v=3255";
+import { getPosts } from "../../posts-store.js?v=3255";
+import { isFlagOn } from "../../feature-flags.js?v=3255";
+import { CURRENT_USER } from "../../org.js?v=3255";
+import { getContextById } from "../../contexts-store.js?v=3255";
+import { needsImageLook } from "../../modules/image-studio/index.js?v=3255";
+import { getFocusKey } from "../../components/right-panel.js?v=3255";
+import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=3255";
+import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=3255";
+import { cardActionsFor } from "../../inline-question.js?v=3255";
 
 // Flag contentPanel — every result in the thread is a card that opens the side
 // panel on its own objects (data-content-card="kind:key:ids"), and stays
@@ -213,6 +219,10 @@ function renderTurn(message, sessionId) {
   // moment a look exists, from here or from the Playbook.
   if (message.role === "assistant" && message.variant === "draft") {
     return (contentCards() ? renderDraftsCardTurn(message) : "") + renderImageLookNudge(message, sessionId);
+  }
+
+  if (message.role === "assistant" && message.variant === "connect-offer") {
+    return renderConnectOffer(message);
   }
 
   if (message.role === "assistant" && message.variant === "series-offer") {
@@ -482,6 +492,48 @@ function renderSeriesOffer(message, sessionId) {
     role: "assistant",
     text: `These ${clips} clips can go out as a series: one clip a day, in the video's order, each clip's accounts on the same day.
       <button type="button" class="ap-link" data-plan-series="${escapeHtml(message.id)}">Plan as a series</button>`,
+  });
+}
+
+// genWithoutAccounts — the offer to connect, one row per network: « LinkedIn
+// account » and Connect, or the account once it's connected (from here or at
+// Schedule). Not now while a row is left; folded, the sentence alone.
+function renderConnectOffer(message) {
+  if (!isFlagOn("genWithoutAccounts")) return "";
+  const nets = message.networks || [];
+  const names = new Intl.ListFormat("en").format(nets.map(networkLabel));
+  const one = nets.length === 1;
+  const ready = message.total === 1 ? "your draft is" : "your drafts are";
+  const id = escapeHtml(message.id);
+  const rows = nets.map((n) => {
+    const account = profileForNetwork(n);
+    const label = escapeHtml(networkLabel(n));
+    return account
+      ? `<li class="connect-offer__row">
+          ${renderAvatar({ photo: account.photo, initials: account.initials, network: n })}
+          <span class="connect-offer__name">${escapeHtml(account.name || account.handle)}</span>
+          <span class="connect-offer__done"><i class="ap-icon-check" aria-hidden="true"></i>Connected</span>
+        </li>`
+      : `<li class="connect-offer__row">
+          <span class="connect-offer__glyph" aria-hidden="true"><i class="${networkIcon(n)}"></i></span>
+          <span class="connect-offer__name">${label} account</span>
+          <button type="button" class="ap-button stroked grey" data-connect-offer="${id}" data-connect-network="${escapeHtml(n)}" aria-label="Connect a ${label} account">Connect</button>
+        </li>`;
+  });
+  const left = nets.some((n) => !profileForNetwork(n));
+  const body = message.dismissed
+    ? ""
+    : `<ul class="connect-offer">${rows.join("")}</ul>${
+        left
+          ? `<div class="connect-offer__actions">
+              <button type="button" class="ap-button ghost grey" data-connect-offer-dismiss="${id}">Not now</button>
+            </div>`
+          : ""
+      }`;
+  return renderMessageBubble({
+    role: "assistant",
+    text: `${escapeHtml(names)} ${one ? "has" : "have"} no account yet. Connect ${one ? "it" : "them"} now and ${ready} ready to schedule.
+      ${body}`,
   });
 }
 

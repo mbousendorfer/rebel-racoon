@@ -180,11 +180,13 @@ identity nobody connected (the mock author, the brand's initials). Flag OFF, the
 **Once the drafts are written, I offer to connect** (asked 2026-12-10: « il faudrait qu'archie, dans la
 conversation, propose de connecter les accounts une fois les drafts générés »). `offerAccounts()` in
 [`connect-profiles-flow.js`](../../src/connect-profiles-flow.js), called by `postDraftResult`, so every
-chat path that writes drafts makes it: one sentence naming the networks with no account, then Not now ·
-Connect, as a suggestion in the thread (the composer stays open; writing past it closes it). Connect opens the same consent dialog, one network at a time (backing out skips that network);
-the accounts echo as a user turn and the Drafts panel repaints (it listens to `social-profiles`). An offer,
-never a gate: Not now leaves the drafts as they are, Schedule / Assign still ask, and I don't offer again
-in that chat. The mention offer (`draftMentions`) waits until this one is answered.
+chat path that writes drafts makes it: a turn in the thread (`connect-offer`), never a gate, the composer
+stays open. One row per network the drafts have no account on, in echo to the ask (« LinkedIn account »,
+Connect); each row opens that network's consent dialog, then shows the account, connected, and I say the
+drafts are ready to schedule. The rows are derived at render, so they stay live after the conversation
+moves on. Not now folds the offer and Schedule / Assign still ask. A network already offered in the chat
+and still unconnected isn't offered again: its row still works (asked 2026-12-10: « 1 ligne avec
+"LinkedIn Account" et un bouton Connect à sa droite, en echo à la demande »).
 
 The Clips space's draft step is the one that can't use the shared step — it has no thread, so it renders
 the SAME network cards (`connectableNetworkCards`) in its own chrome instead. (The Clip Studio did the
