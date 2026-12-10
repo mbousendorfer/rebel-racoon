@@ -21,17 +21,17 @@
 // box on the video, Presets / Font / Effects) fed with ce.load(). Undo covers
 // everything, subtitle style included. Flag OFF: editor.js, untouched.
 
-import { navigate } from "../../router.js?v=3240";
-import { parseHashParams } from "../../url-state.js?v=3240";
-import { setTopbarActions } from "../../components/topbar.js?v=3240";
-import { showToast } from "../../components/toast.js?v=3240";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3240";
-import { open as openRename } from "../../components/rename-modal.js?v=3240";
-import { getContextById } from "../../contexts-store.js?v=3240";
-import { plural } from "../../utils.js?v=3240";
-import * as ce from "../../caption-editor.js?v=3240";
-import { buildTranscript, detectFillers } from "../../clip-captions.js?v=3240";
-import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=3240";
+import { navigate } from "../../router.js?v=3243";
+import { parseHashParams } from "../../url-state.js?v=3243";
+import { setTopbarActions } from "../../components/topbar.js?v=3243";
+import { showToast } from "../../components/toast.js?v=3243";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3243";
+import { open as openRename } from "../../components/rename-modal.js?v=3243";
+import { getContextById } from "../../contexts-store.js?v=3243";
+import { plural } from "../../utils.js?v=3243";
+import * as ce from "../../caption-editor.js?v=3243";
+import { buildTranscript, detectFillers } from "../../clip-captions.js?v=3243";
+import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=3243";
 import {
   framingContext,
   initialSegments,
@@ -46,7 +46,7 @@ import {
   moveBoundary,
   settleBoundary,
   resetSegment,
-} from "../../clip-framing.js?v=3240";
+} from "../../clip-framing.js?v=3243";
 import {
   ratioOf,
   formatLabel,
@@ -56,8 +56,16 @@ import {
   fmtMs,
   bindSelectDismiss,
   presetLabel,
-} from "./shared.js?v=3240";
-import { shellHTML, topbarLeftHTML, topbarRightHTML, transcriptHTML, panelHTML } from "./simple-editor-view.js?v=3240";
+} from "./shared.js?v=3243";
+import {
+  shellHTML,
+  topbarLeftHTML,
+  topbarRightHTML,
+  transcriptHTML,
+  panelHTML,
+  splitState,
+  SPLIT_WHY,
+} from "./simple-editor-view.js?v=3243";
 
 const WINDOW_MS = 120000; // prod's trim window: ±2 min around the clip
 const MIN_CLIP_MS = 3000;
@@ -586,6 +594,13 @@ function syncTime() {
   q("[data-se-now]").textContent = S.phase === "teaser" ? "Teaser" : fmtMs(netAt(S.t));
   q("[data-se-len]").textContent = `of ${fmtMs(info.net)}`;
   ce.setTime(Math.max(0, S.t - S.w.startMs) / 1000, S.playing);
+  const split = splitState(S);
+  S.el.querySelectorAll('[data-se="split"]').forEach((b) => {
+    b.firstElementChild.textContent = split.label;
+    b.disabled = !split.ok;
+    if (split.ok) b.removeAttribute("data-tooltip");
+    else b.setAttribute("data-tooltip", SPLIT_WHY);
+  });
   const head = q("[data-se-head]");
   const x = xOf(S.t);
   head.hidden = x < 0 || x > 100;
