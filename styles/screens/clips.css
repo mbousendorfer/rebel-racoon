@@ -2402,25 +2402,29 @@ body.clips-editing .app-content {
 }
 
 /* What the clip is, one rhythm and one left edge: the title; tight under it,
-   its facts; a step down, why I picked it. */
+   its facts; a step down, why I picked it; its format and subtitles on the
+   footage's bottom edge. */
 .clip-row__body {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: var(--clip-h);
 }
 
-/* What you do to it, its own column on the right: the format and subtitles
-   on the title's line, Edit clip and its tools on the footage's bottom edge,
-   both right-aligned. */
+.clips-row-look {
+  margin-top: auto;
+  padding-top: var(--ref-spacing-xs);
+  cursor: auto;
+}
+
+/* Its actions face the selects, on the same bottom edge, right-aligned. */
 .clip-row__side {
   grid-column: 4;
   grid-row: 1;
+  align-self: stretch;
   display: flex;
-  flex-direction: column;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--ref-spacing-xs);
-  min-height: var(--clip-h);
+  justify-content: flex-end;
   cursor: auto;
 }
 
@@ -2453,15 +2457,112 @@ body.clips-editing .app-content {
   position: relative;
 }
 
-.clips-row-look .clips-look-pair {
-  justify-content: flex-end;
+.clip-row .clips-row-look .ap-select-dropdown {
+  left: 0;
+  right: auto;
 }
 
-/* A clip rendering again says why and how long, under its facts: the DS
-   status card, here only placed. */
-.clip-row__rendering {
-  align-self: flex-start;
-  margin: var(--ref-spacing-xs) 0 0;
+/* A clip rendering again (FS clipFreeExplo, direction C): on the footage,
+   dimmed, the change drawn — the new format's frame, or the new subtitles'
+   style; its name in a chip. */
+.clip-render {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ref-color-grey-100) 45%, transparent);
+}
+
+.clip-render__frame {
+  grid-area: 1 / 1;
+  max-width: 100%;
+  max-height: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 2px dashed var(--ref-color-white);
+  border-radius: var(--app-radius-md);
+}
+
+.clip-render__frame.is-wide {
+  width: 100%;
+  height: auto;
+}
+
+/* The box and the number stay above it. */
+.clip-row > .clip-row__keep,
+.clip-row > .clips-num {
+  position: relative;
+  z-index: 2;
+}
+
+.is-gallery > .clip-row > .clip-row__keep,
+.is-gallery > .clip-row > .clips-num {
+  z-index: 2;
+}
+
+.clip-render__chip {
+  grid-area: 1 / 1;
+  align-self: end;
+  margin-bottom: var(--ref-spacing-xs);
+  padding: 0 var(--ref-spacing-xs);
+  border-radius: var(--app-radius-lg);
+  background: var(--ref-color-white);
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-caption-size);
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.clip-render__chip--cap {
+  align-self: center;
+  margin: 0;
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  background: var(--ref-color-grey-100);
+}
+
+/* The card itself reads as disabled meanwhile (« le background en
+   disabled »). */
+.clip-row.is-rendering,
+.clip-row.is-rendering:hover {
+  background: var(--ref-color-grey-05);
+}
+
+/* In the selects' slot: the change in words, how long, the progress, and
+   that the page can be left. */
+.clip-render__status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  width: min(100%, 360px);
+  margin-top: auto;
+  padding-top: var(--ref-spacing-xs);
+}
+
+.clip-render__what {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  color: var(--ref-color-grey-100);
+}
+
+.clip-render__from {
+  color: var(--ref-color-grey-60);
+}
+
+.clip-render__eta,
+.clip-render__note {
+  font-size: var(--sys-text-style-caption-size);
+  color: var(--ref-color-grey-80);
+}
+
+.clip-render__eta {
+  margin-left: auto;
+}
+
+.clip-render__status .clips-progress__track {
+  flex: none;
+  width: 100%;
 }
 
 /* The clip's number sits on its slot's corner: one column less. */
@@ -2678,19 +2779,17 @@ body.clips-editing .app-content {
   padding: 0 var(--ref-spacing-xxs);
 }
 
-/* In a card the action column goes under the text, left-aligned like it:
-   the format and subtitles, then Edit clip and its tools. */
-.is-gallery > .clip-row > .clip-row__side {
-  align-items: flex-start;
+/* In a card the actions go under the selects, left-aligned like them. */
+.is-gallery > .clip-row > .clip-row__body {
   min-height: 0;
+}
+
+.is-gallery > .clip-row > .clip-row__side {
+  justify-content: flex-start;
   padding: 0 var(--ref-spacing-xxs) var(--ref-spacing-xxs);
 }
 
-.is-gallery .clips-row-look .clips-look-pair {
-  justify-content: flex-start;
-}
-
-/* A narrow page: the list's action column goes under the text too. */
+/* A narrow page: the list's actions go under the selects too. */
 .clips-project .clips-page {
   container-type: inline-size;
 }
@@ -2698,7 +2797,12 @@ body.clips-editing .app-content {
 @container (max-width: 760px) {
   .clip-rows:not(.is-gallery) > .clip-row {
     grid-template-columns: 16px var(--clip-w) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto;
+    align-content: start;
+  }
+
+  .clip-rows:not(.is-gallery) > .clip-row > .clip-row__keep {
+    grid-row: 1;
   }
 
   .clip-rows:not(.is-gallery) > .clip-row > .clips-num,
@@ -2706,27 +2810,17 @@ body.clips-editing .app-content {
     grid-row: 1 / span 2;
   }
 
+  .clip-rows:not(.is-gallery) > .clip-row > .clip-row__body {
+    min-height: 0;
+  }
+
   .clip-rows:not(.is-gallery) > .clip-row > .clip-row__side {
     grid-column: 3;
     grid-row: 2;
-    align-items: flex-start;
-    min-height: 0;
+    align-self: start;
+    justify-content: flex-start;
     margin-top: var(--ref-spacing-xs);
   }
-
-  .clip-rows:not(.is-gallery) .clips-row-look .clips-look-pair {
-    justify-content: flex-start;
-  }
-
-  .clip-rows:not(.is-gallery) .clips-row-look .ap-select-dropdown {
-    left: 0;
-    right: auto;
-  }
-}
-
-.is-gallery .clips-row-look .ap-select-dropdown {
-  left: 0;
-  right: auto;
 }
 
 /* A narrow card: the ⋯ menu opens toward the card, not past its edge. */

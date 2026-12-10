@@ -33,13 +33,13 @@
 //             (seeded from mocks/clip-hooks.js), cuts[] ({ startMs, endMs } in
 //             video time, inside the range: cut out of the clip) }
 
-import { newId } from "./utils.js?v=3232";
-import { seedVideos, clipHooks } from "./mocks.js?v=3232";
-import { isFlagOn } from "./feature-flags.js?v=3232";
-import { isNewUser } from "./user-mode.js?v=3232";
-import { createNotifier } from "./store-utils.js?v=3232";
-import { getDefaultContext, getContextById } from "./contexts-store.js?v=3232";
-import { captionStateFor } from "./clip-captions.js?v=3232";
+import { newId } from "./utils.js?v=3233";
+import { seedVideos, clipHooks } from "./mocks.js?v=3233";
+import { isFlagOn } from "./feature-flags.js?v=3233";
+import { isNewUser } from "./user-mode.js?v=3233";
+import { createNotifier } from "./store-utils.js?v=3233";
+import { getDefaultContext, getContextById } from "./contexts-store.js?v=3233";
+import { captionStateFor } from "./clip-captions.js?v=3233";
 
 const MIN_VIDEO_MS = 30 * 1000;
 const MAX_VIDEO_MS = 2 * 60 * 60 * 1000;
@@ -297,20 +297,20 @@ export function updateSettings(id, partial) {
 
 // FS clipFreeExplo: a format or subtitles applied to clips, as an action — a
 // row's own selects or the selection's bulk bar (« ça reste des bulk
-// actions »). Only a clip whose look changes is touched, and it renders again
-// (`rendering` holds `reason`, the line its card shows meanwhile). A new
+// actions »). Only a clip whose look changes is touched, and it renders again:
+// `rendering` says what changes, `{ kind: "format" | "subtitles", from, to }`
+// (ids), for its card to show meanwhile (`true` after the editor). A new
 // format re-frames the clip (segments are cut for one ratio); new subtitles
 // keep its silenced zones. Returns how many clips changed.
-export function applyLook(videoId, clipIds, { ratio, subtitlePreset } = {}, reason = true) {
+export function applyLook(videoId, clipIds, { ratio, subtitlePreset } = {}) {
   const v = getVideo(videoId);
   if (!v) return 0;
-  const changed = v.clips.filter(
-    (c) =>
-      clipIds.includes(c.id) &&
-      ((ratio && (c.ratio || v.settings.ratio || "9:16") !== ratio) ||
-        (subtitlePreset && (c.captionState?.presetId || v.settings.subtitlePreset) !== subtitlePreset)),
-  );
+  const was = (c) =>
+    ratio ? c.ratio || v.settings.ratio || "9:16" : c.captionState?.presetId || v.settings.subtitlePreset;
+  const to = ratio || subtitlePreset;
+  const changed = v.clips.filter((c) => clipIds.includes(c.id) && to && was(c) !== to);
   for (const c of changed) {
+    const from = was(c);
     if (ratio) {
       c.segments = null;
       c.ratio = ratio;
@@ -320,7 +320,7 @@ export function applyLook(videoId, clipIds, { ratio, subtitlePreset } = {}, reas
       c.captionState = { ...captionStateFor(subtitlePreset), ...(deadZones ? { deadZones } : {}) };
       c.captionCustom = true;
     }
-    c.rendering = reason;
+    c.rendering = { kind: ratio ? "format" : "subtitles", from, to };
   }
   if (!changed.length) return 0;
   notify();
@@ -578,7 +578,9 @@ export function restoreClip(videoId, clipId) {
 
 // An edited clip renders again when the editor closes (prod: the render job,
 // polled; « Rendering your edited clip… » on its card meanwhile).
-const RENDER_MS = 6000;
+// ponytail: a fixed 30 s, the wait the person expects for a re-render
+// (« l'attente est quand même de bien 30s ») ; prod polls its render job.
+const RENDER_MS = 30000;
 export function renderClip(videoId, clipId) {
   const c = getClip(videoId, clipId);
   if (!c) return;

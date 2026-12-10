@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3232";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3232";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3232";
-import { showToast } from "../../components/toast.js?v=3232";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3232";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3232";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3232";
-import { startRewrite } from "../../draft-rewrite.js?v=3232";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3232";
-import { renderPostCard } from "../../components/post-card.js?v=3232";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3232";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3232";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3232";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3232";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3232";
-import { open as openRename } from "../../components/rename-modal.js?v=3232";
-import { writePostsInChat } from "../../clips-chat.js?v=3232";
+import { navigate } from "../../router.js?v=3233";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3233";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3233";
+import { showToast } from "../../components/toast.js?v=3233";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3233";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3233";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3233";
+import { startRewrite } from "../../draft-rewrite.js?v=3233";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3233";
+import { renderPostCard } from "../../components/post-card.js?v=3233";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3233";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3233";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3233";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3233";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3233";
+import { open as openRename } from "../../components/rename-modal.js?v=3233";
+import { writePostsInChat } from "../../clips-chat.js?v=3233";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3232";
-import { escapeHtml, plural } from "../../utils.js?v=3232";
+} from "../../posts-store.js?v=3233";
+import { escapeHtml, plural } from "../../utils.js?v=3233";
 import {
   getVideo,
   draftKey,
@@ -50,8 +50,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3232";
-import { isFlagOn } from "../../feature-flags.js?v=3232";
+} from "../../videos-store.js?v=3233";
+import { isFlagOn } from "../../feature-flags.js?v=3233";
 import {
   fmtMs,
   netMs,
@@ -72,7 +72,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3232";
+} from "./shared.js?v=3233";
 
 let target = null;
 let videoId = null;
@@ -703,9 +703,43 @@ function renderCard(v, c) {
   });
 }
 
-// What a clip rendering again shows on its preview: why (a format, subtitles,
-// from applyLook) or, after the editor, that it was edited.
-const renderingLine = (c) => (typeof c.rendering === "string" ? c.rendering : "Rendering your edited clip…");
+// A clip rendering again: what changes, from applyLook (`{ kind, from, to }`),
+// or, after the editor (`true`), that it was edited.
+const lookLabel = (kind, id) => (kind === "format" ? formatLabel(id) : presetLabel(id));
+const renderingLine = (c) =>
+  c.rendering?.kind === "format"
+    ? `Reframing to ${formatLabel(c.rendering.to)}…`
+    : c.rendering?.kind
+      ? `Changing the subtitles to ${presetLabel(c.rendering.to)}…`
+      : "Rendering your edited clip…";
+
+// FS clipFreeExplo (2026-12-10, direction C of « le loader ne va pas du
+// tout ») : the change shown on the footage — the new format's frame drawn
+// over it, or the new subtitles' style — the footage dimmed under it.
+function renderingOverlay(c) {
+  const r = c.rendering;
+  const mark =
+    r?.kind === "format"
+      ? `<span class="clip-render__frame${ratioOf(r.to) > 1 ? " is-wide" : ""}" style="aspect-ratio:${r.to.replace(":", "/")}"></span><span class="clip-render__chip">${escapeHtml(r.to)}</span>`
+      : r?.kind && r.to !== "none"
+        ? `<span class="clip-render__chip clip-render__chip--cap"><span class="cap-ed-preview-${escapeHtml(r.to)}">Aa</span></span>`
+        : "";
+  return `<span class="clip-render" aria-hidden="true">${mark}</span>`;
+}
+
+// …and in the selects' slot, the change in words (the old value struck, the
+// new one), how long, the progress, and that the page can be left.
+function renderingStatus(c) {
+  const r = c.rendering;
+  const what = r?.kind
+    ? `<s class="clip-render__from">${escapeHtml(lookLabel(r.kind, r.from))}</s><i class="ap-icon-arrow-right" aria-hidden="true"></i><b>${escapeHtml(lookLabel(r.kind, r.to))}</b>`
+    : "<b>Your edits</b>";
+  return `<div class="clip-render__status" role="status" aria-label="${escapeHtml(renderingLine(c))}">
+      <span class="clip-render__what">${what}<span class="clip-render__eta">About 30 seconds</span></span>
+      <span class="clips-progress__track is-indeterminate"><span class="clips-progress__fill"></span></span>
+      <span class="clip-render__note">I'm rendering the whole clip again. You can leave this page.</span>
+    </div>`;
+}
 
 // Trim, Edit clip, ⋯ — the card's foot, both cards. FS clipFreeExplo
 // (2026-12-10, « pas d'action secondaire visible ») : Edit clip leads as the
@@ -715,10 +749,14 @@ function cardFoot(v, c, explo = false) {
   const title = escapeHtml(c.title);
   // FS clipFreeExplo (2026-12-10, « en vue grid, c'est TRES LOURD ») : Edit
   // clip is the row's one labelled action; Trim and Download are icons.
+  const busy = explo && !!c.rendering;
   const trim = explo
-    ? `<button type="button" class="ap-icon-button transparent grey" data-clips-trim="${id}" aria-label="Trim &quot;${title}&quot;" data-tooltip="Trim"><i class="ap-icon-shorten" aria-hidden="true"></i></button>`
+    ? `<button type="button" class="ap-icon-button transparent grey" data-clips-trim="${id}" ${busy ? "disabled" : ""} aria-label="Trim &quot;${title}&quot;" data-tooltip="Trim"><i class="ap-icon-shorten" aria-hidden="true"></i></button>`
     : `<button type="button" class="ap-button ghost grey" data-clips-trim="${id}"><i class="ap-icon-shorten" aria-hidden="true"></i><span>Trim</span></button>`;
-  const edit = `<a class="ap-button ${explo ? "stroked" : "ghost"} grey" href="#/clips/${encodeURIComponent(v.id)}/edit/${encodeURIComponent(c.id)}"><i class="ap-icon-pen" aria-hidden="true"></i><span>Edit clip</span></a>`;
+  // While it renders, nothing that would change the clip: Edit clip, Trim.
+  const edit = busy
+    ? `<button type="button" class="ap-button stroked grey" disabled><i class="ap-icon-pen" aria-hidden="true"></i><span>Edit clip</span></button>`
+    : `<a class="ap-button ${explo ? "stroked" : "ghost"} grey" href="#/clips/${encodeURIComponent(v.id)}/edit/${encodeURIComponent(c.id)}"><i class="ap-icon-pen" aria-hidden="true"></i><span>Edit clip</span></a>`;
   // FS clipFreeExplo: the clip's file, one click away on every clip. Not
   // while an edit is still rendering: the file would be the old one.
   const download = explo
@@ -745,10 +783,10 @@ function renderClipRow(v, c) {
   const cuts = (c.cuts || []).length;
   const tz = c.teaser?.on ? c.teaser : null;
   const wide = ratioOf(clipRatioId(v, c)) > 1;
-  return `<article class="clip-row ${c.selected ? "is-kept" : ""}" data-clips-card="${id}">
+  return `<article class="clip-row ${c.selected ? "is-kept" : ""}${c.rendering ? " is-rendering" : ""}" data-clips-card="${id}">
       <label class="clip-row__keep" data-tooltip="Select"><span class="ap-checkbox-container"><input type="checkbox" data-clips-keep="${id}" ${c.selected ? "checked" : ""} aria-label="Select clip ${no}: ${title}" /><i></i></span></label>
       <span class="clips-num" aria-hidden="true">${no}</span>
-      <div class="clip-row__media ${wide ? "is-wide" : ""}">${previewMarkup(v, c, { captions: false })}${c.hook ? `<span class="clips-preview__hook">${escapeHtml(c.hook)}</span>` : ""}${c.rendering ? veil(renderingLine(c)) : ""}</div>
+      <div class="clip-row__media ${wide ? "is-wide" : ""}">${previewMarkup(v, c, { captions: false })}${c.hook ? `<span class="clips-preview__hook">${escapeHtml(c.hook)}</span>` : ""}${c.rendering ? renderingOverlay(c) : ""}</div>
       <div class="clip-row__body">
         <h3 class="clip-row__title">${title}</h3>
         <div class="media-card__facts">
@@ -759,32 +797,27 @@ function renderClipRow(v, c) {
           ${cuts ? fact("shorten", `<b>${cuts}</b> ${cuts === 1 ? "cut" : "cuts"}`) : ""}
         </div>
         ${
-          c.rendering
-            ? `<div class="ap-status-card blue clip-row__rendering" role="status"><div class="upper"><i class="ap-icon-refresh" aria-hidden="true"></i><div class="flow"><span>I'm rendering the whole clip again. It can take a few minutes, and you can leave this page.</span></div></div></div>`
-            : ""
-        }
-        ${
           // Why I picked it, as the idea cards say why (the content panel's
           // quiet line, « Why this idea »): a grey label, the reason under it.
           c.why
             ? `<p class="clip-row__why"><span class="clips-why"><i class="ap-icon-info" aria-hidden="true"></i>Why I picked it</span><span class="clips-why__text">${escapeHtml(c.why)}</span></p>`
             : ""
         }
+        ${
+          // The clip's format and subtitles, on the footage's bottom edge
+          // under what it is; its actions face them on the right (2026-12-10,
+          // « je pense faut bouger ces selects »). While it renders, the slot
+          // says what changes instead.
+          c.rendering
+            ? renderingStatus(c)
+            : `<span class="clips-row-look" data-clips-look-for="${id}">${lookSelects(
+                clipRatioId(v, c),
+                clipCaptionState(v, c).presetId,
+                { apply: true, bare: true, name: `clip ${no}: ${c.title}` },
+              )}</span>`
+        }
       </div>
-      ${
-        // Everything you do to the clip, in one column on the row's right
-        // (2026-12-10, « les actions sont éclatées un peu partout ») : its
-        // format and subtitles on top, asleep while it renders; Edit clip and
-        // its tools under them. In the gallery the column goes under the text.
-        `<div class="clip-row__side">
-          <span class="clips-row-look" data-clips-look-for="${id}" ${c.rendering ? "inert" : ""}>${lookSelects(
-            clipRatioId(v, c),
-            clipCaptionState(v, c).presetId,
-            { apply: true, bare: true, disabled: !!c.rendering, name: `clip ${no}: ${c.title}` },
-          )}</span>
-          <div class="clip-row__acts">${cardFoot(v, c, true)}</div>
-        </div>`
-      }
+      <div class="clip-row__side"><div class="clip-row__acts">${cardFoot(v, c, true)}</div></div>
     </article>`;
 }
 // ── Drafts ───────────────────────────────────────────────────────────
@@ -1183,12 +1216,7 @@ function onClick(e) {
     const row = apply.closest("[data-clips-look-for]")?.dataset.clipsLookFor;
     const ids = row ? [row] : kept(v).map((c) => c.id);
     const { clipsApplyRatio: ratio, clipsApplyPreset: preset } = apply.dataset;
-    const reason = ratio
-      ? `Reframing to ${formatLabel(ratio)}…`
-      : preset === "none"
-        ? "Removing the subtitles…"
-        : `Adding ${presetLabel(preset)} subtitles…`;
-    const n = applyLook(v.id, ids, { ratio, subtitlePreset: preset }, reason);
+    const n = applyLook(v.id, ids, { ratio, subtitlePreset: preset });
     if (!n) return;
     const what = ratio
       ? `in ${formatLabel(ratio)}`
