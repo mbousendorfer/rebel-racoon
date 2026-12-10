@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3208";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3208";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3208";
-import { showToast } from "../../components/toast.js?v=3208";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3208";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3208";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3208";
-import { startRewrite } from "../../draft-rewrite.js?v=3208";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3208";
-import { renderPostCard } from "../../components/post-card.js?v=3208";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3208";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3208";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3208";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3208";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3208";
-import { open as openRename } from "../../components/rename-modal.js?v=3208";
-import { writePostsInChat } from "../../clips-chat.js?v=3208";
+import { navigate } from "../../router.js?v=3209";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3209";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3209";
+import { showToast } from "../../components/toast.js?v=3209";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3209";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3209";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3209";
+import { startRewrite } from "../../draft-rewrite.js?v=3209";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3209";
+import { renderPostCard } from "../../components/post-card.js?v=3209";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3209";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3209";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3209";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3209";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3209";
+import { open as openRename } from "../../components/rename-modal.js?v=3209";
+import { writePostsInChat } from "../../clips-chat.js?v=3209";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3208";
-import { escapeHtml, plural } from "../../utils.js?v=3208";
+} from "../../posts-store.js?v=3209";
+import { escapeHtml, plural } from "../../utils.js?v=3209";
 import {
   getVideo,
   draftKey,
@@ -50,8 +50,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3208";
-import { isFlagOn } from "../../feature-flags.js?v=3208";
+} from "../../videos-store.js?v=3209";
+import { isFlagOn } from "../../feature-flags.js?v=3209";
 import {
   fmtMs,
   netMs,
@@ -72,7 +72,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3208";
+} from "./shared.js?v=3209";
 
 let target = null;
 let videoId = null;
@@ -713,7 +713,12 @@ function cardFoot(v, c, explo = false) {
   const title = escapeHtml(c.title);
   const trim = `<button type="button" class="ap-button ghost grey" data-clips-trim="${id}"><i class="ap-icon-shorten" aria-hidden="true"></i><span>Trim</span></button>`;
   const edit = `<a class="ap-button ${explo ? "stroked" : "ghost"} grey" href="#/clips/${encodeURIComponent(v.id)}/edit/${encodeURIComponent(c.id)}"><i class="ap-icon-pen" aria-hidden="true"></i><span>Edit clip</span></a>`;
-  return `${explo ? edit + trim : trim + edit}
+  // FS clipFreeExplo: the clip's file, one click away on every clip. Not
+  // while an edit is still rendering: the file would be the old one.
+  const download = explo
+    ? `<button type="button" class="ap-icon-button transparent grey" data-clips-download="${id}" ${c.rendering ? "disabled" : ""} aria-label="Download &quot;${title}&quot;" data-tooltip="${c.rendering ? "Ready once the clip is rendered" : "Download"}"><i class="ap-icon-download" aria-hidden="true"></i></button>`
+    : "";
+  return `${explo ? edit + trim + download : trim + edit}
       <details class="clips-more">
         <summary class="ap-icon-button transparent grey" aria-label="More actions for &quot;${title}&quot;" data-tooltip="More"><i class="ap-icon-more" aria-hidden="true"></i></summary>
         <div class="ap-action-dropdown clips-more__menu" role="menu">
@@ -1178,6 +1183,14 @@ function onClick(e) {
     const row = target.querySelector(`[data-clips-card="${CSS.escape(goto.dataset.clipsGoto)}"]`);
     row?.scrollIntoView({ behavior: "smooth", block: "center" });
     return row?.querySelector("[data-clips-keep]")?.focus({ preventScroll: true });
+  }
+
+  // ponytail: the prototype has no rendered file to hand over; the toast
+  // stands for the browser's download. Wire the real file when one exists.
+  const dl = t.closest("[data-clips-download]");
+  if (dl) {
+    const c = v.clips.find((x) => x.id === dl.dataset.clipsDownload);
+    return c && showToast(`Downloading "${c.title}.mp4"`);
   }
 
   const keep = t.closest("[data-clips-keep]");
