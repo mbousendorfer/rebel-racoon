@@ -29,10 +29,10 @@ import {
   postUserTurn,
   postUserProfilesTurn,
   reportDraftFailure,
-} from "./assistant.js?v=3155";
-import { getTopPosts, getTopPost } from "./top-posts-store.js?v=3155";
-import { addPostDraft } from "./posts-store.js?v=3155";
-import { addReadySource } from "./sources-stream.js?v=3155";
+} from "./assistant.js?v=3157";
+import { getTopPosts, getTopPost } from "./top-posts-store.js?v=3157";
+import { addPostDraft } from "./posts-store.js?v=3157";
+import { addReadySource } from "./sources-stream.js?v=3157";
 import {
   getConnectedProfiles,
   BRAND_INITIALS,
@@ -42,13 +42,13 @@ import {
   networkMeta,
   normalizeNetwork,
   getConnectedProfileById,
-} from "./social-profiles.js?v=3155";
-import { requireConnectedProfiles } from "./connect-profiles-flow.js?v=3155";
-import { requireNetworkVoices } from "./network-voice-flow.js?v=3155";
-import { withPendingChip } from "./draft-flow.js?v=3155";
-import { SORTS, PERIODS } from "./components/top-post-card.js?v=3155";
-import * as inlineQuestion from "./inline-question.js?v=3155";
-import { playbookForNewWork } from "./active-playbook.js?v=3155";
+} from "./social-profiles.js?v=3157";
+import { requireConnectedProfiles } from "./connect-profiles-flow.js?v=3157";
+import { requireNetworkVoices } from "./network-voice-flow.js?v=3157";
+import { withPendingChip } from "./draft-flow.js?v=3157";
+import { SORTS, PERIODS } from "./components/top-post-card.js?v=3157";
+import * as inlineQuestion from "./inline-question.js?v=3157";
+import { playbookForNewWork } from "./active-playbook.js?v=3157";
 
 // Cap on drafts produced in one run — post × angle × channel can multiply fast
 // (e.g. 3 posts × 4 angles × 3 channels = 36). Keep the result turn scannable;

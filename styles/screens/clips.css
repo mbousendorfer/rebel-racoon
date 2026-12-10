@@ -2208,6 +2208,18 @@ body.clips-editing .app-content {
   }
 }
 
+/* Denser clip cards (2026-12-10, « on perd énormément de place avec ces
+   énormes cards »): a smaller stage, so a card is as tall as what it says;
+   the video's player above keeps its size. */
+.clips-project.clips-view--explo .media-cards .media-card {
+  --clips-media-w: 208px;
+  padding: var(--ref-spacing-xs);
+}
+
+.clips-project.clips-view--explo .media-cards .media-card .media-card__desc {
+  margin-top: var(--ref-spacing-xs);
+}
+
 /* ── FS clipFreeExplo: the library's video card names its clips ───── */
 .clips-view--explo:not(.clips-project) .media-card__desc:has(.clips-peek) {
   display: block;
@@ -2316,105 +2328,51 @@ body.clips-editing .app-content {
   flex: none;
 }
 
-/* ── FS clipFreeExplo: grouped by what each thing belongs to (2026-12-04,
-   « améliore la hiérarchie visuelle et regroupe les éléments en fonction des
-   relations qu'ils entretiennent entre eux ») ───────────────────────────
-   Two blocks down the page: the video (its recap) and its clips. The clips
-   open on their set's head (how many, how long, how many kept, the look they
-   all come out in, where they fall in the video), then their groups; more
-   space parts the two blocks than parts a group from the next. */
-.clips-set {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-sm);
-  margin-top: var(--ref-spacing-md);
-  padding-bottom: var(--ref-spacing-xs);
+/* ── FS clipFreeExplo: the video and its clips, one block (2026-12-10,
+   « ça pourrait pas être fusionné ? j'ai pas l'impression d'être dans les
+   clips issus de cette vidéo ») ───────────────────────────────────────────
+   The player, then what came out of it: « 5 clips from this video », where
+   it came from, the clips' facts and their look. Under both, across the
+   block, the band: the video's timeline with the clips laid on it, its ends
+   and key in one line. More air under the block than between two groups. */
+.clips-source {
+  margin-bottom: var(--ref-spacing-sm);
 }
 
-.clips-set__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ref-spacing-xs) var(--ref-spacing-md);
-}
-
-.clips-set__title {
-  margin: 0;
-  font-size: var(--sys-text-style-h2-size);
-  font-weight: var(--sys-text-style-h2-weight);
-  color: var(--ref-color-grey-100);
-}
-
-.clips-set__facts {
-  flex: 1;
+.clips-source .clips-recap__meta {
   margin: 0;
 }
 
-.clips-set__head .ap-select {
-  width: auto;
-  flex: none;
-}
-
-/* The top's hierarchy (2026-12-10, « visuellement pauvre, mal faite »).
-   The video is the source: its card hugs the player and what it is (length
-   first, then where it came from), no wide empty card. The clips are the
-   page's subject: their head, then the band as the one strong thing, a
-   timeline of the video with the clips laid on it, its ends and key in one
-   line under it. More air above the first group than inside the set. */
-.clips-project.clips-view--explo .clips-page > .clips-recap {
-  width: fit-content;
-  max-width: 100%;
-}
-
-.clips-project.clips-view--explo .clips-page > .clips-recap .clips-recap__body {
-  max-width: 60ch;
-  padding-block: var(--ref-spacing-xxs);
-}
-
-.clips-recap__length {
-  flex: 1;
-  margin: 0;
-  font-size: var(--sys-text-style-h3-size);
-  color: var(--ref-color-grey-80);
-}
-
-.clips-recap__length b {
-  color: var(--ref-color-grey-100);
-}
-
-.clips-project.clips-view--explo .clips-recap__head .clips-more {
-  margin-left: auto;
-}
-
-.clips-project.clips-view--explo .clips-recap__meta {
+.clips-source .media-card__facts {
   margin: 0;
 }
 
-.clips-set__map {
+.clips-source .clips-look-pair {
+  margin-top: auto;
+}
+
+.clips-source__map {
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xxs);
+  padding: 0 var(--ref-spacing-sm) var(--ref-spacing-sm);
 }
 
-.clips-set__map .clips-recap__band {
+.clips-source__map .clips-recap__band {
   height: 32px;
 }
 
-.clips-set__map .clips-recap__band > span {
+.clips-source__map .clips-recap__band > span {
   top: 6px;
   bottom: 6px;
 }
 
-.clips-set__map .clips-recap__ends {
+.clips-source__map .clips-recap__ends {
   align-items: center;
 }
 
-.clips-set__map .clips-recap__key {
+.clips-source__map .clips-recap__key {
   margin-inline: auto;
-}
-
-.clips-project.clips-view--explo .clips-set {
-  padding-bottom: var(--ref-spacing-md);
 }
 
 /* FS clipFreeExplo: Format and Subtitles side by side, as in the add box. */
