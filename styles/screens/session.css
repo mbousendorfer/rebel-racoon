@@ -1433,11 +1433,12 @@ body.playbook-revoked .session__composer-card {
 }
 
 /* Waiting attachments (flag composerAttachments) — a row above the field.
-   An image and a file share one height and one radius; each carries its own
+   An image and a file share one radius; each carries its own
    remove button: inside the file card, over the image's corner. */
 .session__composer-attachments {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--ref-spacing-xxs);
   padding: 0 var(--ref-spacing-xxxs) var(--ref-spacing-xs);
 }
@@ -1457,8 +1458,11 @@ body.playbook-revoked .session__composer-card {
   overflow: hidden;
 }
 
+/* A picture is shown large enough to recognise it; a file card keeps its
+   48px and sits on the same baseline. */
 .composer-attachment--image {
-  width: 48px;
+  width: 80px;
+  height: 80px;
 }
 
 .composer-attachment--image img {
