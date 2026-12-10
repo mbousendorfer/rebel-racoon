@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3165";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3165";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3165";
-import { showToast } from "../../components/toast.js?v=3165";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3165";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3165";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3165";
-import { startRewrite } from "../../draft-rewrite.js?v=3165";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3165";
-import { renderPostCard } from "../../components/post-card.js?v=3165";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3165";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3165";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3165";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3165";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3165";
-import { open as openRename } from "../../components/rename-modal.js?v=3165";
-import { writePostsInChat } from "../../clips-chat.js?v=3165";
+import { navigate } from "../../router.js?v=3166";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3166";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3166";
+import { showToast } from "../../components/toast.js?v=3166";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3166";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3166";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3166";
+import { startRewrite } from "../../draft-rewrite.js?v=3166";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3166";
+import { renderPostCard } from "../../components/post-card.js?v=3166";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3166";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3166";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3166";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3166";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3166";
+import { open as openRename } from "../../components/rename-modal.js?v=3166";
+import { writePostsInChat } from "../../clips-chat.js?v=3166";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3165";
-import { escapeHtml, plural } from "../../utils.js?v=3165";
+} from "../../posts-store.js?v=3166";
+import { escapeHtml, plural } from "../../utils.js?v=3166";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3165";
-import { isFlagOn } from "../../feature-flags.js?v=3165";
+} from "../../videos-store.js?v=3166";
+import { isFlagOn } from "../../feature-flags.js?v=3166";
 import {
   fmtMs,
   netMs,
@@ -71,7 +71,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3165";
+} from "./shared.js?v=3166";
 
 let target = null;
 let videoId = null;
@@ -167,8 +167,11 @@ function patchSelection(v) {
     if (box) box.checked = c.selected;
     target.querySelector(`[data-clips-band="${CSS.escape(c.id)}"]`)?.classList.toggle("is-kept", c.selected);
   }
-  const all = target.querySelector("[data-clips-select-all]");
-  if (all && isFlagOn("clipFreeExplo")) all.textContent = selectAllLabel(v);
+  const all = target.querySelector("input[data-clips-select-all]");
+  if (all) {
+    all.checked = allSelected(v);
+    all.parentElement.classList.toggle("indeterminate", someSelected(v));
+  }
   const num = target.querySelector("[data-clips-kept-n]");
   if (num) num.textContent = String(n);
   const step = target.querySelector("[data-clips-step-count]");
@@ -337,7 +340,7 @@ const ASK_EXAMPLES = ["In the first 10 minutes", "Under 30 seconds", "Where some
 // unselect all »).
 const allScope = (v) => (v.clips.some((c) => !c.requestId) ? v.clips.filter((c) => !c.requestId) : v.clips);
 const allSelected = (v) => allScope(v).length > 0 && allScope(v).every((c) => c.selected);
-const selectAllLabel = (v) => (allSelected(v) ? "Unselect all" : "Select all");
+const someSelected = (v) => !allSelected(v) && allScope(v).some((c) => c.selected);
 
 function renderPage(v) {
   const requests = v.requests || [];
@@ -345,11 +348,17 @@ function renderPage(v) {
   // Asked for at launch, the analysis cut no « best moments »: the section
   // goes, its tools move to the first request.
   const noBest = !best.length && requests.length > 0;
-  // FS clipFreeExplo: the group's tools are its secondary actions, stroked.
-  const tone = isFlagOn("clipFreeExplo") ? "stroked" : "ghost";
-  const tools = `<span class="clips-group-sec__tools">
-            <button type="button" class="ap-button ${tone} grey" data-clips-select-all>${isFlagOn("clipFreeExplo") ? selectAllLabel(v) : "Keep all"}</button>
-            <button type="button" class="ap-button ${tone} grey" data-clips-add-clip><i class="ap-icon-plus" aria-hidden="true"></i><span>Add a clip</span></button>
+  // FS clipFreeExplo: the group's head carries the select-all box, over the
+  // rows' own (checked when all are, partial when some are); « Add a clip »
+  // closes the list (« je crois pas que c'est le bon endroit pour ça »).
+  const explo = isFlagOn("clipFreeExplo");
+  const addBtn = (tone) =>
+    `<button type="button" class="ap-button ${tone} grey" data-clips-add-clip><i class="ap-icon-plus" aria-hidden="true"></i><span>Add a clip</span></button>`;
+  const tools = explo
+    ? `<label class="clip-row__keep clips-select-all"><span class="ap-checkbox-container${someSelected(v) ? " indeterminate" : ""}"><input type="checkbox" data-clips-select-all ${allSelected(v) ? "checked" : ""} /><i></i></span><span>Select all</span></label>`
+    : `<span class="clips-group-sec__tools">
+            <button type="button" class="ap-button ghost grey" data-clips-select-all>Keep all</button>
+            ${addBtn("ghost")}
           </span>`;
   const groups = requests.map((r, i) => renderRequest(v, r, noBest && i === requests.length - 1 ? tools : "")).join("");
   return `
@@ -368,6 +377,7 @@ function renderPage(v) {
         ${best.length ? `${rowsOpen(v)}${best.map((c) => renderCard(v, c)).join("")}</div>` : `<p class="clips-group-sec__none">No clips left. Add one, or ask for other clips.</p>`}
       </section>`
       }
+      ${explo ? `<p class="clips-add">${addBtn("stroked")}</p>` : ""}
       ${renderRemoved(v)}
       ${renderAsk()}
     </div>`;
