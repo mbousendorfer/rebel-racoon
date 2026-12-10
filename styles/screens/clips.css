@@ -2446,20 +2446,43 @@ body.clips-editing .app-content {
   position: relative;
 }
 
-/* The row's own Format and Subtitles, after its actions; they wrap under
-   them when the row is narrow (the gallery). */
-.clip-row__acts {
-  flex-wrap: wrap;
-}
-
+/* The row's own Format and Subtitles, read as two of its facts: a fact's
+   look, a chevron, the DS list under it. */
 .clips-row-look {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xxs);
+  display: contents;
 }
 
-.clips-row-look[inert] {
-  opacity: 0.5;
+.clip-row .clips-fact-pick {
+  width: auto;
+}
+
+.clips-fact-pick__trigger {
+  cursor: pointer;
+  border-radius: var(--ref-border-radius-sm);
+}
+
+.clips-fact-pick__trigger:hover b,
+.clips-fact-pick[open] .clips-fact-pick__trigger b {
+  color: var(--ref-color-electric-blue-100);
+}
+
+.clips-fact-pick__trigger:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 2px;
+}
+
+.clips-fact-pick__arrow {
+  width: 12px;
+  height: 12px;
+}
+
+.clip-row .clips-fact-pick .ap-select-dropdown {
+  left: 0;
+  right: auto;
+}
+
+.clips-row-look[inert] .clips-fact-pick__arrow {
+  display: none;
 }
 
 /* A clip rendering again says why and how long, under its facts. */
