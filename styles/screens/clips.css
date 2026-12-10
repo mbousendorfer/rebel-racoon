@@ -2675,6 +2675,22 @@ body.clips-editing .app-content {
 }
 
 .clips-view--explo:not(.clips-project) .media-card__facts {
-  margin-top: var(--ref-spacing-xs);
+  gap: var(--ref-spacing-xs) var(--ref-spacing-md);
+  margin-top: var(--ref-spacing-sm);
   font-size: var(--sys-text-style-body-size);
+}
+
+/* Room to read: the body and the foot share one wider inset. */
+.clips-view--explo:not(.clips-project) .media-card__body {
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-md) var(--ref-spacing-md) var(--ref-spacing-sm);
+}
+
+/* The link carries its own inset: its text lands on the title's edge. */
+.clips-view--explo:not(.clips-project) .media-card__foot {
+  padding-inline: calc(var(--ref-spacing-md) - var(--ref-spacing-xxxs));
+}
+
+.clips-view--explo:not(.clips-project) .media-card__fact {
+  gap: var(--ref-spacing-xxs);
 }
