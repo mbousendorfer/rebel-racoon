@@ -2536,13 +2536,13 @@ body.clips-editing .app-content {
 }
 
 .clips-apply__scope {
-  font-size: var(--sys-text-style-caption-size);
   color: var(--ref-color-grey-80);
 }
 
 /* Only the box and its label take the click, never the line. */
 .clips-select-all {
   order: 9;
+  align-self: center;
   margin-left: calc(var(--ref-spacing-sm) + 1px);
 }
 
@@ -2643,14 +2643,8 @@ body.clips-editing .app-content {
    One markup, two layouts. The switch closes the group's tool line. */
 .clips-viewswitch {
   order: 11;
-  display: inline-flex;
-  gap: var(--ref-spacing-xxxs);
+  align-self: center;
   margin-left: auto;
-}
-
-.clips-viewswitch__btn[aria-pressed="true"] {
-  background: var(--ref-color-grey-10);
-  color: var(--ref-color-grey-100);
 }
 
 /* The gallery: taller cards, the clip on top at a portrait slot, what it

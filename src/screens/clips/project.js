@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3183";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3183";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3183";
-import { showToast } from "../../components/toast.js?v=3183";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3183";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3183";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3183";
-import { startRewrite } from "../../draft-rewrite.js?v=3183";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3183";
-import { renderPostCard } from "../../components/post-card.js?v=3183";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3183";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3183";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3183";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3183";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3183";
-import { open as openRename } from "../../components/rename-modal.js?v=3183";
-import { writePostsInChat } from "../../clips-chat.js?v=3183";
+import { navigate } from "../../router.js?v=3185";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3185";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3185";
+import { showToast } from "../../components/toast.js?v=3185";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3185";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3185";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3185";
+import { startRewrite } from "../../draft-rewrite.js?v=3185";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3185";
+import { renderPostCard } from "../../components/post-card.js?v=3185";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3185";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3185";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3185";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3185";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3185";
+import { open as openRename } from "../../components/rename-modal.js?v=3185";
+import { writePostsInChat } from "../../clips-chat.js?v=3185";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3183";
-import { escapeHtml, plural } from "../../utils.js?v=3183";
+} from "../../posts-store.js?v=3185";
+import { escapeHtml, plural } from "../../utils.js?v=3185";
 import {
   getVideo,
   draftKey,
@@ -50,8 +50,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3183";
-import { isFlagOn } from "../../feature-flags.js?v=3183";
+} from "../../videos-store.js?v=3185";
+import { isFlagOn } from "../../feature-flags.js?v=3185";
 import {
   fmtMs,
   netMs,
@@ -72,7 +72,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3183";
+} from "./shared.js?v=3185";
 
 let target = null;
 let videoId = null;
@@ -498,10 +498,12 @@ const clipsView = () => {
     return "list";
   }
 };
+// The DS segmented control (ported in ds-patches.css): two layouts of one
+// list, as the clip editor's monitors are.
 const viewSwitch = () => {
-  const btn = (id, icon, label) =>
-    `<button type="button" class="ap-button ghost grey clips-viewswitch__btn" data-clips-view="${id}" aria-pressed="${clipsView() === id}" aria-label="${label}" data-tooltip="${label}"><i class="ap-icon-${icon}" aria-hidden="true"></i></button>`;
-  return `<span class="clips-viewswitch" role="group" aria-label="View">${btn("list", "view-list", "List")}${btn("gallery", "view-grid", "Gallery")}</span>`;
+  const seg = (id, label) =>
+    `<button type="button" class="ap-segmented-control__segment${clipsView() === id ? " ap-segmented-control__segment--selected" : ""}" data-clips-view="${id}" aria-pressed="${clipsView() === id}"><span class="ap-segmented-control__label">${label}</span></button>`;
+  return `<span class="ap-segmented-control clips-viewswitch" role="group" aria-label="View">${seg("list", "List")}${seg("gallery", "Gallery")}</span>`;
 };
 const rowsOpen = (v, attrs = "") =>
   `<div class="media-cards${isFlagOn("clipFreeExplo") ? ` clip-rows${clipsView() === "gallery" ? " is-gallery" : ""}` : ""}" ${attrs}>`;

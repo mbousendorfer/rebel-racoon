@@ -2,14 +2,14 @@
 // editor share: time formatting, the video-wide options (format, subtitles),
 // and the live reframed previews.
 
-import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3183";
-import { PROD_PRESET_IDS, presetById, captionStateFor } from "../../clip-captions.js?v=3183";
-import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3183";
-import { escapeHtml } from "../../utils.js?v=3183";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3183";
-import { showToast } from "../../components/toast.js?v=3183";
-import { navigate } from "../../router.js?v=3183";
-import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3183";
+import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3185";
+import { PROD_PRESET_IDS, presetById, captionStateFor } from "../../clip-captions.js?v=3185";
+import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3185";
+import { escapeHtml } from "../../utils.js?v=3185";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3185";
+import { showToast } from "../../components/toast.js?v=3185";
+import { navigate } from "../../router.js?v=3185";
+import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3185";
 
 // A footage well shows a loading sheen until its first frame is in (clips.css,
 // `:not(.is-ready)`): every well is marked here, once, from the media events
@@ -199,25 +199,24 @@ export function lookSelect(ratio, preset) {
 // FS clipFreeExplo (2026-12-10, « cette partie devrait être 2 sélecteurs,
 // comme sur la 1ère page ») : the look as two DS selects, Format then
 // Subtitles, the same attributes as lookSelect so the page's handlers apply.
-// `apply` (FS clipFreeExplo): the same two lists as actions on clips. Their
-// triggers name the action and show no value (they are not the video's
-// state); a value is ticked in the list only when every target clip has it.
+// `apply` (FS clipFreeExplo): the same two selects as actions on clips. A
+// value the target clips do not share reads « Mixed », and none is ticked.
 export function lookSelects(ratio, preset, { apply = false } = {}) {
   return `<span class="clips-look-pair">${dsSelect({
     label: "Format",
-    valueHtml: apply ? "" : escapeHtml(formatLabel(ratio)),
+    valueHtml: ratio ? escapeHtml(formatLabel(ratio)) : "Mixed",
     current: ratio,
     attr: apply ? "data-clips-apply-ratio" : "data-clips-ratio",
     ariaLabel: apply ? "Apply a format" : "Format of every clip without its own",
-    extraClass: apply ? "clips-look is-action" : "clips-look",
+    extraClass: "clips-look",
     options: RATIO_IDS.map((id) => ({ id, label: formatLabel(id), meta: bestFor(id) })),
   })}${dsSelect({
     label: "Subtitles",
-    valueHtml: apply ? "" : escapeHtml(presetLabel(preset)),
+    valueHtml: preset ? escapeHtml(presetLabel(preset)) : "Mixed",
     current: preset,
     attr: apply ? "data-clips-apply-preset" : "data-clips-preset",
     ariaLabel: apply ? "Apply subtitles" : "Subtitles of every clip without its own",
-    extraClass: apply ? "clips-look is-action" : "clips-look",
+    extraClass: "clips-look",
     options: SUBTITLE_IDS.map((id) => ({
       id,
       label: presetLabel(id),
