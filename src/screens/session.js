@@ -1,14 +1,14 @@
-import { escapeAttr as escapeHtmlAttr, escapeHtml, html, raw } from "../utils.js?v=3247";
-import { navigate } from "../router.js?v=3247";
-import { setImageLook } from "../modules/image-studio/index.js?v=3247";
-import { IMAGE_LOOK_CHAT_HANDOFF, startImageLookChat } from "../draft-image-flow.js?v=3247";
-import { answerLearnedVoice, answerVoiceAsk, finishNetworkVoices } from "../network-voice-flow.js?v=3247";
-import { renderTopbar } from "../components/topbar.js?v=3247";
-import { connectorDocs } from "../mocks.js?v=3247";
-import { getSessionById, getSessions } from "../sessions-store.js?v=3247";
-import { getContextById, getContexts, updateContext } from "../contexts-store.js?v=3247";
-import { playbookForNewWork } from "../active-playbook.js?v=3247";
-import { revokedContextFor, canView } from "../playbook-access.js?v=3247";
+import { escapeAttr as escapeHtmlAttr, escapeHtml, html, raw } from "../utils.js?v=3248";
+import { navigate } from "../router.js?v=3248";
+import { setImageLook } from "../modules/image-studio/index.js?v=3248";
+import { IMAGE_LOOK_CHAT_HANDOFF, startImageLookChat } from "../draft-image-flow.js?v=3248";
+import { answerLearnedVoice, answerVoiceAsk, finishNetworkVoices } from "../network-voice-flow.js?v=3248";
+import { renderTopbar } from "../components/topbar.js?v=3248";
+import { connectorDocs } from "../mocks.js?v=3248";
+import { getSessionById, getSessions } from "../sessions-store.js?v=3248";
+import { getContextById, getContexts, updateContext } from "../contexts-store.js?v=3248";
+import { playbookForNewWork } from "../active-playbook.js?v=3248";
+import { revokedContextFor, canView } from "../playbook-access.js?v=3248";
 import {
   getThread,
   sendMessage,
@@ -25,17 +25,17 @@ import {
   answerTopPostsWidget,
   toggleTopicsWidgetPick,
   answerTopicsWidget,
-} from "../assistant.js?v=3247";
-import { subscribe as subscribePostPlans } from "../post-plan-store.js?v=3247";
-import { iconFor as fileIconForKind } from "../file-kinds.js?v=3247";
-import { getSources, getIdeas } from "../library.js?v=3247";
-import { wireLibraryActions, renderSourcesBulkBar, renderIdeasBulkBar } from "../library-actions.js?v=3247";
+} from "../assistant.js?v=3248";
+import { subscribe as subscribePostPlans } from "../post-plan-store.js?v=3248";
+import { iconFor as fileIconForKind } from "../file-kinds.js?v=3248";
+import { getSources, getIdeas } from "../library.js?v=3248";
+import { wireLibraryActions, renderSourcesBulkBar, renderIdeasBulkBar } from "../library-actions.js?v=3248";
 import {
   renderInto as renderComposerMentions,
   removeMention as removeComposerMention,
   subscribe as subscribeComposerMentions,
   addMention as addComposerMention,
-} from "../composer-mentions.js?v=3247";
+} from "../composer-mentions.js?v=3248";
 import {
   renderInto as renderComposerAttachments,
   addFiles as addComposerAttachments,
@@ -44,30 +44,30 @@ import {
   takeAttachments as takeComposerAttachments,
   isAttachable,
   subscribe as subscribeComposerAttachments,
-} from "../composer-attachments.js?v=3247";
-import { setSubtitleStyle, getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3247";
-import { executeDraft } from "../draft-flow.js?v=3247";
-import * as topPostsFlow from "../top-posts-flow.js?v=3247";
-import { startPlaybookChat, handlePbAsk, handlePbSuggest, answerPbText } from "../playbook-chat-flow.js?v=3247";
-import * as sidebarWizard from "../sidebar-wizard.js?v=3247";
-import * as inlineQuestion from "../inline-question.js?v=3247";
-import { onPostImage, openScheduleForPosts } from "../components/right-panel/drafts-view.js?v=3247";
-import * as batchStudio from "../batch-studio.js?v=3247";
-import { askConnector } from "../connector-ask.js?v=3247";
-import { getConnectedConnectors, findConnector, setConnectorStatus } from "../connectors-store.js?v=3247";
-import { renderConnectorLogo } from "../connectors-view.js?v=3247";
+} from "../composer-attachments.js?v=3248";
+import { setSubtitleStyle, getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3248";
+import { executeDraft } from "../draft-flow.js?v=3248";
+import * as topPostsFlow from "../top-posts-flow.js?v=3248";
+import { startPlaybookChat, handlePbAsk, handlePbSuggest, answerPbText } from "../playbook-chat-flow.js?v=3248";
+import * as sidebarWizard from "../sidebar-wizard.js?v=3248";
+import * as inlineQuestion from "../inline-question.js?v=3248";
+import { onPostImage, openScheduleForPosts } from "../components/right-panel/drafts-view.js?v=3248";
+import * as batchStudio from "../batch-studio.js?v=3248";
+import { askConnector } from "../connector-ask.js?v=3248";
+import { getConnectedConnectors, findConnector, setConnectorStatus } from "../connectors-store.js?v=3248";
+import { renderConnectorLogo } from "../connectors-view.js?v=3248";
 import {
   getActiveConnector,
   clearActiveConnector,
   subscribe as subscribeComposerConnector,
-} from "../composer-connector.js?v=3247";
-import { isFlagOn } from "../feature-flags.js?v=3247";
-import { setChatGalleryHost } from "./session/chat-gallery.js?v=3247";
-import { renderPicker, chatTurn } from "./_analyse-common.js?v=3247";
-import { contentState, rerenderContentWorkspaceBody } from "../components/content-workspace.js?v=3247";
-import { open as openChatPickerModal } from "../components/chat-picker-modal.js?v=3247";
-import { open as openAddSourceModal } from "../components/add-source-modal.js?v=3247";
-import { open as openConnectorsModal } from "../components/connectors-modal.js?v=3247";
+} from "../composer-connector.js?v=3248";
+import { isFlagOn } from "../feature-flags.js?v=3248";
+import { setChatGalleryHost } from "./session/chat-gallery.js?v=3248";
+import { renderPicker, chatTurn } from "./_analyse-common.js?v=3248";
+import { contentState, rerenderContentWorkspaceBody } from "../components/content-workspace.js?v=3248";
+import { open as openChatPickerModal } from "../components/chat-picker-modal.js?v=3248";
+import { open as openAddSourceModal } from "../components/add-source-modal.js?v=3248";
+import { open as openConnectorsModal } from "../components/connectors-modal.js?v=3248";
 import {
   classifyFile,
   startFileUpload,
@@ -76,9 +76,9 @@ import {
   subscribeUploads,
   pushScriptedSource,
   completeScriptedSource,
-} from "../sources-stream.js?v=3247";
-import { onFeedbackClick } from "../components/feedback-control.js?v=3247";
-import { showToast } from "../components/toast.js?v=3247";
+} from "../sources-stream.js?v=3248";
+import { onFeedbackClick } from "../components/feedback-control.js?v=3248";
+import { showToast } from "../components/toast.js?v=3248";
 import {
   openDrafts as openDraftsPanel,
   openIdeas as openIdeasPanel,
@@ -87,26 +87,26 @@ import {
   openClips as openClipsPanel,
   getMode as getRightPanelMode,
   subscribe as subscribeRightPanel,
-} from "../components/right-panel.js?v=3247";
-import { setHandoff, consumeHandoff } from "../handoff.js?v=3247";
-import { attachTopicToChat, useTopicInChat, startTopicPickerInline, TOPIC_CHAT_HANDOFF } from "../topic-flow.js?v=3247";
-import { startObjectiveChat, OBJECTIVE_CHAT_HANDOFF } from "../objective-flow.js?v=3247";
-import { getTopicById, markUsed, subscribe as subscribeTopics } from "../topics-store.js?v=3247";
-import { openTopicArticle } from "../components/topic-picker-modal.js?v=3247";
-import { parseHashParams, setHashQuery } from "../url-state.js?v=3247";
-import { updateLoadingWatchdog, stopThinkingTimer } from "./session/thinking-chip.js?v=3247";
-import { startIntakeLifecycle } from "./session/intake-lifecycle.js?v=3247";
-import { attachClipsToChat } from "../clips-chat.js?v=3247";
-import { rebindWizardKeyboard } from "./session/wizard-keyboard.js?v=3247";
-import { SWITCH_SKELETON_HTML } from "./session/thread-turns.js?v=3247";
+} from "../components/right-panel.js?v=3248";
+import { setHandoff, consumeHandoff } from "../handoff.js?v=3248";
+import { attachTopicToChat, useTopicInChat, startTopicPickerInline, TOPIC_CHAT_HANDOFF } from "../topic-flow.js?v=3248";
+import { startObjectiveChat, OBJECTIVE_CHAT_HANDOFF } from "../objective-flow.js?v=3248";
+import { getTopicById, markUsed, subscribe as subscribeTopics } from "../topics-store.js?v=3248";
+import { openTopicArticle } from "../components/topic-picker-modal.js?v=3248";
+import { parseHashParams, setHashQuery } from "../url-state.js?v=3248";
+import { updateLoadingWatchdog, stopThinkingTimer } from "./session/thinking-chip.js?v=3248";
+import { startIntakeLifecycle } from "./session/intake-lifecycle.js?v=3248";
+import { attachClipsToChat } from "../clips-chat.js?v=3248";
+import { rebindWizardKeyboard } from "./session/wizard-keyboard.js?v=3248";
+import { SWITCH_SKELETON_HTML } from "./session/thread-turns.js?v=3248";
 import {
   handleBatchFiles,
   renderBatchStudio,
   repaintBatchRest,
   replayBatchSources,
   startBatchChat,
-} from "./session/batch-studio-view.js?v=3247";
-import { askRepurposeProfiles, askSourceUse, startIdeaDraft } from "./session/draft-questions.js?v=3247";
+} from "./session/batch-studio-view.js?v=3248";
+import { askRepurposeProfiles, askSourceUse, startIdeaDraft } from "./session/draft-questions.js?v=3248";
 import {
   extractionVerdict,
   extractionWhyOpen,
@@ -114,7 +114,7 @@ import {
   renderThread,
   repaintExtractionCard,
   watchTurnAvatars,
-} from "./session/thread-render.js?v=3247";
+} from "./session/thread-render.js?v=3248";
 import {
   animateBannerIn,
   animateBannerOut,
@@ -126,9 +126,9 @@ import {
   renderComposer,
   renderComposerConnector,
   renderComposerStatus,
-} from "./session/composer.js?v=3247";
-import { renderEmptyHero } from "./session/empty-hero.js?v=3247";
-import { routeTypedAsk, askSwitchPostPlan, openPlanInModal } from "./session/drafts-asks.js?v=3247";
+} from "./session/composer.js?v=3248";
+import { renderEmptyHero } from "./session/empty-hero.js?v=3248";
+import { routeTypedAsk, askSwitchPostPlan, openPlanInModal } from "./session/drafts-asks.js?v=3248";
 
 // Default composer placeholder — restored whenever no connector is attached.
 // A connected connector swaps it for "Ask {name} anything…".
@@ -1182,8 +1182,10 @@ function wireAssistantPanel(root, session, attachedContext) {
       // panel open. A toast (auto-dismiss) + the persistent topbar Drafts count
       // do the announcing; "Review" opens the panel pinned to this batch.
       const n = latestDraft.count ?? (latestDraft.drafts ? latestDraft.drafts.length : 0);
-      // Under contentPanel the drafts card in the thread + the Content dot announce it.
-      if (!isFlagOn("contentPanel"))
+      // Under contentPanel the panel opens on the batch (asked 2026-12-10: « faut
+      // ouvrir le panel de drafts une fois générés »), the card stays in the thread.
+      if (isFlagOn("contentPanel")) openDraftsPanel({ sessionId: session.id, messageId: latestDraft.id });
+      else
         showToast(`${n} draft${n === 1 ? "" : "s"} ready to review`, {
           action: {
             label: "Review",
@@ -1371,7 +1373,7 @@ function wireAssistantPanel(root, session, attachedContext) {
   // accounts question — see open-in-clips.js.
   const fromSpace = attachClipsToChat(session.id);
   if (fromSpace)
-    import("./session/clip-draft-flow.js?v=3247").then(({ startClipDraftFromSpace }) =>
+    import("./session/clip-draft-flow.js?v=3248").then(({ startClipDraftFromSpace }) =>
       setTimeout(() => startClipDraftFromSpace(session.id, fromSpace), 150),
     );
 
@@ -2422,7 +2424,7 @@ function bindSession(root, session) {
         // The clips open in the Clips space, the chat keeps them.
         const src = getSources(session.id).find((s) => s.id === openClipsBtn.dataset.clipCardOpen);
         if (src) {
-          import("./clips/open-in-clips.js?v=3247").then(({ openInClips }) => openInClips(session.id, src));
+          import("./clips/open-in-clips.js?v=3248").then(({ openInClips }) => openInClips(session.id, src));
           return;
         }
         openClipsPanel();
