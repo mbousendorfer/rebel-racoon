@@ -2384,11 +2384,16 @@ body.clips-editing .app-content {
   overflow: hidden;
 }
 
-/* Fill: the clip's short side takes the square, the long one is cropped. */
+/* Fill: the clip's short side takes the square, the long one is cropped
+   around the centre (out of the grid's flow, or the track caps its width). */
 .clip-row__media .clips-preview {
-  flex: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
   width: 100%;
+  max-width: none;
   height: auto;
+  transform: translate(-50%, -50%);
 }
 
 .clip-row__media.is-wide .clips-preview {
@@ -2452,13 +2457,11 @@ body.clips-editing .app-content {
   justify-content: flex-end;
 }
 
-/* A clip rendering again says why and how long, under its facts. */
+/* A clip rendering again says why and how long, under its facts: the DS
+   status card, here only placed. */
 .clip-row__rendering {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--ref-spacing-xxs);
+  align-self: flex-start;
   margin: var(--ref-spacing-xs) 0 0;
-  color: var(--ref-color-grey-80);
 }
 
 /* The clip's number sits on its slot's corner: one column less. */

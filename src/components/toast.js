@@ -10,7 +10,7 @@
  *   showToast("Failed to import", { variant: "error" });
  */
 
-import { escapeHtml } from "../utils.js?v=3229";
+import { escapeHtml } from "../utils.js?v=3232";
 
 const REGION_ID = "toastRegion";
 const MAX_VISIBLE = 3;
