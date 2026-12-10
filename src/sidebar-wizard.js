@@ -29,9 +29,9 @@
 // `body` is HTML (chat turns) and `picker` is the standard picker shape from
 // _analyse-common.js (items + handler + optional customPlaceholder).
 
-import { chatTurn, bulletsBlock, fieldsBlock } from "./screens/_analyse-common.js?v=3226";
-import { voiceAnalysis, strategyBrief, brandTheme } from "./mocks.js?v=3226";
-import { createSessionNotifier } from "./store-utils.js?v=3226";
+import { chatTurn, bulletsBlock, fieldsBlock } from "./screens/_analyse-common.js?v=3228";
+import { voiceAnalysis, strategyBrief, brandTheme } from "./mocks.js?v=3228";
+import { createSessionNotifier } from "./store-utils.js?v=3228";
 
 // ---- State -----------------------------------------------------------------
 

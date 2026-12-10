@@ -4,10 +4,10 @@
 // the time dock and the preview only SELECT; every command lives in the right
 // panel, whose header names the selection; the file lives in the top bar.
 
-import { escapeHtml, plural } from "../../utils.js?v=3226";
-import { LAYOUTS, twoBlockedReason, cameraName, segmentAt, resolve } from "../../clip-framing.js?v=3226";
-import { fmtMs, RATIO_IDS, bestFor, formatLabel, ratioOf, presetLabel, dsSelect } from "./shared.js?v=3226";
-import * as ce from "../../caption-editor.js?v=3226";
+import { escapeHtml, plural } from "../../utils.js?v=3228";
+import { LAYOUTS, twoBlockedReason, cameraName, segmentAt, resolve } from "../../clip-framing.js?v=3228";
+import { fmtMs, RATIO_IDS, bestFor, formatLabel, ratioOf, presetLabel, dsSelect } from "./shared.js?v=3228";
+import * as ce from "../../caption-editor.js?v=3228";
 
 // m:ss.s for a range edge or a word.
 const fmtS = (ms) => {
@@ -21,9 +21,16 @@ const initials = (name) =>
     .join("")
     .slice(0, 2)
     .toUpperCase();
-const kbd = (k) => `<span class="cse-kbd">${k}</span>`;
+const kbd = (k) => `<kbd>${k}</kbd>`;
 const btn = (act, label, cls = "ghost grey", extra = "") =>
   `<button type="button" class="ap-button ${cls}" data-se="${act}" ${extra}><span>${label}</span></button>`;
+// A row of actions. One that opens on a ghost button is pulled back by the
+// button's padding, so its label sits on the same left edge as the rest.
+const btns = (...items) => {
+  const list = items.filter(Boolean);
+  if (!list.length) return "";
+  return `<div class="cse-btns${list[0].includes('"ap-button ghost') ? " cse-btns--flush" : ""}">${list.join("")}</div>`;
+};
 
 // ── Top bar: the file ───────────────────────────────────────────────
 
@@ -63,8 +70,9 @@ export function shellHTML() {
       <button type="button" class="ap-tabs-tab" role="tab" aria-selected="false" data-se-pane="transcript">Transcript</button>
     </div></div>
     <section class="cse-tx" aria-label="Transcript">
-      <header class="cse-tx-hd"><b>Transcript</b><span data-se-tx-meta></span><span class="cse-legend" data-se-legend hidden><i aria-hidden="true"></i>Filler</span></header>
+      <header class="cse-tx-hd"><b>Transcript</b><span data-se-tx-meta></span></header>
       <div class="cse-tx-bd" data-se-transcript tabindex="0" aria-label="Transcript. Arrow keys pick a word, Shift extends, Enter fixes it"></div>
+      <footer class="cse-legend" data-se-legend hidden></footer>
     </section>
     <section class="cse-stage" data-se-stage aria-label="Preview">
       <div class="cse-src" data-se-src-wrap>
@@ -89,10 +97,10 @@ export function shellHTML() {
     <aside class="cse-pn" data-se-panel aria-label="Edit"></aside>
     <section class="cse-dock" aria-label="Time">
       <div class="cse-tp">
+        <div class="cse-clock"><b data-se-now>0:00</b><span data-se-len></span></div>
         <button type="button" class="ap-icon-button transparent grey" data-se="back5" aria-label="Back 5 seconds" data-tooltip="Back 5 s · J"><i class="ap-icon-rotate-left" aria-hidden="true"></i></button>
         <button type="button" class="cse-play" data-se="play" aria-label="Play" data-tooltip="Play / pause · Space"><i class="ap-icon-play" aria-hidden="true" data-se-play-icon></i></button>
         <button type="button" class="ap-icon-button transparent grey" data-se="fwd5" aria-label="Forward 5 seconds" data-tooltip="Forward 5 s · L"><i class="ap-icon-rotate-right" aria-hidden="true"></i></button>
-        <div class="cse-clock"><b data-se-now>0:00</b><span data-se-len></span></div>
       </div>
       <div class="cse-ruler" data-se-ruler aria-hidden="true"></div>
       <div class="cse-track" data-se-track>
@@ -127,11 +135,11 @@ export function transcriptHTML(S, info) {
       close();
       html +=
         z === 1
-          ? `<div class="cse-edge">Clip starts · ${fmtMs(s)}</div>`
+          ? `<div class="cse-edge">Clip starts</div>`
           : z === 2 && zone(prev) === 1
-            ? `<div class="cse-edge cse-edge--end">${fmtMs(e)} · Clip ends</div>`
+            ? `<div class="cse-edge cse-edge--end">Clip ends</div>`
             : "";
-    } else if (!prev && z === 1) html += `<div class="cse-edge">Clip starts · ${fmtMs(s)}</div>`;
+    } else if (!prev && z === 1) html += `<div class="cse-edge">Clip starts</div>`;
     if (!open || w.spk !== prev.spk) {
       close();
       const name = names[w.spk] || "Speaker";
@@ -160,7 +168,7 @@ export function transcriptHTML(S, info) {
     html += `<span class="${cls}" data-se-word="${i}">${escapeHtml(w.text)}</span> `;
     if (i === S.words.length - 1 && z === 1) {
       close();
-      html += `<div class="cse-edge cse-edge--end">${fmtMs(e)} · Clip ends</div>`;
+      html += `<div class="cse-edge cse-edge--end">Clip ends</div>`;
     }
     prev = w;
   });
@@ -170,16 +178,16 @@ export function transcriptHTML(S, info) {
 
 // ── Panel ───────────────────────────────────────────────────────────
 
-const ic = (n) => `<span class="cse-ic" aria-hidden="true"><i class="ap-icon-${n}"></i></span>`;
+const ic = (n) => `<i class="ap-icon-${n} cse-ic" aria-hidden="true"></i>`;
 
-// One recipe row: icon tile, title, its value made visible, the chevron (or
-// its own control); opened in place.
+// One recipe row: icon, title, its value made visible, the chevron every row
+// opens by (a row's own control sits before it); opened in place. A value the
+// open body already shows is left out (pass sub = "").
 function row(S, id, icon, title, sub, { right = null, body = "" } = {}) {
   const open = S.open.has(id);
-  const chev = `<i class="ap-icon-chevron-right cse-chev" aria-hidden="true"></i>`;
   return `<div class="cse-row${open ? " is-open" : ""}" data-se-row="${id}">
     <button type="button" class="cse-row-hd" data-se-toggle="${id}" aria-expanded="${open}">
-      ${ic(icon)}<span class="cse-rt"><b>${title}</b><span class="cse-sub">${sub}</span></span>${right ? "" : chev}
+      ${ic(icon)}<span class="cse-rt"><b>${title}</b>${sub ? `<span class="cse-sub">${sub}</span>` : ""}</span><i class="ap-icon-chevron-right cse-chev" aria-hidden="true"></i>
     </button>${right ? `<span class="cse-row-right">${right}</span>` : ""}
     ${open ? `<div class="cse-open">${body}</div>` : ""}
   </div>`;
@@ -194,17 +202,21 @@ function trimRow(S) {
   const mini = `<span class="cse-mini" aria-hidden="true"><i style="left:${L * 100}%;width:${Math.max(2, W * 100)}%"></i></span>`;
   const field = (which, ms) =>
     `<label class="cse-tfield"><span>${which === "start" ? "Starts at" : "Ends at"}</span><span class="ap-input-group"><input type="text" data-se-time="${which}" value="${fmtS(ms)}" aria-label="${which === "start" ? "Clip start in the video" : "Clip end in the video"}" spellcheck="false" /></span></label>`;
+  // One row is open at a time: with Trim open, the track shows the handles.
+  const note = "Drag the handles on the track to trim, or past the faded edges to bring back more of the video.";
   return row(
     S,
     "trim",
     "lenghten",
     "Trim",
-    `${mini}<span class="cse-q">${fmtMs(S.w.startMs)} – ${fmtMs(S.w.endMs)} in the video</span>`,
+    S.open.has("trim")
+      ? ""
+      : `${mini}<span class="cse-q">${fmtMs(S.w.startMs)} – ${fmtMs(S.w.endMs)} in the video</span>`,
     {
       body: `<div class="cse-tfields">${field("start", S.w.startMs)}${field("end", S.w.endMs)}</div>
-      <div class="cse-btns">${btn("in-here", "Start at the playhead")}${btn("out-here", "End at the playhead")}</div>
-      <p class="cse-note">Drag the handles on the track to trim, or past the faded edges to bring back more of the video.</p>
-      ${S.w.startMs !== S.origin.startMs || S.w.endMs !== S.origin.endMs ? `<div class="cse-btns">${btn("trim-reset", "Back to my pick")}</div>` : ""}`,
+      ${btns(btn("in-here", "Start at the playhead", "stroked grey"), btn("out-here", "End at the playhead", "stroked grey"))}
+      <p class="cse-note">${note}</p>
+      ${S.w.startMs !== S.origin.startMs || S.w.endMs !== S.origin.endMs ? btns(btn("trim-reset", "Back to my pick")) : ""}`,
     },
   );
 }
@@ -215,22 +227,25 @@ function cleanupRow(S, info) {
   const anyCut = info.fillerList.some((x) => x.cut) || info.pauseList.some((x) => x.cut);
   const anyHidden = S.words.some((w) => w.removed) || S.pauseHidden.length;
   const sub =
-    f + p
-      ? `${f ? `<span class="ap-tag grey mini">${plural(f, "filler")}</span>` : ""}${p ? `<span class="ap-tag grey mini">${plural(p, "pause")}</span>` : ""}`
-      : `<span class="cse-q">${anyCut ? "Cleaned up" : "Nothing to clean up"}</span>`;
+    f + p && S.open.has("clean")
+      ? ""
+      : f + p
+        ? `${f ? `<span class="ap-tag grey mini">${plural(f, "filler")}</span>` : ""}${p ? `<span class="ap-tag grey mini">${plural(p, "pause")}</span>` : ""}`
+        : `<span class="cse-q">${anyCut ? "Cleaned up" : "Nothing to clean up"}</span>`;
   const r = S.receipt;
   const receipt = r
-    ? `<div class="cse-rcpt" role="status"><i class="ap-icon-check" aria-hidden="true"></i><span>${escapeHtml(r.text)}</span><span class="cse-sp"></span><button type="button" class="ap-link" data-se="undo-receipt">Undo</button></div>`
+    ? `<div class="ap-infobox success" role="status"><i class="ap-icon-rounded-check_fill" aria-hidden="true"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-message">${escapeHtml(r.text)}. <button type="button" class="ap-link" data-se="undo-receipt">Undo</button></span></div></div></div>`
     : "";
   return row(S, "clean", "shorten", "Speech cleanup", sub, {
+    // Cut and Hide answer the same question: same weight, same left edge.
     body: `${receipt}
-      <p class="cse-note">I found these in what's said. Cut takes them out of the clip. Hide keeps the sound and only drops them from the subtitles.</p>
-      <div class="cse-btns">
-        ${f ? btn("cut-fillers", `Cut ${plural(f, "filler")}`, "stroked grey") : ""}
-        ${p ? btn("cut-pauses", `Cut ${plural(p, "pause")}`, "stroked grey") : ""}
-        ${f + p ? btn("hide-all", "Hide all from subtitles") : ""}
-        ${anyCut || anyHidden ? btn("restore-all", "Restore all") : ""}
-      </div>`,
+      ${btns(
+        f ? btn("cut-fillers", `Cut ${plural(f, "filler")}`, "stroked grey") : "",
+        p ? btn("cut-pauses", `Cut ${plural(p, "pause")}`, "stroked grey") : "",
+        f + p ? btn("hide-all", "Hide all from subtitles", "stroked grey") : "",
+      )}
+      ${anyCut || anyHidden ? btns(btn("restore-all", "Restore all")) : ""}
+      <p class="cse-note">Cut removes them from the clip. Hide keeps the sound and drops them from the subtitles.</p>`,
   });
 }
 
@@ -243,13 +258,16 @@ function hookRow(S) {
     "hook",
     "quote",
     "Hook",
-    hook
-      ? `<span class="cse-q" title="${escapeHtml(hook.text)}">“${escapeHtml(hook.text)}”</span>`
-      : `<span class="cse-q">No hook on screen</span>`,
+    // Open, the checked take already says the hook.
+    hook && S.open.has("hook")
+      ? ""
+      : hook
+        ? `<span class="cse-q" title="${escapeHtml(hook.text)}">“${escapeHtml(hook.text)}”</span>`
+        : `<span class="cse-q">No hook on screen</span>`,
     {
       body: hook
-        ? `${hooksHTML(ideas, hook.text)}<div class="cse-btns">${btn("sel-hook", "Edit on screen")}${btn("hook-off", "Remove the hook")}</div>`
-        : `<div class="cse-btns">${btn("hook-on", "Add a hook", "stroked grey")}</div>`,
+        ? `${hooksHTML(ideas, hook.text)}${btns(btn("sel-hook", "Edit on screen", "stroked grey"), btn("hook-off", "Remove the hook"))}`
+        : btns(btn("hook-on", "Add a hook", "stroked grey")),
     },
   );
 }
@@ -258,7 +276,7 @@ function hooksHTML(ideas, current) {
   return `<div class="cse-hooks" role="radiogroup" aria-label="Hook">${ideas
     .map(
       (h) =>
-        `<label class="ap-radio-card cse-hookcard"><input type="radio" name="cse-hook" value="${escapeHtml(h)}" data-se-hook ${h === current ? "checked" : ""} /><div><span>${escapeHtml(h)}</span></div></label>`,
+        `<label class="ap-radio-card card"><input type="radio" name="cse-hook" value="${escapeHtml(h)}" data-se-hook ${h === current ? "checked" : ""} /><div><span>${escapeHtml(h)}</span></div></label>`,
     )
     .join("")}</div>`;
 }
@@ -290,7 +308,7 @@ function subsRow(S) {
   const off = st.presetId === "none";
   const sw = off
     ? ""
-    : `<span class="cse-sw cap-ed-preset__sample cap-ed-preview-${escapeHtml(st.presetId)}">POST<mark>ING</mark></span>`;
+    : `<span class="cse-sw"><span class="cap-ed-preset__sample cap-ed-preview-${escapeHtml(st.presetId)}">POST<mark>ING</mark></span></span>`;
   return row(
     S,
     "subs",
@@ -315,14 +333,16 @@ function partHTML(S, seg) {
   return `<div class="cse-part-hd"><b>Part ${i + 1} of ${n}</b><span>${fmtS(seg.startMs - S.w.startMs)} – ${fmtS(seg.endMs - S.w.startMs)} · ${seg.origin === "USER" ? "Edited" : "Auto"} · ${escapeHtml(cameraName(seg.camera))}</span></div>
     <div class="ap-tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Framing of this part">${LAYOUTS.map((l) => tab(l.id, l.id === "AUTO" ? "Auto" : l.id === "ONE" ? "One" : l.id === "TWO" ? "Two" : "Fit")).join("")}</div></div>
     ${blocked && seg.layout !== "TWO" ? `<p class="cse-note">${escapeHtml(blocked)}.</p>` : ""}
-    <div class="cse-btns">
-      ${seg.layout === "TWO" ? btn("swap", "Swap top and bottom") : ""}
-      ${btn("split", `Split at ${fmtS(S.t - S.w.startMs)}`)}
-      ${i > 0 ? btn("merge-prev", `Merge with part ${i}`) : ""}
-      ${i < n - 1 ? btn("merge-next", `Merge with part ${i + 2}`) : ""}
-      ${seg.origin === "USER" ? btn("reset-seg", "Reset this part") : ""}
-      ${S.w.segments.some((x) => x.origin === "USER") ? btn("reset-all", "Reset all parts") : ""}
-    </div>`;
+    ${btns(
+      seg.layout === "TWO" ? btn("swap", "Swap top and bottom") : "",
+      btn("split", `Split at ${fmtS(S.t - S.w.startMs)}`),
+      i > 0 ? btn("merge-prev", `Merge with part ${i}`) : "",
+      i < n - 1 ? btn("merge-next", `Merge with part ${i + 2}`) : "",
+    )}
+    ${btns(
+      seg.origin === "USER" ? btn("reset-seg", "Reset this part") : "",
+      S.w.segments.some((x) => x.origin === "USER") ? btn("reset-all", "Reset all parts") : "",
+    )}`;
 }
 
 function ratiosHTML(S) {
@@ -365,7 +385,7 @@ function textRow(S) {
     `<span class="cse-q">${list.length ? plural(list.length, "text") + " on screen" : "No text on screen"}</span>`,
     {
       body: `${list.length ? `<div class="cse-list">${list.map((t) => `<button type="button" class="cse-li" data-se-text-pick="${t.id}"><span class="cse-q" title="${escapeHtml(t.text)}">${escapeHtml(t.text)}</span><span class="cse-li-t">${fmtS(t.startMs)} – ${fmtS(t.endMs)}</span></button>`).join("")}</div>` : ""}
-      <div class="cse-btns">${btn("add-title", "Add the clip title", "stroked grey")}${btn("add-text", "Add text")}</div>`,
+      ${btns(btn("add-title", "Add the clip title", "stroked grey"), btn("add-text", "Add text"))}`,
     },
   );
 }
@@ -382,23 +402,23 @@ function teaserRow(S) {
     {
       right: toggle,
       body: `<p class="cse-note">The clip opens on a few seconds from later in it, then plays from the start.</p>
-      <div class="cse-btns">${btn("teaser-start", "Start at the playhead")}${btn("teaser-end", "End at the playhead")}${btn("teaser-play", "Play the teaser", "stroked grey")}</div>`,
+      ${btns(btn("teaser-play", "Play the teaser", "stroked grey"))}
+      ${btns(btn("teaser-start", "Start at the playhead", "stroked grey"), btn("teaser-end", "End at the playhead", "stroked grey"))}`,
     },
   );
 }
 
 function clipHeadHTML(S, info) {
   const cuts = S.w.cuts.length;
-  return `<div class="cse-pn-hd"><canvas class="cse-thumb cse-thumb--lg" data-se-thumb width="104" height="104" aria-hidden="true"></canvas>
-    <div class="cse-pn-t"><b>This clip</b><span class="cse-dur"><b>${fmtMs(info.net)}</b> plays${cuts ? ` · ${fmtMs(info.len)} trimmed · ${plural(cuts, "cut")}` : ` · ${fmtMs(S.w.startMs)} – ${fmtMs(S.w.endMs)} in the video`}</span></div></div>`;
+  // What it is and what was done to it; where it sits in the video is Trim's.
+  return `<div class="cse-pn-hd">
+    <div class="cse-pn-t"><b>This clip</b><span class="cse-dur"><b>${fmtMs(info.net)}</b> plays${cuts ? ` · ${plural(cuts, "cut")}` : ""}</span></div></div>`;
 }
 
-const hint = (items) => `<div class="cse-hint">${items.map(([k, l]) => `<span>${kbd(k)}${l}</span>`).join("")}</div>`;
-
 function selHead(S, label, title, big = false) {
-  return `<div class="cse-pn-hd"><canvas class="cse-thumb cse-thumb--lg" data-se-thumb width="104" height="104" aria-hidden="true"></canvas>
+  return `<div class="cse-pn-hd">
     <div class="cse-pn-t"><span class="cse-pn-k">${label}</span><b class="${big ? "cse-word" : ""}">${title}</b></div>
-    <button type="button" class="ap-icon-button transparent grey" data-se="deselect" aria-label="Back to the clip" data-tooltip="Back to the clip · Esc"><i class="ap-icon-close" aria-hidden="true"></i></button></div>`;
+    ${kbd("Esc")}<button type="button" class="ap-icon-button transparent grey" data-se="deselect" aria-label="Back to the clip" data-tooltip="Back to the clip"><i class="ap-icon-close" aria-hidden="true"></i></button></div>`;
 }
 
 function wordsPanel(S, info) {
@@ -425,10 +445,13 @@ function wordsPanel(S, info) {
               "Remove it",
               `${
                 anyCut
-                  ? `<div class="cse-btns">${btn("restore-words", "Restore", "primary blue")}${allCut ? "" : btn("cut-words", "Cut the rest", "stroked grey")}</div>`
-                  : `<div class="cse-btns">${btn("cut-words", "Cut from clip", "primary blue")}${kbd("Delete")}</div>`
+                  ? btns(
+                      btn("restore-words", "Restore", "primary blue"),
+                      allCut ? "" : btn("cut-words", "Cut the rest", "stroked grey"),
+                    )
+                  : btns(btn("cut-words", "Cut from clip", "primary blue"), kbd("Delete"))
               }
-              <div class="cse-btns">${btn("hide-words", hidden ? "Show in subtitles" : "Hide from subtitles", "stroked grey")}${kbd("H")}</div>`,
+              ${btns(btn("hide-words", hidden ? "Show in subtitles" : "Hide from subtitles", "stroked grey"), kbd("H"))}`,
             )
           : sec(
               "Outside the clip",
@@ -444,12 +467,9 @@ function wordsPanel(S, info) {
           : ""
       }
       ${inClip ? sec("Highlight in subtitles", `<div class="cse-swatches" role="radiogroup" aria-label="Highlight">${sw("", "None")}${sw("h1", "Highlight 1", st.highlight1Color)}${sw("h2", "Highlight 2", st.highlight2Color)}${sw("font", "Colored", st.manualFontColor)}</div>`) : ""}
-      ${sec("Clip edges", `<div class="cse-btns">${btn("start-here", "Start the clip here")}${btn("end-here", "End it here")}</div>`)}
-    </div>
-    ${hint([
-      ["Esc", "back to the clip"],
-      ["Shift click", "select more"],
-    ])}`;
+      ${sec("Clip edges", btns(btn("start-here", "Start the clip here"), btn("end-here", "End it here")))}
+      <p class="cse-note cse-pad">${kbd("Shift")} click another word to select up to it.</p>
+    </div>`;
 }
 
 function pausePanel(S, info) {
@@ -460,10 +480,10 @@ function pausePanel(S, info) {
   return `${selHead(S, `Pause · ${fmtS(g.start - S.w.startMs)}`, `${(g.dur / 1000).toFixed(1)} s of silence`)}
     <div class="cse-pn-bd">${sec(
       "",
-      `<div class="cse-btns">${cut ? btn("restore-pause", "Restore", "primary blue") : btn("cut-pause", "Cut from clip", "primary blue") + kbd("Delete")}</div>
-       <div class="cse-btns">${btn("hide-pause", hid ? "Show in subtitles" : "Hide from subtitles", "stroked grey")}</div>
+      `${cut ? btns(btn("restore-pause", "Restore", "primary blue")) : btns(btn("cut-pause", "Cut from clip", "primary blue"), kbd("Delete"))}
+       ${btns(btn("hide-pause", hid ? "Show in subtitles" : "Hide from subtitles", "stroked grey"))}
        <p class="cse-note">A cut keeps a breath at each end, so the speech doesn't clip.</p>`,
-    )}</div>${hint([["Esc", "back to the clip"]])}`;
+    )}</div>`;
 }
 
 function textPanel(S) {
@@ -477,15 +497,15 @@ function textPanel(S) {
       ${sec(
         "On screen",
         `<p class="cse-q2">${fmtS(t.startMs)} – ${fmtS(t.endMs)} · ${((t.endMs - t.startMs) / 1000).toFixed(1)} s</p>
-         <div class="cse-btns">${btn("text-start", "Start at the playhead")}${btn("text-end", "End at the playhead")}</div>`,
+         ${btns(btn("text-start", "Start at the playhead"), btn("text-end", "End at the playhead"))}`,
       )}
-      ${sec("", `<div class="cse-btns">${btn("text-remove", t.hook ? "Remove the hook" : "Remove", "stroked grey")}${kbd("Delete")}</div><p class="cse-note">Drag it on the video to place it, a corner to size it.</p>`)}
-    </div>${hint([["Esc", "back to the clip"]])}`;
+      ${sec("", `${btns(btn("text-remove", t.hook ? "Remove the hook" : "Remove", "stroked grey"), kbd("Delete"))}<p class="cse-note">Drag it on the video to place it, a corner to size it.</p>`)}
+    </div>`;
 }
 
 function capsPanel(S) {
   return `${selHead(S, "Subtitles", escapeHtml(presetLabel(S.cap.presetId)))}
-    <div class="cse-pn-bd"><div class="cse-sec">${subtitlesBody(S)}</div><p class="cse-note cse-pad">Drag the subtitles on the video to place them, a handle to size them.</p></div>${hint([["Esc", "back to the clip"]])}`;
+    <div class="cse-pn-bd"><div class="cse-sec">${subtitlesBody(S)}</div><p class="cse-note cse-pad">Drag the subtitles on the video to place them, a handle to size them.</p></div>`;
 }
 
 function segPanel(S) {
@@ -493,7 +513,7 @@ function segPanel(S) {
   if (!seg) return "";
   const i = S.w.segments.indexOf(seg);
   return `${selHead(S, "Framing", `Part ${i + 1} of ${S.w.segments.length}`)}
-    <div class="cse-pn-bd"><div class="cse-sec">${partHTML(S, seg)}</div></div>${hint([["Esc", "back to the clip"]])}`;
+    <div class="cse-pn-bd"><div class="cse-sec">${partHTML(S, seg)}</div></div>`;
 }
 
 export function panelHTML(S, info) {
@@ -503,12 +523,10 @@ export function panelHTML(S, info) {
   if (k === "text") return textPanel(S);
   if (k === "captions") return capsPanel(S);
   if (k === "seg") return segPanel(S);
+  // Three families, told by order and spacing: what plays and what's said,
+  // what shows on screen, the frame.
+  const fam = (...rows) => `<div class="cse-fam">${rows.join("")}</div>`;
   return `${clipHeadHTML(S, info)}<div class="cse-pn-bd">
-    ${trimRow(S)}${cleanupRow(S, info)}${hookRow(S)}${subsRow(S)}${formatRow(S)}${textRow(S)}${teaserRow(S)}
-  </div>${hint([
-    ["Space", "play"],
-    ["J L", "−5 s / +5 s"],
-    ["Delete", "cut selection"],
-    ["Esc", "this clip"],
-  ])}`;
+    ${fam(trimRow(S), cleanupRow(S, info), teaserRow(S))}${fam(hookRow(S), subsRow(S), textRow(S))}${fam(formatRow(S))}
+  </div>`;
 }

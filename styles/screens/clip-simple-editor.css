@@ -25,11 +25,6 @@
   border-radius: 6px;
   background: var(--ref-color-grey-150);
 }
-.cse-thumb--lg {
-  width: 52px;
-  height: 52px;
-  border-radius: 8px;
-}
 .cse-ttl {
   display: grid;
   min-width: 0;
@@ -94,6 +89,7 @@
   font-weight: 600;
 }
 .cse-tx-hd span {
+  margin-left: auto;
   font-size: 12px;
   color: var(--ref-color-grey-80);
   font-variant-numeric: tabular-nums;
@@ -107,21 +103,19 @@
   gap: 14px;
   padding: 4px 20px 24px;
 }
+/* A limit, not a control: a hairline and quiet ink, no blue. */
 .cse-edge {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--ref-color-electric-blue-100);
+  color: var(--ref-color-grey-80);
   font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 .cse-edge::after {
   content: "";
   flex: 1;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--ref-color-electric-blue-100);
+  height: 1px;
+  background: var(--ref-color-grey-20);
 }
 .cse-edge--end::after {
   order: -1;
@@ -132,7 +126,7 @@
   gap: 4px 10px;
 }
 /* Context reads quieter by size, never by a lighter ink (house rule); the
-   blue edges say where the clip is. */
+   edges say where the clip is. */
 .cse-turn.is-ctx .cse-av {
   opacity: 0.6;
 }
@@ -164,7 +158,6 @@
 .cse-turn.is-ctx .cse-say {
   font-size: 13px;
   line-height: 1.6;
-  font-style: italic;
 }
 .cse-tx-bd:focus-visible {
   outline: 2px solid var(--ref-color-electric-blue-100);
@@ -176,20 +169,22 @@
   outline-offset: 2px;
 }
 .cse-legend {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--ref-color-grey-20);
+  font-size: 12px;
+  color: var(--ref-color-grey-80);
+  pointer-events: none;
 }
 .cse-legend[hidden] {
   display: none;
 }
-.cse-legend i {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: var(--ref-color-yellow-10);
-  box-shadow: inset 0 -2px 0 var(--ref-color-yellow-100);
+.cse-legend > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
 }
 .cse-w {
   border-radius: 3px;
@@ -208,9 +203,12 @@
   color: var(--ref-color-grey-100);
   box-shadow: inset 0 -2px 0 var(--ref-color-electric-blue-100);
 }
-.cse-w.is-filler {
-  background: var(--ref-color-yellow-10);
-  box-shadow: inset 0 -1px 0 var(--ref-color-yellow-100);
+/* By shape, since a subtitle highlight can be yellow too: a wave under what
+   the cleanup found, a ground under what the subtitles highlight. */
+.cse-w.is-filler,
+.cse-pause {
+  text-decoration: underline wavy var(--ref-color-yellow-100);
+  text-underline-offset: 4px;
 }
 .cse-w.is-mark-h1 {
   background: color-mix(in srgb, var(--cse-h1) 45%, transparent);
@@ -219,14 +217,16 @@
   background: color-mix(in srgb, var(--cse-h2) 45%, transparent);
 }
 .cse-w.is-mark-font {
-  box-shadow: inset 0 -2px 0 var(--cse-font);
+  background: color-mix(in srgb, var(--cse-font) 45%, transparent);
 }
-.cse-w.is-hidden {
+.cse-w.is-hidden,
+.cse-pause.is-hidden {
   text-decoration: underline dotted var(--ref-color-grey-60);
   text-underline-offset: 4px;
 }
-.cse-w.is-cut {
-  color: var(--ref-color-grey-60);
+.cse-w.is-cut,
+.cse-pause.is-cut {
+  color: var(--ref-color-grey-80);
   text-decoration: line-through;
   background: none;
   box-shadow: none;
@@ -249,10 +249,9 @@
   align-items: center;
   gap: 3px;
   height: 18px;
-  padding: 0 6px;
+  padding: 0 2px;
   border: 0;
-  border-radius: 9px;
-  background: var(--ref-color-yellow-10);
+  background: none;
   color: var(--ref-color-grey-100);
   font: inherit;
   font-size: 11px;
@@ -268,19 +267,11 @@
   border-right: 2px solid currentColor;
   box-sizing: border-box;
 }
-.cse-pause.is-hidden {
-  background: var(--ref-color-grey-10);
-}
-.cse-pause.is-cut {
-  background: var(--ref-color-grey-10);
-  color: var(--ref-color-grey-60);
-  text-decoration: line-through;
-}
 .cse-pause.is-sel {
   box-shadow: 0 0 0 2px var(--ref-color-electric-blue-100);
 }
 
-/* ── Preview: 9:16 on a lit stage; Source + Output while framing ─── */
+/* ── Preview: the clip in its format; Source + Output while framing ─ */
 
 .cse-stage {
   grid-column: 2;
@@ -293,7 +284,12 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: radial-gradient(120% 80% at 50% 38%, var(--ref-color-white) 0%, var(--ref-color-grey-05) 62%);
+}
+/* Source and Output start on one line. */
+.cse-stage.is-dual {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: center;
 }
 .cse-src {
   display: grid;
@@ -327,7 +323,6 @@
   border-radius: 10px;
   overflow: hidden;
   background: #000;
-  box-shadow: 0 10px 28px rgba(23, 26, 33, 0.18);
 }
 .cse-video {
   display: block;
@@ -346,9 +341,22 @@
   border-radius: 14px;
   overflow: hidden;
   background: #000;
-  box-shadow:
-    0 18px 40px rgba(23, 26, 33, 0.22),
-    0 2px 6px rgba(23, 26, 33, 0.12);
+}
+/* The safe-area guide is an aid, never rendered: no veil, a quiet line, its
+   name once in a corner. Under .cse: the engine's rules (caption-editor.css)
+   are the full editor's too. */
+.cse .cap-ed-dz {
+  align-items: flex-start;
+  justify-content: flex-start;
+  background: none;
+  border-color: color-mix(in srgb, var(--ref-color-white) 45%, transparent);
+}
+.cse .cap-ed-dz span {
+  padding: 8px 12px;
+  font-size: 11px;
+}
+.cse .cap-ed-dz--bottom span {
+  display: none;
 }
 .cse-out-canvas {
   display: block;
@@ -459,8 +467,10 @@
   background: var(--ref-color-white);
   border-top: 1px solid var(--ref-color-grey-20);
 }
+/* Play and the track are one group: the transport sits on the track's line. */
 .cse-tp {
-  grid-row: 1 / 3;
+  grid-column: 1;
+  grid-row: 2;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -489,7 +499,7 @@
 .cse-clock {
   display: grid;
   min-width: 56px;
-  margin-left: 6px;
+  margin-right: 6px;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
@@ -502,6 +512,8 @@
   color: var(--ref-color-grey-80);
 }
 .cse-ruler {
+  grid-column: 2;
+  grid-row: 1;
   position: relative;
   height: 16px;
   font-size: 10px;
@@ -514,6 +526,8 @@
   white-space: nowrap;
 }
 .cse-track {
+  grid-column: 2;
+  grid-row: 2;
   position: relative;
   height: 70px;
   border-radius: 8px;
@@ -669,7 +683,9 @@
   bottom: -4px;
   width: 2px;
   margin-left: -1px;
-  background: var(--ref-color-grey-100);
+  /* Light with a dark edge: it reads on footage, wave and handles alike. */
+  background: var(--ref-color-white);
+  box-shadow: 0 0 0 1px var(--ref-color-grey-150);
   pointer-events: none;
 }
 .cse-head::before {
@@ -734,13 +750,21 @@
   min-height: 0;
   overflow-y: auto;
 }
+.cse-fam + .cse-fam {
+  margin-top: 16px;
+  border-top: 1px solid var(--ref-color-grey-20);
+}
 .cse-row {
   border-bottom: 1px solid var(--ref-color-grey-20);
   position: relative;
 }
+/* Open, the header and its body share one ground: the body is the row's. */
+.cse-row.is-open {
+  background: var(--ref-color-grey-05);
+}
 .cse-row-hd {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
   width: 100%;
@@ -759,20 +783,24 @@
   outline: 2px solid var(--ref-color-electric-blue-100);
   outline-offset: -2px;
 }
+/* Open, the row keeps its one ground: the chevron answers the hover. */
+.cse-row.is-open .cse-row-hd:hover {
+  background: none;
+}
+.cse-row-hd:hover .cse-chev {
+  color: var(--ref-color-grey-100);
+}
+/* A row's own control (the Teaser switch), before the chevron. */
+.cse-row:has(.cse-row-right) .cse-rt {
+  padding-right: 48px;
+}
 .cse-row-right {
   position: absolute;
   top: 19px;
-  right: 18px;
+  right: 46px;
 }
 .cse-ic {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: var(--ref-color-grey-05);
-}
-.cse-ic i {
+  justify-self: center;
   font-size: 18px;
 }
 .cse-rt {
@@ -812,10 +840,11 @@
 .cse-row.is-open .cse-chev {
   transform: rotate(90deg);
 }
+/* The body runs the row's full width, on the same inset both sides. */
 .cse-open {
   display: grid;
   gap: 12px;
-  padding: 0 18px 16px 64px;
+  padding: 4px 18px 18px;
 }
 .cse-mini {
   position: relative;
@@ -843,26 +872,16 @@
   font-size: 10px;
   font-weight: 800;
 }
+.cse-sw > span {
+  padding-block: 0;
+  font-size: inherit;
+  line-height: 14px;
+}
 .cse-rg {
   flex: none;
   height: 16px;
   border: 1.5px solid var(--ref-color-grey-100);
   border-radius: 2px;
-}
-.cse-rcpt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--ref-color-green-10);
-  font-size: 13px;
-}
-.cse-rcpt i {
-  color: var(--ref-color-green-100);
-}
-.cse-sp {
-  flex: 1;
 }
 .cse-note {
   margin: 0;
@@ -879,29 +898,9 @@
   align-items: center;
   gap: 8px;
 }
-.cse-kbd {
-  display: inline-flex;
-  align-items: center;
-  height: 18px;
-  padding: 0 5px;
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: 4px;
-  font-size: 11px;
-  color: var(--ref-color-grey-80);
-}
-.cse-hint {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  padding: 12px 18px;
-  border-top: 1px solid var(--ref-color-grey-20);
-  font-size: 12px;
-  color: var(--ref-color-grey-80);
-}
-.cse-hint > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+/* A row that opens on a ghost button, back by the button's padding. */
+.cse-btns--flush {
+  margin-left: calc(-1 * var(--ref-spacing-sm));
 }
 .cse-sec {
   display: grid;
@@ -921,15 +920,6 @@
 .cse-hooks {
   display: grid;
   gap: 8px;
-}
-.cse-hookcard {
-  padding: 10px 12px;
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: 8px;
-}
-.cse-hookcard:hover,
-.cse-hookcard:has(input:checked) {
-  border-color: var(--ref-color-electric-blue-100);
 }
 .cse-ratios {
   display: grid;
@@ -1091,9 +1081,23 @@
   }
 }
 
+/* Motion answers an action: simple-editor.js sets .is-in after that paint. */
+@keyframes cse-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.cse .is-in {
+  animation: cse-in 0.18s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cse-w,
   .cse-chev {
     transition: none;
+  }
+  .cse .is-in {
+    animation: none;
   }
 }

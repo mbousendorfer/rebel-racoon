@@ -21,17 +21,17 @@
 // box on the video, Presets / Font / Effects) fed with ce.load(). Undo covers
 // everything, subtitle style included. Flag OFF: editor.js, untouched.
 
-import { navigate } from "../../router.js?v=3226";
-import { parseHashParams } from "../../url-state.js?v=3226";
-import { setTopbarActions } from "../../components/topbar.js?v=3226";
-import { showToast } from "../../components/toast.js?v=3226";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3226";
-import { open as openRename } from "../../components/rename-modal.js?v=3226";
-import { getContextById } from "../../contexts-store.js?v=3226";
-import { plural } from "../../utils.js?v=3226";
-import * as ce from "../../caption-editor.js?v=3226";
-import { buildTranscript, detectFillers } from "../../clip-captions.js?v=3226";
-import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=3226";
+import { navigate } from "../../router.js?v=3228";
+import { parseHashParams } from "../../url-state.js?v=3228";
+import { setTopbarActions } from "../../components/topbar.js?v=3228";
+import { showToast } from "../../components/toast.js?v=3228";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3228";
+import { open as openRename } from "../../components/rename-modal.js?v=3228";
+import { getContextById } from "../../contexts-store.js?v=3228";
+import { plural } from "../../utils.js?v=3228";
+import * as ce from "../../caption-editor.js?v=3228";
+import { buildTranscript, detectFillers } from "../../clip-captions.js?v=3228";
+import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=3228";
 import {
   framingContext,
   initialSegments,
@@ -46,7 +46,7 @@ import {
   moveBoundary,
   settleBoundary,
   resetSegment,
-} from "../../clip-framing.js?v=3226";
+} from "../../clip-framing.js?v=3228";
 import {
   ratioOf,
   formatLabel,
@@ -56,8 +56,8 @@ import {
   fmtMs,
   bindSelectDismiss,
   presetLabel,
-} from "./shared.js?v=3226";
-import { shellHTML, topbarLeftHTML, topbarRightHTML, transcriptHTML, panelHTML } from "./simple-editor-view.js?v=3226";
+} from "./shared.js?v=3228";
+import { shellHTML, topbarLeftHTML, topbarRightHTML, transcriptHTML, panelHTML } from "./simple-editor-view.js?v=3228";
 
 const WINDOW_MS = 120000; // prod's trim window: ±2 min around the clip
 const MIN_CLIP_MS = 3000;
@@ -667,7 +667,7 @@ function paintFrame() {
   if (!S.thumbDone && S.videoEl?.readyState >= 2) paintThumbs();
 }
 
-// The clip's face in the top bar and the panel header: its first frame, framed.
+// The clip's face in the top bar: its first frame, framed.
 function paintThumbs() {
   const res = resolve(S.ctx, S.w.segments[0], S.w.startMs, 1);
   document
@@ -1138,16 +1138,30 @@ function startScrub(e) {
 function paintTranscript() {
   const host = q("[data-se-transcript]");
   host.innerHTML = transcriptHTML(S, S.info);
-  host.style.setProperty("--cse-h1", S.cap.highlight1Color);
-  host.style.setProperty("--cse-h2", S.cap.highlight2Color);
-  host.style.setProperty("--cse-font", S.cap.manualFontColor);
+  // On the transcript's section, so the legend under it reads them too.
+  const tx = host.parentElement;
+  tx.style.setProperty("--cse-h1", S.cap.highlight1Color);
+  tx.style.setProperty("--cse-h2", S.cap.highlight2Color);
+  tx.style.setProperty("--cse-font", S.cap.manualFontColor);
   S.wordEls = [...host.querySelectorAll("[data-se-word]")];
   S.nowIdx = -1;
   const n = S.words.filter(inClip).length;
   const turns = host.querySelectorAll(".cse-turn:not(.is-ctx)").length;
   q("[data-se-tx-meta]").textContent = `${plural(n, "word")} · ${plural(turns, "turn")}`;
-  // Yellow means a filler I found: said in words, not by the colour alone.
-  q("[data-se-legend]").hidden = !S.info.fillerList.some((f) => !f.cut);
+  // The marks this clip carries, each drawn as the transcript draws it and
+  // said in words, never by the look alone.
+  const has = (c) => host.querySelector(`.cse-w.${c}, .cse-pause.${c}`);
+  const key = (cls, word, label) => `<span><span class="cse-w ${cls}" aria-hidden="true">${word}</span>${label}</span>`;
+  const legend =
+    (host.querySelector(".cse-w.is-filler, .cse-pause:not(.is-cut):not(.is-hidden)")
+      ? key("is-filler", "um", "Filler or pause")
+      : "") +
+    (has("is-cut") ? key("is-cut", "um", "Cut") : "") +
+    (has("is-hidden") ? key("is-hidden", "um", "Hidden from subtitles") : "") +
+    (host.querySelector("[class*=is-mark-]") ? key("is-mark-h1", "word", "Highlight") : "");
+  const lg = q("[data-se-legend]");
+  lg.innerHTML = legend;
+  lg.hidden = !legend;
 }
 
 function paintPanel() {
@@ -1157,8 +1171,6 @@ function paintPanel() {
   const bd = pn.querySelector(".cse-pn-bd");
   if (bd) bd.scrollTop = scroll;
   ce.refreshControls();
-  S.thumbDone = false;
-  if (S.videoEl?.readyState >= 2) paintThumbs();
 }
 
 function paintAll() {
@@ -1176,9 +1188,16 @@ function paintAll() {
   paintState();
 }
 
+// Motion answers an action, never a repaint: the panel is rebuilt whole (and
+// again while playing), so the class is set here, after the paint, and is gone
+// at the next one.
+const enter = (sel) => q(sel)?.classList.add("is-in");
+
 function select(sel) {
+  const swap = (S.sel?.kind || "") !== (sel?.kind || "");
   S.sel = sel;
   paintAll();
+  if (swap) enter(".cse-pn-bd");
 }
 
 // ── Actions ─────────────────────────────────────────────────────────
@@ -1249,6 +1268,7 @@ function cleanup(kind) {
     text: `Cut ${plural(list.length, kind === "fillers" ? "filler" : "pause")} · ${((before - S.info.net) / 1000).toFixed(1)} s shorter`,
   };
   paintPanel();
+  enter('[data-se-row="clean"] .ap-infobox');
 }
 
 function removeText(id) {
@@ -1523,14 +1543,20 @@ function onClick(e) {
   }
   const tog = t.closest("[data-se-toggle]")?.dataset.seToggle;
   if (tog) {
-    if (S.open.has(tog)) S.open.delete(tog);
-    else S.open.add(tog);
-    if (tog === "format") {
+    // One row open at a time: opening one closes the other.
+    const was = S.open.has(tog);
+    const hadFormat = S.open.has("format");
+    S.open.clear();
+    if (!was) S.open.add(tog);
+    if (hadFormat !== S.open.has("format")) {
       sizeCanvases();
       ce.repaintStage();
     }
     paintAll();
     paintFrame();
+    enter(`[data-se-row="${tog}"] .cse-open`);
+    // The repaint made a new header: the keyboard stays on the row it opened.
+    q(`[data-se-toggle="${tog}"]`)?.focus();
     return undefined;
   }
   const ratioId = t.closest("[data-se-ratio]")?.dataset.seRatio;
@@ -1581,7 +1607,17 @@ function onClick(e) {
 
 function onChange(e) {
   const t = e.target;
-  if (t.matches("[data-se-teaser]")) return edit(() => (S.w.teaser.on = t.checked));
+  if (t.matches("[data-se-teaser]")) {
+    edit(() => (S.w.teaser.on = t.checked));
+    // The repaint made a new switch: flip it back and forth so the DS
+    // transition plays, and hand it the focus the old one had.
+    const cb = q("[data-se-teaser]");
+    cb.checked = !cb.checked;
+    void cb.offsetWidth;
+    cb.checked = !cb.checked;
+    cb.focus();
+    return undefined;
+  }
   if (t.matches("[data-se-hook]")) {
     const h = S.w.texts.find((x) => x.hook);
     return h && edit(() => (h.text = t.value));
