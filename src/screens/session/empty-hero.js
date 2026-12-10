@@ -1,13 +1,13 @@
 // A new chat's hero: the greeting, the composer on the pixel field, example
 // requests, what's missing, and a second screen of what I can do.
 
-import { getContextById, getContexts } from "../../contexts-store.js?v=3161";
-import { html, raw, escapeHtml } from "../../utils.js?v=3161";
-import { isNewStartOn } from "../../feature-flags.js?v=3161";
-import { voicesToFinish } from "../../voice-parts.js?v=3161";
-import { networkLabel } from "../../social-profiles.js?v=3161";
-import { parseHashParams } from "../../url-state.js?v=3161";
-import { renderAsks, renderDoors, renderNewStart, starterAttrs } from "./new-start.js?v=3161";
+import { getContextById, getContexts } from "../../contexts-store.js?v=3166";
+import { html, raw, escapeHtml } from "../../utils.js?v=3166";
+import { isNewStartOn } from "../../feature-flags.js?v=3166";
+import { voicesToFinish } from "../../voice-parts.js?v=3166";
+import { networkLabel } from "../../social-profiles.js?v=3166";
+import { parseHashParams } from "../../url-state.js?v=3166";
+import { renderAsks, renderDoors, renderNewStart, starterAttrs } from "./new-start.js?v=3166";
 
 // Composer "Add" menu — "Connected sources" is a nested submenu (Codex-style
 // "Modules d'extension ▸" flyout), not a first-level list. The flyout lists the
