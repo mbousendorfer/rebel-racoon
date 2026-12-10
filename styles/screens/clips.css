@@ -2666,3 +2666,15 @@ body.clips-editing .app-content {
   left: auto;
   right: 0;
 }
+
+/* FS clipFreeExplo: the library card's three levels of type. The video's
+   name leads, its facts read at body size, when it was added stays small. */
+.clips-view--explo:not(.clips-project) .media-card__title {
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+}
+
+.clips-view--explo:not(.clips-project) .media-card__facts {
+  margin-top: var(--ref-spacing-xs);
+  font-size: var(--sys-text-style-body-size);
+}

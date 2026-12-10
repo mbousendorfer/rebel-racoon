@@ -2,14 +2,14 @@
 // layers (text, logo…) laid over it in the DOM, exactly where the PNG export
 // will draw them. One function for the results grid, the editor and exports.
 
-import { html, raw } from "../lib/html.js?v=3197";
-import { formatById } from "../config/formats.js?v=3197";
-import { renderVisual, svgToDataUrl } from "../render/visual.js?v=3197";
-import { subjectKindFor } from "../render/subjects.js?v=3197";
-import { defaultLayers, resolveLayers } from "../render/layout.js?v=3197";
-import { storageService as storage } from "../services/index.js?v=3197";
-import { getAsset, getStyle } from "../state/store.js?v=3197";
-import { assetUrlSync } from "./asset.js?v=3197";
+import { html, raw } from "../lib/html.js?v=3198";
+import { formatById } from "../config/formats.js?v=3198";
+import { renderVisual, svgToDataUrl } from "../render/visual.js?v=3198";
+import { subjectKindFor } from "../render/subjects.js?v=3198";
+import { defaultLayers, resolveLayers } from "../render/layout.js?v=3198";
+import { storageService as storage } from "../services/index.js?v=3198";
+import { getAsset, getStyle } from "../state/store.js?v=3198";
+import { assetUrlSync } from "./asset.js?v=3198";
 
 export function productHref(productId) {
   if (!productId) return "";
