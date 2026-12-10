@@ -2353,7 +2353,7 @@ body.clips-editing .app-content {
 
 .clip-row {
   display: grid;
-  grid-template-columns: 16px var(--clip-w) minmax(0, 1fr);
+  grid-template-columns: 16px var(--clip-w) minmax(0, 1fr) auto;
   column-gap: var(--ref-spacing-sm);
   align-items: start;
   padding: var(--ref-spacing-sm);
@@ -2405,13 +2405,26 @@ body.clips-editing .app-content {
 }
 
 /* What the clip is, one rhythm and one left edge: the title; tight under it,
-   its facts; a step down, why I picked it; then its actions, on the footage's
-   bottom edge. */
+   its facts; a step down, why I picked it. */
 .clip-row__body {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+/* What you do to it, its own column on the right: the format and subtitles
+   on the title's line, Edit clip and its tools on the footage's bottom edge,
+   both right-aligned. */
+.clip-row__side {
+  grid-column: 4;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ref-spacing-xs);
   min-height: var(--clip-h);
+  cursor: auto;
 }
 
 .clip-row__title {
@@ -2437,25 +2450,14 @@ body.clips-editing .app-content {
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xxs);
-  margin-top: auto;
-  padding-top: var(--ref-spacing-xs);
-  cursor: auto;
 }
 
 .clip-row__acts > .clips-more {
   position: relative;
 }
 
-/* The row's own Format and Subtitles: two DS selects on their own line under
-   the facts. */
-.clips-row-look {
-  order: 10;
-  flex-basis: 100%;
-}
-
-.clip-row .clips-look .ap-select-dropdown {
-  left: 0;
-  right: auto;
+.clips-row-look .clips-look-pair {
+  justify-content: flex-end;
 }
 
 /* A clip rendering again says why and how long, under its facts. */
@@ -2679,7 +2681,58 @@ body.clips-editing .app-content {
 .is-gallery > .clip-row > .clip-row__body {
   flex: 1;
   min-height: 0;
+  padding: 0 var(--ref-spacing-xxs);
+}
+
+/* In a card the action column goes under the text, left-aligned like it:
+   the format and subtitles, then Edit clip and its tools. */
+.is-gallery > .clip-row > .clip-row__side {
+  align-items: flex-start;
+  min-height: 0;
   padding: 0 var(--ref-spacing-xxs) var(--ref-spacing-xxs);
+}
+
+.is-gallery .clips-row-look .clips-look-pair {
+  justify-content: flex-start;
+}
+
+/* A narrow page: the list's action column goes under the text too. */
+.clips-project .clips-page {
+  container-type: inline-size;
+}
+
+@container (max-width: 760px) {
+  .clip-rows:not(.is-gallery) > .clip-row {
+    grid-template-columns: 16px var(--clip-w) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .clip-rows:not(.is-gallery) > .clip-row > .clips-num,
+  .clip-rows:not(.is-gallery) > .clip-row > .clip-row__media {
+    grid-row: 1 / span 2;
+  }
+
+  .clip-rows:not(.is-gallery) > .clip-row > .clip-row__side {
+    grid-column: 3;
+    grid-row: 2;
+    align-items: flex-start;
+    min-height: 0;
+    margin-top: var(--ref-spacing-xs);
+  }
+
+  .clip-rows:not(.is-gallery) .clips-row-look .clips-look-pair {
+    justify-content: flex-start;
+  }
+
+  .clip-rows:not(.is-gallery) .clips-row-look .ap-select-dropdown {
+    left: 0;
+    right: auto;
+  }
+}
+
+.is-gallery .clips-row-look .ap-select-dropdown {
+  left: 0;
+  right: auto;
 }
 
 /* A narrow card: the ⋯ menu opens toward the card, not past its edge. */
