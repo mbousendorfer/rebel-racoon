@@ -198,9 +198,10 @@ export const FLAGS = Object.freeze([
     // OFF: every path that writes a draft asks to connect an account first.
     default: false,
     hides:
-      "Drafts for a network with no connected account. The post plan, a draft from an idea, clip drafts in the chat and " +
-      "the Clips space write for the network (named in the ask, or picked in the accounts step, where a network with no " +
-      "account is a row). The account is asked at Schedule and Assign. Top posts and repurpose still need one.",
+      "Drafts for a network with no connected account. A post asked for in a chat with no source is answered in the " +
+      "conversation, with no post plan: I ask in words (the networks if none is named, a fact to build on) and write. " +
+      "A draft from an idea, clip drafts in the chat and the Clips space list a network with no account as a row. " +
+      "The account is asked at Schedule and Assign. Top posts and repurpose still need one.",
   },
   {
     id: "composerAttachments",
