@@ -21,17 +21,17 @@
 // box on the video, Presets / Font / Effects) fed with ce.load(). Undo covers
 // everything, subtitle style included. Flag OFF: editor.js, untouched.
 
-import { navigate } from "../../router.js?v=3241";
-import { parseHashParams } from "../../url-state.js?v=3241";
-import { setTopbarActions } from "../../components/topbar.js?v=3241";
-import { showToast } from "../../components/toast.js?v=3241";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3241";
-import { open as openRename } from "../../components/rename-modal.js?v=3241";
-import { getContextById } from "../../contexts-store.js?v=3241";
-import { plural } from "../../utils.js?v=3241";
-import * as ce from "../../caption-editor.js?v=3241";
-import { buildTranscript, detectFillers } from "../../clip-captions.js?v=3241";
-import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=3241";
+import { navigate } from "../../router.js?v=3246";
+import { parseHashParams } from "../../url-state.js?v=3246";
+import { setTopbarActions } from "../../components/topbar.js?v=3246";
+import { showToast } from "../../components/toast.js?v=3246";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3246";
+import { open as openRename } from "../../components/rename-modal.js?v=3246";
+import { getContextById } from "../../contexts-store.js?v=3246";
+import { plural } from "../../utils.js?v=3246";
+import * as ce from "../../caption-editor.js?v=3246";
+import { buildTranscript, detectFillers } from "../../clip-captions.js?v=3246";
+import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=3246";
 import {
   framingContext,
   initialSegments,
@@ -46,7 +46,7 @@ import {
   moveBoundary,
   settleBoundary,
   resetSegment,
-} from "../../clip-framing.js?v=3241";
+} from "../../clip-framing.js?v=3246";
 import {
   ratioOf,
   formatLabel,
@@ -56,8 +56,16 @@ import {
   fmtMs,
   bindSelectDismiss,
   presetLabel,
-} from "./shared.js?v=3241";
-import { shellHTML, topbarLeftHTML, topbarRightHTML, transcriptHTML, panelHTML } from "./simple-editor-view.js?v=3241";
+} from "./shared.js?v=3246";
+import {
+  shellHTML,
+  topbarLeftHTML,
+  topbarRightHTML,
+  transcriptHTML,
+  panelHTML,
+  splitState,
+  SPLIT_WHY,
+} from "./simple-editor-view.js?v=3246";
 
 const WINDOW_MS = 120000; // prod's trim window: ±2 min around the clip
 const MIN_CLIP_MS = 3000;
@@ -586,6 +594,12 @@ function syncTime() {
   q("[data-se-now]").textContent = S.phase === "teaser" ? "Teaser" : fmtMs(netAt(S.t));
   q("[data-se-len]").textContent = `of ${fmtMs(info.net)}`;
   ce.setTime(Math.max(0, S.t - S.w.startMs) / 1000, S.playing);
+  const split = splitState(S);
+  S.el.querySelectorAll('[data-se="split"]').forEach((b) => {
+    b.firstElementChild.textContent = split.label;
+    b.disabled = !split.ok;
+  });
+  S.el.querySelectorAll("[data-se-split-why]").forEach((n) => (n.hidden = split.ok));
   const head = q("[data-se-head]");
   const x = xOf(S.t);
   head.hidden = x < 0 || x > 100;
@@ -1583,7 +1597,11 @@ function onClick(e) {
   const layout = t.closest("[data-se-layout]");
   if (layout && !layout.disabled) {
     const seg = curSeg();
-    return edit(() => setLayout(S.ctx, seg, layout.dataset.seLayout, S.t, ratio()));
+    const id = layout.dataset.seLayout;
+    const done = edit(() => setLayout(S.ctx, seg, id, S.t, ratio()));
+    // The repaint replaces the radios: keep the keyboard in the group.
+    q(`[data-se-layout="${id}"]`)?.focus();
+    return done;
   }
   const dz = t.closest("[data-se-dz]");
   if (dz) {

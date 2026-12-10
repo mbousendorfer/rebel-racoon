@@ -921,56 +921,116 @@
   display: grid;
   gap: 8px;
 }
+/* Format: five shapes, the picked one named once under them with its networks. */
+.cse-fmt {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
 .cse-ratios {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
 }
 .cse-ratio {
-  display: grid;
-  justify-items: center;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 6px;
-  padding: 10px 2px 8px;
+  padding: 10px 0 8px;
   border: 1px solid var(--ref-color-grey-20);
   border-radius: 8px;
   background: var(--ref-color-white);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ref-color-grey-100);
   cursor: pointer;
 }
-.cse-ratio:hover,
+.cse-ratio:hover {
+  border-color: var(--ref-color-grey-40);
+}
 .cse-ratio.is-on {
   border-color: var(--ref-color-electric-blue-100);
+  background: var(--ref-color-electric-blue-05);
+  font-weight: 600;
+}
+.cse-ratio:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 1px;
+}
+/* One box for every shape, so the labels share a line. */
+.cse-gbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
 }
 .cse-g {
-  height: 20px;
   border: 1.5px solid var(--ref-color-grey-100);
   border-radius: 2px;
   box-sizing: border-box;
 }
 .cse-ratio.is-on .cse-g {
   border-color: var(--ref-color-electric-blue-100);
-  background: var(--ref-color-electric-blue-05);
+  background: var(--ref-color-electric-blue-10);
 }
-.cse-nets .ratio-nets__label {
-  display: none;
+.cse-best {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
 }
-.cse-nets {
-  font-size: 11px;
+.cse-best .ratio-nets {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* The framing of one part: its layouts as DS radios with what each does. */
+.cse-fr {
+  display: grid;
+  gap: 8px;
+}
+.cse-lays {
+  display: grid;
+}
+.cse-lay {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.cse-lay.is-dis {
+  cursor: default;
+}
+.cse-lay-t {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.cse-lay.is-dis .cse-lay-t > span:first-child {
+  color: var(--ref-color-grey-60);
+}
+.cse-fr .cse-btns + .cse-btns {
+  margin-top: -2px;
 }
 .cse-part-hd {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 4px 8px;
 }
 .cse-part-hd b {
   font-size: 13px;
   font-weight: 600;
 }
-.cse-part-hd span {
+.cse-part-hd > span:last-child {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--ref-color-grey-80);
 }

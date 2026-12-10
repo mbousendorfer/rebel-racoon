@@ -4,10 +4,10 @@
 // the time dock and the preview only SELECT; every command lives in the right
 // panel, whose header names the selection; the file lives in the top bar.
 
-import { escapeHtml, plural } from "../../utils.js?v=3241";
-import { LAYOUTS, twoBlockedReason, cameraName, segmentAt, resolve } from "../../clip-framing.js?v=3241";
-import { fmtMs, RATIO_IDS, bestFor, formatLabel, ratioOf, presetLabel, dsSelect } from "./shared.js?v=3241";
-import * as ce from "../../caption-editor.js?v=3241";
+import { escapeHtml, plural } from "../../utils.js?v=3246";
+import { LAYOUTS, MIN_SEG_MS, twoBlockedReason, cameraName, segmentAt, resolve } from "../../clip-framing.js?v=3246";
+import { fmtMs, RATIO_IDS, bestFor, formatLabel, ratioOf, presetLabel, dsSelect } from "./shared.js?v=3246";
+import * as ce from "../../caption-editor.js?v=3246";
 
 // m:ss.s for a range edge or a word.
 const fmtS = (ms) => {
@@ -321,41 +321,75 @@ function subsRow(S) {
   );
 }
 
-function partHTML(S, seg) {
+// The framing of one part: what it is (Framing when the clip is one part,
+// else « Part 2 of 3 »), the four layouts as DS radios each saying what it
+// does, then its commands. Split works at the playhead, so it is disabled
+// (with why) when the playhead sits on a part's edge.
+const LAYOUT_COPY = {
+  AUTO: ["Auto", "I switch the layout as the shot changes"],
+  ONE: ["One speaker", "One person fills the frame"],
+  TWO: ["Two speakers", "Both people, one above the other"],
+  FIT: ["Fit", "The whole frame, on a blurred fill"],
+};
+// Split cuts the part under the playhead, never closer than MIN_SEG_MS to its
+// edges. syncTime() patches the button as the playhead moves.
+export const SPLIT_WHY = "Move the playhead away from the part's edges";
+export function splitState(S) {
+  const at = segmentAt(S.w.segments, S.t);
+  return {
+    ok: S.t - at.startMs >= MIN_SEG_MS && at.endMs - S.t >= MIN_SEG_MS,
+    label: `Split at ${fmtS(S.t - S.w.startMs)}`,
+  };
+}
+function partHTML(S, seg, { named = true } = {}) {
   const i = S.w.segments.indexOf(seg);
   const n = S.w.segments.length;
   const r = ratioOf(S.w.ratioId);
   const blocked = twoBlockedReason(S.ctx, seg, r);
-  const tab = (id, label) => {
+  const sp = splitState(S);
+  const opt = (id) => {
     const dis = id === "TWO" && blocked;
-    return `<button type="button" class="ap-tabs-tab${seg.layout === id ? " active" : ""}" role="tab" aria-selected="${seg.layout === id}" data-se-layout="${id}" ${dis ? `disabled data-tooltip="${escapeHtml(blocked)}"` : ""}>${label}</button>`;
+    const [label, desc] = LAYOUT_COPY[id];
+    return `<label class="cse-lay${dis ? " is-dis" : ""}">
+      <span class="ap-radio-container"><input type="radio" name="se-layout" data-se-layout="${id}" ${seg.layout === id ? "checked" : ""} ${dis ? "disabled" : ""} /></span>
+      <span class="cse-lay-t"><span>${label}</span><span class="cse-note">${desc}</span>${dis ? `<span class="cse-note">${escapeHtml(blocked)}.</span>` : ""}</span>
+    </label>`;
   };
-  return `<div class="cse-part-hd"><b>Part ${i + 1} of ${n}</b><span>${fmtS(seg.startMs - S.w.startMs)} – ${fmtS(seg.endMs - S.w.startMs)} · ${seg.origin === "USER" ? "Edited" : "Auto"} · ${escapeHtml(cameraName(seg.camera))}</span></div>
-    <div class="ap-tabs"><div class="ap-tabs-nav" role="tablist" aria-label="Framing of this part">${LAYOUTS.map((l) => tab(l.id, l.id === "AUTO" ? "Auto" : l.id === "ONE" ? "One" : l.id === "TWO" ? "Two" : "Fit")).join("")}</div></div>
-    ${blocked && seg.layout !== "TWO" ? `<p class="cse-note">${escapeHtml(blocked)}.</p>` : ""}
+  const edited = seg.origin === "USER" ? `<span class="ap-tag grey">Edited</span>` : "";
+  return `<div class="cse-fr">
+    <div class="cse-part-hd">${named ? `<b>${n > 1 ? `Part ${i + 1} of ${n}` : "Framing"}</b>` : ""}${n > 1 || !named ? edited : ""}<span>${fmtS(seg.startMs - S.w.startMs)} – ${fmtS(seg.endMs - S.w.startMs)} · ${escapeHtml(cameraName(seg.camera))}</span></div>
+    <p class="cse-note">${n > 1 ? "Pick a part on the track. Drag its window on the source to reframe." : "Drag the window on the source to reframe."}</p>
+    <div class="cse-lays" role="radiogroup" aria-label="Framing of this part">${LAYOUTS.map((l) => opt(l.id)).join("")}</div>
     ${btns(
-      seg.layout === "TWO" ? btn("swap", "Swap top and bottom") : "",
-      btn("split", `Split at ${fmtS(S.t - S.w.startMs)}`),
-      i > 0 ? btn("merge-prev", `Merge with part ${i}`) : "",
-      i < n - 1 ? btn("merge-next", `Merge with part ${i + 2}`) : "",
+      seg.layout === "TWO" ? btn("swap", "Swap top and bottom", "stroked grey") : "",
+      btn("split", sp.label, "stroked grey", sp.ok ? "" : "disabled"),
+      i > 0 ? btn("merge-prev", `Merge with part ${i}`, "stroked grey") : "",
+      i < n - 1 ? btn("merge-next", `Merge with part ${i + 2}`, "stroked grey") : "",
     )}
+    <p class="cse-note" data-se-split-why ${sp.ok ? "hidden" : ""}>${SPLIT_WHY} to split it.</p>
     ${btns(
       seg.origin === "USER" ? btn("reset-seg", "Reset this part") : "",
       S.w.segments.some((x) => x.origin === "USER") ? btn("reset-all", "Reset all parts") : "",
-    )}`;
+    )}
+  </div>`;
 }
 
+// The clip's format: five shapes, the name and its networks said once, under
+// them, for the one picked.
 function ratiosHTML(S) {
   const shape = (id) => {
     const r = ratioOf(id);
-    const h = r < 1 ? 20 : Math.round(20 / r);
-    const w = r < 1 ? Math.round(20 * r) : 20;
-    return `<span class="cse-g" style="width:${w}px;height:${h}px"></span>`;
+    const h = r < 1 ? 18 : Math.round(18 / r);
+    const w = r < 1 ? Math.round(18 * r) : 18;
+    return `<span class="cse-gbox"><span class="cse-g" style="width:${w}px;height:${h}px"></span></span>`;
   };
-  return `<div class="cse-ratios" role="radiogroup" aria-label="Format">${RATIO_IDS.map(
-    (id) =>
-      `<button type="button" role="radio" aria-checked="${id === S.w.ratioId}" class="cse-ratio${id === S.w.ratioId ? " is-on" : ""}" data-se-ratio="${id}" aria-label="${escapeHtml(formatLabel(id))}">${shape(id)}<span>${id}</span><span class="cse-nets">${bestFor(id)}</span></button>`,
-  ).join("")}</div>`;
+  return `<div class="cse-fmt">
+    <div class="cse-ratios" role="radiogroup" aria-label="Format">${RATIO_IDS.map(
+      (id) =>
+        `<button type="button" role="radio" aria-checked="${id === S.w.ratioId}" class="cse-ratio${id === S.w.ratioId ? " is-on" : ""}" data-se-ratio="${id}" aria-label="${escapeHtml(formatLabel(id))}">${shape(id)}<span>${id}</span></button>`,
+    ).join("")}</div>
+    <p class="cse-best"><span>${escapeHtml(formatLabel(S.w.ratioId))}</span>${bestFor(S.w.ratioId)}</p>
+  </div>`;
 }
 
 function formatRow(S) {
@@ -368,9 +402,11 @@ function formatRow(S) {
     "format",
     "cropper",
     "Format",
-    `<span class="cse-rg" style="aspect-ratio:${ratioOf(S.w.ratioId)}"></span><span class="cse-q">${escapeHtml(formatLabel(S.w.ratioId))} · ${plural(S.w.segments.length, "part")}${S.w.segments.some((x) => x.origin === "USER") ? " · Edited" : ` · ${escapeHtml(layout)}`}</span>`,
+    S.open.has("format")
+      ? ""
+      : `<span class="cse-rg" style="aspect-ratio:${ratioOf(S.w.ratioId)}"></span><span class="cse-q">${escapeHtml(formatLabel(S.w.ratioId))} · ${plural(S.w.segments.length, "part")}${S.w.segments.some((x) => x.origin === "USER") ? " · Edited" : ` · ${escapeHtml(layout)}`}</span>`,
     {
-      body: `${ratiosHTML(S)}${partHTML(S, seg)}<p class="cse-note">Click a part on the track to pick it. Drag a window on the source to reframe it.</p>`,
+      body: `${ratiosHTML(S)}${partHTML(S, seg)}`,
     },
   );
 }
@@ -512,8 +548,8 @@ function segPanel(S) {
   const seg = S.w.segments.find((x) => x.id === S.sel.id);
   if (!seg) return "";
   const i = S.w.segments.indexOf(seg);
-  return `${selHead(S, "Framing", `Part ${i + 1} of ${S.w.segments.length}`)}
-    <div class="cse-pn-bd"><div class="cse-sec">${partHTML(S, seg)}</div></div>`;
+  return `${selHead(S, "Framing", S.w.segments.length > 1 ? `Part ${i + 1} of ${S.w.segments.length}` : "The whole clip")}
+    <div class="cse-pn-bd"><div class="cse-sec">${partHTML(S, seg, { named: false })}</div></div>`;
 }
 
 export function panelHTML(S, info) {

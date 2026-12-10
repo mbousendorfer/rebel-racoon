@@ -6,17 +6,18 @@
 //
 // Subscribers re-render the thread DOM on any change — no global store.
 
-import { escapeHtml } from "./utils.js?v=3241";
-import { newId } from "./utils.js?v=3241";
-import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=3241";
-import { findConnector } from "./connectors-store.js?v=3241";
-import { createSessionNotifier } from "./store-utils.js?v=3241";
-import { addPostDraft } from "./posts-store.js?v=3241";
-import { showToast } from "./components/toast.js?v=3241";
-import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=3241";
-import { getContexts } from "./contexts-store.js?v=3241";
-import { offerMentions } from "./mention-flow.js?v=3241";
-import { getSources, subscribeSources } from "./sources-stream.js?v=3241";
+import { escapeHtml } from "./utils.js?v=3246";
+import { newId } from "./utils.js?v=3246";
+import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=3246";
+import { findConnector } from "./connectors-store.js?v=3246";
+import { createSessionNotifier } from "./store-utils.js?v=3246";
+import { addPostDraft } from "./posts-store.js?v=3246";
+import { showToast } from "./components/toast.js?v=3246";
+import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=3246";
+import { getContexts } from "./contexts-store.js?v=3246";
+import { offerMentions } from "./mention-flow.js?v=3246";
+import { offerAccounts } from "./connect-profiles-flow.js?v=3246";
+import { getSources, subscribeSources } from "./sources-stream.js?v=3246";
 
 // How this module reads a session's ideas, injected rather than imported.
 //
@@ -819,8 +820,10 @@ export function postDraftResult(sessionId, { ideaTitle, drafts }) {
     createdAt: Date.now(),
   });
   notify(sessionId);
-  // Drafts that name a brand without mentioning it: I offer to (flag draftMentions).
-  offerMentions(sessionId, drafts);
+  // Drafts for a network with no account: I offer to connect it (flag
+  // genWithoutAccounts). Then drafts that name a brand without mentioning it:
+  // I offer to (flag draftMentions).
+  offerAccounts(sessionId, drafts, () => offerMentions(sessionId, drafts));
 }
 
 // FS clipFreeExplo — the offer to plan a batch of clip drafts as a series
