@@ -9,14 +9,14 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3191";
-import { renderTopbar } from "../../components/topbar.js?v=3191";
-import { playbookForNewWork } from "../../active-playbook.js?v=3191";
-import { getPosts } from "../../posts-store.js?v=3191";
-import { escapeHtml, plural } from "../../utils.js?v=3191";
-import { isFlagOn } from "../../feature-flags.js?v=3191";
-import { renderAvatar } from "../../social-profiles.js?v=3191";
-import { ratioNetworksMeta } from "../../clip-formats.js?v=3191";
+import { navigate } from "../../router.js?v=3193";
+import { renderTopbar } from "../../components/topbar.js?v=3193";
+import { playbookForNewWork } from "../../active-playbook.js?v=3193";
+import { getPosts } from "../../posts-store.js?v=3193";
+import { escapeHtml, plural } from "../../utils.js?v=3193";
+import { isFlagOn } from "../../feature-flags.js?v=3193";
+import { renderAvatar } from "../../social-profiles.js?v=3193";
+import { ratioNetworksMeta } from "../../clip-formats.js?v=3193";
 import {
   getVideos,
   exampleVideo,
@@ -27,7 +27,7 @@ import {
   retryAnalysis,
   clipLookOf,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3191";
+} from "../../videos-store.js?v=3193";
 import {
   fmtMs,
   previewMarkup,
@@ -42,8 +42,8 @@ import {
   formatLabel,
   presetLabel,
   SUBTITLE_IDS,
-} from "./shared.js?v=3191";
-import { getContextById } from "../../contexts-store.js?v=3191";
+} from "./shared.js?v=3193";
+import { getContextById } from "../../contexts-store.js?v=3193";
 
 let target = null;
 let disposeShowcase = null;
@@ -634,24 +634,22 @@ function renderFailedCard(v) {
 }
 
 const ORIGIN = { upload: "Uploaded", url: "From YouTube", chat: "From a chat", seed: "Uploaded" };
-// Its clips, named: a head that counts them (« 10 clips », the icon the
-// count had), then its first three by hook (else title) with their length,
-// then how many more — the head says what the lines are (2026-12-03, « difficile
-// à comprendre qu'il s'agit des clips en dessous avec leur temps »).
-function clipsPeek(v) {
-  const n = v.clips.length;
-  const rows = v.clips
-    .slice(0, 3)
-    .map(
-      (c) =>
-        `<li class="clips-peek__row"><span class="clips-peek__name">${escapeHtml(c.hook || c.title)}</span><span class="clips-peek__len" aria-label="${fmtMs(c.endMs - c.startMs)} long">${fmtMs(c.endMs - c.startMs)}</span></li>`,
-    )
-    .join("");
-  return `<span class="clips-peek">
-    <span class="clips-peek__head">${fact("video", `<b>${n}</b> ${n === 1 ? "clip" : "clips"}`)}<span class="clips-peek__unit">Length</span></span>
-    <ol class="clips-peek__list">${rows}</ol>
-    ${n > 3 ? `<span class="clips-peek__more">+ ${n - 3} more</span>` : ""}
-  </span>`;
+// What the video is, then what came out of it: one trait a line, named.
+// Only what the video really carries (no size, no frame rate: not in the data).
+function videoSpecs(v, posts, scheduled) {
+  const row = (k, val) =>
+    val
+      ? `<span class="clips-specs__row"><span class="clips-specs__k">${k}</span><span class="clips-specs__v">${val}</span></span>`
+      : "";
+  const ready = v.status === "ready";
+  return `<span class="clips-specs">${[
+    row("Length", v.durationMs ? fmtMs(v.durationMs) : ""),
+    row("Format", v.width && v.height ? sourceFormat(v) : ""),
+    row("Resolution", v.width && v.height ? `${v.width} × ${v.height}` : ""),
+    row("Clips", ready ? String(v.clips.length) : ""),
+    row("Drafts", ready && posts.length ? String(posts.length) : ""),
+    row("Scheduled", ready && scheduled ? String(scheduled) : ""),
+  ].join("")}</span>`;
 }
 
 const addedOn = (v) => new Date(v.addedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -693,6 +691,7 @@ function renderCard(v) {
   const scheduled = posts.filter((p) => p.status === "scheduled").length;
   const next = nextOf(v);
   const n = v.clips.length;
+  const explo = isFlagOn("clipFreeExplo");
   const href = `#/clips/${encodeURIComponent(v.id)}${next?.tab || ""}`;
   return mediaCard({
     href,
@@ -704,19 +703,18 @@ function renderCard(v) {
             attrs: `data-clips-progress="${escapeHtml(v.id)}"`,
           })
         : "",
-    bl: chip(sourceFormat(v), "ap-icon-cropper"),
-    br: chip(fmtMs(v.durationMs), "ap-icon-clock"),
+    // Under the flag the card's lower part names them: not twice.
+    bl: explo ? "" : chip(sourceFormat(v), "ap-icon-cropper"),
+    br: explo ? "" : chip(fmtMs(v.durationMs), "ap-icon-clock"),
     title: escapeHtml(v.name),
     titleTip: v.name,
     meta: [`Added ${addedOn(v)}`, ORIGIN[v.origin] || "Uploaded"],
-    // FS clipFreeExplo (2026-12-03): what the video gave, read on its card —
-    // its first clips by name, not a number to open.
-    desc: isFlagOn("clipFreeExplo") && v.status === "ready" && n ? clipsPeek(v) : "",
+    // FS clipFreeExplo: the video's traits and what came out of it, named.
+    desc: explo ? videoSpecs(v, posts, scheduled) : "",
     facts:
-      v.status === "ready"
+      v.status === "ready" && !explo
         ? [
-            // Under the flag the peek names them: the count would say it twice.
-            isFlagOn("clipFreeExplo") && n ? "" : fact("video", `<b>${n}</b> ${n === 1 ? "clip" : "clips"}`),
+            fact("video", `<b>${n}</b> ${n === 1 ? "clip" : "clips"}`),
             posts.length ? fact("file--text", `<b>${posts.length}</b> ${posts.length === 1 ? "draft" : "drafts"}`) : "",
             scheduled ? fact("calendar", `<b>${scheduled}</b> scheduled`) : "",
           ]

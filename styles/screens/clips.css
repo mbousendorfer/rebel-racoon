@@ -2102,64 +2102,38 @@ body.clips-editing .app-content {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr));
 }
 
-/* ── FS clipFreeExplo: the library's video card names its clips ───── */
-.clips-view--explo:not(.clips-project) .media-card__desc:has(.clips-peek) {
+/* ── FS clipFreeExplo: the library's video card says what the video is ──
+   Its traits and what came out of it, one per line: the name on the left,
+   the value on the right, so a column of cards compares at a glance. */
+.clips-view--explo:not(.clips-project) .media-card__desc:has(.clips-specs) {
   display: block;
   -webkit-line-clamp: unset;
   margin-top: var(--ref-spacing-xs);
 }
 
-.clips-peek {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxs);
+.clips-specs {
+  display: grid;
+  row-gap: var(--ref-spacing-xxs);
   padding-top: var(--ref-spacing-xs);
   border-top: 1px solid var(--ref-color-grey-20);
-}
-
-/* The head names the list: « 10 clips » on the left, « Length » over the
-   durations on the right. */
-.clips-peek__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: var(--sys-text-style-caption-size);
-  color: var(--ref-color-grey-80);
-}
-
-.clips-peek__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxxs);
-  margin: 0;
-  padding: 0 0 0 var(--ref-spacing-sm);
-  list-style: none;
-}
-
-.clips-peek__row {
-  display: flex;
-  gap: var(--ref-spacing-xs);
-  align-items: baseline;
-}
-
-.clips-peek__name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--ref-color-grey-100);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.clips-peek__len,
-.clips-peek__more {
-  font-size: var(--sys-text-style-caption-size);
-  color: var(--ref-color-grey-80);
   font-variant-numeric: tabular-nums;
 }
 
-.clips-peek__more {
-  padding-left: var(--ref-spacing-sm);
+.clips-specs__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--ref-spacing-sm);
+}
+
+.clips-specs__k {
+  color: var(--ref-color-grey-80);
+}
+
+.clips-specs__v {
+  color: var(--ref-color-grey-100);
+  font-weight: var(--sys-text-style-h4-weight);
+  text-align: right;
 }
 
 /* FS clipFreeExplo: the floating composer keeps its examples for when it is
