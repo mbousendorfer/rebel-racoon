@@ -185,9 +185,11 @@ export function handlePbSuggest(event) {
 }
 
 // A question asked in words outside the Playbook conversation (post-chat-flow):
-// the composer's next message is its answer.
-export function waitForText(sid, onAnswer) {
-  textWaits.set(sid, { onAnswer, sayId: null });
+// the composer's next message is its answer, unless `isAnswer` says it's
+// something else (a new ask): then the question is dropped and the message is
+// routed like any other.
+export function waitForText(sid, onAnswer, isAnswer = null) {
+  textWaits.set(sid, { onAnswer, sayId: null, isAnswer });
 }
 
 /** The composer's message, when a question in words is waiting for it. */
@@ -195,6 +197,7 @@ export function answerPbText(sid, text) {
   const wait = textWaits.get(sid);
   if (!wait) return false;
   textWaits.delete(sid);
+  if (wait.isAnswer && !wait.isAnswer(text)) return false;
   const say = getThread(sid).find((m) => m.id === wait.sayId);
   if (say) say.resolved = true;
   const onAnswer = wait.onAnswer;

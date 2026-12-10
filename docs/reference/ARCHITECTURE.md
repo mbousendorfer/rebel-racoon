@@ -125,6 +125,7 @@ src/
   connect-profiles-flow.js — requireConnectedProfiles(): the connect step every draft path asks
   draft-image-flow.js   — "Generate an image": one image straight into the draft, nothing asked
   post-plan-flow.js     — writing a post in a chat with no source (post plan → confirm → drafts)
+  post-chat-flow.js     — the same ask under genWithoutAccounts: answered in the conversation, no plan
   mention-flow.js       — mentions in drafts, asked in the chat (flag `draftMentions`)
   post-validation.js    — can this draft publish on its network? DERIVED on every read, never stored
   word-diff.js          — what a rewrite changed, word by word (npm run check:diff)
