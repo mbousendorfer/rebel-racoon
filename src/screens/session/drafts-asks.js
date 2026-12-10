@@ -5,9 +5,9 @@
 // the thread. Plus the post-plan switch and the schedule plan's "Adjust dates".
 // Moved out of session.js, unchanged; it touches none of the screen's state.
 
-import { escapeHtml, formatDayLabel, formatTimeOfDay } from "../../utils.js?v=3206";
-import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../../social-profiles.js?v=3206";
-import { requireAccountFor } from "../../components/connect-account-modal.js?v=3206";
+import { escapeHtml, formatDayLabel, formatTimeOfDay } from "../../utils.js?v=3207";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../../social-profiles.js?v=3207";
+import { requireAccountFor } from "../../components/connect-account-modal.js?v=3207";
 import {
   getThread,
   postAssistantMessage,
@@ -20,38 +20,39 @@ import {
   startPending,
   finishPending,
   postActivity,
-} from "../../assistant.js?v=3206";
-import { startRewrite, languageOf, TRANSLATE_LANGUAGES } from "../../draft-rewrite.js?v=3206";
-import { startPostPlan, planAskNetworks } from "../../post-plan-flow.js?v=3206";
+} from "../../assistant.js?v=3207";
+import { startRewrite, languageOf, TRANSLATE_LANGUAGES } from "../../draft-rewrite.js?v=3207";
+import { startPostPlan, planAskNetworks } from "../../post-plan-flow.js?v=3207";
+import { startPostChat } from "../../post-chat-flow.js?v=3207";
 import {
   MENTION_ASK,
   UNMENTION_ASK,
   mentionNamesIn,
   mentionInDrafts,
   unmentionInDrafts,
-} from "../../mention-flow.js?v=3206";
+} from "../../mention-flow.js?v=3207";
 import {
   getPlans as getPostPlans,
   getActivePlan as getActivePostPlan,
   setActivePlan as setActivePostPlan,
-} from "../../post-plan-store.js?v=3206";
-import { getSources } from "../../library.js?v=3206";
-import { getPosts, removePost, addPostDraft, updatePostContent } from "../../posts-store.js?v=3206";
-import * as inlineQuestion from "../../inline-question.js?v=3206";
-import { planSlots, defaultStrategy, CADENCES, queueEntries } from "../../schedule-engine.js?v=3206";
-import { addToQueue } from "../../schedule-store.js?v=3206";
-import { refLabel } from "../../chat-refs.js?v=3206";
+} from "../../post-plan-store.js?v=3207";
+import { getSources } from "../../library.js?v=3207";
+import { getPosts, removePost, addPostDraft, updatePostContent } from "../../posts-store.js?v=3207";
+import * as inlineQuestion from "../../inline-question.js?v=3207";
+import { planSlots, defaultStrategy, CADENCES, queueEntries } from "../../schedule-engine.js?v=3207";
+import { addToQueue } from "../../schedule-store.js?v=3207";
+import { refLabel } from "../../chat-refs.js?v=3207";
 import {
   openScheduleForPosts,
   onPostImage,
   openAssignForPosts,
   commitAssigned,
-} from "../../components/right-panel/drafts-view.js?v=3206";
-import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER } from "../../org.js?v=3206";
-import { isPostValid } from "../../post-validation.js?v=3206";
-import { reviewBlock } from "../../components/assign-modal.js?v=3206";
-import { isFlagOn } from "../../feature-flags.js?v=3206";
-import { focusInPanel, renderPanel } from "../../components/right-panel.js?v=3206";
+} from "../../components/right-panel/drafts-view.js?v=3207";
+import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER } from "../../org.js?v=3207";
+import { isPostValid } from "../../post-validation.js?v=3207";
+import { reviewBlock } from "../../components/assign-modal.js?v=3207";
+import { isFlagOn } from "../../feature-flags.js?v=3207";
+import { focusInPanel, renderPanel } from "../../components/right-panel.js?v=3207";
 
 // "Delete all the drafts" — a destructive, irreversible ask, so I confirm it in
 // the chat (Quickpicker) instead of acting on the sentence. Same set the Drafts
@@ -290,7 +291,10 @@ export function routeTypedAsk(session, text) {
   if (routeDraftsAsk(session, text)) return true;
   // A post plan is for a chat with nothing to write from yet — once a source is
   // in, "write a post about…" drafts from it as before.
-  if (!getSources(session.id).length && startPostPlan(session.id, text)) return true;
+  // (genWithoutAccounts: answered in the conversation, no plan — post-chat-flow.js.)
+  if (!getSources(session.id).length) {
+    if (isFlagOn("genWithoutAccounts") ? startPostChat(session.id, text) : startPostPlan(session.id, text)) return true;
+  }
   return false;
 }
 

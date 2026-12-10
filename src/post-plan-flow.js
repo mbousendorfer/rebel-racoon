@@ -21,17 +21,17 @@ import {
   postActivity,
   postDraftResult,
   GENERATION_TOOLS,
-} from "./assistant.js?v=3206";
-import * as inlineQuestion from "./inline-question.js?v=3206";
-import { addPostDraft } from "./posts-store.js?v=3206";
-import { getSessionById } from "./sessions-store.js?v=3206";
-import { getContextById } from "./contexts-store.js?v=3206";
-import { playbookForNewWork } from "./active-playbook.js?v=3206";
-import { draftDestinations, buildConnectedProfileItems, networksNamedIn } from "./social-profiles.js?v=3206";
-import { isFlagOn } from "./feature-flags.js?v=3206";
-import { requireConnectedProfiles } from "./connect-profiles-flow.js?v=3206";
-import { requireNetworkVoices } from "./network-voice-flow.js?v=3206";
-import { createPlan, updatePlan, getPlans } from "./post-plan-store.js?v=3206";
+} from "./assistant.js?v=3207";
+import * as inlineQuestion from "./inline-question.js?v=3207";
+import { addPostDraft } from "./posts-store.js?v=3207";
+import { getSessionById } from "./sessions-store.js?v=3207";
+import { getContextById } from "./contexts-store.js?v=3207";
+import { playbookForNewWork } from "./active-playbook.js?v=3207";
+import { getConnectedProfiles, buildConnectedProfileItems, networksNamedIn } from "./social-profiles.js?v=3207";
+import { isFlagOn } from "./feature-flags.js?v=3207";
+import { requireConnectedProfiles } from "./connect-profiles-flow.js?v=3207";
+import { requireNetworkVoices } from "./network-voice-flow.js?v=3207";
+import { createPlan, updatePlan, getPlans } from "./post-plan-store.js?v=3207";
 
 // "write / draft / create a post about X" — the ask this flow answers. The
 // topic is everything after "about".
@@ -46,14 +46,15 @@ const LEAVE_OUT = [
   ["A call to action", /\b(no|without|skip|drop)\b[^.]*\b(cta|call to action)\b/i],
 ];
 
-// genWithoutAccounts: "a post on Instagram about pricing" names its network
+// genWithoutAccounts (post-chat-flow.js answers the ask, not this plan):
+// "a post on Instagram about pricing" names its network
 // before the topic, so "on <network>" isn't where the topic starts.
 const PLAN_ASK_NETWORKS =
   /\b(?:write|draft|create|make)\b[^.?!]*?\b(?:post|posts|draft|drafts)\b[^.?!]*?\b(?:about|on(?!\s+(?:linkedin|instagram|facebook|tiktok|youtube|twitter|x)\b))\s+(.+)/i;
 
 // { topic, head }: `head` is the ask up to its topic, where the networks to
 // write for are named ("a post about Instagram growth" names none).
-function matchPlanAsk(text) {
+export function matchPlanAsk(text) {
   const str = String(text || "");
   const m = str.match(isFlagOn("genWithoutAccounts") ? PLAN_ASK_NETWORKS : PLAN_ASK);
   if (!m) return null;
@@ -82,8 +83,7 @@ export function startPostPlan(sessionId, text) {
   if (!topic) return false;
   const leftOut = LEAVE_OUT.filter(([, re]) => re.test(text)).map(([label]) => label);
   postUserTurn(sessionId, text);
-  const networks = isFlagOn("genWithoutAccounts") ? planAskNetworks(text) : [];
-  const plan = createPlan(sessionId, { topic, leftOut, networks });
+  const plan = createPlan(sessionId, { topic, leftOut });
   postAssistantMessage(sessionId, `I'll plan this post about ${topic}. Two questions first, so I write from facts.`);
   askAudience(sessionId, plan.id);
   return true;
@@ -168,7 +168,7 @@ function showPlan(sessionId, planId) {
   inlineQuestion.ask(sessionId, {
     onCard: cardId,
     title: "Write drafts from this plan?",
-    subtitle: `${plan.perProfile} draft${plan.perProfile === 1 ? "" : "s"} per ${isFlagOn("genWithoutAccounts") ? "network" : "account"}.`,
+    subtitle: `${plan.perProfile} draft${plan.perProfile === 1 ? "" : "s"} per account.`,
     stepLabel: "Post plan",
     items: [],
     actions: [
@@ -182,8 +182,6 @@ function showPlan(sessionId, planId) {
         askAudience(sessionId, planId);
         return;
       }
-      // genWithoutAccounts: I write for the network, account or not.
-      if (isFlagOn("genWithoutAccounts")) return askAccounts(sessionId, planId);
       requireConnectedProfiles(sessionId, {
         stepLabel: "Account",
         onReady: () => askAccounts(sessionId, planId),
@@ -194,26 +192,13 @@ function showPlan(sessionId, planId) {
 }
 
 function askAccounts(sessionId, planId) {
-  // The networks the ask named are the answer: nothing to pick.
-  const named = getPlans(sessionId).find((p) => p.id === planId)?.networks || [];
-  if (named.length) {
-    const picked = draftDestinations(named);
-    return requireNetworkVoices(
-      sessionId,
-      picked.map((a) => a.platform),
-      () => writeFromPlan(sessionId, planId, picked),
-    );
-  }
-  const connected = draftDestinations();
+  const connected = getConnectedProfiles();
   if (connected.length === 1) return writeFromPlan(sessionId, planId, connected);
   inlineQuestion.ask(sessionId, {
-    // Nothing connected (genWithoutAccounts): the rows are networks.
-    title: connected.some((a) => !a.noAccount)
-      ? "Which accounts should I write for?"
-      : "Which networks should I write for?",
+    title: "Which accounts should I write for?",
     stepLabel: "Accounts",
     multi: true,
-    items: buildConnectedProfileItems({ requirePosts: false, profiles: connected }),
+    items: buildConnectedProfileItems({ requirePosts: false }),
     submitLabel: "Write drafts",
     onPick: (ids) => {
       const picked = connected.filter((a) => [].concat(ids).includes(a.id));

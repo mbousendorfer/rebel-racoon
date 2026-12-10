@@ -162,11 +162,16 @@ connectés », then « il faudrait aussi que l'utilisateur puisse choisir de le 
 si il le connecte ». Prod blocks all three today (generation, Schedule, Assign); this is past prod, on purpose.
 A draft is written for its **network**: it already stores nothing else, the account is derived
 (`profileForNetwork`), so « no account » is a derived state with no field, and connecting one later resolves
-the draft by itself. Four paths write without asking: the post plan, draft-from-idea, clip drafts in the chat,
-the Clips space's draft step. They read `draftDestinations()` in
+the draft by itself. Four paths write without asking: a post asked for in a chat with no source,
+draft-from-idea, clip drafts in the chat, the Clips space's draft step. They read `draftDestinations()` in
 [`social-profiles.js`](../../src/social-profiles.js): the connected accounts plus one account-shaped entry
-per network with none (`noAccount`), so the accounts step is never empty and never forces a connection; a
-typed ask that names its networks (`networksNamedIn`, read before the topic only) skips the step. Top posts
+per network with none (`noAccount`), so the accounts step is never empty and never forces a connection.
+**The post asked for in the chat has no post plan under the flag** (« y'a pas besoin de post plan… ça sera
+juste le modèle en conversationnel qui va répondre et poser des questions », 2026-12-10):
+[`post-chat-flow.js`](../../src/post-chat-flow.js) answers in the conversation and asks in words, one
+question at a time, answered in the composer — the networks when the ask names none (`networksNamedIn`, read
+before the topic only), then a fact to build on. No card, no picker; never what the Playbook holds (prod's
+rule for its model). Flag OFF, the post plan is untouched. Top posts
 and repurpose still ask: they read an account's published history. The ask itself is `requireAccountFor()` in
 [`connect-account-modal.js`](../../src/components/connect-account-modal.js), called BEFORE Schedule or Assign
 opens (a dialog can't open from inside another one): the same consent dialog, for the draft's network, one

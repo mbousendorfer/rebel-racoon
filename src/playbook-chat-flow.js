@@ -22,7 +22,7 @@
 // exists only in the new chat's hero, opened from its « No Playbook created yet »
 // card; everywhere else the run's screens make the Playbook.
 
-import { getThread, refreshThread, postAssistantMessage, postUserTurn, postVoiceTurn } from "./assistant.js?v=3206";
+import { getThread, refreshThread, postAssistantMessage, postUserTurn, postVoiceTurn } from "./assistant.js?v=3207";
 import {
   createAltDraft,
   readAltWebsite,
@@ -35,12 +35,12 @@ import {
   getDraft,
   patchDraft,
   save,
-} from "./context-builder.js?v=3206";
-import { nextInterviewQuestion } from "./context-mock-analysis.js?v=3206";
-import { LANGUAGE_OPTIONS } from "./languages.js?v=3206";
-import { connectors as connectorMocks } from "./mocks.js?v=3206";
-import { buildConnectedProfileItems } from "./social-profiles.js?v=3206";
-import { flowSteps, STEP_TEXT, voiceAccounts } from "./screens/welcome-alt-shell.js?v=3206";
+} from "./context-builder.js?v=3207";
+import { nextInterviewQuestion } from "./context-mock-analysis.js?v=3207";
+import { LANGUAGE_OPTIONS } from "./languages.js?v=3207";
+import { connectors as connectorMocks } from "./mocks.js?v=3207";
+import { buildConnectedProfileItems } from "./social-profiles.js?v=3207";
+import { flowSteps, STEP_TEXT, voiceAccounts } from "./screens/welcome-alt-shell.js?v=3207";
 import {
   OTHER_WAYS,
   VOICE_WAYS,
@@ -48,8 +48,8 @@ import {
   DOC_READS,
   normalizeUrl,
   fallbackFor,
-} from "./screens/welcome-alt-steps.js?v=3206";
-import { LOADING_STAGES, FILE_LOADING_STAGES, INTERVIEW_LOADING_STAGES } from "./screens/welcome-alt-recap.js?v=3206";
+} from "./screens/welcome-alt-steps.js?v=3207";
+import { LOADING_STAGES, FILE_LOADING_STAGES, INTERVIEW_LOADING_STAGES } from "./screens/welcome-alt-recap.js?v=3207";
 
 // « 2 of 5 », counted on the run's own steps.
 function stepLabel(step) {
@@ -182,6 +182,12 @@ export function handlePbSuggest(event) {
   event.preventDefault();
   answerPbText(sid, btn.dataset.pbSuggest);
   return true;
+}
+
+// A question asked in words outside the Playbook conversation (post-chat-flow):
+// the composer's next message is its answer.
+export function waitForText(sid, onAnswer) {
+  textWaits.set(sid, { onAnswer, sayId: null });
 }
 
 /** The composer's message, when a question in words is waiting for it. */
