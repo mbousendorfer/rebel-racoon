@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3172";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3172";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3172";
-import { showToast } from "../../components/toast.js?v=3172";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3172";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3172";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3172";
-import { startRewrite } from "../../draft-rewrite.js?v=3172";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3172";
-import { renderPostCard } from "../../components/post-card.js?v=3172";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3172";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3172";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3172";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3172";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3172";
-import { open as openRename } from "../../components/rename-modal.js?v=3172";
-import { writePostsInChat } from "../../clips-chat.js?v=3172";
+import { navigate } from "../../router.js?v=3175";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3175";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3175";
+import { showToast } from "../../components/toast.js?v=3175";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3175";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3175";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3175";
+import { startRewrite } from "../../draft-rewrite.js?v=3175";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3175";
+import { renderPostCard } from "../../components/post-card.js?v=3175";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3175";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3175";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3175";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3175";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3175";
+import { open as openRename } from "../../components/rename-modal.js?v=3175";
+import { writePostsInChat } from "../../clips-chat.js?v=3175";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3172";
-import { escapeHtml, plural } from "../../utils.js?v=3172";
+} from "../../posts-store.js?v=3175";
+import { escapeHtml, plural } from "../../utils.js?v=3175";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3172";
-import { isFlagOn } from "../../feature-flags.js?v=3172";
+} from "../../videos-store.js?v=3175";
+import { isFlagOn } from "../../feature-flags.js?v=3175";
 import {
   fmtMs,
   netMs,
@@ -71,7 +71,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3172";
+} from "./shared.js?v=3175";
 
 let target = null;
 let videoId = null;
@@ -488,7 +488,12 @@ function renderTimeline(v) {
     })
     .join("");
   const marks = ticks(v.durationMs);
-  return `<div class="clips-tl">
+  // The timeline's caption: what the cuts add up to, and the key of its blue.
+  return `<p class="media-card__facts clips-tl__caption">
+        ${fact("hourglass", `<b>${fmtMs(totalMs(v.clips))}</b> of clips`)}
+        <span class="media-card__fact"><i class="clips-swatch" aria-hidden="true"></i><span><b data-clips-kept-n>${kept(v).length}</b> of ${v.clips.length} selected</span></span>
+      </p>
+      <div class="clips-tl">
         <div class="clips-tl__rail">
           ${marks.map((t) => `<i class="clips-tl__tick" style="left:${(t / v.durationMs) * 100}%"></i>`).join("")}
           ${cuts}
@@ -505,7 +510,6 @@ function renderTimeline(v) {
 // of it and the look it comes out in; under them the timeline (while it
 // analyzes or when it failed, the run's status takes its place).
 function renderVideoClips(v) {
-  const k = kept(v);
   const n = v.clips.length;
   const ready = v.status === "ready";
   const title = ready
@@ -524,17 +528,13 @@ function renderVideoClips(v) {
             <h2 class="clips-recap__title" id="clips-source-title">${title}</h2>
             ${videoMore()}
           </div>
-          <p class="media-card__meta clips-recap__meta">${fmtMs(v.durationMs)} long · Added ${added(v.addedAt)} · ${ORIGIN[v.origin] || "Uploaded"} · ${v.width}×${v.height}</p>
-          ${v.summary ? `<p class="clips-recap__summary">${escapeHtml(v.summary)}</p>` : ""}
           <p class="media-card__facts">
-            ${
-              ready
-                ? `${fact("hourglass", `<b>${fmtMs(totalMs(v.clips))}</b> of clips`)}<span class="media-card__fact"><i class="clips-swatch" aria-hidden="true"></i><span><b data-clips-kept-n>${k.length}</b> of ${n} selected</span></span>`
-                : v.status === "analyzing"
-                  ? fact("video", `<b>${comingCount(v)}</b> clips coming`)
-                  : ""
-            }
+            ${fact("hourglass", `<b>${fmtMs(v.durationMs)}</b> long`)}
+            ${fact("calendar", `Added <b>${added(v.addedAt)}</b>`)}
+            ${fact("image", `${ORIGIN[v.origin] || "Uploaded"} in <b>${v.width}×${v.height}</b>`)}
+            ${v.status === "analyzing" ? fact("video", `<b>${comingCount(v)}</b> clips coming`) : ""}
           </p>
+          ${v.summary ? `<p class="clips-recap__summary">${escapeHtml(v.summary)}</p>` : ""}
           ${lookSelects(v.settings.ratio, v.settings.subtitlePreset)}
         </div>
       </div>

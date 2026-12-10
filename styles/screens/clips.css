@@ -2254,14 +2254,29 @@ body.clips-editing .app-content {
   margin-bottom: var(--ref-spacing-sm);
 }
 
-.clips-source .clips-recap__meta,
+/* The body reads like a clip's row: the title, its facts, what the video
+   is; the look sits on the player's bottom edge, as a row's actions do. */
+.clips-source .clips-recap__body {
+  gap: 0;
+}
+
 .clips-source .media-card__facts {
-  margin: 0;
+  margin: var(--ref-spacing-xxxs) 0 0;
+}
+
+.clips-source .clips-recap__summary {
+  max-width: 72ch;
+  margin-top: var(--ref-spacing-xs);
 }
 
 .clips-source .clips-look-pair {
   margin-top: auto;
-  padding-top: var(--ref-spacing-xs);
+  padding-top: var(--ref-spacing-sm);
+}
+
+/* The timeline's caption, over its numbers. */
+.clips-source .clips-tl__caption {
+  margin: 0 0 var(--ref-spacing-xs);
 }
 
 .clips-source__under {
