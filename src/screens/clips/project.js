@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3189";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3189";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3189";
-import { showToast } from "../../components/toast.js?v=3189";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3189";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3189";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3189";
-import { startRewrite } from "../../draft-rewrite.js?v=3189";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3189";
-import { renderPostCard } from "../../components/post-card.js?v=3189";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3189";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3189";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3189";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3189";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3189";
-import { open as openRename } from "../../components/rename-modal.js?v=3189";
-import { writePostsInChat } from "../../clips-chat.js?v=3189";
+import { navigate } from "../../router.js?v=3190";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3190";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3190";
+import { showToast } from "../../components/toast.js?v=3190";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3190";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3190";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3190";
+import { startRewrite } from "../../draft-rewrite.js?v=3190";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3190";
+import { renderPostCard } from "../../components/post-card.js?v=3190";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3190";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3190";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3190";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3190";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3190";
+import { open as openRename } from "../../components/rename-modal.js?v=3190";
+import { writePostsInChat } from "../../clips-chat.js?v=3190";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3189";
-import { escapeHtml, plural } from "../../utils.js?v=3189";
+} from "../../posts-store.js?v=3190";
+import { escapeHtml, plural } from "../../utils.js?v=3190";
 import {
   getVideo,
   draftKey,
@@ -50,8 +50,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3189";
-import { isFlagOn } from "../../feature-flags.js?v=3189";
+} from "../../videos-store.js?v=3190";
+import { isFlagOn } from "../../feature-flags.js?v=3190";
 import {
   fmtMs,
   netMs,
@@ -72,7 +72,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3189";
+} from "./shared.js?v=3190";
 
 let target = null;
 let videoId = null;
@@ -401,7 +401,7 @@ function renderPage(v) {
           <span class="clips-group-sec__meta">${isFlagOn("clipFreeExplo") && !requests.length ? "" : `${plural(best.length, "clip")} · `}in video order</span>
           ${tools}
         </header>
-        ${best.length ? `${rowsOpen(v)}${best.map((c) => renderCard(v, c)).join("")}</div>` : `<p class="clips-group-sec__none">No clips left. Add one, or ask for other clips.</p>`}
+        ${best.length ? `${rowsOpen(v, "", best)}${best.map((c) => renderCard(v, c)).join("")}</div>` : `<p class="clips-group-sec__none">No clips left. Add one, or ask for other clips.</p>`}
       </section>`
       }
       ${renderRemoved(v)}
@@ -505,8 +505,16 @@ const viewSwitch = () => {
     `<button type="button" class="ap-icon-button ${clipsView() === id ? "stroked" : "transparent"} grey" data-clips-view="${id}" aria-pressed="${clipsView() === id}" aria-label="${label}" data-tooltip="${label}"><i class="ap-icon-${icon}" aria-hidden="true"></i></button>`;
   return `<span class="clips-viewswitch" role="group" aria-label="View">${btn("gallery", "view-grid", "Grid")}${btn("list", "view-list", "List")}</span>`;
 };
-const rowsOpen = (v, attrs = "") =>
-  `<div class="media-cards${isFlagOn("clipFreeExplo") ? ` clip-rows${clipsView() === "gallery" ? " is-gallery" : ""}` : ""}" ${attrs}>`;
+// The slot takes the format the list's clips share (vertical, square or
+// landscape alike); mixed formats share a square. Rows still to come take
+// the video's format.
+const rowsOpen = (v, attrs = "", clips = [{}]) => {
+  if (!isFlagOn("clipFreeExplo")) return `<div class="media-cards" ${attrs}>`;
+  const id = shared(clips, (c) => clipRatioId(v, c));
+  const ar = id ? ratioOf(id) : 0;
+  const fmt = !ar ? "mixed" : ar > 1 ? "wide" : ar < 1 ? "tall" : "square";
+  return `<div class="media-cards clip-rows${clipsView() === "gallery" ? " is-gallery" : ""}" data-fmt="${fmt}"${ar ? ` style="--clip-ar:${ar.toFixed(4)}"` : ""} ${attrs}>`;
+};
 const waiting = (n) => (isFlagOn("clipFreeExplo") ? waitingRow() : waitingCard()).repeat(n);
 const waitingRow = () =>
   `<div class="clip-row is-waiting" aria-hidden="true"><span class="clip-row__keep"></span><span class="clips-num"></span><span class="clip-row__media"></span><span class="clip-row__body"><span class="media-card__line"></span><span class="media-card__line is-short"></span></span></div>`;
@@ -652,7 +660,7 @@ function renderRequest(v, r, tools = "") {
               </div></div>
               <button type="button" class="ap-infobox-close" data-clips-speaker-cancel="${escapeHtml(r.id)}" aria-label="Remove this request"><i class="ap-icon-close" aria-hidden="true"></i></button>
             </div>`
-          : `${rowsOpen(v)}${clips.map((c) => renderCard(v, c)).join("")}</div>`;
+          : `${rowsOpen(v, "", clips)}${clips.map((c) => renderCard(v, c)).join("")}</div>`;
   return `<section class="clips-group-sec">${head}${body}</section>`;
 }
 

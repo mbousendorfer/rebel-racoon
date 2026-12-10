@@ -2384,13 +2384,22 @@ body.clips-editing .app-content {
   transform: translateX(-50%);
 }
 
-/* The rows. The media slot is a square, the same for every format: a
-   vertical, a square and a landscape clip each fill one of its sides. */
+/* The rows. The media slot takes the format the list's clips share
+   (data-fmt, --clip-ar from the page): no format is the default. Only
+   mixed formats share a square, each clip filling one of its sides. */
 .clips-project.clips-view--explo .clip-rows {
   --clip-w: 160px;
   --clip-h: 160px;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ref-spacing-xs);
+}
+
+.clips-project.clips-view--explo .clip-rows[data-fmt="wide"] {
+  --clip-h: calc(160px / var(--clip-ar));
+}
+
+.clips-project.clips-view--explo .clip-rows[data-fmt="tall"] {
+  --clip-w: calc(160px * var(--clip-ar));
 }
 
 .clip-row {
@@ -2668,11 +2677,12 @@ body.clips-editing .app-content {
   padding: var(--ref-spacing-xs);
 }
 
-/* A square slot, as in the list: no format is favoured. */
+/* The slot at the clips' own format, as in the list (a square when they
+   differ); a vertical one stops at 4:5 so a card stays readable. */
 .is-gallery > .clip-row > .clip-row__media {
   width: 100%;
   height: auto;
-  aspect-ratio: 1;
+  aspect-ratio: max(var(--clip-ar, 1), 0.8);
 }
 
 .is-gallery > .clip-row > .clip-row__keep,
