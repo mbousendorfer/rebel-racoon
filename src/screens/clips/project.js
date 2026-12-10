@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3169";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3169";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3169";
-import { showToast } from "../../components/toast.js?v=3169";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3169";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3169";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3169";
-import { startRewrite } from "../../draft-rewrite.js?v=3169";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3169";
-import { renderPostCard } from "../../components/post-card.js?v=3169";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3169";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3169";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3169";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3169";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3169";
-import { open as openRename } from "../../components/rename-modal.js?v=3169";
-import { writePostsInChat } from "../../clips-chat.js?v=3169";
+import { navigate } from "../../router.js?v=3171";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3171";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3171";
+import { showToast } from "../../components/toast.js?v=3171";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3171";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3171";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3171";
+import { startRewrite } from "../../draft-rewrite.js?v=3171";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3171";
+import { renderPostCard } from "../../components/post-card.js?v=3171";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3171";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3171";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3171";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3171";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3171";
+import { open as openRename } from "../../components/rename-modal.js?v=3171";
+import { writePostsInChat } from "../../clips-chat.js?v=3171";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3169";
-import { escapeHtml, plural } from "../../utils.js?v=3169";
+} from "../../posts-store.js?v=3171";
+import { escapeHtml, plural } from "../../utils.js?v=3171";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3169";
-import { isFlagOn } from "../../feature-flags.js?v=3169";
+} from "../../videos-store.js?v=3171";
+import { isFlagOn } from "../../feature-flags.js?v=3171";
 import {
   fmtMs,
   netMs,
@@ -71,7 +71,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3169";
+} from "./shared.js?v=3171";
 
 let target = null;
 let videoId = null;
@@ -183,6 +183,12 @@ function patchSelection(v) {
 const ctaLabel = (n) =>
   n ? "Write drafts" : isFlagOn("clipFreeExplo") ? "Select a clip to write drafts" : "Keep a clip to write drafts";
 
+// « Add a clip ». FS clipFreeExplo: the page's secondary action, in the top
+// bar before its primary (« une action secondaire dans la page, assez
+// importante quand même ») ; flag OFF, a tool of the group's head.
+const addClipBtn = (tone) =>
+  `<button type="button" class="ap-button ${tone} grey" data-clips-add-clip><i class="ap-icon-plus" aria-hidden="true"></i><span>Add a clip</span></button>`;
+
 // The topbar names the video and leads back. On the clips, its right side
 // counts what is kept and holds the page's way out, Write posts (the video's
 // look moved to the recap).
@@ -191,6 +197,7 @@ function paintTopbarActions(v) {
   const right =
     v.status === "ready" && tab() === "clips"
       ? `<div class="clips-topbar-actions">
+          ${isFlagOn("clipFreeExplo") ? addClipBtn("stroked") : ""}
           <button type="button" class="ap-button primary orange" data-clips-to-drafts ${n ? "" : "disabled"}>
             <i class="ap-icon-archie-official" aria-hidden="true"></i><span>${ctaLabel(n)}</span>
           </button>
@@ -349,16 +356,13 @@ function renderPage(v) {
   // goes, its tools move to the first request.
   const noBest = !best.length && requests.length > 0;
   // FS clipFreeExplo: the select-all box leads the rows' own, on the left as
-  // everywhere in the product (« on met jamais le select all à droite ») (checked when all are, partial when some are); « Add a clip »
-  // closes the list (« je crois pas que c'est le bon endroit pour ça »).
+  // everywhere in the product (« on met jamais le select all à droite »).
   const explo = isFlagOn("clipFreeExplo");
-  const addBtn = (tone) =>
-    `<button type="button" class="ap-button ${tone} grey" data-clips-add-clip><i class="ap-icon-plus" aria-hidden="true"></i><span>Add a clip</span></button>`;
   const tools = explo
     ? `<label class="clip-row__keep clips-select-all"><span class="ap-checkbox-container${someSelected(v) ? " indeterminate" : ""}"><input type="checkbox" data-clips-select-all ${allSelected(v) ? "checked" : ""} /><i></i></span><span>Select all</span></label>`
     : `<span class="clips-group-sec__tools">
             <button type="button" class="ap-button ghost grey" data-clips-select-all>Keep all</button>
-            ${addBtn("ghost")}
+            ${addClipBtn("ghost")}
           </span>`;
   const groups = requests.map((r, i) => renderRequest(v, r, noBest && i === requests.length - 1 ? tools : "")).join("");
   return `
@@ -377,7 +381,6 @@ function renderPage(v) {
         ${best.length ? `${rowsOpen(v)}${best.map((c) => renderCard(v, c)).join("")}</div>` : `<p class="clips-group-sec__none">No clips left. Add one, or ask for other clips.</p>`}
       </section>`
       }
-      ${explo ? `<p class="clips-add">${addBtn("stroked")}</p>` : ""}
       ${renderRemoved(v)}
       ${renderAsk()}
     </div>`;

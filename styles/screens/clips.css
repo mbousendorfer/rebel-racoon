@@ -26,7 +26,12 @@
 .clips-topbar-actions {
   display: flex;
   align-items: center;
-  gap: var(--ref-spacing-md);
+  gap: var(--ref-spacing-xs);
+}
+
+/* The page's actions keep their width; the video's name gives way. */
+.app-topbar__right:has(.clips-topbar-actions) {
+  flex-shrink: 0;
 }
 
 /* One list, two sections: it opens under the trigger's end (the right edge of
@@ -2475,15 +2480,16 @@ body.clips-editing .app-content {
   flex-wrap: wrap;
 }
 
-.clips-select-all {
-  order: 9;
+.clips-view--explo .clips-group-sec__head::after {
+  content: "";
+  order: 8;
   flex-basis: 100%;
-  margin-left: calc(var(--ref-spacing-sm) + 1px);
 }
 
-/* « Add a clip » closes the list. */
-.clips-add {
-  margin: 0;
+/* Only the box and its label take the click, never the line. */
+.clips-select-all {
+  order: 9;
+  margin-left: calc(var(--ref-spacing-sm) + 1px);
 }
 
 /* The rows still to come: the slot and two lines, shimmering. */
