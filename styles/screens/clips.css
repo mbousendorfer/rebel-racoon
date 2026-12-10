@@ -2211,8 +2211,8 @@ body.clips-editing .app-content {
    (.clips-num) is the same mark on the cut and on the clip's row, blue once
    kept. The video and what was cut from it are one block: the player and
    what came out of it, then the timeline under a hairline. A row shows the
-   clip in a square slot that favours no format, what it is, and Keep at
-   its end. */
+   select box first, then the clip in a square slot that favours no format
+   and what it is. */
 
 /* The clip's number: one mark, on its cut and on its row. */
 .clips-num {
@@ -2370,7 +2370,7 @@ body.clips-editing .app-content {
 
 .clip-row {
   display: grid;
-  grid-template-columns: auto var(--clip-w) minmax(0, 1fr) auto;
+  grid-template-columns: 16px auto var(--clip-w) minmax(0, 1fr);
   column-gap: var(--ref-spacing-sm);
   align-items: start;
   padding: var(--ref-spacing-sm);
@@ -2458,23 +2458,27 @@ body.clips-editing .app-content {
   position: relative;
 }
 
-/* Select, the page's verb: named, always at the row's end. One width for
-   the rows' boxes and the group's select-all, so the boxes share a column. */
+/* Select: the box leads the row, on the left as everywhere in the product. */
 .clip-row__keep {
   display: inline-flex;
   align-items: center;
   gap: var(--ref-spacing-xxs);
-  width: 88px;
   min-height: 24px;
   color: var(--ref-color-grey-100);
   white-space: nowrap;
   cursor: pointer;
 }
 
-/* The group's select-all sits over that column: the row's padding and border. */
+/* The group's select-all: its own line under the title, its box over the
+   rows' (their padding and border). */
+.clips-view--explo .clips-group-sec__head {
+  flex-wrap: wrap;
+}
+
 .clips-select-all {
-  margin-left: auto;
-  margin-right: calc(var(--ref-spacing-sm) + 1px);
+  order: 9;
+  flex-basis: 100%;
+  margin-left: calc(var(--ref-spacing-sm) + 1px);
 }
 
 /* « Add a clip » closes the list. */

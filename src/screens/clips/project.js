@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3166";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3166";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3166";
-import { showToast } from "../../components/toast.js?v=3166";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3166";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3166";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3166";
-import { startRewrite } from "../../draft-rewrite.js?v=3166";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3166";
-import { renderPostCard } from "../../components/post-card.js?v=3166";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3166";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3166";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3166";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3166";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3166";
-import { open as openRename } from "../../components/rename-modal.js?v=3166";
-import { writePostsInChat } from "../../clips-chat.js?v=3166";
+import { navigate } from "../../router.js?v=3168";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3168";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3168";
+import { showToast } from "../../components/toast.js?v=3168";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3168";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3168";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3168";
+import { startRewrite } from "../../draft-rewrite.js?v=3168";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3168";
+import { renderPostCard } from "../../components/post-card.js?v=3168";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3168";
+import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3168";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3168";
+import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3168";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3168";
+import { open as openRename } from "../../components/rename-modal.js?v=3168";
+import { writePostsInChat } from "../../clips-chat.js?v=3168";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3166";
-import { escapeHtml, plural } from "../../utils.js?v=3166";
+} from "../../posts-store.js?v=3168";
+import { escapeHtml, plural } from "../../utils.js?v=3168";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3166";
-import { isFlagOn } from "../../feature-flags.js?v=3166";
+} from "../../videos-store.js?v=3168";
+import { isFlagOn } from "../../feature-flags.js?v=3168";
 import {
   fmtMs,
   netMs,
@@ -71,7 +71,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3166";
+} from "./shared.js?v=3168";
 
 let target = null;
 let videoId = null;
@@ -348,8 +348,8 @@ function renderPage(v) {
   // Asked for at launch, the analysis cut no « best moments »: the section
   // goes, its tools move to the first request.
   const noBest = !best.length && requests.length > 0;
-  // FS clipFreeExplo: the group's head carries the select-all box, over the
-  // rows' own (checked when all are, partial when some are); « Add a clip »
+  // FS clipFreeExplo: the select-all box leads the rows' own, on the left as
+  // everywhere in the product (« on met jamais le select all à droite ») (checked when all are, partial when some are); « Add a clip »
   // closes the list (« je crois pas que c'est le bon endroit pour ça »).
   const explo = isFlagOn("clipFreeExplo");
   const addBtn = (tone) =>
@@ -465,7 +465,7 @@ const rowsOpen = (v, attrs = "") =>
   `<div class="media-cards${isFlagOn("clipFreeExplo") ? " clip-rows" : ""}" ${attrs}>`;
 const waiting = (n) => (isFlagOn("clipFreeExplo") ? waitingRow() : waitingCard()).repeat(n);
 const waitingRow = () =>
-  `<div class="clip-row is-waiting" aria-hidden="true"><span class="clips-num"></span><span class="clip-row__media"></span><span class="clip-row__body"><span class="media-card__line"></span><span class="media-card__line is-short"></span></span></div>`;
+  `<div class="clip-row is-waiting" aria-hidden="true"><span class="clip-row__keep"></span><span class="clips-num"></span><span class="clip-row__media"></span><span class="clip-row__body"><span class="media-card__line"></span><span class="media-card__line is-short"></span></span></div>`;
 
 // Round times along the timeline, a handful at most; none crowding its end.
 function ticks(ms) {
@@ -680,6 +680,7 @@ function renderClipRow(v, c) {
   const tz = c.teaser?.on ? c.teaser : null;
   const wide = ratioOf(clipRatioId(v, c)) > 1;
   return `<article class="clip-row ${c.selected ? "is-kept" : ""}" data-clips-card="${id}">
+      <label class="clip-row__keep" data-tooltip="Select"><span class="ap-checkbox-container"><input type="checkbox" data-clips-keep="${id}" ${c.selected ? "checked" : ""} aria-label="Select clip ${no}: ${title}" /><i></i></span></label>
       <span class="clips-num" aria-hidden="true">${no}</span>
       <div class="clip-row__media ${wide ? "is-wide" : ""}">${previewMarkup(v, c, { captions: false, hook: true })}${c.rendering ? veil("Rendering your edited clip…", { attrs: 'role="status"' }) : ""}</div>
       <div class="clip-row__body">
@@ -701,7 +702,6 @@ function renderClipRow(v, c) {
         }
         <div class="clip-row__acts">${cardFoot(v, c, true)}</div>
       </div>
-      <label class="clip-row__keep"><span class="ap-checkbox-container"><input type="checkbox" data-clips-keep="${id}" ${c.selected ? "checked" : ""} aria-label="Select clip ${no}: ${title}" /><i></i></span><span aria-hidden="true">Select</span></label>
     </article>`;
 }
 // ── Drafts ───────────────────────────────────────────────────────────
