@@ -2638,3 +2638,60 @@ body.clips-editing .app-content {
 .clips-box__setup .ap-select-options {
   max-height: min(60vh, 520px);
 }
+
+/* ── FS clipFreeExplo: list or gallery ───────────────────────────────
+   One markup, two layouts. The switch closes the group's tool line. */
+.clips-viewswitch {
+  order: 11;
+  display: inline-flex;
+  gap: var(--ref-spacing-xxxs);
+  margin-left: auto;
+}
+
+.clips-viewswitch__btn[aria-pressed="true"] {
+  background: var(--ref-color-grey-10);
+  color: var(--ref-color-grey-100);
+}
+
+/* The gallery: taller cards, the clip on top at a portrait slot, what it
+   is under it; the box and the number sit on the slot's corners. */
+.clips-project.clips-view--explo .clip-rows.is-gallery {
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: var(--ref-spacing-sm);
+}
+
+.is-gallery > .clip-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-xs);
+}
+
+.is-gallery > .clip-row > .clip-row__media {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+}
+
+.is-gallery > .clip-row > .clip-row__keep,
+.is-gallery > .clip-row > .clips-num {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--ref-spacing-xs) + var(--ref-spacing-xxs));
+  margin: 0;
+}
+
+.is-gallery > .clip-row > .clip-row__keep {
+  left: calc(var(--ref-spacing-xs) + var(--ref-spacing-xxs));
+}
+
+.is-gallery > .clip-row > .clips-num {
+  right: calc(var(--ref-spacing-xs) + var(--ref-spacing-xxs));
+}
+
+.is-gallery > .clip-row > .clip-row__body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--ref-spacing-xxs) var(--ref-spacing-xxs);
+}

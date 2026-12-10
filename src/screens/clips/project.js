@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3181";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3181";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3181";
-import { showToast } from "../../components/toast.js?v=3181";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3181";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3181";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3181";
-import { startRewrite } from "../../draft-rewrite.js?v=3181";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3181";
-import { renderPostCard } from "../../components/post-card.js?v=3181";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3181";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3181";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3181";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3181";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3181";
-import { open as openRename } from "../../components/rename-modal.js?v=3181";
-import { writePostsInChat } from "../../clips-chat.js?v=3181";
+import { navigate } from "../../router.js?v=3183";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3183";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3183";
+import { showToast } from "../../components/toast.js?v=3183";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3183";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3183";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3183";
+import { startRewrite } from "../../draft-rewrite.js?v=3183";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3183";
+import { renderPostCard } from "../../components/post-card.js?v=3183";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3183";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3183";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3183";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3183";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3183";
+import { open as openRename } from "../../components/rename-modal.js?v=3183";
+import { writePostsInChat } from "../../clips-chat.js?v=3183";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3181";
-import { escapeHtml, plural } from "../../utils.js?v=3181";
+} from "../../posts-store.js?v=3183";
+import { escapeHtml, plural } from "../../utils.js?v=3183";
 import {
   getVideo,
   draftKey,
@@ -50,8 +50,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3181";
-import { isFlagOn } from "../../feature-flags.js?v=3181";
+} from "../../videos-store.js?v=3183";
+import { isFlagOn } from "../../feature-flags.js?v=3183";
 import {
   fmtMs,
   netMs,
@@ -72,7 +72,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3181";
+} from "./shared.js?v=3183";
 
 let target = null;
 let videoId = null;
@@ -382,7 +382,7 @@ function renderPage(v) {
   // everywhere in the product (« on met jamais le select all à droite »).
   const explo = isFlagOn("clipFreeExplo");
   const tools = explo
-    ? `<label class="clip-row__keep clips-select-all"><span class="ap-checkbox-container${someSelected(v) ? " indeterminate" : ""}"><input type="checkbox" data-clips-select-all ${allSelected(v) ? "checked" : ""} /><i></i></span><span>Select all</span></label>${v.clips.length ? applyBar(v) : ""}`
+    ? `<label class="clip-row__keep clips-select-all"><span class="ap-checkbox-container${someSelected(v) ? " indeterminate" : ""}"><input type="checkbox" data-clips-select-all ${allSelected(v) ? "checked" : ""} /><i></i></span><span>Select all</span></label>${v.clips.length ? applyBar(v) : ""}${viewSwitch()}`
     : `<span class="clips-group-sec__tools">
             <button type="button" class="ap-button ghost grey" data-clips-select-all>Keep all</button>
             ${addClipBtn("ghost")}
@@ -487,8 +487,24 @@ const clipNo = (v, c) => v.clips.indexOf(c) + 1;
 // The rows' list. The media slot is a square, the same for every format (CSS):
 // a vertical, a square and a landscape clip each fill one of its sides, none
 // is favoured (« tu te focus trop sur les preview verticales »).
+// FS clipFreeExplo: the clips as a list or as a gallery of taller cards
+// (« un switch de vue liste ou gallery… avec des cards + verticales »). The
+// same markup either way, laid out by CSS; the choice is kept across videos.
+const VIEW_KEY = "archie-clips-view";
+const clipsView = () => {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "gallery" ? "gallery" : "list";
+  } catch {
+    return "list";
+  }
+};
+const viewSwitch = () => {
+  const btn = (id, icon, label) =>
+    `<button type="button" class="ap-button ghost grey clips-viewswitch__btn" data-clips-view="${id}" aria-pressed="${clipsView() === id}" aria-label="${label}" data-tooltip="${label}"><i class="ap-icon-${icon}" aria-hidden="true"></i></button>`;
+  return `<span class="clips-viewswitch" role="group" aria-label="View">${btn("list", "view-list", "List")}${btn("gallery", "view-grid", "Gallery")}</span>`;
+};
 const rowsOpen = (v, attrs = "") =>
-  `<div class="media-cards${isFlagOn("clipFreeExplo") ? " clip-rows" : ""}" ${attrs}>`;
+  `<div class="media-cards${isFlagOn("clipFreeExplo") ? ` clip-rows${clipsView() === "gallery" ? " is-gallery" : ""}` : ""}" ${attrs}>`;
 const waiting = (n) => (isFlagOn("clipFreeExplo") ? waitingRow() : waitingCard()).repeat(n);
 const waitingRow = () =>
   `<div class="clip-row is-waiting" aria-hidden="true"><span class="clip-row__keep"></span><span class="clips-num"></span><span class="clip-row__media"></span><span class="clip-row__body"><span class="media-card__line"></span><span class="media-card__line is-short"></span></span></div>`;
@@ -1110,6 +1126,16 @@ function onClick(e) {
 
   const tabBtn = t.closest("[data-clips-tab]");
   if (tabBtn) return setHashQuery(path(), tabBtn.dataset.clipsTab === "drafts" ? { tab: "drafts" } : {});
+
+  const view = t.closest("[data-clips-view]");
+  if (view) {
+    try {
+      localStorage.setItem(VIEW_KEY, view.dataset.clipsView);
+    } catch {
+      /* private mode: the view lasts the page */
+    }
+    return paint();
+  }
 
   const apply = t.closest("[data-clips-apply-ratio], [data-clips-apply-preset]");
   if (apply) {

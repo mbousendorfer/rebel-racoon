@@ -14,10 +14,10 @@
 //   togglePin(id)                → Session | null   (flips `pinned`)
 //   subscribe(fn)                → unsubscribe
 
-import { recentSessions as seed, sharedSessions } from "./mocks.js?v=3181";
-import { isFlagOn } from "./feature-flags.js?v=3181";
-import { isNewUser } from "./user-mode.js?v=3181";
-import { createNotifier } from "./store-utils.js?v=3181";
+import { recentSessions as seed, sharedSessions } from "./mocks.js?v=3183";
+import { isFlagOn } from "./feature-flags.js?v=3183";
+import { isNewUser } from "./user-mode.js?v=3183";
+import { createNotifier } from "./store-utils.js?v=3183";
 
 // First-time user starts with an empty session list (matches every other
 // store's first-run mode); returning users get the seeded conversations.
