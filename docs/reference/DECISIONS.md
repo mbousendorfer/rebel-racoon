@@ -156,6 +156,23 @@ that produces a draft asks — `addPostDraft`'s call sites are the checklist —
 draft's image (`draft-image-flow.js`), and the Clips space's draft step. A batch of posts needs no gate of
 its own: it replays its sources through the classic source → idea workflow, which is already gated.
 
+**Under the flag `genWithoutAccounts` (OFF, 2026-12-10) the ask moves from writing to publishing.** Asked:
+« l'utilisateur pourrait demander à Archie de générer des posts pour certains réseaux, sans avoir d'accounts
+connectés », then « il faudrait aussi que l'utilisateur puisse choisir de le publier au final sur un account
+si il le connecte ». Prod blocks all three today (generation, Schedule, Assign); this is past prod, on purpose.
+A draft is written for its **network**: it already stores nothing else, the account is derived
+(`profileForNetwork`), so « no account » is a derived state with no field, and connecting one later resolves
+the draft by itself. Four paths write without asking: the post plan, draft-from-idea, clip drafts in the chat,
+the Clips space's draft step. They read `draftDestinations()` in
+[`social-profiles.js`](../../src/social-profiles.js): the connected accounts plus one account-shaped entry
+per network with none (`noAccount`), so the accounts step is never empty and never forces a connection; a
+typed ask that names its networks (`networksNamedIn`, read before the topic only) skips the step. Top posts
+and repurpose still ask: they read an account's published history. The ask itself is `requireAccountFor()` in
+[`connect-account-modal.js`](../../src/components/connect-account-modal.js), called BEFORE Schedule or Assign
+opens (a dialog can't open from inside another one): the same consent dialog, for the draft's network, one
+network at a time; backing out of any of them schedules nothing. A draft with no account never shows an
+identity nobody connected (the mock author, the brand's initials). Flag OFF, the rule above holds unchanged.
+
 The Clips space's draft step is the one that can't use the shared step — it has no thread, so it renders
 the SAME network cards (`connectableNetworkCards`) in its own chrome instead. (The Clip Studio did the
 same until it was deleted on 2026-11-27.)

@@ -18,3 +18,11 @@ assert.match(U.newId("draft"), /^draft-[a-z0-9]+-[a-z0-9]+$/);
 assert.notEqual(U.newId("x"), U.newId("x"));
 assert.match(U.newChatPath(), /^\/session\/new-[a-z0-9]+$/);
 console.log("utils: ok");
+
+// The networks a typed ask names (social-profiles.js): both spellings of X,
+// no duplicates, in the order written, and no match inside a word.
+const S = await import(root + "/src/social-profiles.js");
+assert.deepEqual(S.networksNamedIn("write LinkedIn and Instagram posts"), ["linkedin", "instagram"]);
+assert.deepEqual(S.networksNamedIn("a Twitter post, then one for X and x"), ["x"]);
+assert.deepEqual(S.networksNamedIn("write a post about taxes and boxes"), []);
+console.log("networks: ok");

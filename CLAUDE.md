@@ -104,6 +104,7 @@ User mode (`user-mode.js`): `"returning"` (populated mocks, default) or `"new-al
 | `playbookSharing`        | OFF     | ownership, three scopes, governance, the profile gate; its demo data seeds only under the flag                                                          |
 | `newScheduleModal`       | **ON**  | the redesigned schedule modal; OFF = `schedule-modal-legacy.js`, deleted once the comparison ends                                                       |
 | `draftMentions`          | OFF     | « mention Notion in the LinkedIn post » from the chat (`mention-flow.js`)                                                                               |
+| `genWithoutAccounts`     | OFF     | drafts for a network with no connected account; the account is asked at Schedule / Assign (`requireAccountFor`)                                         |
 | `uiIdeaCard`             | OFF     | the clearer compact idea card (`renderClearIdeaCard`)                                                                                                   |
 | `composerAttachments`    | OFF     | an image or a PDF attached to a message from the composer (Add menu, paste, drop); it belongs to the message, never a source                            |
 | `interactivePlaybook`    | OFF     | a first-time user with no Playbook lands on the setup run (`/welcome-alt`); OFF, on a new chat                                                          |

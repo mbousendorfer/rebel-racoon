@@ -19,21 +19,26 @@
 // id used to apply the focus pulse animation when navigating in via
 // `?focusPost=<id>`.
 
-import { html, raw, formatClock, escapeText, escapeAttr } from "../utils.js?v=3175";
-import { isPortraitFormat } from "../clip-formats.js?v=3175";
-import { presetById } from "../clip-captions.js?v=3175";
-import { renderFeedbackControl } from "./feedback-control.js?v=3175";
+import { html, raw, formatClock, escapeText, escapeAttr } from "../utils.js?v=3176";
+import { isPortraitFormat } from "../clip-formats.js?v=3176";
+import { presetById } from "../clip-captions.js?v=3176";
+import { renderFeedbackControl } from "./feedback-control.js?v=3176";
 import {
   networkLabel,
   normalizeNetwork,
   profileForNetwork,
   renderProfileTag,
   BRAND_INITIALS,
-} from "../social-profiles.js?v=3175";
-import { validatePost, usedCharacters, youtubeTitle } from "../post-validation.js?v=3175";
-import { REVEAL_MS } from "../archie-pixels.js?v=3175";
-import { diffWords, diffParagraphs, hasChanges } from "../word-diff.js?v=3175";
-import { languageOf } from "../draft-rewrite.js?v=3175";
+} from "../social-profiles.js?v=3176";
+import { validatePost, usedCharacters, youtubeTitle } from "../post-validation.js?v=3176";
+import { REVEAL_MS } from "../archie-pixels.js?v=3176";
+import { diffWords, diffParagraphs, hasChanges } from "../word-diff.js?v=3176";
+import { languageOf } from "../draft-rewrite.js?v=3176";
+import { isFlagOn } from "../feature-flags.js?v=3176";
+
+// genWithoutAccounts: a draft written for a network nobody connected. Derived,
+// like the account itself: connecting one later resolves it.
+const hasNoAccount = (post) => isFlagOn("genWithoutAccounts") && !profileForNetwork(post.network);
 
 // The media slot of a draft that has no image yet. ONE dashed slot, two tiers
 // (2026-10-07):
@@ -623,6 +628,14 @@ function renderPostIssues(post, opts = {}) {
       : `<ul class="posts__card-errors-list">${items.map((e) => `<li>${escapeText(e.message)}</li>`).join("")}</ul>`;
   const account = renderProfileTag(profileForNetwork(post.network), { network: post.network });
   return [
+    // Said once, where the draft's blockers are: it's what Schedule will ask.
+    hasNoAccount(post) && post.status !== "scheduled"
+      ? infobox(
+          "info",
+          "ap-icon-info_fill",
+          `No ${escapeText(networkLabel(normalizeNetwork(post.network)))} account connected. I'll ask you to connect one when you schedule this draft.`,
+        )
+      : "",
     errors.length
       ? infobox(
           "error",
@@ -704,6 +717,7 @@ const FOOTERS = {
 function authorHandle(post) {
   const account = profileForNetwork(post.network);
   if (account?.handle) return escapeText(account.handle.replace(/^@/, ""));
+  if (hasNoAccount(post)) return "youraccount";
   return escapeText((post.author?.name || "you").toLowerCase().replace(/[^a-z0-9]/g, ""));
 }
 
@@ -713,6 +727,17 @@ function authorHandle(post) {
 // fallback when nothing is connected on that network.
 function previewIdentity(post) {
   const acct = profileForNetwork(post.network);
+  // No account yet (genWithoutAccounts): nobody's name, not a made-up author's.
+  if (hasNoAccount(post)) {
+    return {
+      name: "Your account",
+      initials: `<i class="ap-icon-user" aria-hidden="true"></i>`,
+      photo: null,
+      connection: "",
+      title: "",
+      visibility: post.author?.visibility || "Public",
+    };
+  }
   if (!acct) return post.author;
   return {
     name: escapeText(acct.name),
