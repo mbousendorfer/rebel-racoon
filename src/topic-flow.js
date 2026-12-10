@@ -46,15 +46,15 @@
 // each keeps per-session state in a module-local Map, and a second copy at a
 // different URL would keep its own.
 
-import { newChatPath } from "./utils.js?v=3188";
-import { navigate } from "./router.js?v=3188";
-import { setHandoff } from "./handoff.js?v=3188";
-import { addReadySource } from "./sources-stream.js?v=3188";
-import { postAssistantMessage, postTopicsWidget } from "./assistant.js?v=3188";
-import { getTopicById, topicTitle, markUsed, getPickableTopics } from "./topics-store.js?v=3188";
-import { getFeedById, getFeedForPlaybook } from "./topic-feeds-store.js?v=3188";
-import { findTopicSource } from "./topics-catalog.js?v=3188";
-import { getContextById } from "./contexts-store.js?v=3188";
+import { newChatPath } from "./utils.js?v=3189";
+import { navigate } from "./router.js?v=3189";
+import { setHandoff } from "./handoff.js?v=3189";
+import { addReadySource } from "./sources-stream.js?v=3189";
+import { postAssistantMessage, postTopicsWidget } from "./assistant.js?v=3189";
+import { getTopicById, topicTitle, markUsed, getPickableTopics } from "./topics-store.js?v=3189";
+import { getFeedById, getFeedForPlaybook } from "./topic-feeds-store.js?v=3189";
+import { findTopicSource } from "./topics-catalog.js?v=3189";
+import { getContextById } from "./contexts-store.js?v=3189";
 
 export const TOPIC_CHAT_HANDOFF = "pendingTopicChat";
 

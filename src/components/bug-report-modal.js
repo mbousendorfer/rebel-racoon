@@ -17,16 +17,16 @@
 // On submit we simulate a ~1.4s round-trip and flash a success state; the
 // modal then closes itself. Nothing is actually posted.
 
-import { escapeHtml, formatTimeOfDay } from "../utils.js?v=3188";
-import { getSessionById } from "../sessions-store.js?v=3188";
+import { escapeHtml, formatTimeOfDay } from "../utils.js?v=3189";
+import { getSessionById } from "../sessions-store.js?v=3189";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3188";
-import { dropzoneHTML, bindDropzone } from "./dropzone.js?v=3188";
+} from "../modal-coordinator.js?v=3189";
+import { dropzoneHTML, bindDropzone } from "./dropzone.js?v=3189";
 
 const MODAL_ID = "bugReport";
 

@@ -2652,8 +2652,8 @@ body.clips-editing .app-content {
 /* The gallery: taller cards, the clip on top in a square slot, what it
    is under it; the box and the number sit on the slot's corners. */
 .clips-project.clips-view--explo .clip-rows.is-gallery {
-  /* Four cards a line at most, fewer as the page narrows. */
-  grid-template-columns: repeat(auto-fill, minmax(max(232px, calc((100% - 3 * var(--ref-spacing-sm)) / 4)), 1fr));
+  /* Three cards a line at most, fewer as the page narrows. */
+  grid-template-columns: repeat(auto-fill, minmax(max(232px, calc((100% - 2 * var(--ref-spacing-sm)) / 3)), 1fr));
   gap: var(--ref-spacing-sm);
 }
 
