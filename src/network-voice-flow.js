@@ -34,7 +34,7 @@
 // onReady() runs IMMEDIATELY when every network already has a voice, so
 // callers wrap unconditionally.
 
-import { sessionPlaybookId } from "./active-playbook.js?v=3224";
+import { sessionPlaybookId } from "./active-playbook.js?v=3229";
 import {
   postAssistantMessage,
   postUserTurn,
@@ -44,13 +44,13 @@ import {
   postVoiceTurn,
   resolveTurn,
   getThread,
-} from "./assistant.js?v=3224";
-import { getContextById, updateContext } from "./contexts-store.js?v=3224";
-import { networkLabel, normalizeNetwork, profileForNetwork } from "./social-profiles.js?v=3224";
-import { setHandoff } from "./handoff.js?v=3224";
-import { navigate } from "./router.js?v=3224";
-import { open as openFillDocumentModal } from "./components/fill-document-modal.js?v=3224";
-import { getPosts } from "./posts-store.js?v=3224";
+} from "./assistant.js?v=3229";
+import { getContextById, updateContext } from "./contexts-store.js?v=3229";
+import { networkLabel, normalizeNetwork, profileForNetwork } from "./social-profiles.js?v=3229";
+import { setHandoff } from "./handoff.js?v=3229";
+import { navigate } from "./router.js?v=3229";
+import { open as openFillDocumentModal } from "./components/fill-document-modal.js?v=3229";
+import { getPosts } from "./posts-store.js?v=3229";
 import {
   networkVoice,
   canLearnFrom,
@@ -58,7 +58,7 @@ import {
   brandVoiceAsIs,
   voiceNetworks,
   adaptNetworkVoice,
-} from "./voice-parts.js?v=3224";
+} from "./voice-parts.js?v=3229";
 
 // Learning a voice takes a moment, and says what it's doing.
 export const LEARN_PHASE_MS = 1400;

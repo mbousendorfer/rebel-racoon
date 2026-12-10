@@ -19,12 +19,12 @@ import {
   finishPending,
   postDraftResult,
   GENERATION_TOOLS,
-} from "./assistant.js?v=3224";
-import { addPostDraft } from "./posts-store.js?v=3224";
-import { draftDestinations, networksNamedIn, networkLabel } from "./social-profiles.js?v=3224";
-import { requireNetworkVoices } from "./network-voice-flow.js?v=3224";
-import { matchPlanAsk, planAskNetworks } from "./post-plan-flow.js?v=3224";
-import { waitForText } from "./playbook-chat-flow.js?v=3224";
+} from "./assistant.js?v=3229";
+import { addPostDraft } from "./posts-store.js?v=3229";
+import { draftDestinations, networksNamedIn, networkLabel } from "./social-profiles.js?v=3229";
+import { requireNetworkVoices } from "./network-voice-flow.js?v=3229";
+import { matchPlanAsk, planAskNetworks } from "./post-plan-flow.js?v=3229";
+import { waitForText } from "./playbook-chat-flow.js?v=3229";
 
 // A beat before I speak, the way a reply lands.
 const say = (sessionId, text) => window.setTimeout(() => postAssistantMessage(sessionId, text), 600);

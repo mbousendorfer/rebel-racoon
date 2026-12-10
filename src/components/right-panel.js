@@ -1,27 +1,27 @@
-import { html, raw, escapeHtml } from "../utils.js?v=3224";
-import { conceptText } from "../concepts.js?v=3224";
-import { subscribe as subscribeThread } from "../assistant.js?v=3224";
-import { subscribe as subscribeContexts } from "../contexts-store.js?v=3224";
-import { getPath } from "../router.js?v=3224";
-import { parseHashParams } from "../url-state.js?v=3224";
-import { attachImageToDraft, subscribe as subscribePostsStore } from "../posts-store.js?v=3224";
-import { onFeedbackClick } from "./feedback-control.js?v=3224";
+import { html, raw, escapeHtml } from "../utils.js?v=3229";
+import { conceptText } from "../concepts.js?v=3229";
+import { subscribe as subscribeThread } from "../assistant.js?v=3229";
+import { subscribe as subscribeContexts } from "../contexts-store.js?v=3229";
+import { getPath } from "../router.js?v=3229";
+import { parseHashParams } from "../url-state.js?v=3229";
+import { attachImageToDraft, subscribe as subscribePostsStore } from "../posts-store.js?v=3229";
+import { onFeedbackClick } from "./feedback-control.js?v=3229";
 // Shared compact idea card — same component the standalone Ideas page uses.
-import { isSidebarCollapsed, setSidebarCollapsed, isAutoCollapsed } from "./sidebar.js?v=3224";
+import { isSidebarCollapsed, setSidebarCollapsed, isAutoCollapsed } from "./sidebar.js?v=3229";
 import {
   getSources as getStreamSources,
   subscribeSources,
   updateSourceClips,
   removeSources,
   renameSource,
-} from "../sources-stream.js?v=3224";
-import { open as openAddSourceModal } from "./add-source-modal.js?v=3224";
-import { open as openRenameModal } from "./rename-modal.js?v=3224";
-import { askConnector } from "../connector-ask.js?v=3224";
-import { open as openConnectorsModal } from "./connectors-modal.js?v=3224";
-import { addMention as addComposerMention } from "../composer-mentions.js?v=3224";
-import { getIdeas, removeIdeasForSources } from "../library.js?v=3224";
-import { isFlagOn } from "../feature-flags.js?v=3224";
+} from "../sources-stream.js?v=3229";
+import { open as openAddSourceModal } from "./add-source-modal.js?v=3229";
+import { open as openRenameModal } from "./rename-modal.js?v=3229";
+import { askConnector } from "../connector-ask.js?v=3229";
+import { open as openConnectorsModal } from "./connectors-modal.js?v=3229";
+import { addMention as addComposerMention } from "../composer-mentions.js?v=3229";
+import { getIdeas, removeIdeasForSources } from "../library.js?v=3229";
+import { isFlagOn } from "../feature-flags.js?v=3229";
 
 // The ideas of the chat the panel is looking at.
 //
@@ -36,18 +36,18 @@ export function sessionIdeas() {
   const sid = activeSessionId();
   return sid ? getIdeas(sid) : [];
 }
-import { open as openConfirmModal } from "./confirm-modal.js?v=3224";
-import { showToast } from "./toast.js?v=3224";
-import { isOverlayEscape } from "../modal-coordinator.js?v=3224";
-import { closeAllSourceMenus, renderSourcesView } from "./right-panel/sources-view.js?v=3224";
-import { contentCounts, renderOverviewView } from "./right-panel/overview-view.js?v=3224";
+import { open as openConfirmModal } from "./confirm-modal.js?v=3229";
+import { showToast } from "./toast.js?v=3229";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3229";
+import { closeAllSourceMenus, renderSourcesView } from "./right-panel/sources-view.js?v=3229";
+import { contentCounts, renderOverviewView } from "./right-panel/overview-view.js?v=3229";
 import {
   collectAllClips,
   renderIdeasView,
   toggleClipWhyInPlace,
   toggleIdeaFeedback,
   toggleWhyOpen,
-} from "./right-panel/ideas-view.js?v=3224";
+} from "./right-panel/ideas-view.js?v=3229";
 import {
   cancelEdit,
   commitEdit,
@@ -62,7 +62,7 @@ import {
   setDraftsNetwork,
   setNetworkSelection,
   visibleNetworkPosts,
-} from "./right-panel/drafts-view.js?v=3224";
+} from "./right-panel/drafts-view.js?v=3229";
 
 // Global Right Panel — slides in from the right edge of the viewport, overlays
 // the session workspace, hosts two modes:
@@ -626,7 +626,7 @@ export function init() {
       if (!sid) return;
       const src = getStreamSources(sid).find((s) => s.id === sourceClipsBtn.dataset.rpanelSourceClips);
       if (!src) return;
-      import("../screens/clips/open-in-clips.js?v=3224").then(({ openInClips }) => openInClips(sid, src));
+      import("../screens/clips/open-in-clips.js?v=3229").then(({ openInClips }) => openInClips(sid, src));
       return;
     }
     // Kebab → Reanalyze (prototype stub — confirms via toast).
@@ -734,7 +734,7 @@ export function init() {
         const source = getStreamSources(sid).find((s) => s.id === entry.sourceId);
         // The one editor: the clip opens in the Clips space.
         if (source)
-          import("../screens/clips/open-in-clips.js?v=3224").then(({ openInClips }) => openInClips(sid, source, cid));
+          import("../screens/clips/open-in-clips.js?v=3229").then(({ openInClips }) => openInClips(sid, source, cid));
       }
       return;
     }
@@ -786,7 +786,7 @@ export function init() {
       const sid = activeSessionId();
       if (!sid || !entry) return;
       const { clip, sourceName, sourceId } = entry;
-      import("../screens/session/clip-draft-flow.js?v=3224").then(({ startClipDraftFlow }) => {
+      import("../screens/session/clip-draft-flow.js?v=3229").then(({ startClipDraftFlow }) => {
         startClipDraftFlow(sid, [{ clip, sourceName, sourceId }]);
       });
       return;
@@ -804,7 +804,7 @@ export function init() {
       if (picked.length === 0) return;
       clipSelection = new Set();
       renderPanel();
-      import("../screens/session/clip-draft-flow.js?v=3224").then(({ startClipDraftFlow }) => {
+      import("../screens/session/clip-draft-flow.js?v=3229").then(({ startClipDraftFlow }) => {
         startClipDraftFlow(sid, picked);
       });
       return;
@@ -1340,7 +1340,7 @@ function useIdea(ideaId) {
   if (!idea) return;
   const sid = activeSessionId();
   if (!sid) return;
-  import("../screens/session/draft-questions.js?v=3224").then(({ askAngleQuestion }) => {
+  import("../screens/session/draft-questions.js?v=3229").then(({ askAngleQuestion }) => {
     askAngleQuestion(sid, ideaId);
   });
 }

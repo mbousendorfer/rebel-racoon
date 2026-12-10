@@ -21,17 +21,17 @@
 // box on the video, Presets / Font / Effects) fed with ce.load(). Undo covers
 // everything, subtitle style included. Flag OFF: editor.js, untouched.
 
-import { navigate } from "../../router.js?v=3224";
-import { parseHashParams } from "../../url-state.js?v=3224";
-import { setTopbarActions } from "../../components/topbar.js?v=3224";
-import { showToast } from "../../components/toast.js?v=3224";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3224";
-import { open as openRename } from "../../components/rename-modal.js?v=3224";
-import { getContextById } from "../../contexts-store.js?v=3224";
-import { plural } from "../../utils.js?v=3224";
-import * as ce from "../../caption-editor.js?v=3224";
-import { buildTranscript, detectFillers } from "../../clip-captions.js?v=3224";
-import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=3224";
+import { navigate } from "../../router.js?v=3229";
+import { parseHashParams } from "../../url-state.js?v=3229";
+import { setTopbarActions } from "../../components/topbar.js?v=3229";
+import { showToast } from "../../components/toast.js?v=3229";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3229";
+import { open as openRename } from "../../components/rename-modal.js?v=3229";
+import { getContextById } from "../../contexts-store.js?v=3229";
+import { plural } from "../../utils.js?v=3229";
+import * as ce from "../../caption-editor.js?v=3229";
+import { buildTranscript, detectFillers } from "../../clip-captions.js?v=3229";
+import { getVideo, getClip, updateClip, renderClip } from "../../videos-store.js?v=3229";
 import {
   framingContext,
   initialSegments,
@@ -46,7 +46,7 @@ import {
   moveBoundary,
   settleBoundary,
   resetSegment,
-} from "../../clip-framing.js?v=3224";
+} from "../../clip-framing.js?v=3229";
 import {
   ratioOf,
   formatLabel,
@@ -56,8 +56,8 @@ import {
   fmtMs,
   bindSelectDismiss,
   presetLabel,
-} from "./shared.js?v=3224";
-import { shellHTML, topbarLeftHTML, topbarRightHTML, transcriptHTML, panelHTML } from "./simple-editor-view.js?v=3224";
+} from "./shared.js?v=3229";
+import { shellHTML, topbarLeftHTML, topbarRightHTML, transcriptHTML, panelHTML } from "./simple-editor-view.js?v=3229";
 
 const WINDOW_MS = 120000; // prod's trim window: ±2 min around the clip
 const MIN_CLIP_MS = 3000;
@@ -667,12 +667,30 @@ function paintFrame() {
   if (!S.thumbDone && S.videoEl?.readyState >= 2) paintThumbs();
 }
 
-// The clip's face in the top bar: its first frame, framed.
+// The clip's face in the top bar: always a square, the clip's first frame
+// (at the clip's own format) filling it, cropped around its centre.
 function paintThumbs() {
-  const res = resolve(S.ctx, S.w.segments[0], S.w.startMs, 1);
+  const r = ratio();
+  const side = 144;
+  const off = document.createElement("canvas");
+  off.width = r >= 1 ? Math.round(side * r) : side;
+  off.height = r >= 1 ? side : Math.round(side / r);
+  drawOutput(
+    off.getContext("2d"),
+    S.videoEl,
+    S.ctx,
+    resolve(S.ctx, S.w.segments[0], S.w.startMs, r),
+    off.width,
+    off.height,
+  );
+  const cut = Math.min(off.width, off.height);
   document
     .querySelectorAll("[data-se-thumb]")
-    .forEach((c) => drawOutput(c.getContext("2d"), S.videoEl, S.ctx, res, c.width, c.height));
+    .forEach((c) =>
+      c
+        .getContext("2d")
+        .drawImage(off, (off.width - cut) / 2, (off.height - cut) / 2, cut, cut, 0, 0, c.width, c.height),
+    );
   S.thumbDone = S.t <= S.w.startMs + 200;
 }
 
@@ -1309,6 +1327,7 @@ function pickRatio(id) {
   const apply = () => {
     edit(() => {
       S.w.ratioId = id;
+      S.thumbDone = false;
       S.w.segments = initialSegments(S.ctx, S.w.startMs, S.w.endMs);
     });
     if (S.sel?.kind === "seg") S.sel = null;

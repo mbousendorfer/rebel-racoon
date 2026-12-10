@@ -2,14 +2,14 @@
 // editor share: time formatting, the video-wide options (format, subtitles),
 // and the live reframed previews.
 
-import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3224";
-import { PROD_PRESET_IDS, presetById, captionStateFor } from "../../clip-captions.js?v=3224";
-import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3224";
-import { escapeHtml } from "../../utils.js?v=3224";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3224";
-import { showToast } from "../../components/toast.js?v=3224";
-import { navigate } from "../../router.js?v=3224";
-import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3224";
+import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3229";
+import { PROD_PRESET_IDS, presetById, captionStateFor } from "../../clip-captions.js?v=3229";
+import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3229";
+import { escapeHtml } from "../../utils.js?v=3229";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3229";
+import { showToast } from "../../components/toast.js?v=3229";
+import { navigate } from "../../router.js?v=3229";
+import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3229";
 
 // A footage well shows a loading sheen until its first frame is in (clips.css,
 // `:not(.is-ready)`): every well is marked here, once, from the media events
@@ -256,13 +256,12 @@ export function lookSelects(ratio, preset, { apply = false, name = "", bare = fa
 // the reframed output at the clip's format, painted from a muted <video> of the
 // source. Paused on the clip's first frame; plays on hover, looping the clip.
 
-export function previewMarkup(video, clip, { captions = true, hook = false } = {}) {
+export function previewMarkup(video, clip, { captions = true } = {}) {
   const ratio = clipRatioId(video, clip);
   const cap = clipCaptionState(video, clip);
   const line = (clip.summary || clip.title || "").split(/\s+/).slice(0, 4).join(" ");
   return `<div class="clips-preview" style="aspect-ratio:${ratio.replace(":", "/")}" data-clip-preview="${escapeHtml(clip.id)}" data-ratio="${ratio}">
     <canvas class="clips-preview__canvas"></canvas>
-    ${hook && clip.hook ? `<span class="clips-preview__hook">${escapeHtml(clip.hook)}</span>` : ""}
     ${
       captions && cap.presetId !== "none"
         ? `<span class="clips-preview__caption"><span class="cap-ed-preview-${escapeHtml(cap.presetId)}">${escapeHtml(line)}</span></span>`

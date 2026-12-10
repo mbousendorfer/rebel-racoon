@@ -2333,22 +2333,13 @@ body.clips-editing .app-content {
   transform: translateX(-50%);
 }
 
-/* The rows. The media slot takes the format the list's clips share
-   (data-fmt, --clip-ar from the page): no format is the default. Only
-   mixed formats share a square, each clip filling one of its sides. */
+/* The rows. The media slot is always a square, whatever the clips' format:
+   the clip fills it, cropped around its centre (2026-12-10). */
 .clips-project.clips-view--explo .clip-rows {
   --clip-w: 160px;
   --clip-h: 160px;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ref-spacing-xs);
-}
-
-.clips-project.clips-view--explo .clip-rows[data-fmt="wide"] {
-  --clip-h: calc(160px / var(--clip-ar));
-}
-
-.clips-project.clips-view--explo .clip-rows[data-fmt="tall"] {
-  --clip-w: calc(160px * var(--clip-ar));
 }
 
 .clip-row {
@@ -2393,15 +2384,16 @@ body.clips-editing .app-content {
   overflow: hidden;
 }
 
+/* Fill: the clip's short side takes the square, the long one is cropped. */
 .clip-row__media .clips-preview {
-  width: auto;
-  height: 100%;
-  max-width: 100%;
+  flex: none;
+  width: 100%;
+  height: auto;
 }
 
 .clip-row__media.is-wide .clips-preview {
-  width: 100%;
-  height: auto;
+  width: auto;
+  height: 100%;
 }
 
 /* What the clip is, one rhythm and one left edge: the title; tight under it,
@@ -2654,12 +2646,11 @@ body.clips-editing .app-content {
   padding: var(--ref-spacing-xs);
 }
 
-/* The slot at the clips' own format, as in the list (a square when they
-   differ); a vertical one stops at 4:5 so a card stays readable. */
+/* The same square as in the list, at the card's width. */
 .is-gallery > .clip-row > .clip-row__media {
   width: 100%;
   height: auto;
-  aspect-ratio: max(var(--clip-ar, 1), 0.8);
+  aspect-ratio: 1;
 }
 
 .is-gallery > .clip-row > .clip-row__keep,
