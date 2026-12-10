@@ -206,7 +206,7 @@ function renderSetup() {
 
 // FS clipFreeExplo (2026-12-10, the card redesigned): one field for the three
 // ways in (drop anywhere on the box, Browse files, or paste a YouTube link in
-// it), the video in its place once added, the request as a plain field under
+// it, its YouTube icon always shown so the link reads at once), the video in its place once added, the request as a plain field under
 // it, closed by its own x, then one footer: what Find will do with the length
 // and subtitles beside it, the request and the CTA on the right. Asked: « si tu
 // devais redesign complètement cette card », then « Yes, port it ».
@@ -222,9 +222,8 @@ function renderExploBox() {
     : `<div class="clips-box__field">
         <div class="clips-box__field-row">
           <div class="ap-input-group clips-box__link">
-            <i class="ap-icon-upload" data-clips-way="file" aria-hidden="true" ${url ? "hidden" : ""}></i>
-            <i class="ap-icon-youtube-official" data-clips-way="link" aria-hidden="true" ${url ? "" : "hidden"}></i>
-            <input id="clipsUrl" type="url" data-clips-url aria-label="YouTube link" placeholder="Drop a video here, or paste a YouTube link" value="${escapeHtml(add.url)}" />
+            <i class="ap-icon-youtube-official" aria-hidden="true"></i>
+            <input id="clipsUrl" type="url" data-clips-url aria-label="YouTube link" placeholder="Paste a YouTube link, or drop a video here" value="${escapeHtml(add.url)}" />
           </div>
           <button type="button" class="ap-button stroked grey" data-clips-browse><span>Browse files</span></button>
         </div>
