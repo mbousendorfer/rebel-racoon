@@ -2458,14 +2458,28 @@ body.clips-editing .app-content {
   position: relative;
 }
 
-/* Keep, the page's verb: named, always at the row's end. */
+/* Select, the page's verb: named, always at the row's end. One width for
+   the rows' boxes and the group's select-all, so the boxes share a column. */
 .clip-row__keep {
   display: inline-flex;
   align-items: center;
   gap: var(--ref-spacing-xxs);
+  width: 88px;
   min-height: 24px;
   color: var(--ref-color-grey-100);
+  white-space: nowrap;
   cursor: pointer;
+}
+
+/* The group's select-all sits over that column: the row's padding and border. */
+.clips-select-all {
+  margin-left: auto;
+  margin-right: calc(var(--ref-spacing-sm) + 1px);
+}
+
+/* « Add a clip » closes the list. */
+.clips-add {
+  margin: 0;
 }
 
 /* The rows still to come: the slot and two lines, shimmering. */

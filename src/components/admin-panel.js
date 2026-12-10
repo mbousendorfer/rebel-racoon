@@ -17,14 +17,14 @@ import {
   toggleNetwork,
   applyNetworks,
   networksSummary,
-} from "../admin-menu.js?v=3167";
-import { getFlagsShareUrl } from "../feature-flags.js?v=3167";
-import { showToast } from "./toast.js?v=3167";
+} from "../admin-menu.js?v=3168";
+import { getFlagsShareUrl } from "../feature-flags.js?v=3168";
+import { showToast } from "./toast.js?v=3168";
 import {
   renderChatGalleryPanel,
   runChatGalleryItem,
   filterChatGallery,
-} from "../screens/session/chat-gallery.js?v=3167";
+} from "../screens/session/chat-gallery.js?v=3168";
 
 let root = null;
 
