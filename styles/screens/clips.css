@@ -2254,6 +2254,16 @@ body.clips-editing .app-content {
   margin-bottom: var(--ref-spacing-sm);
 }
 
+/* The cuts: a card of its own, close under the video's. */
+.clips-source:has(+ .clips-cuts) {
+  margin-bottom: calc(var(--ref-spacing-xs) - var(--ref-spacing-md));
+}
+
+.clips-cuts {
+  margin-bottom: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm);
+}
+
 /* The body reads like a clip's row: the title, its facts, what the video
    is; the look sits on the player's bottom edge, as a row's actions do. */
 .clips-source .clips-recap__body {
@@ -2275,7 +2285,7 @@ body.clips-editing .app-content {
 }
 
 /* The timeline's caption, over its numbers. */
-.clips-source .clips-tl__caption {
+.clips-cuts .clips-tl__caption {
   margin: 0 0 var(--ref-spacing-xs);
 }
 

@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3176";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3176";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3176";
-import { showToast } from "../../components/toast.js?v=3176";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3176";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3176";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3176";
-import { startRewrite } from "../../draft-rewrite.js?v=3176";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3176";
-import { renderPostCard } from "../../components/post-card.js?v=3176";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3176";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3176";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3176";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3176";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3176";
-import { open as openRename } from "../../components/rename-modal.js?v=3176";
-import { writePostsInChat } from "../../clips-chat.js?v=3176";
+import { navigate } from "../../router.js?v=3178";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3178";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3178";
+import { showToast } from "../../components/toast.js?v=3178";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3178";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3178";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3178";
+import { startRewrite } from "../../draft-rewrite.js?v=3178";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3178";
+import { renderPostCard } from "../../components/post-card.js?v=3178";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3178";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3178";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3178";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3178";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3178";
+import { open as openRename } from "../../components/rename-modal.js?v=3178";
+import { writePostsInChat } from "../../clips-chat.js?v=3178";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3176";
-import { escapeHtml, plural } from "../../utils.js?v=3176";
+} from "../../posts-store.js?v=3178";
+import { escapeHtml, plural } from "../../utils.js?v=3178";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3176";
-import { isFlagOn } from "../../feature-flags.js?v=3176";
+} from "../../videos-store.js?v=3178";
+import { isFlagOn } from "../../feature-flags.js?v=3178";
 import {
   fmtMs,
   netMs,
@@ -71,7 +71,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3176";
+} from "./shared.js?v=3178";
 
 let target = null;
 let videoId = null;
@@ -506,9 +506,10 @@ function renderTimeline(v) {
       </div>`;
 }
 
-// The video and what was cut from it, one block: the player, what came out
-// of it and the look it comes out in; under them the timeline (while it
-// analyzes or when it failed, the run's status takes its place).
+// The video, then what was cut from it: the video's card (the player, what
+// it is, the look its clips come out in; while it analyzes or when it failed,
+// the run's status under a hairline), and the timeline in a card of its own
+// (« la partie du chutier devrait être une card à part »).
 function renderVideoClips(v) {
   const n = v.clips.length;
   const ready = v.status === "ready";
@@ -538,8 +539,9 @@ function renderVideoClips(v) {
           ${lookSelects(v.settings.ratio, v.settings.subtitlePreset)}
         </div>
       </div>
-      <div class="clips-source__under">${ready ? renderTimeline(v) : renderRunStatus(v)}</div>
-    </section>`;
+      ${ready ? "" : `<div class="clips-source__under">${renderRunStatus(v)}</div>`}
+    </section>
+    ${ready ? `<section class="clips-recap clips-cuts" aria-label="Where the clips are in the video">${renderTimeline(v)}</section>` : ""}`;
 }
 
 // Asking for other clips: the app's own composer (the new chat's), standing

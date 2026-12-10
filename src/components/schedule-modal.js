@@ -1,18 +1,18 @@
-import { html, raw, escapeText, escapeAttr, formatTimeOfDay, formatClock, formatDayLabel } from "../utils.js?v=3176";
-import { showToast } from "./toast.js?v=3176";
-import { isFlagOn } from "../feature-flags.js?v=3176";
-import { getQueueOn, dayKey, addToQueue, subscribe as subscribeQueue } from "../schedule-store.js?v=3176";
-import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3176";
+import { html, raw, escapeText, escapeAttr, formatTimeOfDay, formatClock, formatDayLabel } from "../utils.js?v=3178";
+import { showToast } from "./toast.js?v=3178";
+import { isFlagOn } from "../feature-flags.js?v=3178";
+import { getQueueOn, dayKey, addToQueue, subscribe as subscribeQueue } from "../schedule-store.js?v=3178";
+import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3178";
 import {
   renderProfileTag,
   profileForNetwork,
   NETWORK_LABEL,
   NETWORK_ICON_BY_PLATFORM,
   normalizeNetwork,
-} from "../social-profiles.js?v=3176";
-import { getContextById } from "../contexts-store.js?v=3176";
-import { canEdit } from "../playbook-access.js?v=3176";
-import { getPreset, savePreset } from "../schedule-presets-store.js?v=3176";
+} from "../social-profiles.js?v=3178";
+import { getContextById } from "../contexts-store.js?v=3178";
+import { canEdit } from "../playbook-access.js?v=3178";
+import { getPreset, savePreset } from "../schedule-presets-store.js?v=3178";
 import {
   CADENCES,
   startOfDay,
@@ -22,7 +22,7 @@ import {
   planSlots,
   queueEntries,
   firstLine as extractFirstLine,
-} from "../schedule-engine.js?v=3176";
+} from "../schedule-engine.js?v=3178";
 
 // Schedule modal — one column, result first.
 //   • Header   — "Schedule N drafts" + one line saying I already picked.
