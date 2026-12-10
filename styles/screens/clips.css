@@ -2347,12 +2347,20 @@ body.clips-editing .app-content {
   list-style: none;
 }
 
+/* Each clip keeps its share of the rail; its row (and its hover) only as
+   tall as one line, centred in it. */
+.clips-tl__list > li {
+  display: flex;
+  align-items: center;
+  height: var(--tl-row);
+}
+
 .clips-tl__item {
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xs);
   width: 100%;
-  height: var(--tl-row);
+  height: 28px;
   padding: 0 var(--ref-spacing-xxs);
   border: 0;
   border-radius: var(--app-radius-sm);
