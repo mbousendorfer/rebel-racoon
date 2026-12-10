@@ -2691,12 +2691,26 @@ body.clips-editing .app-content {
   text-overflow: ellipsis;
 }
 
+/* What came out of the video: its own line, the card's second voice. */
+.clips-view--explo:not(.clips-project) .media-card__desc:has(.clips-vout) {
+  display: block;
+  -webkit-line-clamp: unset;
+  margin-top: 0;
+}
+
+.clips-vout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-md);
+  font-size: var(--sys-text-style-body-size);
+  font-weight: var(--sys-text-style-h4-weight);
+  color: var(--ref-color-grey-100);
+}
+
+/* What the video is: the quiet group, one line when the card leaves room. */
 .clips-view--explo:not(.clips-project) .media-card__facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--ref-spacing-xxs) var(--ref-spacing-sm);
   margin-top: 0;
-  font-size: var(--sys-text-style-body-size);
 }
 
 .clips-view--explo:not(.clips-project) .media-card__fact {
@@ -2712,4 +2726,35 @@ body.clips-editing .app-content {
 /* The link carries its own inset: its text lands on the title's edge. */
 .clips-view--explo:not(.clips-project) .media-card__foot {
   padding-inline: calc(var(--ref-spacing-md) - var(--ref-spacing-xxxs));
+}
+
+/* ── FS clipFreeExplo: picking videos in the library ─────────────────
+   The box leads the tools row; while something is picked the row is the
+   bar of actions (count, then icon buttons). A picked card or row is
+   tinted on top of its blue border, so a hover never reads as a pick. */
+.clips-library__pick-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  color: var(--ref-color-grey-100);
+  cursor: pointer;
+}
+
+.clips-library__tools.is-bulk .clips-library__pick-all {
+  margin-right: var(--ref-spacing-xs);
+  font-weight: var(--sys-text-style-h4-weight);
+}
+
+.clips-view--explo .media-card.is-picked {
+  border-color: var(--ref-color-electric-blue-100);
+  background: var(--ref-color-electric-blue-05);
+}
+
+.clips-library__table .clips-library__pickcol {
+  width: 1%;
+  padding-right: 0;
+}
+
+.clips-library__table tr.is-picked > td {
+  background: var(--ref-color-electric-blue-05);
 }
