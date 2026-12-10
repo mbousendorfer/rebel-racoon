@@ -2531,29 +2531,38 @@ body.clips-editing .app-content {
 /* In the selects' slot: the change in words, how long, the progress, and
    that the page can be left. */
 .clip-render__status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  width: min(100%, 360px);
   margin-top: auto;
+  padding-top: var(--ref-spacing-xs);
 }
 
 .clip-render__what {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--ref-spacing-xxs);
+  color: var(--ref-color-grey-100);
 }
 
 .clip-render__from {
+  color: var(--ref-color-grey-60);
+}
+
+.clip-render__eta,
+.clip-render__note {
+  font-size: var(--sys-text-style-caption-size);
   color: var(--ref-color-grey-80);
 }
 
 .clip-render__eta {
-  font-size: var(--sys-text-style-caption-size);
-  color: var(--ref-color-grey-80);
-  white-space: nowrap;
+  margin-left: auto;
 }
 
 .clip-render__status .clips-progress__track {
   flex: none;
   width: 100%;
-  background: var(--ref-color-white);
 }
 
 /* The clip's number sits on its slot's corner: one column less. */
