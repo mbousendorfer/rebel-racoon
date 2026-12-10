@@ -12,21 +12,21 @@
 //     onPick({ kind: "new" } | { kind: "existing", session })
 //   });
 
-import { recentSessions } from "../mocks.js?v=3233";
-import { getSources } from "../sources-stream.js?v=3233";
-import { getIdeas } from "../library.js?v=3233";
-import { getPosts } from "../posts-store.js?v=3233";
-import { plural } from "../utils.js?v=3233";
+import { recentSessions } from "../mocks.js?v=3234";
+import { getSources } from "../sources-stream.js?v=3234";
+import { getIdeas } from "../library.js?v=3234";
+import { getPosts } from "../posts-store.js?v=3234";
+import { plural } from "../utils.js?v=3234";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3233";
+} from "../modal-coordinator.js?v=3234";
 
 const MODAL_ID = "chatPicker";
-import { renderPicker, bindWizardKeyboard, unbindWizardKeyboard } from "../screens/_analyse-common.js?v=3233";
+import { renderPicker, bindWizardKeyboard, unbindWizardKeyboard } from "../screens/_analyse-common.js?v=3234";
 
 let backdrop, modal, body;
 let initialized = false;
