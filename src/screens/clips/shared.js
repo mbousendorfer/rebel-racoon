@@ -2,14 +2,14 @@
 // editor share: time formatting, the video-wide options (format, subtitles),
 // and the live reframed previews.
 
-import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3153";
-import { PROD_PRESET_IDS, presetById, captionStateFor } from "../../clip-captions.js?v=3153";
-import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3153";
-import { escapeHtml } from "../../utils.js?v=3153";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3153";
-import { showToast } from "../../components/toast.js?v=3153";
-import { navigate } from "../../router.js?v=3153";
-import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3153";
+import { FORMATS, ratioNetworksMeta } from "../../clip-formats.js?v=3154";
+import { PROD_PRESET_IDS, presetById, captionStateFor } from "../../clip-captions.js?v=3154";
+import { framingContext, initialSegments, resolve, segmentAt, drawOutput } from "../../clip-framing.js?v=3154";
+import { escapeHtml } from "../../utils.js?v=3154";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3154";
+import { showToast } from "../../components/toast.js?v=3154";
+import { navigate } from "../../router.js?v=3154";
+import { getVideo, getVideos, removeVideo, subscribe as subscribeVideos } from "../../videos-store.js?v=3154";
 
 // A footage well shows a loading sheen until its first frame is in (clips.css,
 // `:not(.is-ready)`): every well is marked here, once, from the media events
@@ -93,7 +93,7 @@ export const CTA_OPTIONS = [
 // <select>. `attr` names the data attribute each option carries. The trigger's
 // name says the value too (« Format of this clip: Vertical 9:16 »); valueHtml
 // is already escaped, so only its tags are stripped.
-export function dsSelect({ label, valueHtml, options, attr, current, ariaLabel, extraClass = "" }) {
+export function dsSelect({ label, valueHtml, options, attr, current, ariaLabel, icon = "", extraClass = "" }) {
   const items = options
     .map((o) => {
       const on = o.id === current;
@@ -108,7 +108,7 @@ export function dsSelect({ label, valueHtml, options, attr, current, ariaLabel, 
       .replace(/<[^>]*>/g, "")
       .replace(/\s+/g, " ")
       .trim()}">
-      <span class="ap-select-inline-label">${escapeHtml(label)}</span>
+      ${icon ? `<i class="${icon} ap-select-inline-icon" aria-hidden="true"></i>` : ""}<span class="ap-select-inline-label">${escapeHtml(label)}</span>
       <span class="ap-select-value">${valueHtml}</span>
       <i class="ap-icon-chevron-down ap-select-arrow" aria-hidden="true"></i>
     </summary>

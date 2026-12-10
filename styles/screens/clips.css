@@ -2382,6 +2382,17 @@ body.clips-editing .app-content {
   overflow: visible;
 }
 
+.clips-box__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+}
+
+.clips-box__options-title {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+}
+
 .clips-box__setup {
   display: flex;
   flex-wrap: wrap;

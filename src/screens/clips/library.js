@@ -9,14 +9,14 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { navigate } from "../../router.js?v=3153";
-import { renderTopbar } from "../../components/topbar.js?v=3153";
-import { playbookForNewWork } from "../../active-playbook.js?v=3153";
-import { getPosts } from "../../posts-store.js?v=3153";
-import { escapeHtml, plural } from "../../utils.js?v=3153";
-import { isFlagOn } from "../../feature-flags.js?v=3153";
-import { renderAvatar } from "../../social-profiles.js?v=3153";
-import { ratioNetworksMeta } from "../../clip-formats.js?v=3153";
+import { navigate } from "../../router.js?v=3154";
+import { renderTopbar } from "../../components/topbar.js?v=3154";
+import { playbookForNewWork } from "../../active-playbook.js?v=3154";
+import { getPosts } from "../../posts-store.js?v=3154";
+import { escapeHtml, plural } from "../../utils.js?v=3154";
+import { isFlagOn } from "../../feature-flags.js?v=3154";
+import { renderAvatar } from "../../social-profiles.js?v=3154";
+import { ratioNetworksMeta } from "../../clip-formats.js?v=3154";
 import {
   getVideos,
   exampleVideo,
@@ -27,7 +27,7 @@ import {
   retryAnalysis,
   clipLookOf,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3153";
+} from "../../videos-store.js?v=3154";
 import {
   fmtMs,
   previewMarkup,
@@ -42,8 +42,8 @@ import {
   formatLabel,
   presetLabel,
   SUBTITLE_IDS,
-} from "./shared.js?v=3153";
-import { getContextById } from "../../contexts-store.js?v=3153";
+} from "./shared.js?v=3154";
+import { getContextById } from "../../contexts-store.js?v=3154";
 
 let target = null;
 let disposeShowcase = null;
@@ -162,9 +162,12 @@ function renderSetup() {
   if (!explo()) return "";
   const preset = add.preset || clipLookOf(getContextById(scope()?.id)).subtitlePreset;
   const len = LENGTHS.find((l) => l.id === add.length) || LENGTHS[0];
-  return `<div class="clips-box__setup">
+  return `<div class="clips-box__options" role="group" aria-labelledby="clips-options-title">
+    <p class="ap-caption-bold clips-box__options-title" id="clips-options-title">Clip options</p>
+    <div class="clips-box__setup">
     ${dsSelect({
       label: "Clip length",
+      icon: "ap-icon-clock",
       valueHtml: escapeHtml(len.label),
       current: len.id,
       attr: "data-clips-len",
@@ -178,6 +181,7 @@ function renderSetup() {
     })}
     ${dsSelect({
       label: "Subtitles",
+      icon: "ap-icon-closed-captions",
       valueHtml: escapeHtml(presetLabel(preset)),
       current: preset,
       attr: "data-clips-sub",
@@ -191,6 +195,7 @@ function renderSetup() {
             : `<span class="clips-preset-swatch"><span class="cap-ed-preview-${id}">Aa</span></span>`,
       })),
     })}
+    </div>
   </div>`;
 }
 const ready = () => !!add.file || !!add.url.trim();
