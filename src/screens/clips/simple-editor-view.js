@@ -4,10 +4,10 @@
 // the time dock and the preview only SELECT; every command lives in the right
 // panel, whose header names the selection; the file lives in the top bar.
 
-import { escapeHtml, plural } from "../../utils.js?v=3243";
-import { LAYOUTS, MIN_SEG_MS, twoBlockedReason, cameraName, segmentAt, resolve } from "../../clip-framing.js?v=3243";
-import { fmtMs, RATIO_IDS, bestFor, formatLabel, ratioOf, presetLabel, dsSelect } from "./shared.js?v=3243";
-import * as ce from "../../caption-editor.js?v=3243";
+import { escapeHtml, plural } from "../../utils.js?v=3244";
+import { LAYOUTS, MIN_SEG_MS, twoBlockedReason, cameraName, segmentAt, resolve } from "../../clip-framing.js?v=3244";
+import { fmtMs, RATIO_IDS, bestFor, formatLabel, ratioOf, presetLabel, dsSelect } from "./shared.js?v=3244";
+import * as ce from "../../caption-editor.js?v=3244";
 
 // m:ss.s for a range edge or a word.
 const fmtS = (ms) => {
@@ -362,10 +362,11 @@ function partHTML(S, seg, { named = true } = {}) {
     <div class="cse-lays" role="radiogroup" aria-label="Framing of this part">${LAYOUTS.map((l) => opt(l.id)).join("")}</div>
     ${btns(
       seg.layout === "TWO" ? btn("swap", "Swap top and bottom", "stroked grey") : "",
-      btn("split", sp.label, "stroked grey", sp.ok ? "" : `disabled data-tooltip="${SPLIT_WHY}"`),
+      btn("split", sp.label, "stroked grey", sp.ok ? "" : "disabled"),
       i > 0 ? btn("merge-prev", `Merge with part ${i}`, "stroked grey") : "",
       i < n - 1 ? btn("merge-next", `Merge with part ${i + 2}`, "stroked grey") : "",
     )}
+    <p class="cse-note" data-se-split-why ${sp.ok ? "hidden" : ""}>${SPLIT_WHY} to split it.</p>
     ${btns(
       seg.origin === "USER" ? btn("reset-seg", "Reset this part") : "",
       S.w.segments.some((x) => x.origin === "USER") ? btn("reset-all", "Reset all parts") : "",
@@ -547,7 +548,7 @@ function segPanel(S) {
   const seg = S.w.segments.find((x) => x.id === S.sel.id);
   if (!seg) return "";
   const i = S.w.segments.indexOf(seg);
-  return `${selHead(S, "Framing", `Part ${i + 1} of ${S.w.segments.length}`)}
+  return `${selHead(S, "Framing", S.w.segments.length > 1 ? `Part ${i + 1} of ${S.w.segments.length}` : "The whole clip")}
     <div class="cse-pn-bd"><div class="cse-sec">${partHTML(S, seg, { named: false })}</div></div>`;
 }
 
