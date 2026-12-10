@@ -9,15 +9,15 @@
 // it the collection, filtered by state, in a grid or a list (Vimeo,
 // ElevenLabs Studio).
 
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3209";
-import { navigate } from "../../router.js?v=3209";
-import { renderTopbar } from "../../components/topbar.js?v=3209";
-import { playbookForNewWork } from "../../active-playbook.js?v=3209";
-import { getPosts } from "../../posts-store.js?v=3209";
-import { escapeHtml, plural } from "../../utils.js?v=3209";
-import { isFlagOn } from "../../feature-flags.js?v=3209";
-import { renderAvatar } from "../../social-profiles.js?v=3209";
-import { ratioNetworksMeta } from "../../clip-formats.js?v=3209";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3212";
+import { navigate } from "../../router.js?v=3212";
+import { renderTopbar } from "../../components/topbar.js?v=3212";
+import { playbookForNewWork } from "../../active-playbook.js?v=3212";
+import { getPosts } from "../../posts-store.js?v=3212";
+import { escapeHtml, plural } from "../../utils.js?v=3212";
+import { isFlagOn } from "../../feature-flags.js?v=3212";
+import { renderAvatar } from "../../social-profiles.js?v=3212";
+import { ratioNetworksMeta } from "../../clip-formats.js?v=3212";
 import {
   getVideos,
   exampleVideo,
@@ -30,7 +30,7 @@ import {
   removeVideo,
   clipLookOf,
   subscribe as subscribeVideos,
-} from "../../videos-store.js?v=3209";
+} from "../../videos-store.js?v=3212";
 import {
   fmtMs,
   previewMarkup,
@@ -45,8 +45,8 @@ import {
   formatLabel,
   presetLabel,
   SUBTITLE_IDS,
-} from "./shared.js?v=3209";
-import { getContextById } from "../../contexts-store.js?v=3209";
+} from "./shared.js?v=3212";
+import { getContextById } from "../../contexts-store.js?v=3212";
 
 let target = null;
 let disposeShowcase = null;

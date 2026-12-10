@@ -14,8 +14,8 @@
 // ponytail: the catalogue is a hand-kept list — a new turn variant or route has
 // to be added here too, or it won't show in the menu.
 
-import { escapeHtml, fold } from "../../utils.js?v=3209";
-import { isFlagOn } from "../../feature-flags.js?v=3209";
+import { escapeHtml, fold } from "../../utils.js?v=3212";
+import { isFlagOn } from "../../feature-flags.js?v=3212";
 import {
   postAssistantMessage,
   postUserTurn,
@@ -35,25 +35,25 @@ import {
   getThread,
   refreshThread,
   postVoiceTurn,
-} from "../../assistant.js?v=3209";
-import { getSources, getIdeas } from "../../library.js?v=3209";
-import { getPosts } from "../../posts-store.js?v=3209";
-import { getTopPosts } from "../../top-posts-store.js?v=3209";
-import { getConnectedProfiles, NETWORKS, profileForNetwork } from "../../social-profiles.js?v=3209";
-import { extractClipsForSource, updateSourceClips } from "../../sources-stream.js?v=3209";
-import { getConnectedConnectors } from "../../connectors-store.js?v=3209";
-import { detectUrlService } from "../../url-services.js?v=3209";
-import * as inlineQuestion from "../../inline-question.js?v=3209";
-import { startTopPostsInline } from "../../top-posts-flow.js?v=3209";
-import { startTopicPickerInline } from "../../topic-flow.js?v=3209";
-import { askConnector } from "../../connector-ask.js?v=3209";
-import { requireConnectedProfiles } from "../../connect-profiles-flow.js?v=3209";
-import { startIdeaDraft, askSourceUse } from "./draft-questions.js?v=3209";
-import { sessionPlaybookId } from "../../active-playbook.js?v=3209";
-import { getContextById } from "../../contexts-store.js?v=3209";
-import { voiceNetworks, networkVoice, adaptNetworkVoice } from "../../voice-parts.js?v=3209";
-import { requireNetworkVoices, giveNetworkVoice } from "../../network-voice-flow.js?v=3209";
-import { offerVoiceUpdate } from "../../components/feedback-control.js?v=3209";
+} from "../../assistant.js?v=3212";
+import { getSources, getIdeas } from "../../library.js?v=3212";
+import { getPosts } from "../../posts-store.js?v=3212";
+import { getTopPosts } from "../../top-posts-store.js?v=3212";
+import { getConnectedProfiles, NETWORKS, profileForNetwork } from "../../social-profiles.js?v=3212";
+import { extractClipsForSource, updateSourceClips } from "../../sources-stream.js?v=3212";
+import { getConnectedConnectors } from "../../connectors-store.js?v=3212";
+import { detectUrlService } from "../../url-services.js?v=3212";
+import * as inlineQuestion from "../../inline-question.js?v=3212";
+import { startTopPostsInline } from "../../top-posts-flow.js?v=3212";
+import { startTopicPickerInline } from "../../topic-flow.js?v=3212";
+import { askConnector } from "../../connector-ask.js?v=3212";
+import { requireConnectedProfiles } from "../../connect-profiles-flow.js?v=3212";
+import { startIdeaDraft, askSourceUse } from "./draft-questions.js?v=3212";
+import { sessionPlaybookId } from "../../active-playbook.js?v=3212";
+import { getContextById } from "../../contexts-store.js?v=3212";
+import { voiceNetworks, networkVoice, adaptNetworkVoice } from "../../voice-parts.js?v=3212";
+import { requireNetworkVoices, giveNetworkVoice } from "../../network-voice-flow.js?v=3212";
+import { offerVoiceUpdate } from "../../components/feedback-control.js?v=3212";
 
 // The intake sample plays the real lifecycle — loading, then ready — under a
 // sample id no source owns, so intake-lifecycle leaves it alone.

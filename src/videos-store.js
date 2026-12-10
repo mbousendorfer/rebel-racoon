@@ -33,13 +33,13 @@
 //             (seeded from mocks/clip-hooks.js), cuts[] ({ startMs, endMs } in
 //             video time, inside the range: cut out of the clip) }
 
-import { newId } from "./utils.js?v=3209";
-import { seedVideos, clipHooks } from "./mocks.js?v=3209";
-import { isFlagOn } from "./feature-flags.js?v=3209";
-import { isNewUser } from "./user-mode.js?v=3209";
-import { createNotifier } from "./store-utils.js?v=3209";
-import { getDefaultContext, getContextById } from "./contexts-store.js?v=3209";
-import { captionStateFor } from "./clip-captions.js?v=3209";
+import { newId } from "./utils.js?v=3212";
+import { seedVideos, clipHooks } from "./mocks.js?v=3212";
+import { isFlagOn } from "./feature-flags.js?v=3212";
+import { isNewUser } from "./user-mode.js?v=3212";
+import { createNotifier } from "./store-utils.js?v=3212";
+import { getDefaultContext, getContextById } from "./contexts-store.js?v=3212";
+import { captionStateFor } from "./clip-captions.js?v=3212";
 
 const MIN_VIDEO_MS = 30 * 1000;
 const MAX_VIDEO_MS = 2 * 60 * 60 * 1000;
@@ -295,30 +295,41 @@ export function updateSettings(id, partial) {
   notify();
 }
 
-// FS clipFreeExplo: a format or subtitles applied to clips, as an action
-// (« appliquer ce format et subtitles à tout ou partie des clips »). `clipIds`
-// null = every clip, and the video's own setting follows so a clip added
-// later is born in it. A new format re-frames the clip (segments are cut for
-// one ratio); new subtitles keep the clip's silenced zones.
-export function applyLook(videoId, clipIds, { ratio, subtitlePreset } = {}) {
+// FS clipFreeExplo: a format or subtitles applied to clips, as an action — a
+// row's own selects or the selection's bulk bar (« ça reste des bulk
+// actions »). Only a clip whose look changes is touched, and it renders again
+// (`rendering` holds `reason`, the line its card shows meanwhile). A new
+// format re-frames the clip (segments are cut for one ratio); new subtitles
+// keep its silenced zones. Returns how many clips changed.
+export function applyLook(videoId, clipIds, { ratio, subtitlePreset } = {}, reason = true) {
   const v = getVideo(videoId);
-  if (!v) return;
-  const all = !clipIds;
-  for (const c of v.clips) {
-    if (!all && !clipIds.includes(c.id)) continue;
+  if (!v) return 0;
+  const changed = v.clips.filter(
+    (c) =>
+      clipIds.includes(c.id) &&
+      ((ratio && (c.ratio || v.settings.ratio || "9:16") !== ratio) ||
+        (subtitlePreset && (c.captionState?.presetId || v.settings.subtitlePreset) !== subtitlePreset)),
+  );
+  for (const c of changed) {
     if (ratio) {
-      if ((c.ratio || v.settings.ratio) !== ratio) c.segments = null;
-      c.ratio = all ? null : ratio;
+      c.segments = null;
+      c.ratio = ratio;
     }
     if (subtitlePreset) {
       const deadZones = c.captionState?.deadZones;
-      const own = !all || !!deadZones?.length;
-      c.captionState = own ? { ...captionStateFor(subtitlePreset), ...(deadZones ? { deadZones } : {}) } : null;
-      c.captionCustom = own;
+      c.captionState = { ...captionStateFor(subtitlePreset), ...(deadZones ? { deadZones } : {}) };
+      c.captionCustom = true;
     }
+    c.rendering = reason;
   }
-  if (all) v.settings = { ...v.settings, ...(ratio ? { ratio } : {}), ...(subtitlePreset ? { subtitlePreset } : {}) };
+  if (!changed.length) return 0;
   notify();
+  const timer = setTimeout(() => {
+    for (const c of changed) if (c.renderTimer === timer) c.rendering = false;
+    notify();
+  }, RENDER_MS);
+  for (const c of changed) c.renderTimer = timer;
+  return changed.length;
 }
 
 export function updateClip(videoId, clipId, partial) {
@@ -573,11 +584,12 @@ export function renderClip(videoId, clipId) {
   if (!c) return;
   c.rendering = true;
   notify();
-  clearTimeout(c.renderTimer);
-  c.renderTimer = setTimeout(() => {
-    c.rendering = false;
+  // A later render supersedes this one; an older timer leaves it alone.
+  const timer = setTimeout(() => {
+    if (c.renderTimer === timer) c.rendering = false;
     notify();
   }, RENDER_MS);
+  c.renderTimer = timer;
 }
 
 // "Open in Clips" from a chat: the chat's video source comes into the library

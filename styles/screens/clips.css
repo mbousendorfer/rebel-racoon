@@ -2446,6 +2446,31 @@ body.clips-editing .app-content {
   position: relative;
 }
 
+/* The row's own Format and Subtitles, after its actions; they wrap under
+   them when the row is narrow (the gallery). */
+.clip-row__acts {
+  flex-wrap: wrap;
+}
+
+.clips-row-look {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs);
+}
+
+.clips-row-look[inert] {
+  opacity: 0.5;
+}
+
+/* A clip rendering again says why and how long, under its facts. */
+.clip-row__rendering {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xxs);
+  margin: var(--ref-spacing-xs) 0 0;
+  color: var(--ref-color-grey-80);
+}
+
 /* The clip's number sits on its slot's corner: one column less. */
 .clip-row > .clips-num,
 .clip-row > .clip-row__media {
