@@ -4,7 +4,7 @@
 // prompt) render here. The pure, dependency-free turns stay in thread-turns.js.
 // Moved out of session.js, unchanged.
 
-import { sessionPlaybookId } from "../../active-playbook.js?v=3161";
+import { sessionPlaybookId } from "../../active-playbook.js?v=3172";
 import {
   renderExtractingNotice,
   renderSourceIntakeTurn,
@@ -14,28 +14,28 @@ import {
   renderNotice,
   renderResultCard,
   renderFailedTurn,
-} from "./thread-turns.js?v=3161";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3161";
-import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=3161";
-import { getTopPost } from "../../top-posts-store.js?v=3161";
-import { getTopicById } from "../../topics-store.js?v=3161";
-import { renderTopicsWidget } from "../../components/topic-card.js?v=3161";
-import { renderProfileEchoCard, networkLabel, networkIcon } from "../../social-profiles.js?v=3161";
-import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=3161";
-import { getIdeas } from "../../library.js?v=3161";
-import { renderRefs, resolveRef } from "../../chat-refs.js?v=3161";
-import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=3161";
-import { getThread, toolName, toolDescription } from "../../assistant.js?v=3161";
-import { getPlans } from "../../post-plan-store.js?v=3161";
-import { getPosts } from "../../posts-store.js?v=3161";
-import { isFlagOn } from "../../feature-flags.js?v=3161";
-import { CURRENT_USER } from "../../org.js?v=3161";
-import { getContextById } from "../../contexts-store.js?v=3161";
-import { needsImageLook } from "../../modules/image-studio/index.js?v=3161";
-import { getFocusKey } from "../../components/right-panel.js?v=3161";
-import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=3161";
-import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=3161";
-import { cardActionsFor } from "../../inline-question.js?v=3161";
+} from "./thread-turns.js?v=3172";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3172";
+import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=3172";
+import { getTopPost } from "../../top-posts-store.js?v=3172";
+import { getTopicById } from "../../topics-store.js?v=3172";
+import { renderTopicsWidget } from "../../components/topic-card.js?v=3172";
+import { renderProfileEchoCard, networkLabel, networkIcon } from "../../social-profiles.js?v=3172";
+import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=3172";
+import { getIdeas } from "../../library.js?v=3172";
+import { renderRefs, resolveRef } from "../../chat-refs.js?v=3172";
+import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=3172";
+import { getThread, toolName, toolDescription } from "../../assistant.js?v=3172";
+import { getPlans } from "../../post-plan-store.js?v=3172";
+import { getPosts } from "../../posts-store.js?v=3172";
+import { isFlagOn } from "../../feature-flags.js?v=3172";
+import { CURRENT_USER } from "../../org.js?v=3172";
+import { getContextById } from "../../contexts-store.js?v=3172";
+import { needsImageLook } from "../../modules/image-studio/index.js?v=3172";
+import { getFocusKey } from "../../components/right-panel.js?v=3172";
+import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=3172";
+import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=3172";
+import { cardActionsFor } from "../../inline-question.js?v=3172";
 
 // Flag contentPanel — every result in the thread is a card that opens the side
 // panel on its own objects (data-content-card="kind:key:ids"), and stays
@@ -1087,7 +1087,7 @@ function renderPostPlanTurn(message, sessionId) {
     <div class="chat-turn chat-turn--ai">
       <i class="ap-icon-archie-official chat-turn-avatar" aria-hidden="true"></i>
       <div class="chat-bubble chat-bubble--ai">
-        <div class="chat-bubble-text">Here's the post plan (${plan.perProfile} drafts per account).</div>
+        <div class="chat-bubble-text">Here's the post plan (${plan.perProfile} drafts per ${isFlagOn("genWithoutAccounts") ? "network" : "account"}).</div>
         <div class="post-plan">
           <div class="post-plan__head">
             <span class="post-plan__titles">

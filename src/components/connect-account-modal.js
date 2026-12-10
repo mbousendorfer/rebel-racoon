@@ -26,17 +26,21 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3161";
-import { escapeHtml as esc } from "../utils.js?v=3161";
+} from "../modal-coordinator.js?v=3172";
+import { escapeHtml as esc } from "../utils.js?v=3172";
 import {
   getConnectableAccounts,
   connectAccounts,
   NETWORK_ICON_BY_PLATFORM,
   NETWORK_LABEL,
   BRAND_INITIALS,
-} from "../social-profiles.js?v=3161";
+  normalizeNetwork,
+  profileForNetwork,
+} from "../social-profiles.js?v=3172";
+import { isFlagOn } from "../feature-flags.js?v=3172";
 
 const MODAL_ID = "connect-account";
+const LEAD = "I write each draft for the network it publishes on, which sets its format and length.";
 
 let backdrop, modal, listEl, titleEl, confirmBtn, cancelBtn, closeBtn;
 let initialized = false;
@@ -55,7 +59,7 @@ const HTML = `
 >
   <div class="ap-dialog-header">
     <span class="ap-dialog-title" id="connectAccountTitle">Connect a social account</span>
-    <span class="ap-dialog-subtitle connect-account-modal__lead">I write each draft for the network it publishes on, which sets its format and length.</span>
+    <span class="ap-dialog-subtitle connect-account-modal__lead">${LEAD}</span>
   </div>
   <button class="ap-dialog-close" type="button" id="connectAccountClose" aria-label="Close">
     <i class="ap-icon-close"></i>
@@ -167,7 +171,8 @@ export function init() {
   injectOnce();
 }
 
-export function open({ network = null, preselected = [], onConfirm = null, onDismiss = null } = {}) {
+// `lead`: the subtitle, when the reason to connect isn't writing a draft.
+export function open({ network = null, preselected = [], onConfirm = null, onDismiss = null, lead = LEAD } = {}) {
   injectOnce();
   requestOpen(MODAL_ID, close);
 
@@ -178,6 +183,7 @@ export function open({ network = null, preselected = [], onConfirm = null, onDis
   titleEl.textContent = network
     ? `Connect your ${NETWORK_LABEL[network] || network} account`
     : "Connect a social account";
+  modal.querySelector(".connect-account-modal__lead").textContent = lead;
   renderList(preselected, network);
   syncConfirm();
 
@@ -197,4 +203,31 @@ function close() {
   pendingOnDismiss = null;
   notifyClose(MODAL_ID);
   if (typeof dismissed === "function") dismissed();
+}
+
+// genWithoutAccounts: a draft can be written for a network with no account, so
+// the account is asked when it's needed, before Schedule or Assign opens (this
+// dialog can't open from inside another one). One dialog per network still
+// missing, in turn; onReady(connected) once every draft has an account, with
+// `connected` true when one was just connected (the caller repaints). Backing
+// out of any dialog is onCancel: nothing is scheduled.
+export function requireAccountFor(posts, onReady, onCancel, connected = false) {
+  const network =
+    isFlagOn("genWithoutAccounts") &&
+    posts.map((p) => normalizeNetwork(p.network)).find((n) => NETWORK_LABEL[n] && !profileForNetwork(n));
+  const ids = network
+    ? getConnectableAccounts()
+        .filter((a) => a.platform === network)
+        .map((a) => a.id)
+    : [];
+  // Nothing to connect on that network: nothing to ask, let the action through.
+  if (!network || !ids.length) return onReady(connected);
+  const label = NETWORK_LABEL[network];
+  open({
+    network,
+    preselected: ids,
+    lead: `${posts.length === 1 ? "This draft needs" : "These drafts need"} ${/^([aeiou]|x$)/i.test(label) ? "an" : "a"} ${label} account to publish on.`,
+    onConfirm: () => requireAccountFor(posts, onReady, onCancel, true),
+    onDismiss: onCancel,
+  });
 }

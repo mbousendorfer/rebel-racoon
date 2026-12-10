@@ -191,6 +191,18 @@ export const FLAGS = Object.freeze([
       "I offer to mention it.",
   },
   {
+    id: "genWithoutAccounts",
+    group: "Chat & drafts",
+    tip: "Ask for posts on a network with no connected account: I write for the network and ask for the account when you schedule.",
+    label: "UI-Gen without accounts",
+    // OFF: every path that writes a draft asks to connect an account first.
+    default: false,
+    hides:
+      "Drafts for a network with no connected account. The post plan, a draft from an idea, clip drafts in the chat and " +
+      "the Clips space write for the network (named in the ask, or picked in the accounts step, where a network with no " +
+      "account is a row). The account is asked at Schedule and Assign. Top posts and repurpose still need one.",
+  },
+  {
     id: "uiIdeaCard",
     group: "Chat & drafts",
     tip: "The idea card says what it is (Story idea), where it comes from (From notes.pdf) and what you can do with it.",

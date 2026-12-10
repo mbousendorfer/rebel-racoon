@@ -14,15 +14,15 @@
 // right panel (the only external caller) imports just this flow instead of the
 // whole screen.
 
-import { FORMATS, clipFormatItems } from "../../clip-formats.js?v=3161";
-import { CLIP_SUBTITLE_ITEMS, CLIP_SUBTITLE_LABEL } from "../../clip-subtitles.js?v=3161";
+import { FORMATS, clipFormatItems } from "../../clip-formats.js?v=3172";
+import { CLIP_SUBTITLE_ITEMS, CLIP_SUBTITLE_LABEL } from "../../clip-subtitles.js?v=3172";
 import {
-  getConnectedProfiles,
+  draftDestinations,
   buildConnectedProfileItems,
   PROFILE_SEARCH_THRESHOLD,
-} from "../../social-profiles.js?v=3161";
-import { requireConnectedProfiles } from "../../connect-profiles-flow.js?v=3161";
-import { requireNetworkVoices } from "../../network-voice-flow.js?v=3161";
+} from "../../social-profiles.js?v=3172";
+import { requireConnectedProfiles } from "../../connect-profiles-flow.js?v=3172";
+import { requireNetworkVoices } from "../../network-voice-flow.js?v=3172";
 import {
   postUserTurn,
   postUserProfilesTurn,
@@ -33,10 +33,10 @@ import {
   startPending,
   finishPending,
   GENERATION_TOOLS,
-} from "../../assistant.js?v=3161";
-import * as inlineQuestion from "../../inline-question.js?v=3161";
-import { addPostDraft } from "../../posts-store.js?v=3161";
-import { isFlagOn } from "../../feature-flags.js?v=3161";
+} from "../../assistant.js?v=3172";
+import * as inlineQuestion from "../../inline-question.js?v=3172";
+import { addPostDraft } from "../../posts-store.js?v=3172";
+import { isFlagOn } from "../../feature-flags.js?v=3172";
 
 // The generationContext a clip-derived draft carries — the "why this draft
 // exists" header shown on the post card.
@@ -133,7 +133,8 @@ function askClipSubtitle(sessionId, entries, format) {
 function askClipAccounts(sessionId, entries, format, style) {
   // Nothing connected (skipConnectProfiles) → ask for the connection in this
   // step's own slot, keeping Back pointing at the subtitle step, then re-enter.
-  if (getConnectedProfiles().length === 0) {
+  // (genWithoutAccounts: never empty, a network with no account is a row.)
+  if (draftDestinations().length === 0) {
     requireConnectedProfiles(sessionId, {
       stepLabel: "Accounts",
       onBack: () => askClipSubtitle(sessionId, entries, format),
@@ -141,16 +142,19 @@ function askClipAccounts(sessionId, entries, format, style) {
     });
     return;
   }
-  const connected = getConnectedProfiles();
+  const connected = draftDestinations();
   const clipNets = new Set(entries.map((e) => e.clip.network));
   const preset = connected.filter((a) => clipNets.has(a.platform)).map((a) => a.id);
   // Destination picker (not an analysis step) — every connected account is a
   // valid target, so don't gate on post history.
-  const clipProfileItems = buildConnectedProfileItems({ requirePosts: false });
+  const clipProfileItems = buildConnectedProfileItems({ requirePosts: false, profiles: connected });
   inlineQuestion.ask(sessionId, {
     // A step of the clip run the user started: it keeps the composer's place (chatSuggestions).
     blocking: true,
-    title: "Which accounts should I draft for?",
+    // Nothing connected (genWithoutAccounts): the rows are networks.
+    title: connected.some((a) => !a.noAccount)
+      ? "Which accounts should I draft for?"
+      : "Which networks should I draft for?",
     subtitle: "Pick one or more.",
     stepLabel: "Accounts",
     skipLabel: "Cancel",

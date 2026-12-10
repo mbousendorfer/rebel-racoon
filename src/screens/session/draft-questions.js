@@ -4,10 +4,10 @@
 // Moved out of session.js, unchanged; askAngleQuestion is also the right
 // panel's entry point (it imports this module, not the whole screen).
 
-import { getSessionById } from "../../sessions-store.js?v=3161";
-import { getContextById } from "../../contexts-store.js?v=3161";
-import { playbookForNewWork } from "../../active-playbook.js?v=3161";
-import { isFlagOn } from "../../feature-flags.js?v=3161";
+import { getSessionById } from "../../sessions-store.js?v=3172";
+import { getContextById } from "../../contexts-store.js?v=3172";
+import { playbookForNewWork } from "../../active-playbook.js?v=3172";
+import { isFlagOn } from "../../feature-flags.js?v=3172";
 import {
   postAssistantMessage,
   postSelectionEcho,
@@ -18,25 +18,25 @@ import {
   postActivity,
   postExtractionResult,
   postClipExtractionTurn,
-} from "../../assistant.js?v=3161";
-import * as inlineQuestion from "../../inline-question.js?v=3161";
-import { getIdeas, extractVideoIdeas, appendExtractedIdeas } from "../../library.js?v=3161";
+} from "../../assistant.js?v=3172";
+import * as inlineQuestion from "../../inline-question.js?v=3172";
+import { getIdeas, extractVideoIdeas, appendExtractedIdeas } from "../../library.js?v=3172";
 import {
   getSources as getStreamSources,
   setSourceIdeaCount,
   setSourceUse,
   extractClipsForSource,
-} from "../../sources-stream.js?v=3161";
+} from "../../sources-stream.js?v=3172";
 import {
-  getConnectedProfiles,
+  draftDestinations,
   buildConnectedProfileItems,
   PROFILE_SEARCH_THRESHOLD,
   getConnectedProfileById,
   normalizeNetwork,
-} from "../../social-profiles.js?v=3161";
-import { requireConnectedProfiles } from "../../connect-profiles-flow.js?v=3161";
-import { executeDraftBatch, startDraftFlow, getAnglesForIdea } from "../../draft-flow.js?v=3161";
-import * as topPostsFlow from "../../top-posts-flow.js?v=3161";
+} from "../../social-profiles.js?v=3172";
+import { requireConnectedProfiles } from "../../connect-profiles-flow.js?v=3172";
+import { executeDraftBatch, startDraftFlow, getAnglesForIdea } from "../../draft-flow.js?v=3172";
+import * as topPostsFlow from "../../top-posts-flow.js?v=3172";
 
 // Build + show the "Which profile?" question, reached from every Draft Post
 // entry point. The chosen profile's platform becomes the draft's network so
@@ -110,7 +110,8 @@ function askProfileQuestion(
   // Nothing connected (skipConnectProfiles) → ask for the connection in this
   // very slot, then come back here. With an account connected this returns
   // straight through, so the flow below is unchanged.
-  if (getConnectedProfiles().length === 0) {
+  // (genWithoutAccounts: never empty, a network with no account is a row.)
+  if (draftDestinations().length === 0) {
     requireConnectedProfiles(sessionId, {
       stepLabel: "Account",
       onBack: onBack || undefined,
@@ -122,12 +123,15 @@ function askProfileQuestion(
   // social-profiles helper, so this picker proposes the exact same
   // accounts (brand handle + avatar with network badge) as the Playbook
   // onboarding profile step.
-  const connected = getConnectedProfiles();
+  const connected = draftDestinations();
   // The account is where the draft will go, not posts to analyse: every
   // connected account is a valid pick, history or not.
-  const profileItems = buildConnectedProfileItems({ requirePosts: false });
+  const profileItems = buildConnectedProfileItems({ requirePosts: false, profiles: connected });
   inlineQuestion.ask(sessionId, {
-    title: "Which account should I draft this for?",
+    // Nothing connected (genWithoutAccounts): the rows are networks.
+    title: connected.some((a) => !a.noAccount)
+      ? "Which account should I draft this for?"
+      : "Which network should I draft this for?",
     stepLabel: "Account",
     items: profileItems,
     // With a lot of connected accounts, a flat list is slow to scan — add a

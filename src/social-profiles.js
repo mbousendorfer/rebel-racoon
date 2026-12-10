@@ -7,9 +7,10 @@
 // as the muted caption, and a DS avatar carrying the brand photo plus a
 // corner network badge.
 
-import { socialAccounts, demoManyProfiles } from "./mocks.js?v=3161";
-import { escapeHtml } from "./utils.js?v=3161";
-import { createNotifier } from "./store-utils.js?v=3161";
+import { socialAccounts, demoManyProfiles } from "./mocks.js?v=3172";
+import { escapeHtml } from "./utils.js?v=3172";
+import { createNotifier } from "./store-utils.js?v=3172";
+import { isFlagOn } from "./feature-flags.js?v=3172";
 
 // THE network table — every surface that names, badges, counts or colours a
 // network reads it, so a network is spelled one way everywhere. It replaced
@@ -77,6 +78,13 @@ export function normalizeNetwork(network) {
   return key === "twitter" ? "x" : key;
 }
 
+// The networks a sentence names, normalized and unique, in the order written
+// ("LinkedIn and X posts" → ["linkedin", "x"]). The one regex for it.
+export function networksNamedIn(text) {
+  const found = String(text || "").match(/\b(linkedin|instagram|facebook|tiktok|youtube|twitter|x)\b/gi) || [];
+  return [...new Set(found.map((n) => normalizeNetwork(n)))];
+}
+
 /** The NETWORKS entry for a slug (either spelling of X), or null. */
 export function networkMeta(network) {
   return NETWORKS[normalizeNetwork(network)] || null;
@@ -118,6 +126,12 @@ export function profileForNetwork(network) {
   return getConnectedProfiles().find((a) => a.platform === key) || null;
 }
 
+// genWithoutAccounts: a draft can be written for a network nobody connected. It
+// then shows the network and says so, never the brand's initials (an identity
+// nobody connected).
+const NO_ACCOUNT_GLYPH = `<i class="ap-icon-user" aria-hidden="true"></i>`;
+const hasNoAccount = (account) => isFlagOn("genWithoutAccounts") && (!account || account.noAccount);
+
 // Canonical profile display — DS avatar (brand photo + corner network badge)
 // followed by the profile name. The single source of truth for "show a
 // profile" so every surface (drafts card, schedule modal, picker echoes…)
@@ -128,14 +142,16 @@ export function renderProfileTag(account, { network } = {}) {
   const platform = account?.platform || normalizeNetwork(network);
   const name = account?.handle || account?.platformLabel || NETWORK_LABEL[platform] || platform || "Profile";
   const networkIcon = NETWORK_ICON_BY_PLATFORM[platform];
+  const none = hasNoAccount(account);
   const avatarInner = account?.photo
     ? `<img src="${account.photo}" alt="" />`
-    : `<span class="ap-avatar-initials">${account?.initials || BRAND_INITIALS}</span>`;
+    : `<span class="ap-avatar-initials">${none ? NO_ACCOUNT_GLYPH : account?.initials || BRAND_INITIALS}</span>`;
   const badge = networkIcon ? `<span class="ap-avatar-network"><i class="${networkIcon}"></i></span>` : "";
   return `
     <span class="profile-tag" title="${escapeHtml(name)}">
       <span class="ap-avatar size-24" aria-hidden="true">${avatarInner}${badge}</span>
       <span class="profile-tag__name">${escapeHtml(name)}</span>
+      ${none ? `<span class="ap-tag grey mini"><span>No account</span></span>` : ""}
     </span>
   `;
 }
@@ -162,14 +178,16 @@ export function renderProfileEchoCard(account, { network } = {}) {
   const platform = account?.platform || normalizeNetwork(network);
   const name = account?.name || account?.handle || NETWORK_LABEL[platform] || platform || "Profile";
   const handle = account?.handle || "";
-  const meta =
-    handle && handle !== name
+  const none = hasNoAccount(account);
+  const meta = none
+    ? "No account connected"
+    : handle && handle !== name
       ? handle
       : [account?.platformLabel || NETWORK_LABEL[platform], account?.kind].filter(Boolean).join(" · ");
   const networkIcon = NETWORK_ICON_BY_PLATFORM[platform];
   const avatarInner = account?.photo
     ? `<img src="${account.photo}" alt="" />`
-    : `<span class="ap-avatar-initials">${account?.initials || BRAND_INITIALS}</span>`;
+    : `<span class="ap-avatar-initials">${none ? NO_ACCOUNT_GLYPH : account?.initials || BRAND_INITIALS}</span>`;
   const badge = networkIcon ? `<span class="ap-avatar-network"><i class="${networkIcon}"></i></span>` : "";
   return `
     <div class="selection-echo selection-echo--profile" title="${escapeHtml(name)}">
@@ -278,6 +296,31 @@ export function getConnectedProfiles() {
   return ALL_ACCOUNTS.filter((p) => ids.has(p.id));
 }
 
+// Where a draft can go. The connected accounts and, under genWithoutAccounts,
+// one account-shaped entry per network with none: I write for the network, and
+// the account is asked when the draft is scheduled (requireAccountFor).
+// `only`: network slugs, one entry each (the networks a typed ask named).
+export function draftDestinations(only = null) {
+  const connected = getConnectedProfiles();
+  if (!isFlagOn("genWithoutAccounts")) return connected;
+  const bare = (platform) => ({
+    id: `net:${platform}`,
+    platform,
+    platformLabel: NETWORKS[platform].label,
+    noAccount: true,
+  });
+  if (only) {
+    return only.filter((n) => NETWORKS[n]).map((n) => connected.find((a) => a.platform === n) || bare(n));
+  }
+  const taken = new Set(connected.map((a) => a.platform));
+  return [
+    ...connected,
+    ...Object.keys(NETWORKS)
+      .filter((n) => !taken.has(n))
+      .map(bare),
+  ];
+}
+
 /** One connected profile by id — null when it isn't (or is no longer) connected. */
 export function getConnectedProfileById(id) {
   return (id && getConnectedProfiles().find((p) => p.id === id)) || null;
@@ -345,8 +388,20 @@ export function connectAccounts(accountIds) {
 // "No posts to analyze" note. Pass `requirePosts: false` when the profile is
 // only a DESTINATION (e.g. picking which accounts to draft clips for) — there
 // every connected account is a valid target regardless of post history.
-export function buildConnectedProfileItems({ requirePosts = true } = {}) {
-  return getConnectedProfiles().map((p) => {
+// `profiles`: the list to offer when it isn't the connected accounts
+// (draftDestinations, whose network-only entries say they have no account).
+export function buildConnectedProfileItems({ requirePosts = true, profiles = getConnectedProfiles() } = {}) {
+  return profiles.map((p) => {
+    if (p.noAccount) {
+      return {
+        value: p.id,
+        label: p.platformLabel,
+        caption: "No account connected",
+        search: p.platformLabel,
+        group: p.platformLabel,
+        icon: NETWORK_ICON_BY_PLATFORM[p.platform],
+      };
+    }
     const hasNoPosts = requirePosts && p.postCount === 0;
     const captionParts = [];
     if (p.platformLabel) captionParts.push(p.platformLabel);

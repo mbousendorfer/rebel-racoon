@@ -5,8 +5,9 @@
 // the thread. Plus the post-plan switch and the schedule plan's "Adjust dates".
 // Moved out of session.js, unchanged; it touches none of the screen's state.
 
-import { escapeHtml, formatDayLabel, formatTimeOfDay } from "../../utils.js?v=3161";
-import { networkLabel, networkIcon } from "../../social-profiles.js?v=3161";
+import { escapeHtml, formatDayLabel, formatTimeOfDay } from "../../utils.js?v=3172";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../../social-profiles.js?v=3172";
+import { requireAccountFor } from "../../components/connect-account-modal.js?v=3172";
 import {
   getThread,
   postAssistantMessage,
@@ -19,38 +20,38 @@ import {
   startPending,
   finishPending,
   postActivity,
-} from "../../assistant.js?v=3161";
-import { startRewrite, languageOf, TRANSLATE_LANGUAGES } from "../../draft-rewrite.js?v=3161";
-import { startPostPlan } from "../../post-plan-flow.js?v=3161";
+} from "../../assistant.js?v=3172";
+import { startRewrite, languageOf, TRANSLATE_LANGUAGES } from "../../draft-rewrite.js?v=3172";
+import { startPostPlan, planAskNetworks } from "../../post-plan-flow.js?v=3172";
 import {
   MENTION_ASK,
   UNMENTION_ASK,
   mentionNamesIn,
   mentionInDrafts,
   unmentionInDrafts,
-} from "../../mention-flow.js?v=3161";
+} from "../../mention-flow.js?v=3172";
 import {
   getPlans as getPostPlans,
   getActivePlan as getActivePostPlan,
   setActivePlan as setActivePostPlan,
-} from "../../post-plan-store.js?v=3161";
-import { getSources } from "../../library.js?v=3161";
-import { getPosts, removePost, addPostDraft, updatePostContent } from "../../posts-store.js?v=3161";
-import * as inlineQuestion from "../../inline-question.js?v=3161";
-import { planSlots, defaultStrategy, CADENCES, queueEntries } from "../../schedule-engine.js?v=3161";
-import { addToQueue } from "../../schedule-store.js?v=3161";
-import { refLabel } from "../../chat-refs.js?v=3161";
+} from "../../post-plan-store.js?v=3172";
+import { getSources } from "../../library.js?v=3172";
+import { getPosts, removePost, addPostDraft, updatePostContent } from "../../posts-store.js?v=3172";
+import * as inlineQuestion from "../../inline-question.js?v=3172";
+import { planSlots, defaultStrategy, CADENCES, queueEntries } from "../../schedule-engine.js?v=3172";
+import { addToQueue } from "../../schedule-store.js?v=3172";
+import { refLabel } from "../../chat-refs.js?v=3172";
 import {
   openScheduleForPosts,
   onPostImage,
   openAssignForPosts,
   commitAssigned,
-} from "../../components/right-panel/drafts-view.js?v=3161";
-import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER } from "../../org.js?v=3161";
-import { isPostValid } from "../../post-validation.js?v=3161";
-import { reviewBlock } from "../../components/assign-modal.js?v=3161";
-import { isFlagOn } from "../../feature-flags.js?v=3161";
-import { focusInPanel } from "../../components/right-panel.js?v=3161";
+} from "../../components/right-panel/drafts-view.js?v=3172";
+import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER } from "../../org.js?v=3172";
+import { isPostValid } from "../../post-validation.js?v=3172";
+import { reviewBlock } from "../../components/assign-modal.js?v=3172";
+import { isFlagOn } from "../../feature-flags.js?v=3172";
+import { focusInPanel, renderPanel } from "../../components/right-panel.js?v=3172";
 
 // "Delete all the drafts" — a destructive, irreversible ask, so I confirm it in
 // the chat (Quickpicker) instead of acting on the sentence. Same set the Drafts
@@ -168,10 +169,9 @@ function draftsNamedIn(text, drafts) {
     const d = index === -1 ? drafts[drafts.length - 1] : drafts[index - 1];
     return d ? [d] : null;
   }
-  const net = text.match(/\b(linkedin|instagram|facebook|tiktok|youtube|twitter|x)\b/i)?.[1]?.toLowerCase();
+  const net = networksNamedIn(text)[0];
   if (net) {
-    const network = net === "x" ? "twitter" : net;
-    const onNet = drafts.filter((d) => d.network === network);
+    const onNet = drafts.filter((d) => normalizeNetwork(d.network) === net);
     if (onNet.length === 1 || (onNet.length && /\bones\b|\bposts\b|\bdrafts\b/i.test(text))) return onNet;
     return null;
   }
@@ -409,6 +409,9 @@ function proposeReview(sessionId, drafts, reviewer, blocked = []) {
 // The drafts asks I handle in the chat instead of the scripted reply. Returns
 // true when it took the message.
 function routeDraftsAsk(session, text) {
+  // genWithoutAccounts: "write LinkedIn and TikTok posts about our longer trial"
+  // is a new post for those networks, not a rewrite ("longer") of the drafts here.
+  if (isFlagOn("genWithoutAccounts") && !getSources(session.id).length && planAskNetworks(text).length) return false;
   const asked = NEW_POST_ASK.test(text) ? null : REWRITE_INTENTS.find(([, re]) => re.test(text))?.[0];
   const rewrite = asked && (WORD_LEVEL.has(asked) || ABOUT_EXISTING_DRAFTS.test(text)) ? asked : null;
   // A mention first (flag draftMentions): « remove @X from the draft » takes
@@ -459,7 +462,8 @@ function routeDraftsAsk(session, text) {
         : intent === "regenerate"
           ? regenerateDrafts(sessionId, picked)
           : intent === "review"
-            ? reviewFromChat(sessionId, picked, text)
+            ? // Only the drafts that can be sent: one that needs fixes asks for nothing.
+              accountFirst(sessionId, picked.filter(isPostValid), () => reviewFromChat(sessionId, picked, text))
             : intent === "mention"
               ? mentionInDrafts(sessionId, picked, mentionNamesIn(text))
               : intent === "unmention"
@@ -552,7 +556,29 @@ function imageForDraft(sessionId, draft) {
 const planTime = formatTimeOfDay;
 const postsWord = (n) => (n === 1 ? "1 post" : `${n} posts`);
 
+// A draft written for a network with no account (genWithoutAccounts) asks for
+// it before I plan anything: the plan says where each post publishes.
 function proposeSchedule(session, drafts) {
+  accountFirst(session.id, drafts, () => planSchedule(session, drafts));
+}
+
+// The panel's cards name the account: repaint them once one is connected, even
+// when the next dialog is backed out of.
+function accountFirst(sessionId, posts, run) {
+  requireAccountFor(
+    posts,
+    (connected) => {
+      if (connected) renderPanel();
+      run();
+    },
+    () => {
+      renderPanel();
+      postAssistantMessage(sessionId, "Okay, they stay in your drafts.");
+    },
+  );
+}
+
+function planSchedule(session, drafts) {
   const sessionId = session.id;
   const n = drafts.length;
   const strategy = defaultStrategy(session.contextId);

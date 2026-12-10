@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3161";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3161";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3161";
-import { showToast } from "../../components/toast.js?v=3161";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3161";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3161";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3161";
-import { startRewrite } from "../../draft-rewrite.js?v=3161";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3161";
-import { renderPostCard } from "../../components/post-card.js?v=3161";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3161";
-import { open as openConnectAccountModal } from "../../components/connect-account-modal.js?v=3161";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3161";
-import { getConnectedProfiles, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3161";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3161";
-import { open as openRename } from "../../components/rename-modal.js?v=3161";
-import { writePostsInChat } from "../../clips-chat.js?v=3161";
+import { navigate } from "../../router.js?v=3172";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3172";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3172";
+import { showToast } from "../../components/toast.js?v=3172";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3172";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3172";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3172";
+import { startRewrite } from "../../draft-rewrite.js?v=3172";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3172";
+import { renderPostCard } from "../../components/post-card.js?v=3172";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3172";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3172";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3172";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3172";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3172";
+import { open as openRename } from "../../components/rename-modal.js?v=3172";
+import { writePostsInChat } from "../../clips-chat.js?v=3172";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3161";
-import { escapeHtml, plural } from "../../utils.js?v=3161";
+} from "../../posts-store.js?v=3172";
+import { escapeHtml, plural } from "../../utils.js?v=3172";
 import {
   getVideo,
   draftKey,
@@ -49,8 +49,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3161";
-import { isFlagOn } from "../../feature-flags.js?v=3161";
+} from "../../videos-store.js?v=3172";
+import { isFlagOn } from "../../feature-flags.js?v=3172";
 import {
   fmtMs,
   netMs,
@@ -70,7 +70,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3161";
+} from "./shared.js?v=3172";
 
 let target = null;
 let videoId = null;
@@ -746,7 +746,8 @@ function postFormat(v, clip) {
 // showed a draft that didn't exist): the drafts themselves land on this page.
 function renderDraftSetup(v, hasDrafts) {
   const clips = v.clips.filter((c) => c.selected);
-  const profiles = getConnectedProfiles();
+  // (genWithoutAccounts: a network with no account is a row too.)
+  const profiles = draftDestinations();
   // Nothing ticked at first (prod): an account picked before must be picked again.
   if (draftSetup.accounts === null) draftSetup.accounts = new Set();
   const accounts = profiles.filter((p) => draftSetup.accounts.has(p.id));
@@ -772,7 +773,7 @@ function renderDraftSetup(v, hasDrafts) {
           (p) => `<li><label class="ap-checkbox-container clips-write__account">
             <input type="checkbox" data-clips-account="${escapeHtml(p.id)}" ${draftSetup.accounts.has(p.id) ? "checked" : ""} /><i></i>
             ${renderProfileTag(p)}
-            <span class="clips-write__account-meta">${escapeHtml(NETWORK_LABEL[p.platform] || p.platform)}</span>
+            <span class="clips-write__account-meta">${p.noAccount ? "" : escapeHtml(NETWORK_LABEL[p.platform] || p.platform)}</span>
           </label></li>`,
         )
         .join("")}</ul>`
@@ -922,7 +923,7 @@ function accountAuthor(account, pb) {
 function writeDrafts() {
   const v = getVideo(videoId);
   const clips = v.clips.filter((c) => c.selected);
-  const accounts = getConnectedProfiles().filter((p) => draftSetup.accounts?.has(p.id));
+  const accounts = draftDestinations().filter((p) => draftSetup.accounts?.has(p.id));
   if (!clips.length || !accounts.length) return;
   // Every network gets its voice before a word is written
   // — asked in a dialog, the space has no chat.
@@ -1156,13 +1157,22 @@ function onClick(e) {
 
 function scheduleDrafts(v, posts) {
   if (!posts.length) return;
-  openScheduleModal({
+  // A draft written for a network with no account asks for it first.
+  requireAccountFor(
     posts,
-    playbookId: v.contextId,
-    onConfirm: (slots) => {
-      for (const s of slots) updatePostContent(draftKey(v.id), s.postId, { status: "scheduled", scheduledFor: s.when });
+    (connected) => {
+      if (connected) paint();
+      openScheduleModal({
+        posts,
+        playbookId: v.contextId,
+        onConfirm: (slots) => {
+          for (const s of slots)
+            updatePostContent(draftKey(v.id), s.postId, { status: "scheduled", scheduledFor: s.when });
+        },
+      });
     },
-  });
+    paint,
+  );
 }
 
 // « Find clips »: the request goes to Archie; it answers in its own group.
