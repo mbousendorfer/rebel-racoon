@@ -1,60 +1,35 @@
 // APub (flag aPub) — Library (/library) and its Queues (/library/queues[/:id]).
 // « assets », never « library »: src/library.js is the ideas. Owned by P3b.
-// Foundation skeleton: the folders and their assets, the Recycle bin, the queues
-// and, on a queue, its slots and queued posts.
+// FEATURES §22 › Library & Queues. Two pages behind one pair of tabs: the
+// Asset library (library.js) and the queues (queues.js); this file routes the
+// handler contract of ../screen.js to the page on screen.
 
-import { html } from "../../../utils.js?v=3278";
-import { getPosts } from "../../../schedule-store.js?v=3278";
-import { list, get } from "../state/collections.js?v=3278";
+import { bindSelectDismiss } from "../../../screens/clips/shared.js?v=3279";
+import { closeDialog } from "./dialog.js?v=3279";
+import * as library from "./library.js?v=3279";
+import * as queues from "./queues.js?v=3279";
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+let unbindSelects = null;
+const page = (ctx) => (ctx.surface === "queues" ? queues : library);
+const mine = (ctx) => ctx.surface === "assets" || ctx.surface === "queues";
 
-function folderTree(folders, assets, parentId) {
-  return folders
-    .filter((f) => f.parentId === parentId)
-    .map(
-      (f) =>
-        html`<li>
-          ${f.name} (${assets.filter((a) => a.folderId === f.id).length} files)
-          <ul>
-            ${folderTree(folders, assets, f.id)}
-          </ul>
-        </li>`,
-    );
-}
-
-function library() {
-  const all = list("assets");
-  const assets = all.filter((a) => !a.deletedAt);
-  return html`<div class="apub-assets">
-    <ul>
-      ${folderTree(list("folders"), assets, null)}
-      <li>Not in a folder (${assets.filter((a) => !a.folderId).length} files)</li>
-    </ul>
-    <ul>
-      ${assets.map((a) => html`<li>${a.name} · ${a.kind}${a.labels.length ? ` · ${a.labels.join(", ")}` : ""}</li>`)}
-    </ul>
-    <p>Recycle bin: ${all.length - assets.length} files</p>
-    <ul>
-      ${list("queues").map(
-        (q) => html`<li><a href="#/library/queues/${q.id}">${q.name}</a>${q.paused ? " · Paused" : ""}</li>`,
-      )}
-    </ul>
-  </div>`;
-}
-
-function queue(id) {
-  const q = get("queues", id) || list("queues")[0];
-  if (!q) return html`<p>No queues yet.</p>`;
-  return html`<div class="apub-assets">
-    <h2>${q.name}${q.paused ? " · Paused" : ""}</h2>
-    <p>Timeslots: ${q.slots.map((s) => `${DAYS[s.dow]} ${s.time}`).join(", ")}</p>
-    <ul>
-      ${getPosts({ queueId: q.id }).map((p) => html`<li>${p.network} · ${p.text}</li>`)}
-    </ul>
-  </div>`;
-}
+const tab = (ctx, surface, href, label) =>
+  `<a class="ap-tabs-tab${ctx.surface === surface ? ' active" aria-current="page' : ""}" href="${href}">${label}</a>`;
+const tabs = (ctx) =>
+  `<nav class="ap-tabs apub-assets__tabs" aria-label="Library"><div class="ap-tabs-nav">${tab(ctx, "assets", "#/library", "Assets")}${tab(ctx, "queues", "#/library/queues", "Queues")}</div></nav>`;
 
 export function render(target, ctx) {
-  target.innerHTML = ctx.surface === "queues" ? queue(ctx.params.id) : library();
+  unbindSelects ||= bindSelectDismiss(document);
+  target.innerHTML = `<div class="apub-assets">${tabs(ctx)}<div data-apub-assets-page></div></div>`;
+  page(ctx).render(target.querySelector("[data-apub-assets-page]"), ctx);
 }
+
+export function unmount() {
+  unbindSelects?.();
+  unbindSelects = null;
+  closeDialog();
+}
+
+export const onClick = (e, ctx) => mine(ctx) && page(ctx).onClick?.(e, ctx);
+export const onChange = (e, ctx) => mine(ctx) && page(ctx).onChange?.(e, ctx);
+export const onInput = (e, ctx) => mine(ctx) && page(ctx).onInput?.(e, ctx);

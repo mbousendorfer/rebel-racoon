@@ -110,6 +110,7 @@ User mode (`user-mode.js`): `"returning"` (populated mocks, default) or `"new-al
 | `composerAttachments`    | OFF     | an image or a PDF attached to a message from the composer (Add menu, paste, drop); it belongs to the message, never a source                                              |
 | `interactivePlaybook`    | OFF     | a first-time user with no Playbook lands on the setup run (`/welcome-alt`); OFF, on a new chat                                                                            |
 | `newStart4`              | OFF     | a first-time user with no Playbook lands on a chat that introduces Archie (`session/new-start.js`)                                                                        |
+| `aPub`                   | OFF     | Publishing rebuilt around five agents: Up next, Calendar, Drafts, Library, Agents (`modules/apub/`, FEATURES §22); forces `newNav`                                        |
 
 ## Design System
 

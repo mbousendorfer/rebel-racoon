@@ -1,13 +1,13 @@
 // Image Generator — a style's thumbnail: the style drawn in the active brand's
 // palette (a ready-made one in Acme's), so the gallery previews what it gets.
 
-import { html } from "../lib/html.js?v=3278";
-import { hashString } from "../lib/prng.js?v=3278";
-import { renderVisual, resolveStyleDrawing, svgToDataUrl } from "../render/visual.js?v=3278";
-import { resolvePalette } from "../render/palette.js?v=3278";
-import { hasStyleArt, styleArtSvg } from "../render/style-art.js?v=3278";
-import { getAsset } from "../state/store.js?v=3278";
-import { getBrand } from "../state/playbook-brand.js?v=3278";
+import { html } from "../lib/html.js?v=3279";
+import { hashString } from "../lib/prng.js?v=3279";
+import { renderVisual, resolveStyleDrawing, svgToDataUrl } from "../render/visual.js?v=3279";
+import { resolvePalette } from "../render/palette.js?v=3279";
+import { hasStyleArt, styleArtSvg } from "../render/style-art.js?v=3279";
+import { getAsset } from "../state/store.js?v=3279";
+import { getBrand } from "../state/playbook-brand.js?v=3279";
 
 // A ready-made style is drawn in ONE palette, Acme's, whatever the brand.
 const PRESET_PALETTE_BRAND = "ctx-acme";
