@@ -3,9 +3,9 @@
 // Foundation skeleton: the folders and their assets, the Recycle bin, the queues
 // and, on a queue, its slots and queued posts.
 
-import { html } from "../../../utils.js?v=3261";
-import { getPosts } from "../../../schedule-store.js?v=3261";
-import { list, get } from "../state/collections.js?v=3261";
+import { html } from "../../../utils.js?v=3278";
+import { getPosts } from "../../../schedule-store.js?v=3278";
+import { list, get } from "../state/collections.js?v=3278";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 

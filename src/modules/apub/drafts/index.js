@@ -2,9 +2,9 @@
 // by P3b. Foundation skeleton: each category with its drafts, then the drafts
 // with no category.
 
-import { html, raw } from "../../../utils.js?v=3261";
-import { getPosts } from "../../../schedule-store.js?v=3261";
-import { list } from "../state/collections.js?v=3261";
+import { html, raw } from "../../../utils.js?v=3278";
+import { getPosts } from "../../../schedule-store.js?v=3278";
+import { list } from "../state/collections.js?v=3278";
 
 const draftRow = (p) =>
   html`<li>
