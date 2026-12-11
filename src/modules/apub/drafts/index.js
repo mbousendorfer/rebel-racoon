@@ -1,8 +1,8 @@
 // APub (flag aPub) — Drafts (/drafts). Owned by P3b. FEATURES §22 › Drafts.
 //
 // The categories (accordions, each with its count, New draft and a menu), the
-// drafts table (Content · Category · Post type · Creation date · Networks ·
-// Labels), the filters (search, Profile, Post type, Creator, Labels), the bulk
+// drafts table (Content · Post type · Creation date · Networks · Labels; Category
+// only while searching, as in prod: the group already says it), the filters (search, Profile, Post type, Creator, Labels), the bulk
 // bar (Move, Add labels, Delete) and the row menu (Duplicate, Move to…,
 // Delete…), Create draft with Create category and Bulk import from CSV.
 // A draft is a post of schedule-store with status "draft"; a category lives in
@@ -10,7 +10,7 @@
 // (`?post=<id>`, P3a); a draft written in a chat links back to its chat.
 // Filters, selection and folded categories are this page's state, in memory.
 
-import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3296";
+import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3302";
 import {
   getPosts,
   getPost,
@@ -19,23 +19,23 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3296";
-import { list, add, update, remove } from "../state/collections.js?v=3296";
-import { agentOf } from "../agents/catalog.js?v=3296";
-import { memberName } from "../../../org.js?v=3296";
+} from "../../../schedule-store.js?v=3302";
+import { list, add, update, remove } from "../state/collections.js?v=3302";
+import { agentOf } from "../agents/catalog.js?v=3302";
+import { memberName } from "../../../org.js?v=3302";
 import {
   NETWORK_LABEL,
-  getConnectedProfileById,
+  getAccountById,
   profileForNetwork,
   normalizeNetwork,
   renderProfileTag,
-} from "../../../social-profiles.js?v=3296";
-import { setHashQuery } from "../../../url-state.js?v=3296";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3296";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3296";
-import { open as askName } from "../../../components/rename-modal.js?v=3296";
-import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3296";
-import { openDialog, closeDialog } from "../assets/dialog.js?v=3296";
+} from "../../../social-profiles.js?v=3302";
+import { setHashQuery } from "../../../url-state.js?v=3302";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3302";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3302";
+import { open as askName } from "../../../components/rename-modal.js?v=3302";
+import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3302";
+import { openDialog, closeDialog } from "../assets/dialog.js?v=3302";
 
 const NONE = "none"; // the "No category" group
 const FILTERS = { profile: "Profile", type: "Post type", creator: "Creator", label: "Labels" };
@@ -58,7 +58,7 @@ function postType(p) {
 }
 const createdAt = (p) => (p.history || []).find((h) => h.kind === "created")?.at ?? p.history?.[0]?.at;
 const who = (id) => (id && (agentOf(id)?.name || memberName(id))) || "Unknown";
-const profileName = (p) => getConnectedProfileById(p.profileId)?.handle || NETWORK_LABEL[p.network] || "No profile yet";
+const profileName = (p) => getAccountById(p.profileId)?.handle || NETWORK_LABEL[p.network] || "No profile yet";
 const catKey = (p, cats) => (cats.some((c) => c.id === p.categoryId) ? p.categoryId : NONE);
 
 function matches(p) {
@@ -129,13 +129,11 @@ function row(p, cats) {
       <span class="apub-drafts__text">${p.text?.trim() || "No text"}</span>
       ${raw(origin(p))}
     </td>
-    <td>${cat?.name || "No category"}</td>
+    ${f.q ? raw(html`<td>${cat?.name || "No category"}</td>`) : ""}
     <td>${postType(p)}</td>
     <td class="apub-drafts__num">${d ? formatDayLabel(d) : "–"}</td>
     <td>
-      ${p.network
-        ? raw(renderProfileTag(getConnectedProfileById(p.profileId), { network: p.network }))
-        : "No profile yet"}
+      ${p.network ? raw(renderProfileTag(getAccountById(p.profileId), { network: p.network })) : "No profile yet"}
     </td>
     <td>${(p.labels || []).map((l) => html`<span class="ap-tag grey">${l}</span>`)}</td>
     <td class="apub-drafts__menu">
@@ -161,12 +159,12 @@ function table(drafts, cats, key) {
           ${box(`data-apub-drafts-pickall="${key}"`, all, all ? "Deselect all" : "Select all")}
         </th>
         <th scope="col">Content</th>
-        <th scope="col">Category</th>
-        <th scope="col">Post type</th>
-        <th scope="col">Creation date</th>
-        <th scope="col">Networks</th>
-        <th scope="col">Labels</th>
-        <th scope="col"><span class="apub-sr">Actions</span></th>
+        ${f.q ? raw(`<th scope="col" class="is-cat">Category</th>`) : ""}
+        <th scope="col" class="is-type">Post type</th>
+        <th scope="col" class="is-date">Creation date</th>
+        <th scope="col" class="is-nets">Networks</th>
+        <th scope="col" class="is-labels">Labels</th>
+        <th scope="col" class="is-menu"><span class="apub-sr">Actions</span></th>
       </tr>
     </thead>
     <tbody>

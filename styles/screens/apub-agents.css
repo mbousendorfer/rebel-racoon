@@ -1,18 +1,56 @@
 /* APub (flag aPub) — the agents' surfaces: Up next, Needs you, the week's plan,
-   Agents, Activity, and the proposal panel on <body> (src/modules/apub/agents/). */
+   Agents, Activity, and the proposal panel on <body> (src/modules/apub/agents/).
+   The page is the grey ground; every block on it is a white surface with a
+   grey-20 edge (radius md), and a zone inside one is grey-05. No shadow but the
+   panel's, which floats. */
+
 /* Every APub surface renders straight into #app, which clips (layout.css): #app
    scrolls instead, as for the Agentic Inbox, so the position survives paint()
    and the router resets it on a route change. One rule for the four roots. */
 .app-content:has(> .apub-ag, > .apub-cal, > .apub-drafts, > .apub-assets) {
   overflow-y: auto;
+  background: var(--ref-color-grey-bg);
 }
 
+/* ── An agent's face: its icon on an orange-10 disc (pages.agentAvatar). ── */
+.apub-agent {
+  --size: 24px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--ref-color-orange-10);
+  color: var(--ref-color-grey-100);
+}
+.apub-agent i {
+  width: calc(var(--size) * 0.55);
+  height: calc(var(--size) * 0.55);
+}
+.apub-agent.is-16 {
+  --size: 16px;
+}
+.apub-agent.is-16 i {
+  width: 10px;
+  height: 10px;
+}
+.apub-agent.is-32 {
+  --size: 32px;
+}
+.apub-agent.is-32 i {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── The page ── */
 .apub-ag {
   box-sizing: border-box;
   width: 100%;
-  max-width: calc(var(--app-content) + 2 * var(--ref-spacing-xl));
+  max-width: calc(1200px + 2 * var(--ref-spacing-lg));
   margin: 0 auto;
-  padding: var(--ref-spacing-md) var(--ref-spacing-xl) var(--ref-spacing-xxl);
+  padding: var(--ref-spacing-md) var(--ref-spacing-lg) var(--ref-spacing-xxl);
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-lg);
@@ -20,7 +58,15 @@
 }
 
 .apub-ag h2,
+.apub-ag-panel h2 {
+  margin: 0;
+  font-size: var(--sys-text-style-h2-size);
+  line-height: var(--sys-text-style-h2-line-height);
+  font-weight: var(--sys-text-style-h2-weight);
+}
+
 .apub-ag h3,
+.apub-ag h4,
 .apub-ag-panel h3 {
   margin: 0;
   font-size: var(--sys-text-style-h3-size);
@@ -28,19 +74,17 @@
   font-weight: var(--sys-text-style-h3-weight);
 }
 
-.apub-ag h3,
-.apub-ag-panel h3 {
+.apub-ag h4 {
   font-size: var(--sys-text-style-body-bold-size);
   line-height: var(--sys-text-style-body-bold-line-height);
-  font-weight: var(--sys-text-style-body-bold-weight);
 }
 
-.apub-ag p {
+.apub-ag p,
+.apub-ag-panel p {
   margin: 0;
 }
 
 .apub-ag__hint,
-.apub-ag__keys,
 .apub-ag__when,
 .apub-ag__diff {
   color: var(--ref-color-grey-80);
@@ -54,77 +98,259 @@
   gap: var(--ref-spacing-sm);
 }
 
+/* A section's title row: the title, its count, what it holds. */
 .apub-ag__head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
-  gap: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+}
+.apub-ag__head .apub-ag__hint {
+  margin-left: var(--ref-spacing-xxs);
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
 }
 
-.apub-ag__count {
-  color: var(--ref-color-grey-80);
-  font-weight: var(--sys-text-style-body-weight);
+.apub-ag__back {
+  align-self: flex-start;
 }
 
-/* Synthesis and counters */
-.apub-ag__summary {
+/* ── The overview: what the agents have, then three named figures ── */
+.apub-ag__overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 2fr);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+}
+
+.apub-ag__since {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-sm);
+  justify-content: center;
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-md);
 }
 
 .apub-ag__lede {
   font-size: var(--sys-text-style-subtitle-size);
   line-height: var(--sys-text-style-subtitle-line-height);
+  font-weight: var(--ref-font-weight-bold);
+  text-wrap: balance;
+}
+
+.apub-ag__sub {
+  color: var(--ref-color-grey-80);
 }
 
 .apub-ag__counters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xs) var(--ref-spacing-xl);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
 }
 
 .apub-ag__counters div {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--ref-spacing-xxxs);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  border-left: 1px solid var(--ref-color-grey-20);
 }
 
 .apub-ag__counters dt {
   color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
 }
 
 .apub-ag__counters dd {
+  order: 2;
   margin: 0;
-  font-size: var(--sys-text-style-h2-size);
-  line-height: var(--sys-text-style-h2-line-height);
-  font-weight: var(--sys-text-style-h2-weight);
+  font-size: var(--sys-text-style-h1-size);
+  line-height: var(--sys-text-style-h1-line-height);
+  font-weight: var(--sys-text-style-h1-weight);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Cards: a lane's proposed post, the Needs you decision */
-.apub-ag__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--ref-spacing-sm);
+/* What the agents did alone, opened in place under the overview. */
+.apub-ag__overview .apub-ag__alone {
+  grid-column: 1 / -1;
+  padding: 0 var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+.apub-ag__overview .apub-ag__arow:last-child {
+  border-bottom: 0;
 }
 
-.apub-ag__card,
-.apub-ag__decision {
+/* ── Needs you: one white section, one decision ── */
+.apub-ag__needs {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-md);
   border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--sys-border-radius-md);
+  border-radius: var(--ref-border-radius-md);
   background: var(--ref-color-white);
 }
 
-.apub-ag__card {
-  cursor: pointer;
+.apub-ag__needs-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  min-height: 60px;
+  box-sizing: border-box;
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-md);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+.apub-ag__needs-head .apub-ag__pager {
+  margin-left: auto;
 }
 
+.apub-ag__pager {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  color: var(--ref-color-grey-80);
+  font-variant-numeric: tabular-nums;
+}
+.apub-ag__pager > span {
+  margin-right: var(--ref-spacing-xxs);
+}
+.apub-ag__pager b {
+  color: var(--ref-color-grey-100);
+}
+
+.apub-ag__decision {
+  display: flex;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-md);
+}
+
+.apub-ag__decision-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+}
+
+.apub-ag__decision-body > h3 {
+  font-size: var(--sys-text-style-h2-size);
+  line-height: var(--sys-text-style-h2-line-height);
+}
+
+.apub-ag__who {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--ref-spacing-xxs);
+  min-width: 0;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+.apub-ag__who b {
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-body-bold-size);
+}
+.apub-ag__who > span::before {
+  content: "· ";
+}
+
+/* The post a decision is about, quoted on an inset zone. */
+.apub-ag__quote,
+.apub-ag__fix {
+  max-width: 72ch;
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-grey-05);
+  white-space: pre-line;
+}
+.apub-ag__fix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+  white-space: normal;
+}
+.apub-ag__fix-k,
+.apub-ag__topic-k {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+.apub-ag__topic-k {
+  display: block;
+}
+
+.apub-ag__failure {
+  max-width: 72ch;
+}
+
+/* The answers: the visible one last, at the right. */
+.apub-ag__actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xs);
+  margin-top: var(--ref-spacing-xxs);
+}
+.apub-ag__whybtn {
+  margin-right: auto;
+}
+
+.apub-ag__whybox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-sm);
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-grey-05);
+}
+
+.apub-ag__why {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+}
+
+/* ── A dropdown under its button (Other ways, Stop, the panel's ⋯) ── */
+.apub-ag-menu {
+  position: relative;
+  display: inline-flex;
+}
+.apub-ag-menu__list {
+  position: absolute;
+  top: calc(100% + var(--ref-spacing-xxxs));
+  right: 0;
+  z-index: 20;
+  min-width: 100%;
+  width: max-content;
+}
+.apub-ag-menu__list.is-up {
+  top: auto;
+  bottom: calc(100% + var(--ref-spacing-xxxs));
+}
+
+/* ── The lanes: a proposed post ── */
+.apub-ag__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--ref-spacing-sm);
+}
+
+.apub-ag__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-sm) 0;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+  cursor: pointer;
+}
 .apub-ag__card:hover {
   border-color: var(--ref-color-electric-blue-100);
 }
@@ -135,43 +361,41 @@
   outline-offset: 1px;
 }
 
-.apub-ag__decision {
-  max-width: 720px;
-  gap: var(--ref-spacing-sm);
-}
-
-.apub-ag--full .apub-ag__decision {
-  margin: var(--ref-spacing-xl) auto 0;
-  width: 100%;
-}
-
-.apub-ag__card-meta {
+.apub-ag__card-head {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xxs) var(--ref-spacing-sm);
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
+  gap: var(--ref-spacing-xxs);
+  min-width: 0;
 }
 
-.apub-ag__agent,
+/* The post as it will read: its account, then its text, on an inset zone. */
+.apub-ag__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-xs);
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-grey-05);
+}
+.apub-ag__preview-head,
 .apub-ag__net {
   display: inline-flex;
   align-items: center;
   gap: var(--ref-spacing-xxs);
-  color: var(--ref-color-grey-100);
+  min-width: 0;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
 }
-
-.apub-ag__agent {
-  font-weight: var(--sys-text-style-caption-bold-weight);
+.apub-ag__preview-head b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-
-.apub-ag__pager {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  margin-left: auto;
+.apub-ag__preview-head i,
+.apub-ag__net i {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 .apub-ag__text {
@@ -181,69 +405,118 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-
-.apub-ag__decision .apub-ag__text,
-.apub-ag__activity .apub-ag__text {
+.apub-ag__activity .apub-ag__text,
+.apub-ag__fix .apub-ag__text {
   -webkit-line-clamp: 6;
 }
 
-.apub-ag__angle span {
-  color: var(--ref-color-grey-80);
+/* A post to write: its network, then its angle as the title. */
+.apub-ag__angle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+}
+.apub-ag__angle h3 {
+  text-wrap: pretty;
 }
 
 .apub-ag__topic,
-.apub-ag__fig,
 .apub-ag__media {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--ref-spacing-xxs);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+.apub-ag__topic i,
+.apub-ag__media i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--ref-color-grey-80);
+}
+.apub-ag__topic > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.apub-ag__media {
+  color: var(--ref-color-grey-80);
+}
+
+.apub-ag__fig {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ref-spacing-xxs);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+.apub-ag__fig b {
+  flex: none;
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-body-bold-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The slot and the one answer, on the card's foot. */
+.apub-ag__card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ref-spacing-xs);
+  margin: auto calc(-1 * var(--ref-spacing-sm)) 0;
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+.apub-ag__slot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  min-width: 0;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+.apub-ag__slot i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* An agent's name beside its 16px face (the plan, the Activity). */
+.apub-ag__agent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  color: var(--ref-color-grey-100);
+  font-weight: var(--sys-text-style-caption-bold-weight);
+}
+
+.apub-ag__card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-xs);
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
   line-height: var(--sys-text-style-caption-line-height);
 }
 
-.apub-ag__fig b {
-  color: var(--ref-color-grey-100);
+.apub-ag__empty {
+  padding: var(--ref-spacing-lg) var(--ref-spacing-md);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
 }
 
-.apub-ag__failure {
-  color: var(--ref-color-red-100);
+/* ── Full screen Needs you ── */
+.apub-ag--full {
+  max-width: calc(840px + 2 * var(--ref-spacing-lg));
 }
 
-.apub-ag__actions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xs);
-  margin-top: auto;
-}
-
-.apub-ag__others,
-.apub-ag__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xs);
-}
-
-.apub-ag__why {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxs);
-}
-
-.apub-ag__whybox {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-sm);
-  border-radius: var(--sys-border-radius-sm);
-  background: var(--ref-color-grey-05);
-}
-
+/* ── Activity, and what the agents did alone ── */
 .apub-ag__alone,
 .apub-ag__activity {
   margin: 0;
@@ -251,6 +524,13 @@
   list-style: none;
   display: flex;
   flex-direction: column;
+}
+
+.apub-ag > .apub-ag__activity {
+  padding: 0 var(--ref-spacing-md);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
 }
 
 .apub-ag__arow {
@@ -261,14 +541,46 @@
   padding: var(--ref-spacing-sm) 0;
   border-bottom: 1px solid var(--ref-color-grey-20);
 }
+.apub-ag__activity .apub-ag__arow:last-child {
+  border-bottom: 0;
+}
 
 .apub-ag__arow > div {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xxs);
+  gap: var(--ref-spacing-xxxs);
 }
 
-/* The week's plan */
+.apub-ag__arow .apub-ag__topic {
+  color: var(--ref-color-grey-80);
+}
+
+.apub-ag__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xs);
+}
+
+/* ── The week's plan ── */
+.apub-ag--plan {
+  max-width: calc(900px + 2 * var(--ref-spacing-lg));
+}
+
+.apub-ag__planhead {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-md);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+}
+.apub-ag__planhead > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+}
+
 .apub-ag__impact ul,
 .apub-ag__day ul {
   margin: 0;
@@ -280,30 +592,49 @@
   padding: var(--ref-spacing-xxxs) 0;
 }
 
-.apub-ag__day {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xs);
+.apub-ag__days {
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+  overflow: hidden;
+}
+
+.apub-ag__day > h3 {
+  padding: var(--ref-spacing-xs) var(--ref-spacing-md);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-grey-05);
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
 }
 
 .apub-ag__planrow {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-sm) 0;
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
   border-bottom: 1px solid var(--ref-color-grey-20);
+}
+.apub-ag__planrow > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+}
+.apub-ag__day:last-child .apub-ag__planrow:last-child {
+  border-bottom: 0;
 }
 
 .apub-ag__planbar {
   position: sticky;
   bottom: 0;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-sm) 0;
-  border-top: 1px solid var(--ref-color-grey-20);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
   background: var(--ref-color-white);
 }
 
@@ -311,34 +642,32 @@
   margin-top: 0;
 }
 
-.apub-ag__planbar .apub-ag__others {
-  flex-basis: 100%;
-  justify-content: flex-end;
-}
-
-/* Agents */
-.apub-ag__controls {
-  flex-direction: row;
-  align-items: flex-start;
+/* ── Agents ── */
+.apub-ag__presets {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: var(--ref-spacing-md);
+  padding: var(--ref-spacing-md);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
 }
-
-.apub-ag__controls > .ap-button {
-  flex-shrink: 0;
-}
-
-.apub-ag__controls > div {
-  flex: 1;
+.apub-ag__presets > div:first-child {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xs);
+  gap: var(--ref-spacing-xxs);
+  max-width: 72ch;
+}
+.apub-ag__presets .ap-segmented-control {
+  flex: none;
 }
 
 .apub-ag__split {
   display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: var(--ref-spacing-xl);
+  grid-template-columns: 340px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ref-spacing-sm);
 }
 
 .apub-ag__list {
@@ -349,24 +678,36 @@
 
 .apub-ag__listitem {
   display: flex;
+  align-items: flex-start;
   gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  border-radius: var(--sys-border-radius-sm);
+  padding: var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
   color: var(--ref-color-grey-100);
   text-decoration: none;
 }
 
 .apub-ag__listitem:hover {
-  background: var(--ref-color-grey-05);
+  border-color: var(--ref-color-electric-blue-100);
 }
 
+/* Selected: the DS selected state, a blue edge all round and its tint. */
 .apub-ag__listitem.is-active {
-  background: var(--ref-color-grey-10);
+  border-color: var(--ref-color-electric-blue-100);
+  background: var(--ref-color-electric-blue-05);
 }
 
-.apub-ag__listitem span {
+.apub-ag__listitem:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 1px;
+}
+
+.apub-ag__listitem > span {
   display: flex;
   flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+  min-width: 0;
 }
 
 .apub-ag__listitem small {
@@ -379,12 +720,65 @@
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-md);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+}
+.apub-ag__detail > .ap-link {
+  align-self: flex-start;
+}
+
+.apub-ag__detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+}
+.apub-ag__detail-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+}
+.apub-ag__detail-head p {
+  color: var(--ref-color-grey-80);
+  max-width: 72ch;
+}
+
+/* The agent's record: five named figures on an inset strip. */
+.apub-ag__record {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+}
+.apub-ag__record h3 {
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
+}
+.apub-ag__counters.is-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-grey-05);
+}
+.apub-ag__counters.is-row div {
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+}
+.apub-ag__counters.is-row div:first-child {
+  border-left: 0;
+}
+.apub-ag__counters.is-row dt {
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+.apub-ag__counters.is-row dd {
+  font-size: var(--sys-text-style-h2-size);
+  line-height: var(--sys-text-style-h2-line-height);
 }
 
 .apub-ag__rules {
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--ref-color-grey-20);
 }
 
 .apub-ag__rule {
@@ -403,7 +797,7 @@
   gap: var(--ref-spacing-xxxs);
 }
 
-/* The proposal panel, on <body> */
+/* ── The proposal panel, on <body> ── */
 .apub-ag-scrim {
   position: fixed;
   inset: 0;
@@ -424,6 +818,9 @@
   box-shadow: var(--app-shadow-drawer-left);
   color: var(--ref-color-grey-100);
 }
+.apub-ag-panel:focus {
+  outline: none;
+}
 
 .apub-ag-panel__head,
 .apub-ag-panel__foot {
@@ -439,14 +836,24 @@
 
 .apub-ag-panel__title {
   flex: 1;
+  min-width: 0;
   display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
+  flex-direction: column;
+}
+.apub-ag-panel__title b {
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+}
+.apub-ag-panel__title span {
   color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
 }
 
 .apub-ag-panel__foot {
   justify-content: flex-end;
+  min-height: 60px;
+  box-sizing: border-box;
   border-top: 1px solid var(--ref-color-grey-20);
 }
 
@@ -455,7 +862,7 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-lg);
+  gap: var(--ref-spacing-md);
   padding: var(--ref-spacing-md);
 }
 
@@ -465,8 +872,11 @@
   gap: var(--ref-spacing-xs);
 }
 
-.apub-ag-panel__body p {
-  margin: 0;
+.apub-ag-panel__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-sm);
 }
 
 .apub-ag-panel__text {
@@ -480,10 +890,37 @@
 }
 
 .apub-ag-panel__ask {
+  padding: var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+}
+
+.apub-ag-panel__angles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs);
+}
+
+.apub-ag-panel__askrow {
   display: flex;
   gap: var(--ref-spacing-xs);
 }
 
-.apub-ag-panel__ask .ap-input-group {
+.apub-ag-panel__askrow .ap-input-group {
   flex: 1;
+}
+
+@media (max-width: 1100px) {
+  .apub-ag__overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .apub-ag__counters div:first-child {
+    border-left: 0;
+  }
+  .apub-ag__overview .apub-ag__counters {
+    border-top: 1px solid var(--ref-color-grey-20);
+  }
+  .apub-ag__split {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
 }

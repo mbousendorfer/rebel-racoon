@@ -20,7 +20,8 @@
 //   snoozed · done · undone), createdAt, goodUntil?, snoozedUntil?,
 //   dismissReason?, history [{ at, kind, by, note?, from?, to? }].
 //
-// History kinds: proposed · approved · dismissed · snoozed · done · undone (the
+// History kinds: proposed · approved · dismissed · snoozed · done · undone ·
+// reopened (you undid your approval from its toast: pending again) (the
 // transitions below), and through updateProposal: edited (you changed the text,
 // or asked for changes) · written (an agent wrote a post to write: Suggest →
 // Draft) · held (Pause all or the alert kept an Act at Draft) · level (you
@@ -32,10 +33,10 @@
 // Activity) is the agents' module's job: approve() here does not publish anything.
 // In memory; a reload re-seeds. A first-time user starts with none.
 
-import { APUB_PROPOSALS } from "../../../mocks.js?v=3296";
-import { isNewUser } from "../../../user-mode.js?v=3296";
-import { createNotifier } from "../../../store-utils.js?v=3296";
-import { newId } from "../../../utils.js?v=3296";
+import { APUB_PROPOSALS } from "../../../mocks.js?v=3302";
+import { isNewUser } from "../../../user-mode.js?v=3302";
+import { createNotifier } from "../../../store-utils.js?v=3302";
+import { newId } from "../../../utils.js?v=3302";
 
 let proposals = isNewUser() ? [] : APUB_PROPOSALS.map((p) => ({ ...p, history: [...p.history] }));
 const notifier = createNotifier("apub-proposals");
@@ -108,3 +109,6 @@ export const dismiss = (id, reason, by = "u-me") =>
 export const snooze = (id, until, by = "u-me") =>
   write(id, { status: "snoozed", snoozedUntil: until }, { kind: "snoozed", by, to: until });
 export const undo = (id, { by = "u-me", note } = {}) => write(id, { status: "undone" }, { kind: "undone", by, note });
+// Your approval, undone from its toast: the proposal is open again, where it was.
+export const reopen = (id, { by = "u-me", note } = {}) =>
+  write(id, { status: "pending", postId: null }, { kind: "reopened", by, note });

@@ -4,9 +4,9 @@
 .apub-assets {
   box-sizing: border-box;
   width: 100%;
-  max-width: calc(var(--app-content) + 2 * var(--ref-spacing-xl));
+  max-width: calc(1200px + 2 * var(--ref-spacing-lg));
   margin: 0 auto;
-  padding: var(--ref-spacing-md) var(--ref-spacing-xl) var(--ref-spacing-xxl);
+  padding: var(--ref-spacing-md) var(--ref-spacing-lg) var(--ref-spacing-xxl);
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-md);
@@ -17,6 +17,36 @@
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-md);
+}
+
+/* The Library's own page: its tools (Recycle bin, view, Create folder, Upload)
+   share the row of the Assets · Queues tabs. */
+.apub-assets:has(> [data-apub-assets-page] > .apub-assets__tools) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0;
+}
+.apub-assets:has(> [data-apub-assets-page] > .apub-assets__tools) > [data-apub-assets-page] {
+  display: contents;
+}
+.apub-assets:has(> [data-apub-assets-page] > .apub-assets__tools) > .apub-assets__tabs {
+  grid-row: 1;
+  grid-column: 1;
+}
+[data-apub-assets-page] > .apub-assets__tools {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: stretch;
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+.apub-assets:has(> [data-apub-assets-page] > .apub-assets__tools)
+  > [data-apub-assets-page]
+  > :not(.apub-assets__tools) {
+  grid-column: 1 / -1;
+}
+
+.apub-assets__head:empty {
+  display: none;
 }
 
 .apub-assets__head {
@@ -173,16 +203,29 @@
   cursor: default;
 }
 
+.apub-assets__grid.is-folders {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+/* A folder is a row: its icon, then its name over its count; the actions on the right. */
 .apub-assets__folder {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxxs);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--ref-spacing-xs);
+  align-items: center;
+  padding-right: 72px;
   color: inherit;
   text-decoration: none;
 }
 
 .apub-assets__folder > i {
+  grid-row: span 2;
   color: var(--ref-color-grey-80);
+}
+
+.apub-assets__tile--folder .apub-assets__tile-actions {
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .apub-assets__tile-actions {

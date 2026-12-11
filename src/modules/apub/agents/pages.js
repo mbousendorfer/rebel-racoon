@@ -3,20 +3,20 @@
 // stores and of `ui` (index.js's view state); every gesture is a data-apub-ag-*
 // attribute that index.js handles.
 
-import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3296";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3296";
-import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3296";
-import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3296";
-import { getContexts, getContextById } from "../../../contexts-store.js?v=3296";
-import { networkLabel, networkIcon } from "../../../social-profiles.js?v=3296";
-import { renderTopicArticle } from "../../../topic-article.js?v=3296";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3296";
-import { getProposals, getProposal } from "../state/proposals.js?v=3296";
-import { get as getCollection } from "../state/collections.js?v=3296";
-import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3296";
-import { needsYou, lanes, isOpen } from "./needs-you.js?v=3296";
-import { getLevel, currentPreset, isPaused, getAlert, holdReason } from "./state.js?v=3296";
-import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3296";
+import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3302";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3302";
+import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3302";
+import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3302";
+import { getContexts, getContextById } from "../../../contexts-store.js?v=3302";
+import { networkLabel, networkIcon, getAccountById } from "../../../social-profiles.js?v=3302";
+import { renderTopicArticle } from "../../../topic-article.js?v=3302";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3302";
+import { getProposals, getProposal } from "../state/proposals.js?v=3302";
+import { get as getCollection } from "../state/collections.js?v=3302";
+import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3302";
+import { needsYou, lanes, isOpen } from "./needs-you.js?v=3302";
+import { getLevel, currentPreset, isPaused, getAlert, holdReason } from "./state.js?v=3302";
+import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3302";
 
 const DAY = 86400000;
 const at = (ts) => (ts == null ? "No slot yet" : `${formatDayLabel(ts)}, ${formatTimeOfDay(ts)}`);
@@ -32,12 +32,21 @@ export function weekStart(ts = Date.now()) {
 const weekOfKey = (key) => weekStart(new Date(`${key}T12:00`).getTime());
 
 // ── Pieces ───────────────────────────────────────────────────────────────────
+// An agent is a face, not a word: its icon on an orange-10 disc (orange = what an
+// agent does), at 16 (a mark), 24 (a card) or 32 (a decision, a panel). The
+// Calendar's marks use it too.
+export const agentAvatar = (id, size = 24) => {
+  const a = agentOf(id);
+  return html`<span class="apub-agent is-${size}" title="${a?.name || "You"}" aria-hidden="true"
+    ><i class="${a?.icon || "ap-icon-user"}"></i
+  ></span>`;
+};
 const agentChip = (id) => {
   const a = agentOf(id);
-  return a
-    ? html`<span class="apub-ag__agent"><i class="${a.icon}" aria-hidden="true"></i>${a.name}</span>`
-    : html`<span class="apub-ag__agent">You</span>`;
+  return html`<span class="apub-ag__agent">${raw(agentAvatar(id, 16))}${a ? a.name : "You"}</span>`;
 };
+// Who an agent wrote for: the account, or the network when it has none.
+const handle = (profileId, network) => getAccountById(profileId)?.handle || networkLabel(network);
 const net = (network) =>
   html`<span class="apub-ag__net"
     ><i class="${networkIcon(network)}" aria-hidden="true"></i>${networkLabel(network)}</span
@@ -46,13 +55,66 @@ const figures = (why) =>
   html`<ul class="apub-ag__why">
     ${why.map((w) => html`<li><b>${w.value}</b> ${w.label}</li>`)}
   </ul>`;
+// The Topic a post comes from: a source, named.
 const topicLine = (id) => {
   const t = id && getTopicById(id);
   return t
     ? html`<p class="apub-ag__topic">
-        <i class="ap-icon-bookmark" aria-hidden="true"></i>From the topic: ${topicTitle(t)}
+        <i class="ap-icon-antenna" aria-hidden="true"></i
+        ><span><span class="apub-ag__topic-k">From the Topic</span> ${topicTitle(t)}</span>
       </p>`
     : "";
+};
+const mediaLine = (media) =>
+  media?.length
+    ? html`<p class="apub-ag__media">
+        <i class="ap-icon-image" aria-hidden="true"></i><span>${media.map((m) => m.name).join(", ")}</span>
+      </p>`
+    : "";
+// A DS action dropdown under its button. `ui.menu` says which one is open, so a
+// repaint keeps it open; a click outside or Escape closes it (index.js).
+// `icon`: an icon button (⋯) instead of a labelled one. `up`: it opens above (a footer).
+const menu = (id, ui, { label, cls = "stroked grey", icon = null, items, up = false }) => {
+  const open = ui.menu === id;
+  return html`<span class="apub-ag-menu">
+    ${icon
+      ? raw(
+          html`<button
+            type="button"
+            class="ap-icon-button stroked"
+            data-apub-ag-menu="${id}"
+            aria-label="${label}"
+            title="${label}"
+            aria-haspopup="menu"
+            aria-expanded="${String(open)}"
+          >
+            <i class="${icon}" aria-hidden="true"></i>
+          </button>`,
+        )
+      : raw(
+          html`<button
+            type="button"
+            class="ap-button ${cls}"
+            data-apub-ag-menu="${id}"
+            aria-haspopup="menu"
+            aria-expanded="${String(open)}"
+          >
+            <span>${label}</span><i class="ap-icon-chevron-${open ? "up" : "down"}" aria-hidden="true"></i>
+          </button>`,
+        )}
+    ${open
+      ? raw(
+          html`<div class="ap-action-dropdown apub-ag-menu__list${up ? " is-up" : ""}" role="menu">
+            ${items.map(
+              (it) =>
+                html`<button type="button" class="ap-action-dropdown-item" role="menuitem" ${raw(it.attr)}>
+                  <span class="ap-action-dropdown-item-label">${it.label}</span>
+                </button>`,
+            )}
+          </div>`,
+        )
+      : ""}
+  </span>`;
 };
 const notice = (title, message, actions = "") =>
   html`<div class="ap-infobox warning has-title apub-ag__notice" role="status">
@@ -65,6 +127,13 @@ const notice = (title, message, actions = "") =>
       ${raw(actions)}
     </div>
   </div>`;
+const failure = (message) =>
+  html`<div class="ap-infobox error apub-ag__failure" role="status">
+    <i class="ap-icon-error_fill" aria-hidden="true"></i>
+    <div class="ap-infobox-content">
+      <div class="ap-infobox-texts"><span class="ap-infobox-message">${message}</span></div>
+    </div>
+  </div>`;
 const empty = (icon, title, body, action = "") =>
   renderEmptyState({
     icon: `ap-icon-${icon}`,
@@ -74,7 +143,6 @@ const empty = (icon, title, body, action = "") =>
     wrapperClass: "session__empty apub-ag__empty",
     level: 3,
   });
-
 // Pause all and the critical alert, said once, on every agents page and the Calendar.
 export function brakes() {
   const alert = getAlert();
@@ -103,6 +171,13 @@ function aloneSince(now = Date.now()) {
   return getProposals({ status: "done" }).filter((x) => x.level === "act" && x.history.at(-1).at >= now - DAY);
 }
 
+// The Needs you card shown: the one you were reading while it is still there (the
+// demo clock or a decision elsewhere re-sorts the queue), else the same place.
+export function needsIndex(queue, ui) {
+  const i = ui.needsId ? queue.findIndex((x) => x.id === ui.needsId) : -1;
+  return i >= 0 ? i : Math.max(0, Math.min(ui.needs, queue.length - 1));
+}
+
 export function upNext(ui) {
   const from = weekStart();
   const to = from + 7 * DAY;
@@ -114,31 +189,33 @@ export function upNext(ui) {
   const { ready, toWrite } = lanes();
   if (ui.full)
     return html`<div class="apub-ag apub-ag--full">
-      <header class="apub-ag__head">
-        <a class="ap-link" href="#/publishing"><i class="ap-icon-chevron-left" aria-hidden="true"></i> Up next</a>
-      </header>
-      ${raw(brakes())}${raw(needsCard(queue, ui))}
+      <a class="ap-link standalone apub-ag__back" href="#/publishing"
+        ><i class="ap-icon-chevron-left" aria-hidden="true"></i><span>Up next</span></a
+      >
+      ${raw(brakes())}${raw(needsSection(queue, ui))}
     </div>`;
+  const offer = [
+    ready.length && `${plural(ready.length, "post")} written and ready to schedule`,
+    toWrite.length && `${plural(toWrite.length, "post")} to write from your Topic Feed`,
+  ].filter(Boolean);
   return html`<div class="apub-ag">
     ${raw(brakes())}
-    <section class="apub-ag__summary">
-      <p class="apub-ag__lede">
-        ${alone.length
-          ? raw(
-              html`Since yesterday, your agents did ${plural(alone.length, "thing")} on their own.
-                <button type="button" class="ap-link" data-apub-ag-see aria-expanded="${String(!!ui.see)}">
-                  ${ui.see ? "Hide them" : "See them"}
-                </button>`,
-            )
-          : "Since yesterday, your agents did nothing on their own."}
-      </p>
-      ${ui.see
-        ? raw(
-            html`<ul class="apub-ag__alone">
-              ${alone.map(activityRow)}
-            </ul>`,
-          )
-        : ""}
+    <section class="apub-ag__overview" aria-label="This week">
+      <div class="apub-ag__since">
+        <p class="apub-ag__lede">
+          ${offer.length ? `Your agents have ${offer.join(", and ")}.` : "Your agents have nothing to propose yet."}
+        </p>
+        <p class="apub-ag__sub">
+          ${alone.length
+            ? raw(
+                html`Since yesterday, they did ${plural(alone.length, "thing")} on their own.
+                  <button type="button" class="ap-link" data-apub-ag-see aria-expanded="${String(!!ui.see)}">
+                    ${ui.see ? "Hide them" : "See them"}
+                  </button>`,
+              )
+            : "Since yesterday, they did nothing on their own."}
+        </p>
+      </div>
       <dl class="apub-ag__counters">
         <div>
           <dt>Published this week</dt>
@@ -153,17 +230,19 @@ export function upNext(ui) {
           <dd>${toReview}</dd>
         </div>
       </dl>
+      ${ui.see
+        ? raw(
+            html`<ul class="apub-ag__alone">
+              ${alone.map(activityRow)}
+            </ul>`,
+          )
+        : ""}
     </section>
-    <section class="apub-ag__section" aria-labelledby="apub-needs">
-      <header class="apub-ag__head">
-        <h2 id="apub-needs">Needs you <span class="apub-ag__count">${queue.length}</span></h2>
-        ${queue.length ? raw(html`<a class="ap-link" href="#/publishing?needs=1">Full screen</a>`) : ""}
-      </header>
-      ${raw(needsCard(queue, ui))}
-    </section>
+    ${raw(needsSection(queue, ui))}
     <section class="apub-ag__section" aria-labelledby="apub-ready">
       <header class="apub-ag__head">
-        <h2 id="apub-ready">Ready to schedule <span class="apub-ag__count">${ready.length}</span></h2>
+        <h2 id="apub-ready">Ready to schedule</h2>
+        <span class="ap-counter normal grey">${ready.length}</span>
         <span class="apub-ag__hint">Written and on a slot. Nothing goes out until you schedule it.</span>
       </header>
       ${ready.length
@@ -178,7 +257,8 @@ export function upNext(ui) {
     </section>
     <section class="apub-ag__section" aria-labelledby="apub-write">
       <header class="apub-ag__head">
-        <h2 id="apub-write">From your Topic Feed <span class="apub-ag__count">${toWrite.length}</span></h2>
+        <h2 id="apub-write">From your Topic Feed</h2>
+        <span class="ap-counter normal grey">${toWrite.length}</span>
         <span class="apub-ag__hint">Posts to write: the angle, no slot yet.</span>
       </header>
       ${toWrite.length
@@ -194,139 +274,184 @@ export function upNext(ui) {
   </div>`;
 }
 
-// A proposed post, in a lane.
+// A proposed post, in a lane: who proposes it, the post as it will read (or its
+// angle), where it comes from, one figure, its slot and the one answer.
 function card(x) {
   const toWrite = x.post?.text == null;
-  return html`<article class="apub-ag__card" data-apub-ag-open="${x.id}" tabindex="0">
-    <div class="apub-ag__card-meta">
-      ${raw(agentChip(x.agent))} ${raw(net(x.post.network))}
-      <span>${toWrite ? pbName(x.playbookId) : at(x.slot?.when)}</span>
-    </div>
+  const a = agentOf(x.agent);
+  const fig = x.why[0];
+  return html`<article
+    class="apub-ag__card"
+    data-apub-ag-open="${x.id}"
+    tabindex="0"
+    aria-label="Proposed by ${a?.name}: ${toWrite ? x.angle : x.post.text}"
+  >
+    <header class="apub-ag__card-head">
+      ${raw(agentAvatar(x.agent))}
+      <span class="apub-ag__who"><b>${a?.name}</b><span>${pbName(x.playbookId)}</span></span>
+    </header>
     ${toWrite
-      ? raw(html`<p class="apub-ag__angle"><span>Angle</span> ${x.angle}</p>`)
-      : raw(html`<p class="apub-ag__text">${x.post.text}</p>`)}
+      ? raw(html`<div class="apub-ag__angle"><h3>${x.angle}</h3></div>`)
+      : raw(
+          html`<div class="apub-ag__preview">
+            <span class="apub-ag__preview-head"
+              ><i class="${networkIcon(x.post.network)}" aria-hidden="true"></i
+              ><b>${handle(x.slot?.profileId, x.post.network)}</b></span
+            >
+            <p class="apub-ag__text">${x.post.text}</p>
+            ${raw(mediaLine(x.post.media))}
+          </div>`,
+        )}
     ${raw(topicLine(x.topicId))}
-    ${x.why[0] ? raw(html`<p class="apub-ag__fig"><b>${x.why[0].value}</b> ${x.why[0].label}</p>`) : ""}
-    <div class="apub-ag__actions">
+    ${fig ? raw(html`<p class="apub-ag__fig"><b>${fig.value}</b> <span>${fig.label}</span></p>`) : ""}
+    <footer class="apub-ag__card-foot">
       ${toWrite
         ? raw(
-            html`<button type="button" class="ap-button primary orange" data-apub-ag-write="${x.id}">
-              <i class="ap-icon-sparkles" aria-hidden="true"></i><span>Write it</span>
-            </button>`,
+            html`<span class="apub-ag__slot"
+                ><i class="${networkIcon(x.post.network)}" aria-hidden="true"></i>${networkLabel(x.post.network)} · No
+                slot yet</span
+              >
+              <button type="button" class="ap-button primary orange" data-apub-ag-write="${x.id}">
+                <i class="ap-icon-sparkles" aria-hidden="true"></i><span>Write it</span>
+              </button>`,
           )
         : raw(
-            html`<button type="button" class="ap-button primary blue" data-apub-ag-approve="${x.id}">Schedule</button>`,
+            html`<span class="apub-ag__slot"
+                ><i class="ap-icon-calendar" aria-hidden="true"></i>${at(x.slot?.when)}</span
+              >
+              <button type="button" class="ap-button primary blue" data-apub-ag-approve="${x.id}">Schedule</button>`,
           )}
-    </div>
+    </footer>
   </article>`;
 }
 
 // ── Needs you: one card at a time ────────────────────────────────────────────
-function needsCard(queue, ui) {
+function needsSection(queue, ui) {
+  const i = queue.length ? needsIndex(queue, ui) : 0;
+  const pager = queue.length
+    ? html`<span class="apub-ag__pager">
+        <span><b>${i + 1}</b> of ${queue.length}</span>
+        <button
+          type="button"
+          class="ap-icon-button transparent"
+          data-apub-ag-step="-1"
+          aria-label="Previous"
+          title="Previous (K)"
+          aria-keyshortcuts="K"
+          ${queue.length < 2 ? "disabled" : ""}
+        >
+          <i class="ap-icon-chevron-left"></i>
+        </button>
+        <button
+          type="button"
+          class="ap-icon-button transparent"
+          data-apub-ag-step="1"
+          aria-label="Next"
+          title="Next (J)"
+          aria-keyshortcuts="J"
+          ${queue.length < 2 ? "disabled" : ""}
+        >
+          <i class="ap-icon-chevron-right"></i>
+        </button>
+      </span>`
+    : "";
+  return html`<section class="apub-ag__needs" aria-labelledby="apub-needs">
+    <header class="apub-ag__needs-head">
+      <h2 id="apub-needs">Needs you</h2>
+      ${queue.length ? raw(html`<span class="ap-counter normal orange">${queue.length}</span>`) : ""}
+      ${queue.length > 1 ? raw(html`<span class="apub-ag__hint">Most urgent first</span>`) : ""} ${raw(pager)}
+      ${queue.length && !ui.full
+        ? raw(html`<a class="ap-link standalone" href="#/publishing?needs=1">Full screen</a>`)
+        : ""}
+    </header>
+    ${raw(needsCard(queue, i, ui))}
+  </section>`;
+}
+
+function needsCard(queue, i, ui) {
   if (!queue.length)
     return empty(
       "rounded-check",
       "You're caught up",
       "When an agent needs a decision, it waits here, most urgent first.",
     );
-  const i = Math.min(ui.needs, queue.length - 1);
   const x = queue[i];
   const d = decision(x);
-  const nav = html`<span class="apub-ag__pager">
-    <span><b>${i + 1}</b> of ${queue.length}</span>
-    <button
-      type="button"
-      class="ap-icon-button transparent"
-      data-apub-ag-step="-1"
-      aria-label="Previous (K)"
-      ${queue.length < 2 ? "disabled" : ""}
-    >
-      <i class="ap-icon-chevron-left"></i>
-    </button>
-    <button
-      type="button"
-      class="ap-icon-button transparent"
-      data-apub-ag-step="1"
-      aria-label="Next (J)"
-      ${queue.length < 2 ? "disabled" : ""}
-    >
-      <i class="ap-icon-chevron-right"></i>
-    </button>
-  </span>`;
-  return html`<article class="apub-ag__decision" aria-live="polite">
-    <header class="apub-ag__card-meta">
-      ${raw(agentChip(x.agent))}<span>${pbName(x.playbookId)}</span>${raw(nav)}
-    </header>
-    <h3>${d.title}</h3>
-    ${raw(d.body)}
-    ${ui.why
-      ? raw(
-          html`<div class="apub-ag__whybox">
-            <h4>Why I ask</h4>
-            ${raw(figures(x.why))}
-          </div>`,
-        )
-      : ""}
-    <div class="apub-ag__actions">
-      <button type="button" class="ap-button transparent grey" data-apub-ag-why aria-expanded="${String(!!ui.why)}">
-        Why?
-      </button>
-      ${d.others.length
+  const a = agentOf(x.agent);
+  return html`<article class="apub-ag__decision" aria-live="polite" data-apub-ag-current="${x.id}">
+    ${raw(agentAvatar(x.agent, 32))}
+    <div class="apub-ag__decision-body">
+      <p class="apub-ag__who"><b>${a?.name || "You"}</b><span>${pbName(x.playbookId)}</span></p>
+      <h3>${d.title}</h3>
+      ${raw(d.body)}
+      ${ui.why
         ? raw(
-            html`<button
-              type="button"
-              class="ap-button stroked grey"
-              data-apub-ag-others
-              aria-expanded="${String(!!ui.others)}"
-            >
-              <span>Other ways</span><i class="ap-icon-chevron-${ui.others ? "up" : "down"}"></i>
-            </button>`,
+            html`<div class="apub-ag__whybox">
+              <h4>Why I ask</h4>
+              ${raw(figures(x.why))}
+            </div>`,
           )
         : ""}
-      <button type="button" class="ap-button primary blue" ${raw(d.primary.attr)}>${d.primary.label}</button>
-    </div>
-    ${ui.others && d.others.length
-      ? raw(
-          html`<div class="apub-ag__others">
-            ${d.others.map(
-              (o) => html`<button type="button" class="ap-filter-chip" ${raw(o.attr)}>${o.label}</button>`,
+      <div class="apub-ag__actions">
+        <button
+          type="button"
+          class="ap-button transparent grey apub-ag__whybtn"
+          data-apub-ag-why
+          aria-expanded="${String(!!ui.why)}"
+        >
+          ${ui.why ? "Hide why" : "Why?"}
+        </button>
+        ${d.others.length
+          ? raw(menu("others", ui, { label: "Other ways", items: d.others }))
+          : d.secondary
+            ? raw(
+                html`<button type="button" class="ap-button stroked grey" ${raw(d.secondary.attr)}>
+                  ${d.secondary.label}
+                </button>`,
+              )
+            : ""}
+        ${d.primary.items
+          ? raw(menu("primary", ui, { label: d.primary.label, cls: "primary blue", items: d.primary.items }))
+          : raw(
+              html`<button type="button" class="ap-button primary blue" ${raw(d.primary.attr)}>
+                ${d.primary.label}
+              </button>`,
             )}
-          </div>`,
-        )
-      : ""}
-    <p class="apub-ag__keys">J next · K previous · A: ${d.primary.label}</p>
+      </div>
+    </div>
   </article>`;
 }
 
-// One decision per kind: a title, what to see, the visible answer and the others.
+// One decision per kind: a title, what to see, the visible answer (a button, or
+// a menu when the answer needs its reason), a secondary one, the others.
 export function decision(x) {
   const post = x.postId && getPost(x.postId);
   const src = x.sourcePostId && getPost(x.sourcePostId);
   if (x.status === "done" && post) {
     return {
-      title: `Going out at ${formatTimeOfDay(post.when)}: ${networkLabel(post.network)}`,
-      body: html`<p class="apub-ag__text">${post.text}</p>
+      title: `Going out at ${formatTimeOfDay(post.when)} on ${networkLabel(post.network)}`,
+      body: html`<p class="apub-ag__quote">${post.text}</p>
         <p class="apub-ag__hint">It goes out at ${formatTimeOfDay(post.when)} unless you stop it.</p>`,
-      primary: { label: "Let it go out", attr: `data-apub-ag-letgo="${post.id}"` },
-      others: STOP_REASONS.map((r) => ({
-        label: `Stop: ${r.toLowerCase()}`,
-        attr: `data-apub-ag-stop="${post.id}" data-reason="${r}"`,
-      })),
+      primary: {
+        label: "Stop",
+        items: STOP_REASONS.map((r) => ({
+          label: `Stop: ${r.toLowerCase()}`,
+          attr: `data-apub-ag-stop="${post.id}" data-reason="${r}"`,
+        })),
+      },
+      secondary: { label: "Let it go out", attr: `data-apub-ag-letgo="${post.id}"` },
+      others: [],
     };
   }
   if (x.action === "fix-failed")
     return {
-      title: `${networkLabel(src?.network)} post failed`,
-      body: html`<p class="apub-ag__failure">${src?.failure?.message || "It failed."}</p>
-        <p class="apub-ag__hint">The fix I'd retry:</p>
-        <p class="apub-ag__text">${x.post.text}</p>
-        ${x.post.media.length
-          ? raw(
-              html`<p class="apub-ag__media">
-                <i class="ap-icon-image" aria-hidden="true"></i>${x.post.media.map((m) => m.name).join(", ")}
-              </p>`,
-            )
-          : ""}`,
+      title: `The ${networkLabel(src?.network)} post failed`,
+      body: html`${raw(failure(src?.failure?.message || "It failed."))}
+        <div class="apub-ag__fix">
+          <span class="apub-ag__fix-k">The fix I'd retry</span>
+          <p class="apub-ag__text">${x.post.text}</p>
+          ${raw(mediaLine(x.post.media))}
+        </div>`,
       primary: { label: "Retry with this fix", attr: `data-apub-ag-approve="${x.id}"` },
       others: [
         { label: "Open the proposal", attr: `data-apub-ag-open="${x.id}"` },
@@ -339,23 +464,23 @@ export function decision(x) {
   if (isMove(x))
     return {
       title: `Move it to ${at(x.slot.when)}?`,
-      body: html`<p class="apub-ag__text">${src?.text}</p>
+      body: html`<p class="apub-ag__quote">${src?.text}</p>
         <p class="apub-ag__hint">Now at ${at(src?.when)} on ${networkLabel(src?.network)}.</p>`,
       primary: { label: "Move it", attr: `data-apub-ag-approve="${x.id}"` },
-      others: [
-        {
-          label: `Keep it at ${formatTimeOfDay(src?.when)}`,
-          attr: `data-apub-ag-dismiss="${x.id}" data-reason="Kept its time"`,
-        },
-      ],
+      secondary: {
+        label: `Keep it at ${formatTimeOfDay(src?.when)}`,
+        attr: `data-apub-ag-dismiss="${x.id}" data-reason="Kept its time"`,
+      },
+      others: [],
     };
   if (x.action === "voice-rule")
     return {
       title: `Add this to your ${networkLabel(x.rule.network)} voice?`,
-      body: html`<p class="apub-ag__text">${x.rule.text}</p>
+      body: html`<p class="apub-ag__quote">${x.rule.text}</p>
         <p class="apub-ag__hint">Your Playbook changes only when you add it there.</p>`,
       primary: { label: `Open ${networkLabel(x.rule.network)} voice`, attr: `data-apub-ag-approve="${x.id}"` },
-      others: [{ label: "Keep my voice as it is", attr: `data-apub-ag-dismiss="${x.id}" data-reason="Not a rule"` }],
+      secondary: { label: "Keep my voice as it is", attr: `data-apub-ag-dismiss="${x.id}" data-reason="Not a rule"` },
+      others: [],
     };
   if (x.planId) {
     const items = planItems(x.planId).filter((p) => p.status === "pending");
@@ -372,20 +497,19 @@ export function decision(x) {
   }
   return {
     title: actionOf(x.action)?.label || x.action,
-    body: html`<p class="apub-ag__text">${x.post?.text || x.angle || ""}</p>`,
+    body: html`<p class="apub-ag__quote">${x.post?.text || x.angle || ""}</p>`,
     primary: { label: "Open", attr: `data-apub-ag-open="${x.id}"` },
     others: [],
   };
 }
-
 // ── The week's plan ──────────────────────────────────────────────────────────
 export function plan(week, ui) {
   const planId = `plan-${week}`;
   const items = planItems(planId);
   const start = weekOfKey(week);
-  const head = html`<header class="apub-ag__head">
-    <a class="ap-link" href="#/publishing"><i class="ap-icon-chevron-left" aria-hidden="true"></i> Up next</a>
-  </header>`;
+  const head = html`<a class="ap-link standalone apub-ag__back" href="#/publishing"
+    ><i class="ap-icon-chevron-left" aria-hidden="true"></i><span>Up next</span></a
+  >`;
   if (!items.length)
     return html`<div class="apub-ag">
       ${raw(brakes())}${raw(head)}${raw(
@@ -430,49 +554,56 @@ export function plan(week, ui) {
   const changed = pending.filter((x) => x.previous);
   return html`<div class="apub-ag apub-ag--plan">
     ${raw(brakes())} ${raw(head)}
-    <section class="apub-ag__summary">
-      <h2>Week of ${formatDayLabel(start)}</h2>
-      <p>
-        ${raw(agentChip("planner"))} ${v > 1 ? `Version ${v} · ` : ""}${plural(pending.length, "post")} on
-        ${plural(nets.size, "network")}, for ${plural(days.length, "empty day")}
-      </p>
+    <section class="apub-ag__planhead">
+      ${raw(agentAvatar("planner", 32))}
+      <div>
+        <h2>Planner's plan for the week of ${formatDayLabel(start)}${v > 1 ? ` · v${v}` : ""}</h2>
+        <p class="apub-ag__hint">
+          ${plural(pending.length, "post")} on ${plural(nets.size, "network")}, for ${plural(days.length, "empty day")}.
+          One decision: untick what you don't want.
+        </p>
+      </div>
     </section>
-    <section class="apub-ag__section apub-ag__impact">
-      <h3>What changes if you approve now</h3>
-      <ul>
-        <li><b>${ticked.length}</b> posts go in the calendar as Scheduled</li>
-        <li><b>${usedTopics}</b> Topics are marked Used in your Topic Feed</li>
-        <li><b>${pending.length - ticked.length}</b> unticked posts are dropped</li>
-      </ul>
-      ${v > 1 && changed.length
-        ? raw(
-            html`<p class="apub-ag__hint">
-              What changed in v${v}: ${plural(changed.length, "post")} rewritten or moved, shown under each post.
-            </p>`,
-          )
-        : ""}
-    </section>
-    ${days.map((d) => {
-      const list = pending.filter((x) => new Date(x.slot.when).toDateString() === d);
-      return html`<section class="apub-ag__day">
-        <h3>${formatDayLabel(list[0].slot.when)}</h3>
-        <ul>
-          ${list.map((x) => planRow(x, !ui.unticked.has(x.id)))}
-        </ul>
-      </section>`;
-    })}
+    <div class="ap-infobox info has-title apub-ag__impact">
+      <i class="ap-icon-info_fill" aria-hidden="true"></i>
+      <div class="ap-infobox-content">
+        <div class="ap-infobox-texts">
+          <span class="ap-infobox-title">What changes if you approve now</span>
+          <span class="ap-infobox-message">
+            <b>${ticked.length}</b> posts go in the calendar as Scheduled, <b>${usedTopics}</b> Topics are marked Used
+            in your Topic Feed, <b>${pending.length - ticked.length}</b> unticked posts are dropped.
+            ${v > 1 && changed.length
+              ? `What changed in v${v}: ${plural(changed.length, "post")} rewritten or moved, shown under each post.`
+              : ""}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="apub-ag__days">
+      ${days.map((d) => {
+        const list = pending.filter((x) => new Date(x.slot.when).toDateString() === d);
+        return html`<section class="apub-ag__day">
+          <h3>${formatDayLabel(list[0].slot.when)}</h3>
+          <ul>
+            ${list.map((x) => planRow(x, !ui.unticked.has(x.id)))}
+          </ul>
+        </section>`;
+      })}
+    </div>
     <footer class="apub-ag__planbar">
-      <span>${ticked.length} of ${pending.length} posts selected</span>
+      <span><b>${ticked.length} of ${pending.length}</b> posts selected</span>
       <div class="apub-ag__actions">
         <button type="button" class="ap-button transparent grey" data-apub-ag-reject="${planId}">Reject</button>
-        <button
-          type="button"
-          class="ap-button stroked grey"
-          data-apub-ag-changes
-          aria-expanded="${String(!!ui.changes)}"
-        >
-          <span>Request changes</span><i class="ap-icon-chevron-${ui.changes ? "up" : "down"}"></i>
-        </button>
+        ${raw(
+          menu("changes", ui, {
+            label: "Request changes",
+            up: true,
+            items: PLAN_CHANGES.map((c) => ({
+              label: c.label,
+              attr: `data-apub-ag-planchange="${c.id}" data-plan="${planId}"`,
+            })),
+          }),
+        )}
         <button
           type="button"
           class="ap-button primary blue"
@@ -482,23 +613,6 @@ export function plan(week, ui) {
           Approve plan (${ticked.length} of ${pending.length})
         </button>
       </div>
-      ${ui.changes
-        ? raw(
-            html`<div class="apub-ag__others">
-              ${PLAN_CHANGES.map(
-                (c) =>
-                  html`<button
-                    type="button"
-                    class="ap-filter-chip"
-                    data-apub-ag-planchange="${c.id}"
-                    data-plan="${planId}"
-                  >
-                    ${c.label}
-                  </button>`,
-              )}
-            </div>`,
-          )
-        : ""}
     </footer>
   </div>`;
 }
@@ -557,86 +671,94 @@ export function agents(selected) {
   const mine = recent().filter((x) => x.agent === agent.id);
   const count = (fn) => mine.filter(fn).length;
   const more = impact();
+  const presets = [...Object.keys(PRESETS), ...(preset === "custom" ? ["custom"] : [])];
+  const onAct = (id) => {
+    const acts = ACTIONS.filter((x) => x.agent === id && !x.locked);
+    return `${acts.filter((x) => getLevel(x.id) === "act").length} of ${plural(acts.length, "action")} on Act`;
+  };
   return html`<div class="apub-ag apub-ag--agents">
     ${raw(brakes())}
-    <section class="apub-ag__summary apub-ag__controls">
+    <section class="apub-ag__presets">
       <div>
         <h2>How much your agents do alone</h2>
-        <div class="ap-segmented-control" role="radiogroup" aria-label="Preset">
-          ${Object.keys(PRESETS).map(
-            (k) =>
-              html`<button
-                type="button"
-                class="ap-segmented-control__segment${preset === k ? " ap-segmented-control__segment--selected" : ""}"
-                role="radio"
-                aria-checked="${preset === k}"
-                data-apub-ag-preset="${k}"
-              >
-                <span class="ap-segmented-control__label">${k[0].toUpperCase() + k.slice(1)}</span>
-              </button>`,
-          )}
-        </div>
         <p class="apub-ag__hint">
           ${preset === "custom" ? "A custom mix: each action has its own level. " : ""}${more
-            ? `About ${more} more a week handled alone.`
-            : ""}
-          Anything published alone waits ${GUARDRAILS.sendWindowMinutes} minutes, ${GUARDRAILS.postsPerProfilePerDay}
-          posts per profile a day at most, Undo for ${GUARDRAILS.undoMinutes} minutes.
+            ? `About ${more} more a week handled alone. `
+            : ""}Anything
+          published alone waits ${GUARDRAILS.sendWindowMinutes} minutes, ${GUARDRAILS.postsPerProfilePerDay} posts per
+          profile a day at most, Undo for ${GUARDRAILS.undoMinutes} minutes.
         </p>
       </div>
-      ${isPaused()
-        ? ""
-        : raw(
-            html`<button type="button" class="ap-button stroked grey" data-apub-ag-pause>
-              <i class="ap-icon-pause" aria-hidden="true"></i><span>Pause all publishing</span>
+      <div class="ap-segmented-control" role="radiogroup" aria-label="Preset">
+        ${presets.map(
+          (k) =>
+            html`<button
+              type="button"
+              class="ap-segmented-control__segment${preset === k ? " ap-segmented-control__segment--selected" : ""}"
+              role="radio"
+              aria-checked="${preset === k}"
+              ${raw(k === "custom" ? "" : `data-apub-ag-preset="${k}"`)}
+            >
+              <span class="ap-segmented-control__label">${k[0].toUpperCase() + k.slice(1)}</span>
             </button>`,
-          )}
+        )}
+      </div>
     </section>
     <div class="apub-ag__split">
       <nav class="apub-ag__list" aria-label="Publishing agents">
-        ${AGENTS.map(
-          (a) =>
-            html`<a
-              class="apub-ag__listitem${a.id === agent.id ? " is-active" : ""}"
-              href="#/publishing/agents/${a.id}"
-              ${a.id === agent.id ? raw('aria-current="page"') : ""}
+        ${AGENTS.map((a) => {
+          const n = recent().filter((x) => x.agent === a.id).length;
+          return html`<a
+            class="apub-ag__listitem${a.id === agent.id ? " is-active" : ""}"
+            href="#/publishing/agents/${a.id}"
+            ${a.id === agent.id ? raw('aria-current="page"') : ""}
+          >
+            ${raw(agentAvatar(a.id, 32))}
+            <span
+              ><b>${a.name}</b><span>${a.does}</span
+              ><small>${n ? `${plural(n, "proposal")} in 14 days` : "Nothing yet"} · ${onAct(a.id)}</small></span
             >
-              <i class="${a.icon}" aria-hidden="true"></i>
-              <span><b>${a.name}</b><small>${a.does}</small></span>
-            </a>`,
-        )}
+          </a>`;
+        })}
       </nav>
-      <section class="apub-ag__detail">
-        <h2>${agent.name}</h2>
-        <p>${agent.does} ${agent.reads}</p>
-        <h3>Last 14 days</h3>
-        <dl class="apub-ag__counters">
+      <section class="apub-ag__detail" aria-labelledby="apub-agent">
+        <header class="apub-ag__detail-head">
+          ${raw(agentAvatar(agent.id, 32))}
           <div>
-            <dt>Proposed</dt>
-            <dd>${count((x) => x.history[0].kind === "proposed")}</dd>
+            <h2 id="apub-agent">${agent.name}</h2>
+            <p>${agent.does} ${agent.reads}</p>
           </div>
-          <div>
-            <dt>Approved by you</dt>
-            <dd>${count((x) => x.status === "approved")}</dd>
-          </div>
-          <div>
-            <dt>Done alone</dt>
-            <dd>${count((x) => x.status === "done")}</dd>
-          </div>
-          <div>
-            <dt>Dismissed by you</dt>
-            <dd>${count((x) => x.status === "dismissed")}</dd>
-          </div>
-          <div>
-            <dt>Undone</dt>
-            <dd>${count((x) => x.status === "undone")}</dd>
-          </div>
-        </dl>
+        </header>
+        <div class="apub-ag__record">
+          <h3>Last 14 days</h3>
+          <dl class="apub-ag__counters is-row">
+            <div>
+              <dt>Proposed</dt>
+              <dd>${count((x) => x.history[0].kind === "proposed")}</dd>
+            </div>
+            <div>
+              <dt>Approved by you</dt>
+              <dd>${count((x) => x.status === "approved")}</dd>
+            </div>
+            <div>
+              <dt>Done alone</dt>
+              <dd>${count((x) => x.status === "done")}</dd>
+            </div>
+            <div>
+              <dt>Rejected by you</dt>
+              <dd>${count((x) => x.status === "dismissed")}</dd>
+            </div>
+            <div>
+              <dt>Undone</dt>
+              <dd>${count((x) => x.status === "undone")}</dd>
+            </div>
+          </dl>
+        </div>
         <h3>What it may do</h3>
         <ul class="apub-ag__rules">
           ${ACTIONS.filter((x) => x.agent === agent.id).map(actionRow)}
         </ul>
-        <p><a class="ap-link" href="#/publishing/activity?agent=${agent.id}">See ${agent.name}'s activity</a></p>
+        <a class="ap-link standalone" href="#/publishing/activity?agent=${agent.id}">See ${agent.name}'s activity</a>
       </section>
     </div>
   </div>`;
@@ -752,14 +874,18 @@ function activityRow(x) {
 }
 
 // ── The proposal panel (?proposal=) ───────────────────────────────────────────
-export function panel(id, ui) {
+// The post as it will go out, why, where it comes from; « Ask for changes » opens
+// the angles and the field. The footer: one answer, Ask for changes, the rest in ⋯.
+export function panel(id, p, ui) {
   const x = getProposal(id);
   if (!x) return null;
   const open = isOpen(x);
+  const a = agentOf(x.agent);
   const t = x.topicId && getTopicById(x.topicId);
   const src = x.sourcePostId && getPost(x.sourcePostId);
   const toWrite = x.post && x.post.text == null;
   const d = !x.post || x.planId ? decision(x) : null;
+  const canChange = open && x.post && !toWrite;
   const primary = !open
     ? ""
     : toWrite
@@ -767,13 +893,24 @@ export function panel(id, ui) {
           <i class="ap-icon-sparkles" aria-hidden="true"></i><span>Write it</span>
         </button>`
       : d
-        ? html`<button type="button" class="ap-button primary blue" ${raw(d.primary.attr)}>${d.primary.label}</button>`
+        ? d.primary.items
+          ? menu("primary", ui, { label: d.primary.label, cls: "primary blue", items: d.primary.items, up: true })
+          : html`<button type="button" class="ap-button primary blue" ${raw(d.primary.attr)}>
+              ${d.primary.label}
+            </button>`
         : html`<button type="button" class="ap-button primary blue" data-apub-ag-approve="${x.id}">
             ${x.slot ? "Schedule" : "Save as draft"}
           </button>`;
+  const more = [
+    { label: "Not now", attr: `data-apub-ag-snooze="${x.id}"` },
+    { label: "Dismiss: why?", attr: `data-apub-ag-dismissask="${x.id}"` },
+    t && !x.planId && { label: "Write it in a chat", attr: `data-apub-ag-chat="${x.id}"` },
+    x.slot && !toWrite && !d && { label: "Save as draft", attr: `data-apub-ag-draft="${x.id}"` },
+  ].filter(Boolean);
   return html`<header class="apub-ag-panel__head">
+      ${raw(agentAvatar(x.agent, 32))}
       <span class="apub-ag-panel__title">
-        ${raw(agentChip(x.agent))}
+        <b>${a ? `Proposed by ${a.name}` : "Proposed post"}</b>
         <span>${pbName(x.playbookId)}</span>
       </span>
       <button type="button" class="ap-icon-button transparent" data-apub-ag-close aria-label="Close">
@@ -782,38 +919,49 @@ export function panel(id, ui) {
     </header>
     <div class="apub-ag-panel__body">
       ${!open
-        ? raw(html`<p class="ap-status ${STATUS[x.status]?.[0] || "grey"}">${STATUS[x.status]?.[1] || "Not now"}</p>`)
+        ? raw(
+            html`<p>
+              <span class="ap-status ${STATUS[x.status]?.[0] || "grey"}">${STATUS[x.status]?.[1] || "Not now"}</span>
+            </p>`,
+          )
         : ""}
       ${x.post
         ? raw(
             html`<section class="apub-ag-panel__post">
-              <div class="apub-ag__card-meta">
-                ${raw(net(x.post.network))}<span>${at(x.slot?.when)}</span> ${x.goodUntil
-                  ? raw(html`<span>Good until ${formatDayLabel(x.goodUntil)}</span>`)
+              <div class="apub-ag-panel__meta">
+                <span class="apub-ag__preview-head"
+                  ><i class="${networkIcon(x.post.network)}" aria-hidden="true"></i
+                  ><b>${handle(x.slot?.profileId, x.post.network)}</b></span
+                >
+                <span class="apub-ag__slot"
+                  ><i class="ap-icon-calendar" aria-hidden="true"></i>${at(x.slot?.when)}</span
+                >
+                ${x.goodUntil
+                  ? raw(html`<span class="apub-ag__slot">Good until ${formatDayLabel(x.goodUntil)}</span>`)
                   : ""}
               </div>
               ${toWrite
-                ? raw(html`<p class="apub-ag__angle"><span>Angle</span> ${x.angle}</p>`)
+                ? raw(
+                    html`<div class="apub-ag__angle">
+                      <span class="apub-ag__fix-k">The angle</span>
+                      <h3>${x.angle}</h3>
+                    </div>`,
+                  )
                 : raw(
                     html`<div class="ap-textarea-field">
                       <textarea
                         class="apub-ag-panel__text"
-                        rows="6"
+                        rows="7"
                         aria-label="Post text"
                         data-apub-ag-text="${x.id}"
                         ${open ? "" : "readonly"}
                       >
-${ui.draft ?? x.post.text}</textarea
+${p.draft ?? x.post.text}</textarea
                       >
                     </div>`,
                   )}
-              ${x.post.media?.length
-                ? raw(
-                    html`<p class="apub-ag__media">
-                      <i class="ap-icon-image" aria-hidden="true"></i>${x.post.media.map((m) => m.name).join(", ")}
-                    </p>`,
-                  )
-                : ""}
+              ${raw(mediaLine(x.post.media))}
+              ${p.message ? raw(html`<p class="apub-ag__hint" role="status">${p.message}</p>`) : ""}
             </section>`,
           )
         : raw(
@@ -822,55 +970,51 @@ ${ui.draft ?? x.post.text}</textarea
               ${raw(d.body)}
             </section>`,
           )}
-      ${src && x.action === "fix-failed"
-        ? raw(html`<p class="apub-ag__failure">${src.failure?.message || ""}</p>`)
-        : ""}
-      <section>
-        <h3>Why I suggest this</h3>
-        ${raw(figures(x.why))}
-      </section>
-      ${t
+      ${canChange && p.asking
         ? raw(
-            html`<section class="apub-ag-panel__topic">
-              <h3>From the topic</h3>
-              ${ui.article ? "" : raw(html`<p>${topicTitle(t)}</p>`)}
-              <button type="button" class="ap-link" data-apub-ag-article aria-expanded="${String(!!ui.article)}">
-                ${ui.article ? "Hide the article" : "Read the article"}
-              </button>
-              ${ui.article ? raw(renderTopicArticle(t, { withPosts: false, headerOpts: { withMenu: false } })) : ""}
-            </section>`,
-          )
-        : ""}
-      ${open && x.post && !toWrite
-        ? raw(
-            html`<section>
-              <h3>Change it</h3>
-              <div class="apub-ag__others">
+            html`<section class="apub-ag-panel__ask" aria-label="Ask for changes">
+              <h3>Ask for changes</h3>
+              <div class="apub-ag-panel__angles">
                 ${ANGLES.map(
                   (g) =>
-                    html`<button type="button" class="ap-filter-chip" data-apub-ag-angle="${g.id}" data-id="${x.id}">
+                    html`<button
+                      type="button"
+                      class="ap-button ghost grey"
+                      data-apub-ag-angle="${g.id}"
+                      data-id="${x.id}"
+                    >
                       ${g.label}
                     </button>`,
                 )}
               </div>
-              <div class="apub-ag-panel__ask">
+              <div class="apub-ag-panel__askrow">
                 <div class="ap-input-group">
-                  <input type="text" placeholder="Ask for changes" aria-label="Ask for changes" data-apub-ag-askinput />
+                  <input
+                    type="text"
+                    placeholder="Or say what to change"
+                    aria-label="What to change"
+                    data-apub-ag-askinput
+                  />
                 </div>
                 <button type="button" class="ap-button stroked grey" data-apub-ag-ask="${x.id}">Ask</button>
               </div>
-              ${ui.message ? raw(html`<p class="apub-ag__hint" role="status">${ui.message}</p>`) : ""}
             </section>`,
           )
         : ""}
-      ${ui.dismissing === x.id
+      ${src && x.action === "fix-failed" && x.post ? raw(failure(src.failure?.message || "It failed.")) : ""}
+      ${p.dismissing === x.id
         ? raw(
-            html`<section>
+            html`<section class="apub-ag-panel__ask">
               <h3>Dismiss: why?</h3>
-              <div class="apub-ag__others">
+              <div class="apub-ag-panel__angles">
                 ${DISMISS.map(
                   (r) =>
-                    html`<button type="button" class="ap-filter-chip" data-apub-ag-dismiss="${x.id}" data-reason="${r}">
+                    html`<button
+                      type="button"
+                      class="ap-button stroked grey"
+                      data-apub-ag-dismiss="${x.id}"
+                      data-reason="${r}"
+                    >
                       ${r}
                     </button>`,
                 )}
@@ -881,23 +1025,41 @@ ${ui.draft ?? x.post.text}</textarea
             </section>`,
           )
         : ""}
+      <section class="apub-ag__whybox">
+        <h3>Why I suggest this</h3>
+        ${raw(figures(x.why))}
+      </section>
+      ${t
+        ? raw(
+            html`<section class="apub-ag-panel__topic">
+              <h3>From the Topic</h3>
+              ${p.article ? "" : raw(html`<p>${topicTitle(t)}</p>`)}
+              <button
+                type="button"
+                class="ap-link standalone"
+                data-apub-ag-article
+                aria-expanded="${String(!!p.article)}"
+              >
+                ${p.article ? "Hide the article" : "Read the article"}
+              </button>
+              ${p.article ? raw(renderTopicArticle(t, { withPosts: false, headerOpts: { withMenu: false } })) : ""}
+            </section>`,
+          )
+        : ""}
     </div>
     ${open
       ? raw(
           html`<footer class="apub-ag-panel__foot">
-            <button type="button" class="ap-button transparent grey" data-apub-ag-snooze="${x.id}">Not now</button>
-            <button type="button" class="ap-button stroked grey" data-apub-ag-dismissask="${x.id}">Dismiss</button>
-            ${t && !x.planId
+            ${raw(menu("more", ui, { label: "More answers", icon: "ap-icon-more", items: more, up: true }))}
+            ${canChange
               ? raw(
-                  html`<button type="button" class="ap-button stroked grey" data-apub-ag-chat="${x.id}">
-                    Write it in a chat
-                  </button>`,
-                )
-              : ""}
-            ${x.slot && !toWrite && !d
-              ? raw(
-                  html`<button type="button" class="ap-button stroked grey" data-apub-ag-draft="${x.id}">
-                    Save as draft
+                  html`<button
+                    type="button"
+                    class="ap-button stroked grey"
+                    data-apub-ag-askopen
+                    aria-expanded="${String(!!p.asking)}"
+                  >
+                    Ask for changes
                   </button>`,
                 )
               : ""}

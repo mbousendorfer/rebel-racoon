@@ -4,9 +4,9 @@
 .apub-drafts {
   box-sizing: border-box;
   width: 100%;
-  max-width: calc(var(--app-content) + 2 * var(--ref-spacing-xl));
+  max-width: calc(1200px + 2 * var(--ref-spacing-lg));
   margin: 0 auto;
-  padding: var(--ref-spacing-md) var(--ref-spacing-xl) var(--ref-spacing-xxl);
+  padding: var(--ref-spacing-md) var(--ref-spacing-lg) var(--ref-spacing-xxl);
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-md);
@@ -36,7 +36,7 @@
 }
 
 .apub-drafts__search {
-  width: 240px;
+  width: 200px;
 }
 
 .apub-drafts__create {
@@ -122,21 +122,21 @@ a.apub-drafts__origin {
 .apub-drafts__table {
   table-layout: fixed;
 }
-.apub-drafts__table th:nth-child(3) {
+.apub-drafts__table .is-cat {
   width: 14%;
 }
-.apub-drafts__table th:nth-child(4) {
+.apub-drafts__table .is-type {
   width: 10%;
 }
-.apub-drafts__table th:nth-child(5) {
+.apub-drafts__table .is-date {
   width: 13%;
 }
-.apub-drafts__table th:nth-child(6) {
-  width: 20%;
+.apub-drafts__table .is-nets {
+  width: 22%;
 }
-.apub-drafts__table th:nth-child(7) {
-  width: 12%;
+.apub-drafts__table .is-labels {
+  width: 14%;
 }
-.apub-drafts__table th:nth-child(8) {
+.apub-drafts__table .is-menu {
   width: 48px;
 }

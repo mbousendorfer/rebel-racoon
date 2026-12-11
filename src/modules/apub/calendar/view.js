@@ -18,21 +18,16 @@
 // Beside them, not a hook: « On hold » on a post that won't go out at its time,
 // and the brakes (Pause all, the critical alert) said once above the view.
 
-import { html, raw, plural } from "../../../utils.js?v=3296";
-import {
-  getConnectedProfiles,
-  getConnectedProfileById,
-  renderAvatar,
-  networkLabel,
-} from "../../../social-profiles.js?v=3296";
-import { memberName } from "../../../org.js?v=3296";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3296";
-import { notesBetween } from "../state/collections.js?v=3296";
-import { agentOf } from "../agents/catalog.js?v=3296";
-import { HOOKS } from "../hooks.js?v=3296";
-import { STOP_REASONS } from "../agents/actions.js?v=3296";
-import { brakes } from "../agents/pages.js?v=3296";
-import * as D from "./dates.js?v=3296";
+import { html, raw, plural } from "../../../utils.js?v=3302";
+import { getConnectedProfiles, getAccountById, renderAvatar, networkLabel } from "../../../social-profiles.js?v=3302";
+import { memberName } from "../../../org.js?v=3302";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3302";
+import { notesBetween } from "../state/collections.js?v=3302";
+import { agentOf } from "../agents/catalog.js?v=3302";
+import { HOOKS } from "../hooks.js?v=3302";
+import { STOP_REASONS } from "../agents/actions.js?v=3302";
+import { brakes, agentAvatar } from "../agents/pages.js?v=3302";
+import * as D from "./dates.js?v=3302";
 import {
   ui,
   VIEWS,
@@ -54,7 +49,7 @@ import {
   hasFilters,
   profileOn,
   assignedToMe,
-} from "./model.js?v=3296";
+} from "./model.js?v=3302";
 
 export const NOTE_COLORS = ["yellow", "purple", "pink", "red", "blue", "green", "orange", "mint", "cyan", "grey"];
 const STATUS_TONE = {
@@ -95,11 +90,19 @@ const attrs = (pairs) =>
 export const status = (p) =>
   html`<span class="ap-status ${STATUS_TONE[statusKey(p)]}">${STATUS_LABEL[statusKey(p)]}</span>`;
 
+// A post keeps the account it was written for, connected or not (getAccountById):
+// never the brand's « NS » initials on a grey disc.
 export function avatar(profileId, network, size = 24) {
-  const prof = getConnectedProfileById(profileId);
+  const prof = getAccountById(profileId);
   return renderAvatar({ photo: prof?.photo, initials: prof?.initials, network, size });
 }
-export const profileName = (id, network) => getConnectedProfileById(id)?.handle || networkLabel(network);
+export const profileName = (id, network) => getAccountById(id)?.handle || networkLabel(network);
+
+// On a card, as in prod, the routine states (Published, Scheduled, Queued) carry no
+// chip: the Now line and the muted text of what went out say it, and the card's
+// Open button names it. The states that ask for you keep the DS chip, so they
+// stand out of the column. List and Grid show every state.
+const QUIET = new Set(["published", "scheduled", "queued"]);
 
 const MEDIA_ICON = { image: "ap-icon-image", video: "ap-icon-video", document: "ap-icon-file" };
 export function mediaChip(media) {
@@ -438,7 +441,8 @@ export function postCard(p, { moves, windows, compact = false } = {}) {
         ? `, ${D.clock(p.when)}`
         : ""}: ${p.text}"
     ></button>
-    ${raw(head)} ${compact ? "" : raw(`<span class="apub-cal-post__status">${status(p)}</span>`)}
+    ${raw(head)}
+    ${compact || QUIET.has(statusKey(p)) ? "" : raw(`<span class="apub-cal-post__status">${status(p)}</span>`)}
     <span class="apub-cal-post__text">${p.text}</span>
     ${compact ? "" : raw(mediaChip(p.media) + labels(p))}
     ${!compact && p.status === "unapproved"
@@ -468,7 +472,7 @@ function marks(p, move, win) {
   return [
     move &&
       html`<span class="apub-cal-mark" ${attrs({ [HOOKS.moved]: move.id, "data-apub-from": from ?? "" })}>
-        <i class="ap-icon-history" aria-hidden="true"></i>
+        ${raw(agentAvatar(move.agent, 16))}
         <span>Moved by ${agentOf(move.agent)?.name}${from ? ` from ${D.clock(from)}` : ""}</span>
         <button type="button" class="ap-link small standalone" ${attrs({ [HOOKS.gesture]: "undo" })}>Undo</button>
       </span>`,
@@ -516,9 +520,7 @@ export function ghostCard(x, { compact = false } = {}) {
       ${raw(avatar(x.slot.profileId, ghostNetwork(x), compact ? 16 : 24))}
       <span class="apub-cal-post__time">${D.clock(x.slot.when)}</span>
     </span>
-    ${compact
-      ? ""
-      : raw(html`<span class="apub-cal-ghost__by"><i class="ap-icon-sparkles" aria-hidden="true"></i>${what}</span>`)}
+    ${compact ? "" : raw(html`<span class="apub-cal-ghost__by">${raw(agentAvatar(x.agent, 16))}${what}</span>`)}
     <span class="apub-cal-post__text">${ghostText(x)}</span>
   </button>`;
 }

@@ -17,18 +17,25 @@ import {
   updatePost,
   movePost,
   setPostStatus,
+  deletePosts,
   dayKey,
-} from "../../../schedule-store.js?v=3296";
-import { getTopicsForFeed, getTopicById, markUsed } from "../../../topics-store.js?v=3296";
-import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3296";
-import { getContexts } from "../../../contexts-store.js?v=3296";
-import { getPreset } from "../../../schedule-presets-store.js?v=3296";
-import { PER_NETWORK_OPTIMAL, FALLBACK_OPTIMAL, CADENCES } from "../../../schedule-engine.js?v=3296";
-import { networkLabel } from "../../../social-profiles.js?v=3296";
-import { newId, formatDayLabel, formatTimeOfDay } from "../../../utils.js?v=3296";
-import { navigate } from "../../../router.js?v=3296";
-import { showToast } from "../../../components/toast.js?v=3296";
-import { useTopicInChat } from "../../../topic-flow.js?v=3296";
+} from "../../../schedule-store.js?v=3302";
+import {
+  getTopicsForFeed,
+  getTopicById,
+  markUsed,
+  triageSnapshot,
+  restoreTriage,
+} from "../../../topics-store.js?v=3302";
+import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3302";
+import { getContexts } from "../../../contexts-store.js?v=3302";
+import { getPreset } from "../../../schedule-presets-store.js?v=3302";
+import { PER_NETWORK_OPTIMAL, FALLBACK_OPTIMAL, CADENCES } from "../../../schedule-engine.js?v=3302";
+import { networkLabel } from "../../../social-profiles.js?v=3302";
+import { newId, formatDayLabel, formatTimeOfDay } from "../../../utils.js?v=3302";
+import { navigate } from "../../../router.js?v=3302";
+import { showToast } from "../../../components/toast.js?v=3302";
+import { useTopicInChat } from "../../../topic-flow.js?v=3302";
 import {
   getProposals,
   getProposal,
@@ -39,12 +46,13 @@ import {
   dismiss,
   snooze,
   undo,
-} from "../state/proposals.js?v=3296";
-import { list } from "../state/collections.js?v=3296";
-import { agentOf, GUARDRAILS } from "./catalog.js?v=3296";
-import * as E from "./engine.js?v=3296";
-import { getLevels, mayPublishAlone, isPaused, setAlert, letGo, holdReason } from "./state.js?v=3296";
-import { stillMoved } from "./needs-you.js?v=3296";
+  reopen,
+} from "../state/proposals.js?v=3302";
+import { list } from "../state/collections.js?v=3302";
+import { agentOf, GUARDRAILS } from "./catalog.js?v=3302";
+import * as E from "./engine.js?v=3302";
+import { getLevels, mayPublishAlone, isPaused, setAlert, letGo, holdReason } from "./state.js?v=3302";
+import { stillMoved } from "./needs-you.js?v=3302";
 
 // What the Topic's history says when you approve a post made from it here
 // (markUsed's default note is the chat's « Used in a chat as a source. »).
@@ -157,11 +165,14 @@ export function writeIt(id, by = "u-me") {
 }
 
 // You approve: the post is written (scheduled on its slot, or saved as a draft),
-// the Topic it came from is marked Used, the proposal logs who.
+// the Topic it came from is marked Used, the proposal logs who. A Schedule, a
+// Retry or a Move offers Undo in its toast, which puts back all three.
 export function approveProposal(id, { draft = false } = {}) {
   const x = getProposal(id);
   if (!x || !E.isOpen(x, Date.now())) return null;
   if (x.post && x.post.text == null) return null;
+  const topicBefore = x.topicId ? triageSnapshot(x.topicId) : null;
+  const srcBefore = x.sourcePostId ? { ...getPost(x.sourcePostId) } : null;
   const postId = apply(x, "u-me", { draft });
   approve(id, { postId, note: draft ? "Saved as a draft" : undefined });
   if (x.topicId) markUsed(x.topicId, USED_IN_PUBLISHING);
@@ -171,6 +182,17 @@ export function approveProposal(id, { draft = false } = {}) {
   }
   // Where it landed, and the way there: the same « View in Calendar » as a chat's Schedule.
   const when = getPost(postId)?.when;
+  const undoIt = () => {
+    if (!getProposal(id) || getProposal(id).status !== "approved") return;
+    if (isMove(x)) movePost(x.sourcePostId, srcBefore.when, "u-me");
+    else if (x.action === "fix-failed") {
+      updatePost(x.sourcePostId, { text: srcBefore.text, media: srcBefore.media }, "u-me");
+      setPostStatus(x.sourcePostId, srcBefore.status, { failure: srcBefore.failure, when: srcBefore.when }, "u-me");
+    } else deletePosts(postId);
+    reopen(id, { note: "You undid it" });
+    if (x.topicId) restoreTriage(x.topicId, topicBefore);
+    showToast("Undone. It's back in Up next.");
+  };
   showToast(
     draft
       ? "Saved in Drafts"
@@ -182,7 +204,10 @@ export function approveProposal(id, { draft = false } = {}) {
     {
       action: draft
         ? { label: "View in Drafts", onClick: () => navigate("/drafts") }
-        : when != null && { label: "View in Calendar", onClick: () => navigate(`/calendar?date=${dayKey(when)}`) },
+        : [
+            { label: "Undo", onClick: undoIt },
+            when != null && { label: "View in Calendar", onClick: () => navigate(`/calendar?date=${dayKey(when)}`) },
+          ].filter(Boolean),
     },
   );
   return postId;

@@ -26,23 +26,23 @@
 // Flag OFF: /calendar and /drafts stay the New Nav's placeholders; the other
 // routes go home.
 
-import { navigate, getPath } from "../../router.js?v=3296";
-import { isFlagOn } from "../../feature-flags.js?v=3296";
-import { parseHashParams } from "../../url-state.js?v=3296";
-import { setTopbarActions } from "../../components/topbar.js?v=3296";
-import { renderSidebar } from "../../components/sidebar.js?v=3296";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3296";
-import { subscribe as subscribePosts } from "../../schedule-store.js?v=3296";
-import { subscribe as subscribeTopics } from "../../topics-store.js?v=3296";
-import { subscribe as subscribeProposals } from "./state/proposals.js?v=3296";
-import { subscribe as subscribeCollections } from "./state/collections.js?v=3296";
-import { subscribe as subscribeAgents, isPaused } from "./agents/state.js?v=3296";
-import { HOOK_SELECTOR } from "./hooks.js?v=3296";
-import { needsYouCount } from "./agents/needs-you.js?v=3296";
-import * as calendar from "./calendar/index.js?v=3296";
-import * as drafts from "./drafts/index.js?v=3296";
-import * as assets from "./assets/index.js?v=3296";
-import * as agents from "./agents/index.js?v=3296";
+import { navigate, getPath } from "../../router.js?v=3302";
+import { isFlagOn } from "../../feature-flags.js?v=3302";
+import { parseHashParams } from "../../url-state.js?v=3302";
+import { setTopbarActions } from "../../components/topbar.js?v=3302";
+import { renderSidebar } from "../../components/sidebar.js?v=3302";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3302";
+import { subscribe as subscribePosts } from "../../schedule-store.js?v=3302";
+import { subscribe as subscribeTopics } from "../../topics-store.js?v=3302";
+import { subscribe as subscribeProposals } from "./state/proposals.js?v=3302";
+import { subscribe as subscribeCollections } from "./state/collections.js?v=3302";
+import { subscribe as subscribeAgents, isPaused } from "./agents/state.js?v=3302";
+import { HOOK_SELECTOR } from "./hooks.js?v=3302";
+import { needsYouCount } from "./agents/needs-you.js?v=3302";
+import * as calendar from "./calendar/index.js?v=3302";
+import * as drafts from "./drafts/index.js?v=3302";
+import * as assets from "./assets/index.js?v=3302";
+import * as agents from "./agents/index.js?v=3302";
 
 const SURFACES = {
   upnext: [agents, "Up next"],
@@ -52,7 +52,7 @@ const SURFACES = {
   calendar: [calendar, "Calendar"],
   drafts: [drafts, "Drafts"],
   assets: [assets, "Library"],
-  queues: [assets, "Queues"],
+  queues: [assets, "Library"], // one title: Assets and Queues are the Library's tabs
 };
 const HANDLERS = [calendar, drafts, assets, agents];
 const EVENTS = ["click", "change", "input", "keydown", "dragstart", "dragover", "drop", "dragend"];
@@ -89,14 +89,13 @@ function paint(handler = SURFACES[ctx.surface][0]) {
   for (const h of HANDLERS) h.overlay?.(ctx);
 }
 
-// The title, and the brake on every Publishing page (the agents page has its own,
-// beside the levels it stops). Paused, the brakes notice says it with Resume, on
-// Up next, the plan, the Activity and the Calendar. The agents handle the click.
+// The title, and the brake on every Publishing page, the agents page included.
+// Paused, the brakes notice says it with Resume, on Up next, the plan, the
+// agents, the Activity and the Calendar. The agents handle the click.
 function topbar() {
-  const brake =
-    ctx.surface === "agents" || isPaused()
-      ? ""
-      : `<button type="button" class="ap-button stroked grey" data-apub-ag-pause><i class="ap-icon-pause" aria-hidden="true"></i><span>Pause all publishing</span></button>`;
+  const brake = isPaused()
+    ? ""
+    : `<button type="button" class="ap-button stroked grey" data-apub-ag-pause><i class="ap-icon-pause" aria-hidden="true"></i><span>Pause all publishing</span></button>`;
   setTopbarActions(ctx.path, brake, { left: `<h1 class="app-topbar__title">${SURFACES[ctx.surface][1]}</h1>` });
 }
 

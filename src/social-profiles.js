@@ -7,10 +7,10 @@
 // as the muted caption, and a DS avatar carrying the brand photo plus a
 // corner network badge.
 
-import { socialAccounts, demoManyProfiles } from "./mocks.js?v=3296";
-import { escapeHtml } from "./utils.js?v=3296";
-import { createNotifier } from "./store-utils.js?v=3296";
-import { isFlagOn } from "./feature-flags.js?v=3296";
+import { socialAccounts, demoManyProfiles } from "./mocks.js?v=3302";
+import { escapeHtml } from "./utils.js?v=3302";
+import { createNotifier } from "./store-utils.js?v=3302";
+import { isFlagOn } from "./feature-flags.js?v=3302";
 
 // THE network table — every surface that names, badges, counts or colours a
 // network reads it, so a network is spelled one way everywhere. It replaced
@@ -319,6 +319,12 @@ export function draftDestinations(only = null) {
       .filter((n) => !taken.has(n))
       .map(bare),
   ];
+}
+
+/** Any of the brand's accounts by id, connected or not: a post keeps the profile it
+ *  was written for, even once that account is disconnected (APub's Calendar, Drafts, Queues). */
+export function getAccountById(id) {
+  return (id && ALL_ACCOUNTS.find((p) => p.id === id)) || null;
 }
 
 /** One connected profile by id — null when it isn't (or is no longer) connected. */

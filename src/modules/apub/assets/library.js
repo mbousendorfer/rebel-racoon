@@ -7,18 +7,18 @@
 // schedule-store whose media carry the file.
 // Folder and bin live in the URL (Back works); the rest is this page's state.
 
-import { html, raw, fold, plural, formatDayLabel } from "../../../utils.js?v=3296";
-import { getPosts } from "../../../schedule-store.js?v=3296";
-import { list, get, add, update, remove } from "../state/collections.js?v=3296";
-import { memberName } from "../../../org.js?v=3296";
-import { setHashQuery } from "../../../url-state.js?v=3296";
-import { navigate } from "../../../router.js?v=3296";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3296";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3296";
-import { open as askName } from "../../../components/rename-modal.js?v=3296";
-import { dsSelect } from "../../../screens/clips/shared.js?v=3296";
-import { labelsDialog } from "../drafts/index.js?v=3296";
-import { openDialog } from "./dialog.js?v=3296";
+import { html, raw, fold, plural, formatDayLabel } from "../../../utils.js?v=3302";
+import { getPosts } from "../../../schedule-store.js?v=3302";
+import { list, get, add, update, remove } from "../state/collections.js?v=3302";
+import { memberName } from "../../../org.js?v=3302";
+import { setHashQuery } from "../../../url-state.js?v=3302";
+import { navigate } from "../../../router.js?v=3302";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3302";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3302";
+import { open as askName } from "../../../components/rename-modal.js?v=3302";
+import { dsSelect } from "../../../screens/clips/shared.js?v=3302";
+import { labelsDialog } from "../drafts/index.js?v=3302";
+import { openDialog } from "./dialog.js?v=3302";
 
 const MAX_DEPTH = 4;
 const BIN_DAYS = 30;
@@ -164,10 +164,12 @@ function fileRow(a, used, showPath) {
   </tr>`;
 }
 
+// At the root the page title says Library already: no trail, no second title.
 function breadcrumb(folderId) {
   const trail = pathOf(folderId);
+  if (!trail.length) return "";
   return html`<nav class="apub-assets__crumbs" aria-label="Folder">
-    ${trail.length ? raw(html`<a href="#/library">Library</a>`) : raw(html`<span aria-current="page">Library</span>`)}
+    <a href="#/library">Library</a>
     ${trail.map((x, i) =>
       i === trail.length - 1
         ? html`<i class="ap-icon-chevron-right" aria-hidden="true"></i><span aria-current="page">${x.name}</span>`
@@ -328,7 +330,7 @@ function libraryPage(folderId) {
   } else if (layout === "list") {
     body = html`${folders.length
       ? raw(
-          html`<ul class="apub-assets__grid">
+          html`<ul class="apub-assets__grid is-folders">
             ${folders.map((x) => folderTile(x, assets))}
           </ul>`,
         )
@@ -354,14 +356,24 @@ function libraryPage(folderId) {
         )
       : ""}`;
   } else {
-    body = html`<ul class="apub-assets__grid">
-      ${folders.map((x) => folderTile(x, assets))} ${files.map((a) => fileTile(a, used, everywhere))}
-    </ul>`;
+    body = html`${folders.length
+      ? raw(
+          html`<ul class="apub-assets__grid is-folders">
+            ${folders.map((x) => folderTile(x, assets))}
+          </ul>`,
+        )
+      : ""}
+    ${files.length
+      ? raw(
+          html`<ul class="apub-assets__grid">
+            ${files.map((a) => fileTile(a, used, everywhere))}
+          </ul>`,
+        )
+      : ""}`;
   }
-  return html`${raw(breadcrumb(folderId))}
-    <div class="apub-assets__head">
-      ${raw(sel.size ? bulkBar() : assets.length ? filterBar(assets) : "")}${raw(toolbar(folderId, binCount))}
-    </div>
+  // The tools sit on the tabs' row (apub-assets.css), the filters on a row of their own.
+  return html`${raw(breadcrumb(folderId))}${raw(toolbar(folderId, binCount))}
+    <div class="apub-assets__head">${raw(sel.size ? bulkBar() : assets.length ? filterBar(assets) : "")}</div>
     ${raw(body)}`;
 }
 

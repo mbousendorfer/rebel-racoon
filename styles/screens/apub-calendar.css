@@ -5,7 +5,7 @@
 .apub-cal {
   box-sizing: border-box;
   width: 100%;
-  padding: var(--ref-spacing-md) var(--ref-spacing-xl) var(--ref-spacing-xxl);
+  padding: var(--ref-spacing-md) var(--ref-spacing-lg) var(--ref-spacing-xxl);
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-sm);
@@ -140,7 +140,11 @@
   border-left: 1px solid var(--ref-color-grey-20);
 }
 .apub-cal-week .apub-cal-day {
-  min-height: 520px;
+  min-height: 560px;
+  gap: var(--ref-spacing-xxs);
+}
+.apub-cal-week .apub-cal-day__head {
+  padding-bottom: var(--ref-spacing-xxs);
 }
 .apub-cal-day:nth-child(1) {
   border-left: 0;
@@ -169,8 +173,21 @@
 .apub-cal-day__date:hover {
   color: var(--ref-color-electric-blue-100);
 }
+/* Today: the date on a blue disc (blue as a time marker, like the Now line's place). */
+.apub-cal-day__date b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
 .apub-cal-day__date.is-today b {
-  color: var(--ref-color-electric-blue-100);
+  padding: 0 var(--ref-spacing-xxxs);
+  box-sizing: border-box;
+  background: var(--ref-color-electric-blue-100);
+  color: var(--ref-color-white);
 }
 /* Add note and Schedule show on the day you point at, or tab into. */
 .apub-cal-day__actions {
@@ -220,9 +237,9 @@
   flex-direction: column;
   gap: var(--ref-spacing-xxs);
   min-width: 0;
-  padding: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-xxs);
   border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--ref-border-radius-sm);
+  border-radius: var(--ref-border-radius-md);
   background: var(--ref-color-white);
   color: var(--ref-color-grey-100);
   font: inherit;
@@ -239,9 +256,17 @@
 .apub-cal-post.is-dragging {
   opacity: 0.5;
 }
-.apub-cal-post.is-published,
-.apub-cal-post.is-draft {
-  background: var(--ref-color-grey-05);
+/* What already went out steps back: its text reads secondary, the future leads. */
+.apub-cal-post.is-published .apub-cal-post__text {
+  color: var(--ref-color-grey-80);
+}
+/* What needs you is framed by its state (prod: a coloured edge on the card). */
+.apub-cal-post.is-failed {
+  border-color: var(--ref-color-red-100);
+}
+.apub-cal-post.is-unapproved,
+.apub-cal-post.is-rejected {
+  border-color: var(--ref-color-orange-100);
 }
 .apub-cal-post.is-compact,
 .apub-cal-ghost.is-compact {
@@ -279,6 +304,7 @@
   font-size: var(--sys-text-style-caption-size);
   white-space: nowrap;
 }
+
 .apub-cal-post__text {
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -325,7 +351,7 @@
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
   gap: var(--ref-spacing-xxxs);
   padding-top: var(--ref-spacing-xxs);
@@ -334,7 +360,7 @@
   font-size: var(--sys-text-style-caption-size);
   pointer-events: auto !important;
 }
-.apub-cal-mark > span {
+.apub-cal-mark > span:not(.apub-agent) {
   /* Keeps the icon beside its text in a narrow Month cell; Undo / Stop wrap below. */
   flex: 1 1 0;
   min-width: 0;

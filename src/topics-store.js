@@ -47,10 +47,10 @@
 //   markUsed(id, note?) / ignoreTopic(id, reason) / unignoreTopic(id)
 //   subscribe(fn)                      → unsubscribe
 
-import { topics as seed } from "./mocks.js?v=3296";
-import { isNewUser } from "./user-mode.js?v=3296";
-import { createNotifier } from "./store-utils.js?v=3296";
-import { DEFAULT_MARKED_IDS, LIVE_SOURCE_IDS, TOPIC_STATES, findTopicState, kindOf } from "./topics-catalog.js?v=3296";
+import { topics as seed } from "./mocks.js?v=3302";
+import { isNewUser } from "./user-mode.js?v=3302";
+import { createNotifier } from "./store-utils.js?v=3302";
+import { DEFAULT_MARKED_IDS, LIVE_SOURCE_IDS, TOPIC_STATES, findTopicState, kindOf } from "./topics-catalog.js?v=3302";
 
 const topics = (isNewUser() ? [] : seed).map(cloneTopic);
 
@@ -358,6 +358,18 @@ export function markUsed(topicId, note = "Used in a chat as a source.") {
   });
   notify();
   return withTriage(t);
+}
+
+// The undo of an approval in Publishing (APub): the Topic's triage row exactly as
+// it was before markUsed, then put back. Not unignoreTopic, which resets to new.
+export function triageSnapshot(topicId) {
+  const row = triage.get(topicId);
+  return row ? { ...row, entries: [...(row.entries || [])] } : null;
+}
+export function restoreTriage(topicId, snapshot) {
+  if (snapshot) triage.set(topicId, snapshot);
+  else triage.delete(topicId);
+  notify();
 }
 
 export function ignoreTopic(topicId, reason = "") {

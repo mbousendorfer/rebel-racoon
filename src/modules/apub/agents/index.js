@@ -6,30 +6,31 @@
 // The handler contract is in ../screen.js. Pages are in pages.js, what a gesture
 // does to the stores in actions.js, the agents' own state in state.js (screen.js
 // repaints on it; this file only forces the panel, whose key ignores it). Keys on Up
-// next: J next, K previous, A the visible answer; ⇧N plays the next event of the
-// demo clock on any APub surface; Escape closes the panel.
+// next: J next, K previous (an answer is a click, or Enter on its button); Enter on
+// a focused card opens it; ⇧N plays the next event of the demo clock on any APub
+// surface; Escape closes an open menu, then the panel.
 
-import { navigate } from "../../../router.js?v=3296";
-import { setHashQuery } from "../../../url-state.js?v=3296";
-import { renderSidebar } from "../../../components/sidebar.js?v=3296";
-import { showToast } from "../../../components/toast.js?v=3296";
-import { getProposal, getProposals, updateProposal } from "../state/proposals.js?v=3296";
-import { agentOf } from "./catalog.js?v=3296";
-import { needsYou } from "./needs-you.js?v=3296";
-import { subscribe as subscribeState, setLevel, setPaused, setAlert, presetLevels } from "./state.js?v=3296";
-import * as A from "./actions.js?v=3296";
-import * as P from "./pages.js?v=3296";
+import { navigate } from "../../../router.js?v=3302";
+import { setHashQuery } from "../../../url-state.js?v=3302";
+import { renderSidebar } from "../../../components/sidebar.js?v=3302";
+import { showToast } from "../../../components/toast.js?v=3302";
+import { getProposal, getProposals, updateProposal } from "../state/proposals.js?v=3302";
+import { agentOf } from "./catalog.js?v=3302";
+import { needsYou } from "./needs-you.js?v=3302";
+import { subscribe as subscribeState, setLevel, setPaused, setAlert, presetLevels } from "./state.js?v=3302";
+import * as A from "./actions.js?v=3302";
+import * as P from "./pages.js?v=3302";
 
 const MINE = new Set(["upnext", "plan", "agents", "activity"]);
 const ui = {
   see: false,
   needs: 0,
+  needsId: null, // the Needs you card you are reading (pages.needsIndex)
+  menu: null, // the open dropdown: "others", "primary" (Stop), "more" (the panel's ⋯), "changes" (the plan)
   why: false,
-  others: false,
   full: false,
   unticked: new Set(),
-  changes: false,
-  panel: { id: null, article: false, message: "", dismissing: null, draft: null },
+  panel: { id: null, article: false, message: "", dismissing: null, draft: null, asking: false },
 };
 let last = null; // { target, ctx }
 let offState = null;
@@ -61,9 +62,9 @@ export function overlay(ctx, force = false) {
   offState ||= subscribeState(() => last && overlay(last.ctx, true));
   const id = ctx.query.get("proposal");
   if (!id || !getProposal(id)) return removePanel();
-  if (ui.panel.id !== id) ui.panel = { id, article: false, message: "", dismissing: null, draft: null };
+  if (ui.panel.id !== id) ui.panel = { id, article: false, message: "", dismissing: null, draft: null, asking: false };
   const x = getProposal(id);
-  const key = JSON.stringify([x.history.length, x.status, x.level, { ...ui.panel, draft: null }]);
+  const key = JSON.stringify([x.history.length, x.status, x.level, ui.menu, { ...ui.panel, draft: null }]);
   // A repaint while you type keeps what you typed.
   const typing =
     document.activeElement?.closest?.(".apub-ag-panel") && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
@@ -71,6 +72,7 @@ export function overlay(ctx, force = false) {
   panelKey = key;
   let scrim = document.querySelector(".apub-ag-scrim");
   let el = document.querySelector(".apub-ag-panel");
+  const created = !el;
   if (!el) {
     scrim = document.createElement("div");
     scrim.className = "apub-ag-scrim";
@@ -81,7 +83,16 @@ export function overlay(ctx, force = false) {
     el.setAttribute("aria-label", "Proposed post");
     document.body.append(scrim, el);
   }
-  el.innerHTML = P.panel(id, ui.panel);
+  el.innerHTML = P.panel(id, ui.panel, ui);
+  // Focus enters the panel when it opens (only then: a repaint keeps your place).
+  if (created) {
+    el.tabIndex = -1;
+    el.focus({ preventScroll: true });
+  }
+  if (ui.panel.asking === "focus") {
+    ui.panel.asking = true;
+    el.querySelector("[data-apub-ag-askinput]")?.focus();
+  }
 }
 
 function removePanel() {
@@ -103,22 +114,30 @@ const query = (patch) => {
   for (const [k, v] of Object.entries(patch)) v == null ? q.delete(k) : q.set(k, v);
   setHashQuery(last.ctx.path, Object.fromEntries(q));
 };
-const openPanel = (id) => query({ proposal: id });
-const closePanel = () => query({ proposal: null });
+const openPanel = (id) => ((ui.menu = null), query({ proposal: id }));
+const closePanel = () => {
+  ui.menu = null;
+  // Focus goes back to the card that opened the panel.
+  const id = ui.panel.id;
+  query({ proposal: null });
+  if (id) requestAnimationFrame(() => document.querySelector(`.apub-ag__card[data-apub-ag-open="${id}"]`)?.focus());
+};
 
 // ── Events ───────────────────────────────────────────────────────────────────
 const CLICKS = {
   apubAgClose: () => closePanel(),
   apubAgOpen: (v) => openPanel(v),
   apubAgSee: () => ((ui.see = !ui.see), repaint()),
+  apubAgMenu: (v) => ((ui.menu = ui.menu === v ? null : v), repaint()),
+  apubAgAskopen: () => ((ui.panel.asking = ui.panel.asking ? false : "focus"), repaint()),
   apubAgWhy: () => ((ui.why = !ui.why), repaint()),
-  apubAgOthers: () => ((ui.others = !ui.others), repaint()),
   apubAgStep: (v) => step(Number(v)),
   apubAgApprove: (v) => {
     const x = getProposal(v);
     A.approveProposal(v);
     afterDecision(x);
   },
+  apubAgDismissask: (v) => ((ui.panel.dismissing = v), repaint()),
   apubAgDraft: (v) => (A.approveProposal(v, { draft: true }), closePanel()),
   apubAgWrite: (v) => {
     A.writeIt(v);
@@ -126,28 +145,25 @@ const CLICKS = {
   },
   apubAgChat: (v) => A.writeInChat(v),
   apubAgSnooze: (v) => (A.snoozeProposal(v), closePanel()),
-  apubAgDismissask: (v) => ((ui.panel.dismissing = v), repaint()),
   apubAgDismiss: (v, el) => {
     A.dismissProposal(v, el.dataset.reason);
     if (ui.panel.id === v) closePanel();
-    ui.others = false;
+    ui.menu = null;
   },
   apubAgLetgo: (v) => {
     A.letItGo(v);
-    ui.others = false;
+    ui.menu = null;
   },
   apubAgStop: (v, el) => {
     A.stopPost(v, el.dataset.reason);
-    ui.others = false;
+    ui.menu = null;
   },
   apubAgPlan: (v) => navigate(`/publishing/plan/${v}`),
   apubAgNewplan: (v) => {
     const n = A.newPlan(new Date(`${v}T00:00`).getTime());
     showToast(n ? `Planner wrote a plan of ${n} posts` : "Planner found no empty day to fill");
   },
-  apubAgChanges: () => ((ui.changes = !ui.changes), repaint()),
   apubAgPlanchange: (v, el) => {
-    ui.changes = false;
     A.requestPlanChanges(el.dataset.plan, v);
     showToast("Planner wrote a new version");
   },
@@ -196,6 +212,11 @@ const CLICKS = {
 };
 
 export function onClick(e) {
+  // A click outside the open dropdown closes it (and does what it clicked).
+  if (ui.menu && !e.target.closest?.(".apub-ag-menu")) {
+    ui.menu = null;
+    repaint();
+  }
   const el = e.target.closest?.(
     Object.keys(CLICKS)
       .map((k) => `[data-${dash(k)}]`)
@@ -207,6 +228,7 @@ export function onClick(e) {
   if (k === "apubAgOpen" && el.tagName === "ARTICLE" && e.target.closest("button, a")) return;
   e.preventDefault();
   flushEdit();
+  if (k !== "apubAgMenu") ui.menu = null;
   CLICKS[k](el.dataset[k], el);
 }
 const dash = (k) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
@@ -234,21 +256,36 @@ export function onInput(e) {
 }
 
 function step(d) {
-  const n = needsYou().length;
-  ui.needs = n ? (Math.min(ui.needs, n - 1) + d + n) % n : 0;
-  ui.why = ui.others = false;
+  const queue = needsYou();
+  const n = queue.length;
+  ui.needs = n ? (P.needsIndex(queue, ui) + d + n) % n : 0;
+  ui.needsId = queue[ui.needs]?.id || null;
+  ui.why = false;
+  ui.menu = null;
   repaint();
 }
 
-// After a decision on the Needs you card, the next one takes its place.
+// After a decision on the Needs you card, the next one takes its place (its index).
 function afterDecision(x) {
-  ui.why = ui.others = false;
+  ui.why = false;
+  ui.menu = null;
+  if (ui.needsId === x?.id) ui.needsId = null;
   if (ui.panel.id === x?.id) closePanel();
 }
 
 export function onKeydown(e) {
   const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
+  if (e.key === "Escape" && ui.menu) {
+    ui.menu = null;
+    return repaint();
+  }
   if (e.key === "Escape" && document.querySelector(".apub-ag-panel")) return (flushEdit(), closePanel());
+  // Enter (or Space) on a focused card opens it, like a click.
+  const card = (e.key === "Enter" || e.key === " ") && e.target.matches?.("article[data-apub-ag-open]");
+  if (card) {
+    e.preventDefault();
+    return openPanel(e.target.dataset.apubAgOpen);
+  }
   if (e.key === "Enter" && e.target.matches?.("[data-apub-ag-askinput]")) {
     e.preventDefault();
     flushEdit();
@@ -260,10 +297,6 @@ export function onKeydown(e) {
   const key = e.key.toLowerCase();
   if (key === "j") step(1);
   else if (key === "k") step(-1);
-  else if (key === "a") {
-    const btn = document.querySelector(".apub-ag__decision .ap-button.primary");
-    btn?.click();
-  }
 }
 
 // A click on an agentic slot of the Calendar (../hooks.js).
