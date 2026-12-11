@@ -7,14 +7,14 @@
 // arrive in onHook (../hooks.js); the proposal panel (?proposal=<id>) opens over
 // any APub surface from overlay().
 
-import { html, raw, formatDayLabel, formatTimeOfDay } from "../../../utils.js?v=3261";
-import { getPost, getPosts, dayKey } from "../../../schedule-store.js?v=3261";
-import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3261";
-import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3261";
-import { getContexts, getContextById } from "../../../contexts-store.js?v=3261";
-import { getProposals } from "../state/proposals.js?v=3261";
-import { AGENTS, ACTIONS, agentOf, actionOf } from "./catalog.js?v=3261";
-import { needsYou, lanes } from "./needs-you.js?v=3261";
+import { html, raw, formatDayLabel, formatTimeOfDay } from "../../../utils.js?v=3268";
+import { getPost, getPosts, dayKey } from "../../../schedule-store.js?v=3268";
+import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3268";
+import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3268";
+import { getContexts, getContextById } from "../../../contexts-store.js?v=3268";
+import { getProposals } from "../state/proposals.js?v=3268";
+import { AGENTS, ACTIONS, agentOf, actionOf } from "./catalog.js?v=3268";
+import { needsYou, lanes } from "./needs-you.js?v=3268";
 
 const when = (ts) => (ts == null ? "No slot" : `${formatDayLabel(ts)}, ${formatTimeOfDay(ts)}`);
 

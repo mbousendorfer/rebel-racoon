@@ -18,8 +18,8 @@
 //
 // Version pins MUST match session.js's so the composer-connector + connectors
 // store module instances are shared (ES modules are keyed by URL).
-import { setActiveConnector } from "./composer-connector.js?v=3261";
-import { findConnector } from "./connectors-store.js?v=3261";
+import { setActiveConnector } from "./composer-connector.js?v=3268";
+import { findConnector } from "./connectors-store.js?v=3268";
 
 export function askConnector(sessionId, connectorId) {
   const connector = findConnector(connectorId);

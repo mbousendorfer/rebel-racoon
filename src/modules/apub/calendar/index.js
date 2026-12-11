@@ -7,12 +7,12 @@
 // posts by day, and the agentic slots with the hooks of ../hooks.js, so the
 // agents can wire them before the real Calendar lands.
 
-import { html, raw, formatDayLabel, formatTimeOfDay } from "../../../utils.js?v=3261";
-import { getPosts, dayKey } from "../../../schedule-store.js?v=3261";
-import { getProposals } from "../state/proposals.js?v=3261";
-import { notesBetween } from "../state/collections.js?v=3261";
-import { agentOf } from "../agents/catalog.js?v=3261";
-import { HOOKS } from "../hooks.js?v=3261";
+import { html, raw, formatDayLabel, formatTimeOfDay } from "../../../utils.js?v=3268";
+import { getPosts, dayKey } from "../../../schedule-store.js?v=3268";
+import { getProposals } from "../state/proposals.js?v=3268";
+import { notesBetween } from "../state/collections.js?v=3268";
+import { agentOf } from "../agents/catalog.js?v=3268";
+import { HOOKS } from "../hooks.js?v=3268";
 
 // Rejected = unapproved + approvalRejected; To approve = unapproved.
 const STATUS = {

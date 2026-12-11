@@ -1281,7 +1281,32 @@ Le Publishing d'Agorapulse (Calendar, Drafts, Library, queues) repensé autour d
 
 ### Drafts
 
+[`drafts/index.js`](../../src/modules/apub/drafts/index.js) (P3b, 2026-12-11). Un draft est un post du store de publication en `status: "draft"`, sans `when` ; sa catégorie (`categoryId`) vit dans `state/collections.js`.
+
+- **Catégories** : une par accordéon, avec son compte, New draft (dans cette catégorie), Edit category… (renommer), Delete category… (ses drafts passent dans « No category », qui n'apparaît que s'il en a). Create category depuis le menu de Create draft.
+- **Le tableau** : Content (et d'où vient le draft), Category, Post type (dérivé : Text, Image, Images, Video, Document, Story, Reel), Creation date (l'entrée `created` de l'historique), Networks (le profil), Labels ; menu de ligne Duplicate · Move to… · Delete…. Un clic sur la ligne ouvre le draft dans le panneau de post du Calendar (`?post=<id>`).
+- **D'où il vient** : un draft écrit dans un chat le dit et rouvre son chat (`#/session/<origin.sessionId>`) ; un draft d'agent nomme l'agent (« From Recycler »).
+- **Filtres** : recherche dans le texte, Profile, Post type, Creator, Labels ; Reset filters. Filtrer masque les catégories sans résultat. États vides : « No drafts yet », « No results », « No drafts in this category ».
+- **Sélection** (par ligne ou par catégorie) : la barre remplace les filtres, Move, Add labels, Delete (confirmé, le compte dans le titre).
+- **New draft / Create draft** crée un draft vide dans le store (sa catégorie, s'il y en a une) puis l'ouvre (`?post=<id>`) : la ligne existe même si le panneau ne s'ouvre pas.
+- **Bulk import from CSV** : un vrai fichier lu dans le navigateur (ou un exemple), colonnes `text` · `network` · `labels` (séparés par « ; »), aperçu ligne à ligne ; une ligne dont le réseau n'a pas de profil connecté est montrée et sautée, avec la raison. Les drafts créés vont dans la catégorie choisie.
+- **Retirés** : Edit sur une sélection (la prod ouvre le composer sur plusieurs drafts ; le panneau de post n'en prend qu'un), le draft verrouillé « Read only » (pas de droits d'édition dans le proto), Load more (tout tient en mémoire).
+
 ### Library & Queues
+
+[`assets/`](../../src/modules/apub/assets/) (P3b, 2026-12-11) : deux onglets, Assets (`library.js`) et Queues (`queues.js`). Dossiers, fichiers et queues vivent dans `state/collections.js` ; les posts d'une queue dans le store de publication.
+
+- **Asset library** (`/library`, `?folder=<id>` pour le dossier ouvert, `?bin=1` pour la corbeille) : dossiers sur quatre niveaux au plus (Create folder désactivé au quatrième, avec pourquoi), fil d'Ariane, renommer et supprimer un dossier (ses fichiers, et ceux de ses sous-dossiers, vont à la corbeille, revenus à la racine si on les restaure) ; Grid / List ; filtres Type, Usage (Used / Unused), Labels, Creator ; recherche dans le dossier ou partout (le résultat dit alors son dossier).
+- **Upload files** : un vrai sélecteur de fichiers, gardé en mémoire le temps de la visite (une URL d'objet, l'aperçu réel) ; images et vidéos.
+- **Used in N posts** : compté sur les posts du store dont un média porte l'id du fichier ; Used / Unused filtre sur ce compte.
+- **Sélection** : Publish (ouvre le panneau de post du Calendar avec ces médias, `?post=new&media=<ids>`), Move (vers un dossier ou la racine), Add labels, Delete. Un clic sur un fichier le sélectionne : la bibliothèque est un sélecteur.
+- **Recycle bin** : un fichier supprimé y reste 30 jours (`deletedAt`), avec le temps qu'il lui reste ; Restore, Delete for good, Empty bin (confirmés).
+- **Queues** (`/library/queues`) : la liste (profils, timeslots par semaine, posts, prochain envoi, Active / Paused), Create queue. Une queue (`/library/queues/:id`) : Pause / Resume, Edit queue (nom, couleur, profils, où arrive un nouveau post : en haut ou en bas, « Skip an item if it has already been published in the last N days », gardé sur la queue mais que rien ne lit encore, pause), Delete (ses posts redeviennent des drafts).
+  - **Content** : les posts `queued` de la queue, un par groupe, dans l'ordre ; monter / descendre, Remove from queue (le post redevient un draft), un clic ouvre le post (`?post=<id>`). Un post ajouté par un agent le dit (« Added by Recycler »).
+  - **Timeslots** (`?view=timeslots`) : une heure par ligne, un jour par colonne, une case par créneau ; Add timeslot (une heure, les jours où elle se répète) ; retirer une heure de tous les jours.
+  - **Add queued post** crée un post `queued` vide sur le prochain créneau libre (en haut ou en bas de la queue selon son réglage) et l'ouvre (`?post=<id>`).
+  - **Les créneaux** : chaque groupe de la queue prend, dans l'ordre, le prochain créneau libre après maintenant. Changer l'ordre, les créneaux ou le contenu re-date les posts (`movePost`) : le Calendar, qui lit le store, les montre à leur nouvelle heure. Une queue sans créneau laisse ses posts sans date.
+- **Retirés** : Design with Canva (une intégration tierce, rien à prototyper), Extract Clips sur une vidéo (l'espace Clips a sa propre bibliothèque de vidéos par Playbook), le filtre Profiles des assets (un asset ne porte pas de profil dans le proto), la couleur personnalisée d'une queue, les groupes de queues, « Re-queue N times » (réglage du composer), « Repeat every 2 days » (un créneau est un jour de la semaine × une heure).
 
 ### Agents
 

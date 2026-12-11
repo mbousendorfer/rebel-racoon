@@ -1,7 +1,7 @@
-import { html } from "../utils.js?v=3261";
-import { navigate } from "../router.js?v=3261";
-import { isFlagOn } from "../feature-flags.js?v=3261";
-import { setTopbarActions } from "../components/topbar.js?v=3261";
+import { html } from "../utils.js?v=3268";
+import { navigate } from "../router.js?v=3268";
+import { isFlagOn } from "../feature-flags.js?v=3268";
+import { setTopbarActions } from "../components/topbar.js?v=3268";
 
 // Flag newNav — the pages the new navigation names but the prototype doesn't
 // have. One empty state each (design-guidelines empty-states: bare icon, H3, one
