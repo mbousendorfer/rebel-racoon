@@ -14,19 +14,23 @@
 //   text (string), media [{ id, kind: image|video|document, name }], format
 //   (feed · story · reel), labels [], categoryId (a Drafts category), queueId,
 //   assigneeIds [], createdBy (a member id), origin ({ kind: "chat", sessionId,
-//   postId } · { kind: "agent", agent, proposalId } · { kind: "manual" }),
+//   postId } · { kind: "clips", videoId, postId } · { kind: "agent", agent,
+//   proposalId } · { kind: "manual" }),
 //   failure ({ message, at } on a failed post), metrics ({ impressions,
-//   engagement, clicks } on a published post), history [{ at, kind, by, from?, to? }].
+//   engagement, clicks } on a published post), paid (true: boosted, « Paid content »),
+//   history [{ at, kind, by, from?, to? }].
 //
 // Queue reads (the Schedule modal, schedule-engine, chat-refs): what goes out,
 // i.e. a dated post that is scheduled, queued, to approve or publishing — never a
-// draft, a rejected, a published or a failed post. Their signatures don't move.
+// draft, a rejected, a published or a failed post, nor a post of a paused queue.
+// Their signatures don't move.
 
-import { scheduledQueue as SEED, APUB_POSTS } from "./mocks.js?v=3287";
-import { createNotifier } from "./store-utils.js?v=3287";
-import { isFlagOn } from "./feature-flags.js?v=3287";
-import { isNewUser } from "./user-mode.js?v=3287";
-import { newId } from "./utils.js?v=3287";
+import { scheduledQueue as SEED, APUB_POSTS } from "./mocks.js?v=3296";
+import { createNotifier } from "./store-utils.js?v=3296";
+import { isFlagOn } from "./feature-flags.js?v=3296";
+import { isNewUser } from "./user-mode.js?v=3296";
+import { newId } from "./utils.js?v=3296";
+import { get as getCollection } from "./modules/apub/state/collections.js?v=3296";
 
 const clone = (p) => ({ ...p, history: [...(p.history || [])] });
 let posts = isFlagOn("aPub") ? (isNewUser() ? [] : APUB_POSTS.map(clone)) : SEED.slice();
@@ -40,7 +44,11 @@ function notify() {
 
 const GOING_OUT = new Set(["scheduled", "queued", "unapproved", "pending"]);
 // A legacy entry has no status: it is scheduled.
-const goesOut = (p) => p.when != null && GOING_OUT.has(p.status ?? "scheduled") && !p.approvalRejected;
+const goesOut = (p) =>
+  p.when != null &&
+  GOING_OUT.has(p.status ?? "scheduled") &&
+  !p.approvalRejected &&
+  !(p.queueId && getCollection("queues", p.queueId)?.paused);
 const byWhen = (a, b) => (a.when ?? Infinity) - (b.when ?? Infinity);
 
 export function getQueue() {

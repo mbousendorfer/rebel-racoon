@@ -11,15 +11,15 @@
 // In memory (`ui`, lost on reload like every APub store): the search text, the
 // display options, the saved views, the open menu, the List's selection.
 
-import { getPath } from "../../../router.js?v=3287";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3287";
-import { fold } from "../../../utils.js?v=3287";
-import { getPosts, getPost } from "../../../schedule-store.js?v=3287";
-import { getConnectedProfiles } from "../../../social-profiles.js?v=3287";
-import { MEMBERS, CURRENT_USER } from "../../../org.js?v=3287";
-import { getProposals } from "../state/proposals.js?v=3287";
-import { GUARDRAILS } from "../agents/catalog.js?v=3287";
-import * as D from "./dates.js?v=3287";
+import { getPath } from "../../../router.js?v=3296";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3296";
+import { fold } from "../../../utils.js?v=3296";
+import { getPosts, getPost } from "../../../schedule-store.js?v=3296";
+import { getConnectedProfiles } from "../../../social-profiles.js?v=3296";
+import { MEMBERS, CURRENT_USER } from "../../../org.js?v=3296";
+import { getProposals } from "../state/proposals.js?v=3296";
+import { stillMoved } from "../agents/needs-you.js?v=3296";
+import * as D from "./dates.js?v=3296";
 
 export const ui = {
   search: "",
@@ -222,20 +222,13 @@ export const ghostNetwork = (x) => x.post?.network || getPost(x.sourcePostId)?.n
 export function movesByPost() {
   return new Map(
     getProposals({ status: "done" })
-      .filter((x) => x.sourcePostId && ["best-slot", "clear-clash"].includes(x.action))
+      .filter((x) => x.sourcePostId && ["best-slot", "clear-clash"].includes(x.action) && stillMoved(x))
       .map((x) => [x.sourcePostId, x]),
   );
 }
 export const movedFrom = (x) => x.history.find((h) => h.from != null)?.from ?? null;
 
-// The send window: a post an agent scheduled on Act that goes out in the next
-// minutes (as agents/needs-you.js reads it), by post id.
-export function windowsByPost(now = Date.now()) {
-  const ms = GUARDRAILS.sendWindowMinutes * 60000;
-  const out = new Map();
-  for (const x of getProposals({ status: "done" })) {
-    const p = x.level === "act" && x.postId && getPost(x.postId);
-    if (p && p.status === "scheduled" && p.when > now && p.when - now <= ms) out.set(p.id, x);
-  }
-  return out;
-}
+// The send window (agents/needs-you.js, one reading for both) and the « On hold »
+// reason (agents/state.js).
+export { sendWindow as windowsByPost } from "../agents/needs-you.js?v=3296";
+export { holdReason } from "../agents/state.js?v=3296";

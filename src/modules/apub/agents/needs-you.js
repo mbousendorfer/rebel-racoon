@@ -2,10 +2,10 @@
 // counter and Up next's Needs you. No DOM and no UI import, so new-nav.js can read
 // it without a cycle. Owned by the agents (P3c), who sort it by urgency.
 
-import { getProposals } from "../state/proposals.js?v=3287";
-import { getPost } from "../../../schedule-store.js?v=3287";
-import { actionOf, GUARDRAILS } from "./catalog.js?v=3287";
-import { isLetGo } from "./state.js?v=3287";
+import { getProposals } from "../state/proposals.js?v=3296";
+import { getPost } from "../../../schedule-store.js?v=3296";
+import { actionOf, GUARDRAILS } from "./catalog.js?v=3296";
+import { isLetGo, holdReason } from "./state.js?v=3296";
 
 // Open = pending, or snoozed past its time.
 export const isOpen = (p, now = Date.now()) =>
@@ -21,11 +21,7 @@ export function needsYou(now = Date.now()) {
   const decisions = getProposals()
     .filter((p) => isOpen(p, now) && actionOf(p.action)?.needsYou)
     .filter((p) => !p.planId || (!plans.has(p.planId) && plans.add(p.planId)));
-  const windowMs = GUARDRAILS.sendWindowMinutes * 60000;
-  const inWindow = getProposals({ status: "done" }).filter((p) => {
-    const post = p.level === "act" && p.postId && getPost(p.postId);
-    return post && post.status === "scheduled" && post.when > now && post.when - now <= windowMs && !isLetGo(post.id);
-  });
+  const inWindow = [...sendWindow(now).values()];
   const rank = (p) => (p.action === "fix-failed" ? 0 : p.slot?.when != null ? 1 : 2);
   const dated = (p) =>
     p.planId
@@ -33,6 +29,27 @@ export function needsYou(now = Date.now()) {
       : (p.slot?.when ?? Infinity);
   decisions.sort((a, b) => rank(a) - rank(b) || dated(a) - dated(b) || a.createdAt - b.createdAt);
   return [...inWindow, ...decisions];
+}
+
+// The send window, by post id: a post an agent scheduled on Act that goes out in
+// the next minutes, as the proposal that wrote it. Not a post you let go out, nor
+// one on hold (it isn't going out). The Calendar's window mark reads it too.
+export function sendWindow(now = Date.now()) {
+  const ms = GUARDRAILS.sendWindowMinutes * 60000;
+  const out = new Map();
+  for (const x of getProposals({ status: "done" })) {
+    const p = x.level === "act" && x.postId && getPost(x.postId);
+    if (p && p.status === "scheduled" && p.when > now && p.when - now <= ms && !isLetGo(p.id) && !holdReason(p))
+      out.set(p.id, x);
+  }
+  return out;
+}
+
+// A move stays the agent's until someone moves the post again: then neither its
+// « Moved by » mark nor its Undo would be true.
+export function stillMoved(x) {
+  const p = getPost(x.postId || x.sourcePostId);
+  return !!p && [...p.history].reverse().find((h) => h.kind === "moved")?.by === x.agent;
 }
 
 export const needsYouCount = () => needsYou().length;

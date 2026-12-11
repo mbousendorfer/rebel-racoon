@@ -145,7 +145,7 @@ export const APUB_NOTES = [
   {
     id: "note-webinar",
     title: "Webinar day",
-    body: "Launch webinar at 10:30, Léa and Jonas on stage.",
+    body: "Launch webinar at 10:30am, Léa and Jonas on stage.",
     color: "purple",
     start: wk(1, 3, 0),
     end: wk(1, 3, 23, 59),
@@ -297,6 +297,9 @@ patch("apost-m2-1", {
   media: media("asset-launch-plan"),
   metrics: { impressions: 3100, engagement: 214, clicks: 167 },
 });
+// Paid content: boosted after it went out (the Calendar's « Boosted » tag, the Content type filter).
+patch("apost-w0-4", { paid: true });
+patch("apost-w0-0", { paid: true });
 // Posts the agents wrote, approved by you (the activity below cites them).
 patch("apost-m1-0", { origin: { kind: "agent", agent: "trends", proposalId: "prop-h-trend-acme4" } });
 patch("apost-m2-0", { origin: { kind: "agent", agent: "curator", proposalId: "prop-h-cur-acme7" } });
@@ -505,8 +508,8 @@ const cards = [
     ),
     why: [
       { value: "4.2×", label: "Linear's median engagement rate, for that plain-text note" },
-      { value: "1", label: "LinkedIn post planned that Tuesday, at 08:30" },
-      { value: "18:30", label: "LinkedIn's best time for Northwind Studio" },
+      { value: "1", label: "LinkedIn post planned that Tuesday, at 8:30am" },
+      { value: "6:30pm", label: "LinkedIn's best time for Northwind Studio" },
     ],
     confidence: 0.78,
     goodUntil: wk(1, 2, 23, 59),
@@ -601,8 +604,8 @@ const needsYou = [
     sourcePostId: "apost-p1-brightline",
     slot: { when: wk(1, 4, 9, 0), profileId: "li" },
     why: [
-      { value: "09:00", label: "LinkedIn's best time for Customer stories" },
-      { value: "2.3×", label: "the reach of your 09:00 customer stories against 12:00" },
+      { value: "9am", label: "LinkedIn's best time for Customer stories" },
+      { value: "2.3×", label: "the reach of your 9am customer stories against noon" },
     ],
     confidence: 0.76,
   }),
@@ -672,8 +675,8 @@ const history = [
     postId: "apost-p1-riverside",
     slot: { when: wk(1, 1, 8, 30), profileId: "li" },
     why: [
-      { value: "30 min", label: "from another LinkedIn post, at 12:30" },
-      { value: "08:30", label: "LinkedIn's best time for Customer stories" },
+      { value: "30 min", label: "from another LinkedIn post, at 12:30pm" },
+      { value: "8:30am", label: "LinkedIn's best time for Customer stories" },
     ],
     createdAt: NOW - 2 * DAY,
     history: [

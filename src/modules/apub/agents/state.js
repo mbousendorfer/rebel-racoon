@@ -4,11 +4,11 @@
 // reads it, and new-nav.js reads needs-you.js). In memory, like the proposals: a
 // reload re-seeds, with every action at its catalogue level.
 //
-// screen.js repaints on the four stores only, so a change here notifies its own
-// subscribers (agents/index.js re-renders the page and the panel).
+// screen.js repaints every APub surface on a change here, like on the stores.
 
-import { ACTIONS, PRESETS, actionOf } from "./catalog.js?v=3287";
-import { createNotifier } from "../../../store-utils.js?v=3287";
+import { ACTIONS, PRESETS, actionOf } from "./catalog.js?v=3296";
+import { get as getCollection } from "../state/collections.js?v=3296";
+import { createNotifier } from "../../../store-utils.js?v=3296";
 
 const S = {
   levels: Object.fromEntries(ACTIONS.filter((a) => !a.locked).map((a) => [a.id, a.level])),
@@ -52,6 +52,18 @@ export function setAlert(text) {
 }
 // The agents may publish alone: no pause, no open critical alert.
 export const mayPublishAlone = () => !S.paused && !S.alert;
+
+// Why a post won't go out at its time, or null. One answer for the Calendar's
+// « On hold » mark, the count on the brakes, the send window and the demo clock:
+// Pause all holds every post; the critical alert holds what an agent scheduled
+// alone; a paused queue holds its own posts.
+export function holdReason(p) {
+  if (!p || p.when == null || !["scheduled", "queued"].includes(p.status)) return null;
+  if (S.paused) return "you paused all publishing";
+  if (S.alert && p.origin?.kind === "agent") return "a critical alert is open in the Inbox";
+  const q = p.status === "queued" && p.queueId && getCollection("queues", p.queueId);
+  return q?.paused ? `${q.name} is paused` : null;
+}
 
 export const isLetGo = (postId) => S.letGo.has(postId);
 export function letGo(postId) {

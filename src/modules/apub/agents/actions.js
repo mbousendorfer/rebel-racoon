@@ -10,17 +10,25 @@
 // - a voice rule is never written: approving opens the network's voice in the
 //   Playbook, where you add it.
 
-import { getPosts, getPost, addToQueue, updatePost, movePost, setPostStatus } from "../../../schedule-store.js?v=3287";
-import { getTopicsForFeed, getTopicById, markUsed } from "../../../topics-store.js?v=3287";
-import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3287";
-import { getContexts } from "../../../contexts-store.js?v=3287";
-import { getPreset } from "../../../schedule-presets-store.js?v=3287";
-import { PER_NETWORK_OPTIMAL, FALLBACK_OPTIMAL, CADENCES } from "../../../schedule-engine.js?v=3287";
-import { networkLabel } from "../../../social-profiles.js?v=3287";
-import { newId } from "../../../utils.js?v=3287";
-import { navigate } from "../../../router.js?v=3287";
-import { showToast } from "../../../components/toast.js?v=3287";
-import { useTopicInChat } from "../../../topic-flow.js?v=3287";
+import {
+  getPosts,
+  getPost,
+  addToQueue,
+  updatePost,
+  movePost,
+  setPostStatus,
+  dayKey,
+} from "../../../schedule-store.js?v=3296";
+import { getTopicsForFeed, getTopicById, markUsed } from "../../../topics-store.js?v=3296";
+import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3296";
+import { getContexts } from "../../../contexts-store.js?v=3296";
+import { getPreset } from "../../../schedule-presets-store.js?v=3296";
+import { PER_NETWORK_OPTIMAL, FALLBACK_OPTIMAL, CADENCES } from "../../../schedule-engine.js?v=3296";
+import { networkLabel } from "../../../social-profiles.js?v=3296";
+import { newId, formatDayLabel, formatTimeOfDay } from "../../../utils.js?v=3296";
+import { navigate } from "../../../router.js?v=3296";
+import { showToast } from "../../../components/toast.js?v=3296";
+import { useTopicInChat } from "../../../topic-flow.js?v=3296";
 import {
   getProposals,
   getProposal,
@@ -31,11 +39,12 @@ import {
   dismiss,
   snooze,
   undo,
-} from "../state/proposals.js?v=3287";
-import { list } from "../state/collections.js?v=3287";
-import { agentOf, GUARDRAILS } from "./catalog.js?v=3287";
-import * as E from "./engine.js?v=3287";
-import { getLevels, mayPublishAlone, isPaused, setAlert, letGo } from "./state.js?v=3287";
+} from "../state/proposals.js?v=3296";
+import { list } from "../state/collections.js?v=3296";
+import { agentOf, GUARDRAILS } from "./catalog.js?v=3296";
+import * as E from "./engine.js?v=3296";
+import { getLevels, mayPublishAlone, isPaused, setAlert, letGo, holdReason } from "./state.js?v=3296";
+import { stillMoved } from "./needs-you.js?v=3296";
 
 // What the Topic's history says when you approve a post made from it here
 // (markUsed's default note is the chat's « Used in a chat as a source. »).
@@ -160,14 +169,21 @@ export function approveProposal(id, { draft = false } = {}) {
     navigate(`/playbook/${x.playbookId}?tab=voice&voice=${x.rule.network}`);
     return null;
   }
+  // Where it landed, and the way there: the same « View in Calendar » as a chat's Schedule.
+  const when = getPost(postId)?.when;
   showToast(
     draft
       ? "Saved in Drafts"
       : isMove(x)
-        ? "Moved"
+        ? `Moved to ${formatDayLabel(when)} at ${formatTimeOfDay(when)}`
         : x.action === "fix-failed"
           ? "Fixed: it retries in 5 minutes"
-          : "Scheduled",
+          : `Scheduled for ${formatDayLabel(when)} at ${formatTimeOfDay(when)}`,
+    {
+      action: draft
+        ? { label: "View in Drafts", onClick: () => navigate("/drafts") }
+        : when != null && { label: "View in Calendar", onClick: () => navigate(`/calendar?date=${dayKey(when)}`) },
+    },
   );
   return postId;
 }
@@ -384,7 +400,7 @@ export function canUndo(x, now = Date.now()) {
   if (x.status !== "done" || x.level !== "act") return false;
   const post = x.postId && getPost(x.postId);
   if (!post || post.status === "published" || (post.when != null && post.when <= now)) return false;
-  if (isMove(x)) return true;
+  if (isMove(x)) return stillMoved(x);
   if (x.action === "fix-failed") return false;
   return now - x.history.at(-1).at <= GUARDRAILS.undoMinutes * MIN;
 }
@@ -506,13 +522,12 @@ export function stopClock() {
 // Fires the next scripted event now (the agents page's demo control).
 export const fireNext = () => cursor < SCRIPT.length && (SCRIPT[cursor++](), (nextAt = Date.now() + 40000));
 
-// What an agent scheduled alone goes out at its time, unless publishing is held.
+// What an agent scheduled alone goes out at its time, unless it is on hold.
 function tick() {
-  if (!mayPublishAlone()) return;
   const now = Date.now();
   for (const x of getProposals({ status: "done", level: "act" })) {
     const p = x.postId && getPost(x.postId);
-    if (p && p.status === "scheduled" && p.when <= now && p.origin?.kind === "agent")
+    if (p && p.status === "scheduled" && p.when <= now && p.origin?.kind === "agent" && !holdReason(p))
       setPostStatus(p.id, "published", { metrics: { impressions: 0, engagement: 0, clicks: 0 } }, "system");
   }
 }

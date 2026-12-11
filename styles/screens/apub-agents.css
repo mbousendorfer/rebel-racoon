@@ -1,5 +1,12 @@
 /* APub (flag aPub) — the agents' surfaces: Up next, Needs you, the week's plan,
    Agents, Activity, and the proposal panel on <body> (src/modules/apub/agents/). */
+/* Every APub surface renders straight into #app, which clips (layout.css): #app
+   scrolls instead, as for the Agentic Inbox, so the position survives paint()
+   and the router resets it on a route change. One rule for the four roots. */
+.app-content:has(> .apub-ag, > .apub-cal, > .apub-drafts, > .apub-assets) {
+  overflow-y: auto;
+}
+
 .apub-ag {
   box-sizing: border-box;
   width: 100%;
@@ -118,10 +125,14 @@
   cursor: pointer;
 }
 
-.apub-ag__card:hover,
+.apub-ag__card:hover {
+  border-color: var(--ref-color-electric-blue-100);
+}
+/* The same ring as a Calendar card: a 1px colour change alone is not a focus cue. */
 .apub-ag__card:focus-visible {
   border-color: var(--ref-color-electric-blue-100);
-  outline: none;
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 1px;
 }
 
 .apub-ag__decision {

@@ -4,8 +4,8 @@
 // shell's delegated clicks write it through setDraftsFilter / setDraftsNetwork.
 // Moved out of right-panel.js, unchanged.
 
-import { sessionPlaybookId } from "../../active-playbook.js?v=3287";
-import { NETWORK_LABEL, networkMeta } from "../../social-profiles.js?v=3287";
+import { sessionPlaybookId } from "../../active-playbook.js?v=3296";
+import { NETWORK_LABEL, networkMeta } from "../../social-profiles.js?v=3296";
 import {
   getPosts,
   removePost,
@@ -14,28 +14,28 @@ import {
   attachImageToDraft,
   attachCarouselToDraft,
   undoRevision,
-} from "../../posts-store.js?v=3287";
-import { getContextById, getBrandKitGaps } from "../../contexts-store.js?v=3287";
-import { renderPostCard } from "../post-card.js?v=3287";
-import { isPostValid } from "../../post-validation.js?v=3287";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3287";
-import { html, raw } from "../../utils.js?v=3287";
-import { isFlagOn } from "../../feature-flags.js?v=3287";
-import { open as openNewScheduleModal } from "../schedule-modal.js?v=3287";
-import { open as openLegacyScheduleModal } from "../schedule-modal-legacy.js?v=3287";
-import { open as openConfirmModal } from "../confirm-modal.js?v=3287";
-import { open as openAssignModal } from "../assign-modal.js?v=3287";
-import { requireAccountFor } from "../connect-account-modal.js?v=3287";
-import { showToast } from "../toast.js?v=3287";
-import { writeFromChat, undoFromChat } from "../../apub-bridge.js?v=3287";
-import { addMention as addComposerMention } from "../../composer-mentions.js?v=3287";
-import { startDraftImageFlow } from "../../draft-image-flow.js?v=3287";
-import { openDraftStudio, quickImagePreset } from "../../modules/image-studio/index.js?v=3287";
-import { closeInline, activeSessionId, renderPanel } from "../right-panel.js?v=3287";
-import { navigate } from "../../router.js?v=3287";
-import { giveNetworkVoice } from "../../network-voice-flow.js?v=3287";
-import { startRewrite } from "../../draft-rewrite.js?v=3287";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3287";
+} from "../../posts-store.js?v=3296";
+import { getContextById, getBrandKitGaps } from "../../contexts-store.js?v=3296";
+import { renderPostCard } from "../post-card.js?v=3296";
+import { isPostValid } from "../../post-validation.js?v=3296";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3296";
+import { html, raw } from "../../utils.js?v=3296";
+import { isFlagOn } from "../../feature-flags.js?v=3296";
+import { open as openNewScheduleModal } from "../schedule-modal.js?v=3296";
+import { open as openLegacyScheduleModal } from "../schedule-modal-legacy.js?v=3296";
+import { open as openConfirmModal } from "../confirm-modal.js?v=3296";
+import { open as openAssignModal } from "../assign-modal.js?v=3296";
+import { requireAccountFor } from "../connect-account-modal.js?v=3296";
+import { showToast } from "../toast.js?v=3296";
+import { writeFromChat, undoFromChat } from "../../apub-bridge.js?v=3296";
+import { addMention as addComposerMention } from "../../composer-mentions.js?v=3296";
+import { startDraftImageFlow } from "../../draft-image-flow.js?v=3296";
+import { openDraftStudio, quickImagePreset } from "../../modules/image-studio/index.js?v=3296";
+import { closeInline, activeSessionId, renderPanel } from "../right-panel.js?v=3296";
+import { navigate } from "../../router.js?v=3296";
+import { giveNetworkVoice } from "../../network-voice-flow.js?v=3296";
+import { startRewrite } from "../../draft-rewrite.js?v=3296";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3296";
 
 // Drafts-mode local UI state — Lot 21 rich-card view. Filter strip at the
 // top of the panel head drives both axes : status (all / needs_fixes) and
@@ -391,10 +391,10 @@ function onPostSchedule(postId) {
     posts: [post],
     // The chat's Playbook — whose saved posting rhythm the modal opens on.
     playbookId: sessionPlaybookId(sid) || null,
-    onConfirm: () => {
+    onConfirm: (slots) => {
       // The modal queues the post on confirm; here we just drop it from
       // the Drafts workspace.
-      commitScheduled(sid, [post]);
+      commitScheduled(sid, [post], slots);
       selectedDraftIds.delete(post.id);
       renderPanel();
     },
@@ -480,8 +480,8 @@ export function onSectionSchedule(network) {
   openScheduleModal({
     posts: target,
     playbookId: sessionPlaybookId(sid) || null,
-    onConfirm: () => {
-      commitScheduled(sid, target);
+    onConfirm: (slots) => {
+      commitScheduled(sid, target, slots);
       for (const p of target) selectedDraftIds.delete(p.id);
       renderPanel();
     },
@@ -490,18 +490,18 @@ export function onSectionSchedule(network) {
 
 // The chat's "Adjust dates" on a schedule plan: the same modal, the same commit
 // as the panel's own Schedule, for the drafts the plan named. `onScheduled`
-// lets the chat say what happened.
-export function openScheduleForPosts(sid, posts, onScheduled, { series = false } = {}) {
+// lets the chat say what happened, `onUndone` that the toast's Undo took it back.
+export function openScheduleForPosts(sid, posts, onScheduled, { series = false, onUndone = null } = {}) {
   if (!sid || !posts.length) return;
   const snapshot = snapshotOf(sid, posts);
   openScheduleModal({
     posts,
     series,
     sessionId: sid,
-    onUndo: () => restore(sid, snapshot),
+    onUndo: () => (restore(sid, snapshot), onUndone?.()),
     playbookId: sessionPlaybookId(sid) || null,
     onConfirm: (slots) => {
-      commitScheduled(sid, posts);
+      commitScheduled(sid, posts, slots);
       for (const p of posts) selectedDraftIds.delete(p.id);
       renderPanel();
       onScheduled?.(slots);
@@ -571,14 +571,16 @@ export function commitAssigned(sid, posts, assignment) {
 const from = (sid) => ({ sessionId: sid, playbookId: sessionPlaybookId(sid) || null });
 
 // The drafts with their place in the chat, so an Undo puts them back in order.
-function snapshotOf(sid, posts) {
+export function snapshotOf(sid, posts) {
   return getPosts(sid)
     .map((post, idx) => ({ post, idx }))
     .filter(({ post }) => posts.some((p) => p.id === post.id));
 }
 
-function restore(sid, snapshot) {
-  for (const { post, idx } of snapshot) insertPost(sid, post, idx);
+// A draft still in the chat (left out of the Schedule) isn't put back twice.
+export function restore(sid, snapshot) {
+  const here = new Set(getPosts(sid).map((p) => p.id));
+  for (const { post, idx } of snapshot) if (!here.has(post.id)) insertPost(sid, post, idx);
   renderPanel();
 }
 
@@ -590,9 +592,11 @@ function onPostAssign(postId) {
 
 // Remove a freshly-scheduled batch from the Drafts workspace. The schedule
 // modal already pushes the posts onto the calendar queue (schedule-store)
-// on confirm, so here we only drop them from the list.
-function commitScheduled(sid, posts) {
-  for (const p of posts) removePost(sid, p.id);
+// on confirm, so here we only drop them from the list: those the modal
+// scheduled (`slots`), never a draft left out of it.
+function commitScheduled(sid, posts, slots) {
+  const scheduled = new Set(slots.map((s) => s.postId));
+  for (const p of posts) if (scheduled.has(p.id)) removePost(sid, p.id);
 }
 
 // Per-network "Save as drafts" — opens the save modal for the section's
@@ -608,7 +612,7 @@ export function onSectionSave(network) {
   if (snapshot.length === 0) return;
   const count = snapshot.length;
   const draftWord = count === 1 ? "draft" : "drafts";
-  Promise.all([import("../save-folder-modal.js?v=3287"), import("../../folders-store.js?v=3287")]).then(
+  Promise.all([import("../save-folder-modal.js?v=3296"), import("../../folders-store.js?v=3296")]).then(
     ([{ open: openSaveModal }, { addDraftsToFolder }]) => {
       openSaveModal({
         count,
@@ -1046,7 +1050,7 @@ export function handleDraftsClick(event) {
     if (!ref || !ref.sourceId || !ref.clipId) return true;
     const source = getStreamSources(sid).find((s) => s.id === ref.sourceId);
     if (!source) return true;
-    import("../../screens/clips/open-in-clips.js?v=3287").then(({ openInClips }) =>
+    import("../../screens/clips/open-in-clips.js?v=3296").then(({ openInClips }) =>
       openInClips(sid, source, ref.clipId),
     );
     return true;

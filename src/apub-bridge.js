@@ -3,16 +3,20 @@
 // One converter for the chat's three exits, Schedule, Save as draft and Assign
 // for review: a chat draft (posts-store shape: text paragraphs, hashtags, cta,
 // imageUrl / carousel / clipRef) becomes a post of schedule-store, the one stock,
-// with `origin: { kind: "chat", sessionId, postId }` and the chat's Playbook.
+// with `origin: { kind: "chat", sessionId, postId }` and the chat's Playbook. The
+// Clips space's Schedule goes the same way, its drafts keyed by their video:
+// `origin: { kind: "clips", videoId, postId }`.
 // Each write returns the new ids: an Undo hands them to undoFromChat. Flag OFF,
 // nothing is written here and every caller behaves as before.
 
-import { addToQueue, deletePosts, getPosts } from "./schedule-store.js?v=3287";
-import { queueEntries } from "./schedule-engine.js?v=3287";
-import { isFlagOn } from "./feature-flags.js?v=3287";
-import { profileForNetwork, normalizeNetwork } from "./social-profiles.js?v=3287";
-import { list as listCollection, add as addToCollection } from "./modules/apub/state/collections.js?v=3287";
-import { newId } from "./utils.js?v=3287";
+import { addToQueue, deletePosts, getPosts, dayKey } from "./schedule-store.js?v=3296";
+import { showToast } from "./components/toast.js?v=3296";
+import { navigate } from "./router.js?v=3296";
+import { queueEntries } from "./schedule-engine.js?v=3296";
+import { isFlagOn } from "./feature-flags.js?v=3296";
+import { profileForNetwork, normalizeNetwork } from "./social-profiles.js?v=3296";
+import { list as listCollection, add as addToCollection } from "./modules/apub/state/collections.js?v=3296";
+import { newId } from "./utils.js?v=3296";
 
 // The text as it will go out: paragraphs, then hashtags, then the CTA — what
 // post-validation counts (usedCharacters), so a draft valid in the chat stays valid.
@@ -32,11 +36,11 @@ function mediaOf(p) {
   return [];
 }
 
-// `from`: { sessionId, playbookId }. `fields(post, i)`: what the exit sets
-// (status, when, categoryId, assigneeIds, history). Returns the ids, or null
-// when the flag is off.
+// `from`: { sessionId, playbookId } (a chat) or { videoId, playbookId } (the Clips
+// space). `fields(post, i)`: what the exit sets (status, when, categoryId,
+// assigneeIds, history). Returns the ids, or null when the flag is off.
 export function writeFromChat(posts, from, fields = () => ({})) {
-  if (!isFlagOn("aPub") || !from?.sessionId) return null;
+  if (!isFlagOn("aPub") || !(from?.sessionId || from?.videoId)) return null;
   const at = Date.now();
   const list = posts.map((p, i) => {
     const id = newId("post");
@@ -53,7 +57,9 @@ export function writeFromChat(posts, from, fields = () => ({})) {
       text: textOf(p),
       media: mediaOf(p),
       createdBy: "u-me",
-      origin: { kind: "chat", sessionId: from.sessionId, postId: p.id },
+      origin: from.sessionId
+        ? { kind: "chat", sessionId: from.sessionId, postId: p.id }
+        : { kind: "clips", videoId: from.videoId, postId: p.id },
       ...own,
       history: [{ at, kind: "created", by: "u-me" }, ...(own.history || [])],
     };
@@ -74,6 +80,19 @@ export function scheduleFromChat(slots, from) {
   );
   if (!ids) addToQueue(queueEntries(slots));
   return ids;
+}
+
+// The toast of a Schedule (both modals, the chat's plan): the message alone, plus
+// Undo and View in Calendar when the posts landed in APub (`ids`). Undo takes them
+// out of APub, then `onUndo` puts the drafts back where they were.
+export function scheduledToast(message, slots, ids, onUndo) {
+  const first = Math.min(...slots.map((s) => s.when));
+  showToast(message, {
+    action: ids && [
+      { label: "Undo", onClick: () => (undoFromChat(ids), onUndo?.()) },
+      { label: "View in Calendar", onClick: () => navigate(`/calendar?date=${dayKey(first)}`) },
+    ],
+  });
 }
 
 // The Save dialog's folder picker, when the drafts land in APub: its Drafts

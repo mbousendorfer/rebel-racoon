@@ -23,16 +23,16 @@
 // view. There is an explicit Load more too, and both do exactly the same thing —
 // an infinite list with no button is unusable by keyboard.
 
-import { html, raw, escapeAttr } from "../utils.js?v=3287";
-import { conceptText } from "../concepts.js?v=3287";
-import { navigate, getPath } from "../router.js?v=3287";
-import { parseHashParams, setHashQuery } from "../url-state.js?v=3287";
-import { renderTopbar } from "../components/topbar.js?v=3287";
-import { showToast } from "../components/toast.js?v=3287";
-import { renderEmptyState } from "../components/empty-state.js?v=3287";
-import { openNewPlaybookFlow } from "../context-builder.js?v=3287";
-import { getContexts, getContextById, getDefaultContext } from "../contexts-store.js?v=3287";
-import { getFeedForPlaybook, subscribe as subscribeFeeds } from "../topic-feeds-store.js?v=3287";
+import { html, raw, escapeAttr } from "../utils.js?v=3296";
+import { conceptText } from "../concepts.js?v=3296";
+import { navigate, getPath } from "../router.js?v=3296";
+import { parseHashParams, setHashQuery } from "../url-state.js?v=3296";
+import { renderTopbar } from "../components/topbar.js?v=3296";
+import { showToast } from "../components/toast.js?v=3296";
+import { renderEmptyState } from "../components/empty-state.js?v=3296";
+import { openNewPlaybookFlow } from "../context-builder.js?v=3296";
+import { getContexts, getContextById, getDefaultContext } from "../contexts-store.js?v=3296";
+import { getFeedForPlaybook, subscribe as subscribeFeeds } from "../topic-feeds-store.js?v=3296";
 import {
   getTopicsForFeed,
   groupTopicsByAge,
@@ -43,7 +43,7 @@ import {
   ignoreTopic,
   unignoreTopic,
   subscribe as subscribeTopics,
-} from "../topics-store.js?v=3287";
+} from "../topics-store.js?v=3296";
 import {
   TOPIC_SOURCES,
   TOPIC_KINDS,
@@ -52,20 +52,20 @@ import {
   findTopicSource,
   findCadence,
   isLiveSource,
-} from "../topics-catalog.js?v=3287";
-import { renderTopicCard } from "../components/topic-card.js?v=3287";
-import { renderAvatar } from "../social-profiles.js?v=3287";
+} from "../topics-catalog.js?v=3296";
+import { renderTopicCard } from "../components/topic-card.js?v=3296";
+import { renderAvatar } from "../social-profiles.js?v=3296";
 import {
   renderTopicArticle,
   renderTopicHeader,
   renderTopicActions,
   renderTopicStates,
-} from "../topic-article.js?v=3287";
-import { firstRunText, FIRST_RUN_BRAND } from "./home/lists.js?v=3287";
-import { openIgnoreReason } from "../components/topic-ignore-modal.js?v=3287";
-import { openTopicHistory } from "../components/topic-history-modal.js?v=3287";
-import { useTopicInChat } from "../topic-flow.js?v=3287";
-import { canEdit } from "../playbook-access.js?v=3287";
+} from "../topic-article.js?v=3296";
+import { firstRunText, FIRST_RUN_BRAND } from "./home/lists.js?v=3296";
+import { openIgnoreReason } from "../components/topic-ignore-modal.js?v=3296";
+import { openTopicHistory } from "../components/topic-history-modal.js?v=3296";
+import { useTopicInChat } from "../topic-flow.js?v=3296";
+import { canEdit } from "../playbook-access.js?v=3296";
 
 const PAGE = 10;
 // Long enough to read the scanning line, short enough that nobody waits for it

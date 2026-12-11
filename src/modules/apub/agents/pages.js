@@ -3,20 +3,20 @@
 // stores and of `ui` (index.js's view state); every gesture is a data-apub-ag-*
 // attribute that index.js handles.
 
-import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3287";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3287";
-import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3287";
-import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3287";
-import { getContexts, getContextById } from "../../../contexts-store.js?v=3287";
-import { networkLabel, networkIcon } from "../../../social-profiles.js?v=3287";
-import { renderTopicArticle } from "../../../topic-article.js?v=3287";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3287";
-import { getProposals, getProposal } from "../state/proposals.js?v=3287";
-import { get as getCollection } from "../state/collections.js?v=3287";
-import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3287";
-import { needsYou, lanes, isOpen } from "./needs-you.js?v=3287";
-import { getLevel, currentPreset, isPaused, getAlert } from "./state.js?v=3287";
-import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3287";
+import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3296";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3296";
+import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3296";
+import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3296";
+import { getContexts, getContextById } from "../../../contexts-store.js?v=3296";
+import { networkLabel, networkIcon } from "../../../social-profiles.js?v=3296";
+import { renderTopicArticle } from "../../../topic-article.js?v=3296";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3296";
+import { getProposals, getProposal } from "../state/proposals.js?v=3296";
+import { get as getCollection } from "../state/collections.js?v=3296";
+import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3296";
+import { needsYou, lanes, isOpen } from "./needs-you.js?v=3296";
+import { getLevel, currentPreset, isPaused, getAlert, holdReason } from "./state.js?v=3296";
+import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3296";
 
 const DAY = 86400000;
 const at = (ts) => (ts == null ? "No slot yet" : `${formatDayLabel(ts)}, ${formatTimeOfDay(ts)}`);
@@ -75,14 +75,14 @@ const empty = (icon, title, body, action = "") =>
     level: 3,
   });
 
-// Pause all and the critical alert, said once, on every agents page.
-function brakes() {
+// Pause all and the critical alert, said once, on every agents page and the Calendar.
+export function brakes() {
   const alert = getAlert();
   return [
     isPaused() &&
       notice(
-        `You paused all publishing: ${plural(onHold(), "post")} on hold`,
-        "My agents keep planning and drafting; nothing is published, and nothing resumes on its own.",
+        onHold() ? `You paused all publishing: ${plural(onHold(), "post")} on hold` : "You paused all publishing",
+        "My agents keep planning and drafting. Nothing goes out until you resume it.",
         html`<button type="button" class="ap-button stroked grey" data-apub-ag-resume>Resume all now</button>`,
       ),
     alert &&
@@ -95,7 +95,8 @@ function brakes() {
     .filter(Boolean)
     .join("");
 }
-const onHold = () => getPosts({ from: Date.now(), to: Date.now() + DAY, status: ["scheduled", "queued"] }).length;
+// Every post the Calendar marks On hold, not just tomorrow's: the count and the marks agree.
+const onHold = () => getPosts({ from: Date.now(), status: ["scheduled", "queued"] }).filter(holdReason).length;
 
 // ── Up next ──────────────────────────────────────────────────────────────────
 function aloneSince(now = Date.now()) {
@@ -125,7 +126,7 @@ export function upNext(ui) {
         ${alone.length
           ? raw(
               html`Since yesterday, your agents did ${plural(alone.length, "thing")} on their own.
-                <button type="button" class="ap-link" data-apub-ag-see aria-expanded="${ui.see}">
+                <button type="button" class="ap-link" data-apub-ag-see aria-expanded="${String(!!ui.see)}">
                   ${ui.see ? "Hide them" : "See them"}
                 </button>`,
             )
@@ -267,10 +268,17 @@ function needsCard(queue, ui) {
         )
       : ""}
     <div class="apub-ag__actions">
-      <button type="button" class="ap-button transparent grey" data-apub-ag-why aria-expanded="${ui.why}">Why?</button>
+      <button type="button" class="ap-button transparent grey" data-apub-ag-why aria-expanded="${String(!!ui.why)}">
+        Why?
+      </button>
       ${d.others.length
         ? raw(
-            html`<button type="button" class="ap-button stroked grey" data-apub-ag-others aria-expanded="${ui.others}">
+            html`<button
+              type="button"
+              class="ap-button stroked grey"
+              data-apub-ag-others
+              aria-expanded="${String(!!ui.others)}"
+            >
               <span>Other ways</span><i class="ap-icon-chevron-${ui.others ? "up" : "down"}"></i>
             </button>`,
           )
@@ -425,8 +433,8 @@ export function plan(week, ui) {
     <section class="apub-ag__summary">
       <h2>Week of ${formatDayLabel(start)}</h2>
       <p>
-        ${raw(agentChip("planner"))} v${v} · ${plural(pending.length, "post")} on ${plural(nets.size, "network")}, for
-        ${plural(days.length, "empty day")}
+        ${raw(agentChip("planner"))} ${v > 1 ? `Version ${v} · ` : ""}${plural(pending.length, "post")} on
+        ${plural(nets.size, "network")}, for ${plural(days.length, "empty day")}
       </p>
     </section>
     <section class="apub-ag__section apub-ag__impact">
@@ -457,7 +465,12 @@ export function plan(week, ui) {
       <span>${ticked.length} of ${pending.length} posts selected</span>
       <div class="apub-ag__actions">
         <button type="button" class="ap-button transparent grey" data-apub-ag-reject="${planId}">Reject</button>
-        <button type="button" class="ap-button stroked grey" data-apub-ag-changes aria-expanded="${ui.changes}">
+        <button
+          type="button"
+          class="ap-button stroked grey"
+          data-apub-ag-changes
+          aria-expanded="${String(!!ui.changes)}"
+        >
           <span>Request changes</span><i class="ap-icon-chevron-${ui.changes ? "up" : "down"}"></i>
         </button>
         <button
@@ -821,7 +834,7 @@ ${ui.draft ?? x.post.text}</textarea
             html`<section class="apub-ag-panel__topic">
               <h3>From the topic</h3>
               ${ui.article ? "" : raw(html`<p>${topicTitle(t)}</p>`)}
-              <button type="button" class="ap-link" data-apub-ag-article aria-expanded="${ui.article}">
+              <button type="button" class="ap-link" data-apub-ag-article aria-expanded="${String(!!ui.article)}">
                 ${ui.article ? "Hide the article" : "Read the article"}
               </button>
               ${ui.article ? raw(renderTopicArticle(t, { withPosts: false, headerOpts: { withMenu: false } })) : ""}

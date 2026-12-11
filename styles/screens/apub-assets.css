@@ -121,7 +121,7 @@
   height: 112px;
   border-radius: var(--ref-border-radius-sm);
   background: var(--ref-color-grey-05);
-  color: var(--ref-color-grey-60);
+  color: var(--ref-color-grey-80);
   overflow: hidden;
 }
 
@@ -182,7 +182,7 @@
 }
 
 .apub-assets__folder > i {
-  color: var(--ref-color-grey-60);
+  color: var(--ref-color-grey-80);
 }
 
 .apub-assets__tile-actions {

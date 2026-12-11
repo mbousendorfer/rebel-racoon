@@ -325,7 +325,7 @@
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   flex-wrap: wrap;
   gap: var(--ref-spacing-xxxs);
   padding-top: var(--ref-spacing-xxs);
@@ -334,8 +334,17 @@
   font-size: var(--sys-text-style-caption-size);
   pointer-events: auto !important;
 }
+.apub-cal-mark > span {
+  /* Keeps the icon beside its text in a narrow Month cell; Undo / Stop wrap below. */
+  flex: 1 1 0;
+  min-width: 0;
+}
 .apub-cal-mark.is-window i {
   color: var(--ref-color-orange-100);
+}
+/* The Stop menu opens over the List's sticky day headers (z-index 1). */
+.apub-cal-mark:has(.apub-cal-pop[open]) {
+  z-index: 2;
 }
 .apub-cal-ghost {
   border-style: dashed;
@@ -445,6 +454,8 @@
   font-weight: var(--ref-font-weight-bold);
   white-space: nowrap;
 }
+/* A <div> in the cell: a flex <td> leaves the table and its marks overflow the
+   DS's fixed row height, under the next day's header. */
 .apub-cal-list__what {
   display: flex;
   flex-direction: column;

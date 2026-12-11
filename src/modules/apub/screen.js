@@ -17,28 +17,32 @@
 //                         attributes only: data-apub-cal-*, data-apub-drafts-*,
 //                         data-apub-assets-*, data-apub-ag-*.
 //   onHook?(e, el, ctx)   the agents only: a click on an agentic slot of the
-//                         Calendar (hooks.js), whatever the surface.
-// Any store change (posts, proposals, collections, Topics) repaints the page.
+//                         Calendar (hooks.js), whatever the surface. A click on
+//                         a <summary> inside one (the Stop menu) stays the
+//                         surface's: it opens its menu.
+// Any store change (posts, proposals, collections, Topics) or agents' state
+// (levels, Pause all, the alert) repaints the page.
 //
 // Flag OFF: /calendar and /drafts stay the New Nav's placeholders; the other
 // routes go home.
 
-import { navigate, getPath } from "../../router.js?v=3287";
-import { isFlagOn } from "../../feature-flags.js?v=3287";
-import { parseHashParams } from "../../url-state.js?v=3287";
-import { setTopbarActions } from "../../components/topbar.js?v=3287";
-import { renderSidebar } from "../../components/sidebar.js?v=3287";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3287";
-import { subscribe as subscribePosts } from "../../schedule-store.js?v=3287";
-import { subscribe as subscribeTopics } from "../../topics-store.js?v=3287";
-import { subscribe as subscribeProposals } from "./state/proposals.js?v=3287";
-import { subscribe as subscribeCollections } from "./state/collections.js?v=3287";
-import { HOOK_SELECTOR } from "./hooks.js?v=3287";
-import { needsYouCount } from "./agents/needs-you.js?v=3287";
-import * as calendar from "./calendar/index.js?v=3287";
-import * as drafts from "./drafts/index.js?v=3287";
-import * as assets from "./assets/index.js?v=3287";
-import * as agents from "./agents/index.js?v=3287";
+import { navigate, getPath } from "../../router.js?v=3296";
+import { isFlagOn } from "../../feature-flags.js?v=3296";
+import { parseHashParams } from "../../url-state.js?v=3296";
+import { setTopbarActions } from "../../components/topbar.js?v=3296";
+import { renderSidebar } from "../../components/sidebar.js?v=3296";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3296";
+import { subscribe as subscribePosts } from "../../schedule-store.js?v=3296";
+import { subscribe as subscribeTopics } from "../../topics-store.js?v=3296";
+import { subscribe as subscribeProposals } from "./state/proposals.js?v=3296";
+import { subscribe as subscribeCollections } from "./state/collections.js?v=3296";
+import { subscribe as subscribeAgents, isPaused } from "./agents/state.js?v=3296";
+import { HOOK_SELECTOR } from "./hooks.js?v=3296";
+import { needsYouCount } from "./agents/needs-you.js?v=3296";
+import * as calendar from "./calendar/index.js?v=3296";
+import * as drafts from "./drafts/index.js?v=3296";
+import * as assets from "./assets/index.js?v=3296";
+import * as agents from "./agents/index.js?v=3296";
 
 const SURFACES = {
   upnext: [agents, "Up next"],
@@ -66,10 +70,9 @@ export function renderApub(surface) {
       else navigate("/");
       return;
     }
-    const [handler, title] = SURFACES[surface];
+    const [handler] = SURFACES[surface];
     target = el;
     ctx = { surface, params, query: parseHashParams(), path: getPath() };
-    setTopbarActions(ctx.path, "", { left: `<h1 class="app-topbar__title">${title}</h1>` });
     mount();
     paint(handler);
     return teardown;
@@ -81,8 +84,20 @@ function paint(handler = SURFACES[ctx.surface][0]) {
   if (!target?.isConnected) return;
   // The nav's Up next counter follows Needs you.
   if (navCount !== (navCount = needsYouCount())) renderSidebar();
+  topbar();
   handler.render(target, ctx);
   for (const h of HANDLERS) h.overlay?.(ctx);
+}
+
+// The title, and the brake on every Publishing page (the agents page has its own,
+// beside the levels it stops). Paused, the brakes notice says it with Resume, on
+// Up next, the plan, the Activity and the Calendar. The agents handle the click.
+function topbar() {
+  const brake =
+    ctx.surface === "agents" || isPaused()
+      ? ""
+      : `<button type="button" class="ap-button stroked grey" data-apub-ag-pause><i class="ap-icon-pause" aria-hidden="true"></i><span>Pause all publishing</span></button>`;
+  setTopbarActions(ctx.path, brake, { left: `<h1 class="app-topbar__title">${SURFACES[ctx.surface][1]}</h1>` });
 }
 
 function mount() {
@@ -93,12 +108,12 @@ function mount() {
     cleanups.push(() => document.removeEventListener(type, fn));
   }
   const repaint = () => paint();
-  for (const sub of [subscribePosts, subscribeTopics, subscribeProposals, subscribeCollections])
+  for (const sub of [subscribePosts, subscribeTopics, subscribeProposals, subscribeCollections, subscribeAgents])
     cleanups.push(sub(repaint));
 }
 
 function dispatch(type, e) {
-  const hook = type === "click" && e.target.closest?.(HOOK_SELECTOR);
+  const hook = type === "click" && !e.target.closest?.("summary") && e.target.closest?.(HOOK_SELECTOR);
   if (hook) return agents.onHook?.(e, hook, ctx);
   for (const h of HANDLERS) h[method(type)]?.(e, ctx);
 }

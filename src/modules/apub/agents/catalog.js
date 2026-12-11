@@ -14,7 +14,7 @@ export const AGENTS = Object.freeze([
     icon: "ap-icon-calendar",
     does: "Builds the week's plan for the empty days.",
     reads:
-      "The calendar's empty days, the Topics to review no card uses, your notes, Library and each Playbook's cadence.",
+      "The calendar's empty days, the Topics to review that no other card cites, your notes, Library and each Playbook's cadence.",
   },
   {
     id: "trends",

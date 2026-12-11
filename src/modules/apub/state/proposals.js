@@ -13,20 +13,29 @@
 //   slot ({ when, profileId } · null: a post to write has none),
 //   post ({ network, text (null = to write), format, media, labels } · null),
 //   angle? (Curator), rule? ({ network, text }: a voice rule, Trends),
+//   previous? ({ text, when? }: what a rewrite replaced, for the diff of Ask for
+//   changes and of the plan's next version; null when nothing changed),
 //   why [{ value, label }] (proof, a figure and what it counts), confidence (0–1),
 //   level (suggest · draft · act), status (pending · approved · dismissed ·
 //   snoozed · done · undone), createdAt, goodUntil?, snoozedUntil?,
 //   dismissReason?, history [{ at, kind, by, note?, from?, to? }].
+//
+// History kinds: proposed · approved · dismissed · snoozed · done · undone (the
+// transitions below), and through updateProposal: edited (you changed the text,
+// or asked for changes) · written (an agent wrote a post to write: Suggest →
+// Draft) · held (Pause all or the alert kept an Act at Draft) · level (you
+// switched the action to Act and the agent took it) · changes-requested (you
+// asked Planner for a new version of its plan). The Activity reads them.
 //
 // This module only keeps the facts and their transitions. What a gesture does
 // elsewhere (write the post in schedule-store, call markUsed on a Topic, log the
 // Activity) is the agents' module's job: approve() here does not publish anything.
 // In memory; a reload re-seeds. A first-time user starts with none.
 
-import { APUB_PROPOSALS } from "../../../mocks.js?v=3287";
-import { isNewUser } from "../../../user-mode.js?v=3287";
-import { createNotifier } from "../../../store-utils.js?v=3287";
-import { newId } from "../../../utils.js?v=3287";
+import { APUB_PROPOSALS } from "../../../mocks.js?v=3296";
+import { isNewUser } from "../../../user-mode.js?v=3296";
+import { createNotifier } from "../../../store-utils.js?v=3296";
+import { newId } from "../../../utils.js?v=3296";
 
 let proposals = isNewUser() ? [] : APUB_PROPOSALS.map((p) => ({ ...p, history: [...p.history] }));
 const notifier = createNotifier("apub-proposals");

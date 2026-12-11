@@ -5,9 +5,9 @@
 // the thread. Plus the post-plan switch and the schedule plan's "Adjust dates".
 // Moved out of session.js, unchanged; it touches none of the screen's state.
 
-import { escapeHtml, formatDayLabel, formatTimeOfDay } from "../../utils.js?v=3287";
-import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../../social-profiles.js?v=3287";
-import { requireAccountFor } from "../../components/connect-account-modal.js?v=3287";
+import { escapeHtml, formatDayLabel, formatTimeOfDay } from "../../utils.js?v=3296";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../../social-profiles.js?v=3296";
+import { requireAccountFor } from "../../components/connect-account-modal.js?v=3296";
 import {
   getThread,
   postAssistantMessage,
@@ -20,39 +20,41 @@ import {
   startPending,
   finishPending,
   postActivity,
-} from "../../assistant.js?v=3287";
-import { startRewrite, languageOf, TRANSLATE_LANGUAGES } from "../../draft-rewrite.js?v=3287";
-import { startPostPlan, planAskNetworks } from "../../post-plan-flow.js?v=3287";
-import { startPostChat } from "../../post-chat-flow.js?v=3287";
+} from "../../assistant.js?v=3296";
+import { startRewrite, languageOf, TRANSLATE_LANGUAGES } from "../../draft-rewrite.js?v=3296";
+import { startPostPlan, planAskNetworks } from "../../post-plan-flow.js?v=3296";
+import { startPostChat } from "../../post-chat-flow.js?v=3296";
 import {
   MENTION_ASK,
   UNMENTION_ASK,
   mentionNamesIn,
   mentionInDrafts,
   unmentionInDrafts,
-} from "../../mention-flow.js?v=3287";
+} from "../../mention-flow.js?v=3296";
 import {
   getPlans as getPostPlans,
   getActivePlan as getActivePostPlan,
   setActivePlan as setActivePostPlan,
-} from "../../post-plan-store.js?v=3287";
-import { getSources } from "../../library.js?v=3287";
-import { getPosts, removePost, addPostDraft, updatePostContent } from "../../posts-store.js?v=3287";
-import * as inlineQuestion from "../../inline-question.js?v=3287";
-import { planSlots, defaultStrategy, CADENCES } from "../../schedule-engine.js?v=3287";
-import { scheduleFromChat } from "../../apub-bridge.js?v=3287";
-import { refLabel } from "../../chat-refs.js?v=3287";
+} from "../../post-plan-store.js?v=3296";
+import { getSources } from "../../library.js?v=3296";
+import { getPosts, removePost, addPostDraft, updatePostContent } from "../../posts-store.js?v=3296";
+import * as inlineQuestion from "../../inline-question.js?v=3296";
+import { planSlots, defaultStrategy, CADENCES } from "../../schedule-engine.js?v=3296";
+import { scheduleFromChat, scheduledToast } from "../../apub-bridge.js?v=3296";
+import { refLabel } from "../../chat-refs.js?v=3296";
 import {
   openScheduleForPosts,
+  snapshotOf,
+  restore,
   onPostImage,
   openAssignForPosts,
   commitAssigned,
-} from "../../components/right-panel/drafts-view.js?v=3287";
-import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER } from "../../org.js?v=3287";
-import { isPostValid } from "../../post-validation.js?v=3287";
-import { reviewBlock } from "../../components/assign-modal.js?v=3287";
-import { isFlagOn } from "../../feature-flags.js?v=3287";
-import { focusInPanel, renderPanel } from "../../components/right-panel.js?v=3287";
+} from "../../components/right-panel/drafts-view.js?v=3296";
+import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER } from "../../org.js?v=3296";
+import { isPostValid } from "../../post-validation.js?v=3296";
+import { reviewBlock } from "../../components/assign-modal.js?v=3296";
+import { isFlagOn } from "../../feature-flags.js?v=3296";
+import { focusInPanel, renderPanel } from "../../components/right-panel.js?v=3296";
 
 // "Delete all the drafts" — a destructive, irreversible ask, so I confirm it in
 // the chat (Quickpicker) instead of acting on the sentence. Same set the Drafts
@@ -632,9 +634,16 @@ function planSchedule(session, drafts) {
         openPlanInModal(sessionId, planId);
         return;
       }
-      scheduleFromChat(slots, { sessionId, playbookId: session.contextId || null });
+      const snapshot = snapshotOf(sessionId, drafts);
+      const ids = scheduleFromChat(slots, { sessionId, playbookId: session.contextId || null });
       for (const post of drafts) removePost(sessionId, post.id);
       finishSchedulePlan(sessionId, planId, slots);
+      // Flag aPub: the same toast as the modal's, its Undo taking the plan back.
+      if (ids)
+        scheduledToast(`${postsWord(n)} scheduled`, slots, ids, () => {
+          restore(sessionId, snapshot);
+          undoSchedulePlan(sessionId, planId);
+        });
     },
     onSkip: () => {
       setSchedulePlanStatus(sessionId, planId, "dismissed");
@@ -656,6 +665,13 @@ function finishSchedulePlan(sessionId, planId, slots) {
   );
 }
 
+// The toast's Undo took the plan back: its drafts are in the chat again, its
+// dates editable, and the thread says so rather than « Done, I scheduled ».
+function undoSchedulePlan(sessionId, planId) {
+  setSchedulePlanStatus(sessionId, planId, "dismissed");
+  postAssistantMessage(sessionId, "Undone. I put them back in your drafts.");
+}
+
 // The plan's drafts in the schedule modal — from "Adjust dates", or straight
 // from a date in the plan (the quick way to change one). Scheduling there
 // settles the plan, and the plan's question if it's still open.
@@ -664,8 +680,13 @@ export function openPlanInModal(sessionId, planId) {
   if (!plan) return;
   const posts = plan.rows.map((r) => getPosts(sessionId).find((p) => p.id === r.postId)).filter(Boolean);
   if (!posts.length) return;
-  openScheduleForPosts(sessionId, posts, (slots) => {
-    if (inlineQuestion.isActive(sessionId)) inlineQuestion.exit(sessionId);
-    finishSchedulePlan(sessionId, planId, slots);
-  });
+  openScheduleForPosts(
+    sessionId,
+    posts,
+    (slots) => {
+      if (inlineQuestion.isActive(sessionId)) inlineQuestion.exit(sessionId);
+      finishSchedulePlan(sessionId, planId, slots);
+    },
+    { onUndone: () => undoSchedulePlan(sessionId, planId) },
+  );
 }

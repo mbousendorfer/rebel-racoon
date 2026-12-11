@@ -12,22 +12,27 @@
 //               Undo is data-apub-hook="undo".
 //   window      data-apub-window="<post id>" data-apub-until="<epoch ms>": the
 //               « Goes out at 6:30pm unless you stop it » line inside the post;
-//               Stop is data-apub-hook="stop".
-//   now         data-apub-now="<epoch ms>": the Now line, in Week and in List.
+//               Stop opens a menu of reasons, each data-apub-hook="stop" + data-reason.
+//   now         data-apub-now="<epoch ms>": the Now line, in Week and in List (a
+//               marker, not handed to the agents).
+// Beside them, not a hook: « On hold » on a post that won't go out at its time,
+// and the brakes (Pause all, the critical alert) said once above the view.
 
-import { html, raw, plural } from "../../../utils.js?v=3287";
+import { html, raw, plural } from "../../../utils.js?v=3296";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   renderAvatar,
   networkLabel,
-} from "../../../social-profiles.js?v=3287";
-import { memberName } from "../../../org.js?v=3287";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3287";
-import { notesBetween } from "../state/collections.js?v=3287";
-import { agentOf } from "../agents/catalog.js?v=3287";
-import { HOOKS } from "../hooks.js?v=3287";
-import * as D from "./dates.js?v=3287";
+} from "../../../social-profiles.js?v=3296";
+import { memberName } from "../../../org.js?v=3296";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3296";
+import { notesBetween } from "../state/collections.js?v=3296";
+import { agentOf } from "../agents/catalog.js?v=3296";
+import { HOOKS } from "../hooks.js?v=3296";
+import { STOP_REASONS } from "../agents/actions.js?v=3296";
+import { brakes } from "../agents/pages.js?v=3296";
+import * as D from "./dates.js?v=3296";
 import {
   ui,
   VIEWS,
@@ -44,11 +49,12 @@ import {
   movesByPost,
   movedFrom,
   windowsByPost,
+  holdReason,
   activeFilterCount,
   hasFilters,
   profileOn,
   assignedToMe,
-} from "./model.js?v=3287";
+} from "./model.js?v=3296";
 
 export const NOTE_COLORS = ["yellow", "purple", "pink", "red", "blue", "green", "orange", "mint", "cyan", "grey"];
 const STATUS_TONE = {
@@ -104,10 +110,15 @@ export function mediaChip(media) {
   return html`<span class="apub-cal-media"><i class="${icon}" aria-hidden="true"></i><span>${name}</span></span>`;
 }
 
+// The labels, and « Boosted » on paid content (prod's card tag).
 const labels = (p) =>
-  p.labels?.length
+  p.labels?.length || p.paid
     ? html`<span class="apub-cal-labels"
-        >${p.labels.map((l) => html`<span class="ap-tag grey mini"><span>${l}</span></span>`)}</span
+        >${p.paid
+          ? raw(
+              `<span class="ap-tag menthol mini"><i class="ap-icon-dollar-sign" aria-hidden="true"></i><span>Boosted</span></span>`,
+            )
+          : ""}${(p.labels || []).map((l) => html`<span class="ap-tag grey mini"><span>${l}</span></span>`)}</span
       >`
     : "";
 
@@ -232,7 +243,7 @@ function toolbar(q, days) {
         class="${ui.pop === "create" ? "open" : ""}"
         aria-label="More ways to create"
         aria-haspopup="menu"
-        aria-expanded="${ui.pop === "create"}"
+        aria-expanded="${String(ui.pop === "create")}"
         data-apub-cal-pop="create"
       >
         <i class="ap-icon-chevron-down" aria-hidden="true"></i>
@@ -367,7 +378,12 @@ function filterBar(q) {
       <button type="button" class="ap-filter-chip" aria-pressed="${mineOn}" data-apub-cal-mine>
         Assigned to me (${mine})
       </button>
-      <button type="button" class="ap-button stroked grey" aria-expanded="${ui.filtersOpen}" data-apub-cal-filters>
+      <button
+        type="button"
+        class="ap-button stroked grey"
+        aria-expanded="${String(!!ui.filtersOpen)}"
+        data-apub-cal-filters
+      >
         <i class="ap-icon-filter"></i><span>Filters${n ? ` (${n})` : ""}</span>
       </button>
       <span class="apub-cal__tz">${raw(tzSelect())}</span>
@@ -406,7 +422,6 @@ export function postCard(p, { moves, windows, compact = false } = {}) {
   const move = moves?.get(p.id);
   const win = windows?.get(p.id);
   const drag = p.status !== "published" && p.status !== "pending";
-  const from = move && movedFrom(move);
   const head = html`<span class="apub-cal-post__head">
     ${raw(avatar(p.profileId, p.network, compact ? 16 : 24))}
     <span class="apub-cal-post__time">${p.when == null ? "No date" : D.clock(p.when)}</span>
@@ -441,25 +456,48 @@ export function postCard(p, { moves, windows, compact = false } = {}) {
           >`,
         )
       : ""}
-    ${move
-      ? raw(
-          html`<span class="apub-cal-mark" ${attrs({ [HOOKS.moved]: move.id, "data-apub-from": from ?? "" })}>
-            <i class="ap-icon-history" aria-hidden="true"></i>
-            <span>Moved by ${agentOf(move.agent)?.name}${from ? ` from ${D.clock(from)}` : ""}</span>
-            <button type="button" class="ap-link small standalone" ${attrs({ [HOOKS.gesture]: "undo" })}>Undo</button>
-          </span>`,
-        )
-      : ""}
-    ${win
-      ? raw(
-          html`<span class="apub-cal-mark is-window" ${attrs({ [HOOKS.window]: p.id, "data-apub-until": p.when })}>
-            <i class="ap-icon-clock" aria-hidden="true"></i>
-            <span>Goes out at ${D.clock(p.when)} unless you stop it</span>
-            <button type="button" class="ap-link small standalone" ${attrs({ [HOOKS.gesture]: "stop" })}>Stop</button>
-          </span>`,
-        )
-      : ""}
+    ${raw(marks(p, move, win))}
   </div>`;
+}
+
+// The agents' marks on a post, in a card and in a List row: moved (Undo), in the
+// send window (Stop, with its reason), on hold (Pause all, the alert, a paused queue).
+function marks(p, move, win) {
+  const from = move && movedFrom(move);
+  const hold = holdReason(p);
+  return [
+    move &&
+      html`<span class="apub-cal-mark" ${attrs({ [HOOKS.moved]: move.id, "data-apub-from": from ?? "" })}>
+        <i class="ap-icon-history" aria-hidden="true"></i>
+        <span>Moved by ${agentOf(move.agent)?.name}${from ? ` from ${D.clock(from)}` : ""}</span>
+        <button type="button" class="ap-link small standalone" ${attrs({ [HOOKS.gesture]: "undo" })}>Undo</button>
+      </span>`,
+    win &&
+      html`<span class="apub-cal-mark is-window" ${attrs({ [HOOKS.window]: p.id, "data-apub-until": p.when })}>
+        <i class="ap-icon-clock" aria-hidden="true"></i>
+        <span>Goes out at ${D.clock(p.when)} unless you stop it</span>
+        ${raw(
+          pop(
+            `stop:${p.id}`,
+            "Stop",
+            menu(
+              STOP_REASONS.map((r) => ({
+                label: `Stop: ${r.toLowerCase()}`,
+                attrs: { [HOOKS.gesture]: "stop", "data-reason": r },
+              })),
+              "is-right",
+            ),
+            { cls: "apub-cal-mark__stop", sumCls: "ap-link small standalone" },
+          ),
+        )}
+      </span>`,
+    hold &&
+      html`<span class="apub-cal-mark is-hold">
+        <i class="ap-icon-pause" aria-hidden="true"></i><span>On hold: ${hold}</span>
+      </span>`,
+  ]
+    .filter(Boolean)
+    .join("");
 }
 
 // A proposal on its slot: the whole ghost is the hook (the agents open it).
@@ -708,43 +746,19 @@ function listRow(p, ctx, preview) {
       ></label>
     </td>
     <td class="apub-cal-list__when">${p.when == null ? "No date" : D.clock(p.when)}</td>
-    <td class="apub-cal-list__what">
-      <span class="apub-cal-list__who">
-        ${group.length > 1
-          ? raw(
-              html`<span class="ap-avatar-group">${group.map((g) => avatar(g.profileId, g.network))}</span
-                ><span>${plural(group.length, "profile")}</span>`,
-            )
-          : raw(html`${raw(avatar(p.profileId, p.network))}<span>${profileName(p.profileId, p.network)}</span>`)}
-      </span>
-      <button type="button" class="apub-cal-list__text" data-apub-cal-open="${p.id}">${p.text}</button>
-      ${preview ? raw(mediaChip(p.media)) : ""}
-      ${move
-        ? raw(
-            html`<span
-              class="apub-cal-mark"
-              ${attrs({ [HOOKS.moved]: move.id, "data-apub-from": movedFrom(move) ?? "" })}
-              ><i class="ap-icon-history" aria-hidden="true"></i
-              ><span
-                >Moved by
-                ${agentOf(move.agent)?.name}${movedFrom(move) ? ` from ${D.clock(movedFrom(move))}` : ""}</span
-              ><button type="button" class="ap-link small standalone" ${attrs({ [HOOKS.gesture]: "undo" })}>
-                Undo
-              </button></span
-            >`,
-          )
-        : ""}
-      ${win
-        ? raw(
-            html`<span class="apub-cal-mark is-window" ${attrs({ [HOOKS.window]: p.id, "data-apub-until": p.when })}
-              ><i class="ap-icon-clock" aria-hidden="true"></i
-              ><span>Goes out at ${D.clock(p.when)} unless you stop it</span
-              ><button type="button" class="ap-link small standalone" ${attrs({ [HOOKS.gesture]: "stop" })}>
-                Stop
-              </button></span
-            >`,
-          )
-        : ""}
+    <td>
+      <div class="apub-cal-list__what">
+        <span class="apub-cal-list__who">
+          ${group.length > 1
+            ? raw(
+                html`<span class="ap-avatar-group">${group.map((g) => avatar(g.profileId, g.network))}</span
+                  ><span>${plural(group.length, "profile")}</span>`,
+              )
+            : raw(html`${raw(avatar(p.profileId, p.network))}<span>${profileName(p.profileId, p.network)}</span>`)}
+        </span>
+        <button type="button" class="apub-cal-list__text" data-apub-cal-open="${p.id}">${p.text}</button>
+        ${preview ? raw(mediaChip(p.media)) : ""} ${raw(marks(p, move, win))}
+      </div>
     </td>
     <td>${raw(labels(p))}</td>
     <td>${raw(status(p))}</td>
@@ -907,7 +921,7 @@ export function renderPage(q) {
         </p>`
       : "";
   return html`<div class="apub-cal" data-apub-cal-root>
-    ${raw(toolbar(q, days))} ${raw(filterBar(q))} ${raw(bulkBar(q, ctx))} ${raw(note)}
+    ${raw(brakes())} ${raw(toolbar(q, days))} ${raw(filterBar(q))} ${raw(bulkBar(q, ctx))} ${raw(note)}
     <div class="apub-cal__view is-${q.view}">${raw(body)}</div>
   </div>`;
 }

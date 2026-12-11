@@ -16,12 +16,15 @@ export const HOOKS = Object.freeze({
   // The send window: a post an agent scheduled on Act, in its last 10 minutes.
   // Value: the post id; data-apub-until="<epoch ms>", its `when`.
   window: "data-apub-window",
-  // The Now line. Value: the epoch ms it was painted at.
+  // The Now line. Value: the epoch ms it was painted at. A marker only, not
+  // handed to the agents: the brakes (Pause all, the alert) are said once above
+  // the Calendar with their own button, and each held post says « On hold ».
   now: "data-apub-now",
-  // A gesture inside one of the above: undo · review · stop. The agents read it
-  // from e.target.closest("[data-apub-hook]").
+  // A gesture inside one of the above: undo · stop. Stop is a menu of reasons:
+  // each item carries data-reason (Wrong time · Wrong words · Not now). The
+  // agents read it from e.target.closest("[data-apub-hook]").
   gesture: "data-apub-hook",
 });
 
 // The elements a click is handed to the agents for.
-export const HOOK_SELECTOR = ["proposal", "moved", "window", "now"].map((k) => `[${HOOKS[k]}]`).join(", ");
+export const HOOK_SELECTOR = ["proposal", "moved", "window"].map((k) => `[${HOOKS[k]}]`).join(", ");

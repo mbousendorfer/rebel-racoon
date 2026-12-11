@@ -1,23 +1,21 @@
-import { html, raw, escapeText, escapeAttr, formatTimeOfDay, formatClock, formatDayLabel } from "../utils.js?v=3287";
-import { showToast } from "./toast.js?v=3287";
-import { isFlagOn } from "../feature-flags.js?v=3287";
-import { getQueueOn, dayKey, subscribe as subscribeQueue } from "../schedule-store.js?v=3287";
-import { scheduleFromChat, undoFromChat } from "../apub-bridge.js?v=3287";
-import { getProposals } from "../modules/apub/state/proposals.js?v=3287";
-import { agentOf } from "../modules/apub/agents/catalog.js?v=3287";
-import { STATUS_LABEL, statusKey, ghostText, ghostNetwork } from "../modules/apub/calendar/model.js?v=3287";
-import { navigate } from "../router.js?v=3287";
-import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3287";
+import { html, raw, escapeText, escapeAttr, formatTimeOfDay, formatClock, formatDayLabel } from "../utils.js?v=3296";
+import { isFlagOn } from "../feature-flags.js?v=3296";
+import { getQueueOn, dayKey, subscribe as subscribeQueue } from "../schedule-store.js?v=3296";
+import { scheduleFromChat, scheduledToast } from "../apub-bridge.js?v=3296";
+import { getProposals } from "../modules/apub/state/proposals.js?v=3296";
+import { agentOf } from "../modules/apub/agents/catalog.js?v=3296";
+import { STATUS_LABEL, statusKey, ghostText, ghostNetwork } from "../modules/apub/calendar/model.js?v=3296";
+import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3296";
 import {
   renderProfileTag,
   profileForNetwork,
   NETWORK_LABEL,
   NETWORK_ICON_BY_PLATFORM,
   normalizeNetwork,
-} from "../social-profiles.js?v=3287";
-import { getContextById } from "../contexts-store.js?v=3287";
-import { canEdit } from "../playbook-access.js?v=3287";
-import { getPreset, savePreset } from "../schedule-presets-store.js?v=3287";
+} from "../social-profiles.js?v=3296";
+import { getContextById } from "../contexts-store.js?v=3296";
+import { canEdit } from "../playbook-access.js?v=3296";
+import { getPreset, savePreset } from "../schedule-presets-store.js?v=3296";
 import {
   CADENCES,
   startOfDay,
@@ -26,7 +24,7 @@ import {
   networkOf,
   planSlots,
   firstLine as extractFirstLine,
-} from "../schedule-engine.js?v=3287";
+} from "../schedule-engine.js?v=3296";
 
 // Schedule modal — one column, result first.
 //   • Header   — "Schedule N drafts" + one line saying I already picked.
@@ -197,7 +195,15 @@ export function init() {
 }
 
 // series (FS clipFreeExplo): a batch of clip drafts, planned one clip per day.
-export function open({ posts, onConfirm, playbookId = null, series = false, sessionId = null, onUndo = null }) {
+export function open({
+  posts,
+  onConfirm,
+  playbookId = null,
+  series = false,
+  sessionId = null,
+  videoId = null,
+  onUndo = null,
+}) {
   if (!posts || posts.length === 0) return;
   // Register with the coordinator first so any other overlay currently
   // up gets closed before we paint; it also snapshots the trigger for focus.
@@ -212,7 +218,7 @@ export function open({ posts, onConfirm, playbookId = null, series = false, sess
     // a batch always starts tomorrow.
     strategy: { ...defaultStrategy(playbook?.id), series },
     onConfirm: typeof onConfirm === "function" ? onConfirm : null,
-    from: sessionId ? { sessionId, playbookId } : null,
+    from: sessionId || videoId ? { sessionId, videoId, playbookId } : null,
     onUndo,
   };
   // Dates are proposed on open — the user waits for them, never asks for them.
@@ -404,13 +410,7 @@ function confirmSchedule() {
 // Flag aPub: Undo takes the posts out of APub and puts the drafts back in the
 // chat; View in Calendar opens the Calendar on the first date.
 function onConfirmSucceeded(slots, ids = null, onUndo = null) {
-  const first = Math.min(...slots.map((s) => s.when));
-  showToast(`${slots.length} ${slots.length === 1 ? "draft" : "drafts"} scheduled`, {
-    action: ids && [
-      { label: "Undo", onClick: () => (undoFromChat(ids), onUndo?.()) },
-      { label: "View in Calendar", onClick: () => navigate(`/calendar?date=${dayKey(first)}`) },
-    ],
-  });
+  scheduledToast(`${slots.length} ${slots.length === 1 ? "draft" : "drafts"} scheduled`, slots, ids, onUndo);
   close();
 }
 

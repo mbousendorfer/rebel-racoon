@@ -4,21 +4,21 @@
 // proposal panel (?proposal=<id>) over any APub surface. Owned by P3c.
 //
 // The handler contract is in ../screen.js. Pages are in pages.js, what a gesture
-// does to the stores in actions.js, the agents' own state in state.js (it has its
-// own subscribe: screen.js doesn't repaint on it, so this file does). Keys on Up
+// does to the stores in actions.js, the agents' own state in state.js (screen.js
+// repaints on it; this file only forces the panel, whose key ignores it). Keys on Up
 // next: J next, K previous, A the visible answer; ⇧N plays the next event of the
 // demo clock on any APub surface; Escape closes the panel.
 
-import { navigate } from "../../../router.js?v=3287";
-import { setHashQuery } from "../../../url-state.js?v=3287";
-import { renderSidebar } from "../../../components/sidebar.js?v=3287";
-import { showToast } from "../../../components/toast.js?v=3287";
-import { getProposal, getProposals, updateProposal } from "../state/proposals.js?v=3287";
-import { agentOf } from "./catalog.js?v=3287";
-import { needsYou } from "./needs-you.js?v=3287";
-import { subscribe as subscribeState, setLevel, setPaused, setAlert, presetLevels } from "./state.js?v=3287";
-import * as A from "./actions.js?v=3287";
-import * as P from "./pages.js?v=3287";
+import { navigate } from "../../../router.js?v=3296";
+import { setHashQuery } from "../../../url-state.js?v=3296";
+import { renderSidebar } from "../../../components/sidebar.js?v=3296";
+import { showToast } from "../../../components/toast.js?v=3296";
+import { getProposal, getProposals, updateProposal } from "../state/proposals.js?v=3296";
+import { agentOf } from "./catalog.js?v=3296";
+import { needsYou } from "./needs-you.js?v=3296";
+import { subscribe as subscribeState, setLevel, setPaused, setAlert, presetLevels } from "./state.js?v=3296";
+import * as A from "./actions.js?v=3296";
+import * as P from "./pages.js?v=3296";
 
 const MINE = new Set(["upnext", "plan", "agents", "activity"]);
 const ui = {
@@ -58,7 +58,7 @@ let panelKey = "";
 export function overlay(ctx, force = false) {
   last = { ...(last || {}), ctx };
   A.startClock();
-  offState ||= subscribeState(repaint);
+  offState ||= subscribeState(() => last && overlay(last.ctx, true));
   const id = ctx.query.get("proposal");
   if (!id || !getProposal(id)) return removePanel();
   if (ui.panel.id !== id) ui.panel = { id, article: false, message: "", dismissing: null, draft: null };
@@ -273,7 +273,7 @@ export function onHook(e, el) {
   const d = el.dataset;
   if (d.apubMoved != null) return gesture === "undo" ? A.undoDone(d.apubMoved) : openPanel(d.apubMoved);
   if (d.apubWindow != null) {
-    if (gesture === "stop") return A.stopPost(d.apubWindow, "Wrong time");
+    if (gesture === "stop") return A.stopPost(d.apubWindow, e.target.closest("[data-reason]")?.dataset.reason);
     const x = getProposals({ postId: d.apubWindow, status: "done" })[0];
     return x ? openPanel(x.id) : navigate("/publishing?needs=1");
   }
