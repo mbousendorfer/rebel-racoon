@@ -7,18 +7,18 @@
 // schedule-store whose media carry the file.
 // Folder and bin live in the URL (Back works); the rest is this page's state.
 
-import { html, raw, fold, plural, formatDayLabel } from "../../../utils.js?v=3268";
-import { getPosts } from "../../../schedule-store.js?v=3268";
-import { list, get, add, update, remove } from "../state/collections.js?v=3268";
-import { memberName } from "../../../org.js?v=3268";
-import { setHashQuery } from "../../../url-state.js?v=3268";
-import { navigate } from "../../../router.js?v=3268";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3268";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3268";
-import { open as askName } from "../../../components/rename-modal.js?v=3268";
-import { dsSelect } from "../../../screens/clips/shared.js?v=3268";
-import { labelsDialog } from "../drafts/index.js?v=3268";
-import { openDialog } from "./dialog.js?v=3268";
+import { html, raw, fold, plural, formatDayLabel } from "../../../utils.js?v=3272";
+import { getPosts } from "../../../schedule-store.js?v=3272";
+import { list, get, add, update, remove } from "../state/collections.js?v=3272";
+import { memberName } from "../../../org.js?v=3272";
+import { setHashQuery } from "../../../url-state.js?v=3272";
+import { navigate } from "../../../router.js?v=3272";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3272";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3272";
+import { open as askName } from "../../../components/rename-modal.js?v=3272";
+import { dsSelect } from "../../../screens/clips/shared.js?v=3272";
+import { labelsDialog } from "../drafts/index.js?v=3272";
+import { openDialog } from "./dialog.js?v=3272";
 
 const MAX_DEPTH = 4;
 const BIN_DAYS = 30;
@@ -289,10 +289,10 @@ function toolbar(folderId, binCount) {
     >
       <i class="ap-icon-folder--plus" aria-hidden="true"></i><span>Create folder</span>
     </button>
-    <label class="ap-button primary blue apub-assets__upload">
+    <button type="button" class="ap-button primary blue" data-apub-assets-act="upload">
       <i class="ap-icon-upload" aria-hidden="true"></i><span>Upload files</span>
-      <input type="file" multiple accept="image/*,video/*" data-apub-assets-upload hidden />
-    </label>
+    </button>
+    <input type="file" multiple accept="image/*,video/*" data-apub-assets-upload hidden />
   </div>`;
 }
 
@@ -360,7 +360,7 @@ function libraryPage(folderId) {
   }
   return html`${raw(breadcrumb(folderId))}
     <div class="apub-assets__head">
-      ${raw(sel.size ? bulkBar() : filterBar(assets))}${raw(toolbar(folderId, binCount))}
+      ${raw(sel.size ? bulkBar() : assets.length ? filterBar(assets) : "")}${raw(toolbar(folderId, binCount))}
     </div>
     ${raw(body)}`;
 }
@@ -476,9 +476,9 @@ function deleteFolder(id) {
   const ids = under(id);
   const files = list("assets").filter((a) => !a.deletedAt && ids.includes(a.folderId));
   confirm({
-    title: `Delete the folder « ${x.name} »?`,
+    title: `Delete the folder "${x.name}"?`,
     body: files.length
-      ? `Its ${plural(files.length, "file")} go to the Recycle bin for ${BIN_DAYS} days. The folder${ids.length > 1 ? " and its folders" : ""} can't be brought back.`
+      ? `${files.length === 1 ? "Its file goes" : `Its ${files.length} files go`} to the Recycle bin for ${BIN_DAYS} days. The folder${ids.length > 1 ? " and its folders" : ""} can't be brought back.`
       : "The folder can't be brought back.",
     confirmLabel: "Delete folder",
     danger: true,
@@ -536,6 +536,7 @@ const act = {
     repaint();
   },
   bin: () => navigate("/library?bin=1"),
+  upload: () => root.querySelector("[data-apub-assets-upload]").click(),
   newfolder() {
     const parentId = here();
     if (depth(parentId) >= MAX_DEPTH) return;
@@ -558,7 +559,7 @@ const act = {
   restore: (id) => update("assets", id, { deletedAt: null }),
   purge(id) {
     confirm({
-      title: `Delete « ${get("assets", id).name} » for good?`,
+      title: `Delete "${get("assets", id).name}" for good?`,
       body: "It leaves the Recycle bin and can't be restored.",
       confirmLabel: "Delete for good",
       danger: true,

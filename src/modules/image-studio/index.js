@@ -12,12 +12,12 @@
 // through state/playbook-brand.js only, the Playbooks — the brand IS the
 // Playbook. See docs/audits/image-studio-integration.md.
 
-import { navigate } from "../../router.js?v=3268";
-import { renderTopbar } from "../../components/topbar.js?v=3268";
-import { delegate, disposer } from "./lib/delegate.js?v=3268";
-import { installMenus } from "./ui/menu.js?v=3268";
-import { closeAllDialogs } from "./ui/dialog.js?v=3268";
-import * as styleCreator from "./views/style-creator.js?v=3268";
+import { navigate } from "../../router.js?v=3272";
+import { renderTopbar } from "../../components/topbar.js?v=3272";
+import { delegate, disposer } from "./lib/delegate.js?v=3272";
+import { installMenus } from "./ui/menu.js?v=3272";
+import { closeAllDialogs } from "./ui/dialog.js?v=3272";
+import * as styleCreator from "./views/style-creator.js?v=3272";
 
 /**
  * Wraps a view into a router handler: topbar, seed, the delegation
@@ -48,7 +48,7 @@ export const ROUTES = Object.freeze([
   { pattern: "/playbook/:id/styles/:styleId", handler: screen(styleCreator.mount) },
 ]);
 
-export { openDraftStudio } from "./ui/draft-studio.js?v=3268";
+export { openDraftStudio } from "./ui/draft-studio.js?v=3272";
 export {
   defaultQuickLook,
   generateQuickImage,
@@ -58,12 +58,12 @@ export {
   setImageLook,
   styleFromImages,
   suggestImageSubject,
-} from "./quick-image.js?v=3268";
+} from "./quick-image.js?v=3272";
 export {
   renderImagesStyles,
   renderImagesReferences,
   renderImagesGenerate,
   renderPresetLookPicker,
   handlePlaybookImagesClick,
-} from "./views/playbook-images.js?v=3268";
-export { shapesFor } from "./config/formats.js?v=3268";
+} from "./views/playbook-images.js?v=3272";
+export { shapesFor } from "./config/formats.js?v=3272";

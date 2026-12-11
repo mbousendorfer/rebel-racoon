@@ -6,16 +6,16 @@
 // timeslot, in queue order, so the Calendar (which reads the store) shows them
 // on their slots. Any change to the order or the timeslots re-slots them.
 
-import { html, raw, plural, formatDayLabel, formatTimeOfDay, newId } from "../../../utils.js?v=3268";
-import { getPosts, addToQueue, movePost, updatePost } from "../../../schedule-store.js?v=3268";
-import { list, get, add, update, remove } from "../state/collections.js?v=3268";
-import { agentOf } from "../agents/catalog.js?v=3268";
-import { getConnectedProfiles, getConnectedProfileById, renderProfileTag } from "../../../social-profiles.js?v=3268";
-import { setHashQuery } from "../../../url-state.js?v=3268";
-import { navigate } from "../../../router.js?v=3268";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3268";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3268";
-import { openDialog } from "./dialog.js?v=3268";
+import { html, raw, plural, formatDayLabel, formatTimeOfDay, newId } from "../../../utils.js?v=3272";
+import { getPosts, addToQueue, movePost, updatePost } from "../../../schedule-store.js?v=3272";
+import { list, get, add, update, remove } from "../state/collections.js?v=3272";
+import { agentOf } from "../agents/catalog.js?v=3272";
+import { getConnectedProfiles, getConnectedProfileById, renderProfileTag } from "../../../social-profiles.js?v=3272";
+import { setHashQuery } from "../../../url-state.js?v=3272";
+import { navigate } from "../../../router.js?v=3272";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3272";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3272";
+import { openDialog } from "./dialog.js?v=3272";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 // The DS colours a queue can wear (prod offers a palette plus a custom one).
@@ -334,7 +334,7 @@ function queueDialog(q = null) {
     skipIfPublishedDays: 30,
   };
   openDialog({
-    title: q ? `Edit the queue « ${q.name} »` : "Create queue",
+    title: q ? `Edit the queue "${q.name}"` : "Create queue",
     confirmLabel: q ? "Save" : "Create queue",
     body: html`<label class="apub-dialog__field">
         <span class="apub-dialog__label">Name</span>
@@ -357,18 +357,20 @@ function queueDialog(q = null) {
       </fieldset>
       <fieldset class="apub-dialog__field apub-dialog__scroll">
         <legend class="apub-dialog__label">Profiles</legend>
-        ${profiles.map(
-          (a) =>
-            html`<label class="apub-dialog__choice"
-              ><span class="ap-checkbox-container"
-                ><input
-                  type="checkbox"
-                  value="${a.id}"
-                  data-q-profile
-                  ${raw(v.profileIds.includes(a.id) ? "checked" : "")} /><i></i></span
-              >${raw(renderProfileTag(a))}</label
-            >`,
-        )}
+        ${profiles.length
+          ? profiles.map(
+              (a) =>
+                html`<label class="apub-dialog__choice"
+                  ><span class="ap-checkbox-container"
+                    ><input
+                      type="checkbox"
+                      value="${a.id}"
+                      data-q-profile
+                      ${raw(v.profileIds.includes(a.id) ? "checked" : "")} /><i></i></span
+                  >${raw(renderProfileTag(a))}</label
+                >`,
+            )
+          : raw(html`<p class="apub-dialog__hint">No profile connected yet. The queue can wait for one.</p>`)}
       </fieldset>
       <fieldset class="apub-dialog__field">
         <legend class="apub-dialog__label">A new post goes</legend>
@@ -471,14 +473,15 @@ function addPost(q) {
   setHashQuery(ctx.path, qs);
 }
 
+// Two neighbours trade their timeslots; the rest of the queue keeps its dates.
 function swap(groupId, step) {
-  const q = current();
-  const groups = groupsOf(q.id);
+  const groups = groupsOf(current().id);
   const i = groups.findIndex((g) => g[0].groupId === groupId);
   const j = i + step;
   if (i < 0 || j < 0 || j >= groups.length) return;
-  [groups[i], groups[j]] = [groups[j], groups[i]];
-  reslot(q, groups);
+  const [a, b] = [groups[i][0].when, groups[j][0].when];
+  groups[i].forEach((p) => movePost(p.id, b));
+  groups[j].forEach((p) => movePost(p.id, a));
 }
 
 const act = {
@@ -503,9 +506,9 @@ const act = {
     const q = current();
     const posts = getPosts({ queueId: q.id, status: "queued" });
     confirm({
-      title: `Delete the queue « ${q.name} »?`,
+      title: `Delete the queue "${q.name}"?`,
       body: posts.length
-        ? `Its ${plural(posts.length, "post")} become drafts. The queue can't be brought back.`
+        ? `${posts.length === 1 ? "Its post becomes a draft" : `Its ${posts.length} posts become drafts`}. The queue can't be brought back.`
         : "The queue can't be brought back.",
       confirmLabel: "Delete queue",
       danger: true,

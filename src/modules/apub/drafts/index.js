@@ -10,7 +10,7 @@
 // (`?post=<id>`, P3a); a draft written in a chat links back to its chat.
 // Filters, selection and folded categories are this page's state, in memory.
 
-import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3268";
+import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3272";
 import {
   getPosts,
   getPost,
@@ -19,25 +19,25 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3268";
-import { list, add, update, remove } from "../state/collections.js?v=3268";
-import { agentOf } from "../agents/catalog.js?v=3268";
-import { memberName } from "../../../org.js?v=3268";
+} from "../../../schedule-store.js?v=3272";
+import { list, add, update, remove } from "../state/collections.js?v=3272";
+import { agentOf } from "../agents/catalog.js?v=3272";
+import { memberName } from "../../../org.js?v=3272";
 import {
   NETWORK_LABEL,
   getConnectedProfileById,
   profileForNetwork,
   normalizeNetwork,
   renderProfileTag,
-} from "../../../social-profiles.js?v=3268";
-import { setHashQuery } from "../../../url-state.js?v=3268";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3268";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3268";
-import { open as askName } from "../../../components/rename-modal.js?v=3268";
-import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3268";
-import { openDialog, closeDialog } from "../assets/dialog.js?v=3268";
+} from "../../../social-profiles.js?v=3272";
+import { setHashQuery } from "../../../url-state.js?v=3272";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3272";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3272";
+import { open as askName } from "../../../components/rename-modal.js?v=3272";
+import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3272";
+import { openDialog, closeDialog } from "../assets/dialog.js?v=3272";
 
-const NONE = "none"; // the « No category » group
+const NONE = "none"; // the "No category" group
 const FILTERS = { profile: "Profile", type: "Post type", creator: "Creator", label: "Labels" };
 const f = { q: "", profile: "", type: "", creator: "", label: "" };
 const sel = new Set();
@@ -315,7 +315,9 @@ export function render(target, c) {
   }
 
   target.innerHTML = html`<div class="apub-drafts">
-    <div class="apub-drafts__head">${raw(sel.size ? bulkBar() : filterBar(drafts))}${raw(toolbar())}</div>
+    <div class="apub-drafts__head">
+      ${raw(sel.size ? bulkBar() : drafts.length ? filterBar(drafts) : "")}${raw(toolbar())}
+    </div>
     ${raw(body)}
   </div>`;
 }
@@ -441,9 +443,9 @@ function deleteCategory(key) {
   const c = list("categories").find((x) => x.id === key);
   const inside = getPosts({ status: "draft", categoryId: key });
   confirm({
-    title: `Delete the category « ${c.name} »?`,
+    title: `Delete the category "${c.name}"?`,
     body: inside.length
-      ? `Its ${plural(inside.length, "draft")} move to No category. The category can't be brought back.`
+      ? `${inside.length === 1 ? "Its draft moves" : `Its ${inside.length} drafts move`} to No category. The category can't be brought back.`
       : "The category can't be brought back.",
     confirmLabel: "Delete category",
     danger: true,
@@ -462,7 +464,7 @@ const act = {
   rename(key) {
     const c = list("categories").find((x) => x.id === key);
     askName({
-      title: `Edit category « ${c.name} »`,
+      title: `Edit category "${c.name}"`,
       initialName: c.name,
       placeholder: "Draft category name",
       onSubmit: (name) => update("categories", key, { name: name.trim() }),
@@ -551,6 +553,11 @@ export function onChange(e, c) {
   }
 }
 
+// Escape closes an open menu.
+export function onKeydown(e, c) {
+  if (c.surface === "drafts" && e.key === "Escape") closeMenus();
+}
+
 export function onInput(e, c) {
   if (c.surface !== "drafts" || !e.target.matches("[data-apub-drafts-search]")) return;
   f.q = e.target.value;
@@ -599,7 +606,7 @@ function toDrafts(text) {
   const [head = [], ...rows] = parseCsv(text);
   const col = (...names) => head.findIndex((h) => names.includes(h.trim().toLowerCase()));
   const [ti, ni, li] = [col("text", "content", "message"), col("network", "profile"), col("labels", "label")];
-  if (ti < 0) return { error: "The first row must name a « text » column." };
+  if (ti < 0) return { error: 'The first row must name a "text" column.' };
   return {
     rows: rows.map((r) => {
       const net = normalizeNetwork((r[ni] || "").trim());
@@ -669,14 +676,14 @@ function importDialog() {
     confirmLabel: "Import drafts",
     wide: true,
     body: html`<p class="apub-dialog__hint">
-        One draft per row. Columns: text, network, labels (separated by « ; »). Nothing is sent anywhere: the file is
-        read in your browser.
+        One draft per row. Columns: text, network, labels (separated by ";"). Nothing is sent anywhere: the file is read
+        in your browser.
       </p>
       <div class="apub-dialog__row">
-        <label class="ap-button stroked grey apub-dialog__file">
+        <button type="button" class="ap-button stroked grey" data-apub-csv-pick>
           <i class="ap-icon-upload" aria-hidden="true"></i><span>Choose a CSV file</span>
-          <input type="file" accept=".csv,text/csv" data-apub-csv-file hidden />
-        </label>
+        </button>
+        <input type="file" accept=".csv,text/csv" data-apub-csv-file hidden />
         <button type="button" class="ap-button ghost blue" data-apub-csv-example>Use an example file</button>
       </div>
       <label class="apub-dialog__field">
@@ -688,7 +695,10 @@ function importDialog() {
       </label>
       <div data-apub-csv-preview>${raw(preview())}</div>`,
     onMount(el) {
-      el.addEventListener("click", (e) => e.target.closest("[data-apub-csv-example]") && load(el, EXAMPLE));
+      el.addEventListener("click", (e) => {
+        if (e.target.closest("[data-apub-csv-example]")) load(el, EXAMPLE);
+        if (e.target.closest("[data-apub-csv-pick]")) el.querySelector("[data-apub-csv-file]").click();
+      });
       el.addEventListener("change", async (e) => {
         const file = e.target.matches("[data-apub-csv-file]") && e.target.files[0];
         if (file) load(el, await file.text());

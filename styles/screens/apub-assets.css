@@ -57,10 +57,6 @@
   display: inline-flex;
 }
 
-.apub-assets__upload {
-  cursor: pointer;
-}
-
 .apub-assets__hint {
   margin: 0;
   color: var(--ref-color-grey-80);
@@ -410,10 +406,6 @@
 .apub-dialog__hint {
   margin: 0;
   color: var(--ref-color-grey-80);
-}
-
-.apub-dialog__file {
-  cursor: pointer;
 }
 
 .apub-dialog__table {

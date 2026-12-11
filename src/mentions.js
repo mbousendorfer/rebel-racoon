@@ -9,9 +9,9 @@
 // Facebook and X are searched; Instagram and TikTok take a typed handle;
 // YouTube has no mentions.
 
-import { MENTION_DIRECTORY } from "./mocks.js?v=3268";
-import { fold } from "./utils.js?v=3268";
-import { normalizeNetwork } from "./social-profiles.js?v=3268";
+import { MENTION_DIRECTORY } from "./mocks.js?v=3272";
+import { fold } from "./utils.js?v=3272";
+import { normalizeNetwork } from "./social-profiles.js?v=3272";
 
 const SEARCH = new Set(["linkedin", "facebook", "x"]);
 const TYPED = new Set(["instagram", "tiktok"]);
