@@ -1,4 +1,6 @@
 /* APub (flag aPub) — the Calendar (src/modules/apub/calendar/). Owned by P3a.
+   Transcribed from prod's calendar (platform: content/publishing/frontend/libs/
+   publishing/calendar), its SCSS values converted to DS tokens.
    No .ap-* selector here (ds-patches.css only): DS components are wrapped in an
    apub-cal-* class. Borders and hairlines are grey-20. */
 
@@ -12,7 +14,67 @@
   color: var(--ref-color-grey-100);
 }
 
-/* ── Toolbar ── */
+/* One tone per state, prod's list-status tones: the bar, the pill's dot, the tint. */
+:is(.apub-cal-post, .apub-cal-row, .apub-cal-pill, .apub-cal-ev, .apub-cal-tile) {
+  --apub-cal-tone: var(--ref-color-grey-60);
+  --apub-cal-tint: var(--ref-color-grey-10);
+}
+:is(.apub-cal-post, .apub-cal-row, .apub-cal-pill, .apub-cal-ev, .apub-cal-tile).is-published {
+  --apub-cal-tone: var(--ref-color-green-100);
+  --apub-cal-tint: var(--ref-color-green-10);
+}
+:is(.apub-cal-post, .apub-cal-row, .apub-cal-pill, .apub-cal-ev, .apub-cal-tile).is-scheduled {
+  --apub-cal-tone: var(--ref-color-electric-blue-100);
+  --apub-cal-tint: var(--ref-color-electric-blue-10);
+}
+:is(.apub-cal-post, .apub-cal-row, .apub-cal-pill, .apub-cal-ev, .apub-cal-tile).is-pending {
+  --apub-cal-tone: var(--ref-color-electric-blue-100);
+  --apub-cal-tint: var(--ref-color-electric-blue-05);
+}
+:is(.apub-cal-post, .apub-cal-row, .apub-cal-pill, .apub-cal-ev, .apub-cal-tile).is-queued {
+  --apub-cal-tone: var(--ref-color-purple-60);
+  --apub-cal-tint: var(--ref-color-purple-10);
+}
+:is(.apub-cal-post, .apub-cal-row, .apub-cal-pill, .apub-cal-ev, .apub-cal-tile).is-unapproved {
+  --apub-cal-tone: var(--ref-color-tag-orange-100);
+  --apub-cal-tint: var(--ref-color-tag-orange-10);
+}
+:is(.apub-cal-post, .apub-cal-row, .apub-cal-pill, .apub-cal-ev, .apub-cal-tile).is-mine {
+  --apub-cal-tone: var(--ref-color-orange-100);
+  --apub-cal-tint: var(--ref-color-orange-10);
+}
+:is(.apub-cal-post, .apub-cal-row, .apub-cal-pill, .apub-cal-ev, .apub-cal-tile).is-rejected {
+  --apub-cal-tone: var(--ref-color-red-150);
+  --apub-cal-tint: var(--ref-color-red-10);
+}
+:is(.apub-cal-post, .apub-cal-row, .apub-cal-pill, .apub-cal-ev, .apub-cal-tile).is-failed {
+  --apub-cal-tone: var(--ref-color-red-100);
+  --apub-cal-tint: var(--ref-color-red-10);
+}
+
+/* The status pill: prod's list-status, a dot and the state on its tint. */
+.apub-cal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  height: 20px;
+  padding: 0 var(--ref-spacing-xxs);
+  border-radius: 100px;
+  background: var(--apub-cal-tint);
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  white-space: nowrap;
+}
+.apub-cal-pill > i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--apub-cal-tone);
+}
+
+/* ── Toolbar: prod's calendar nav, then its filter bar ── */
 .apub-cal__bar,
 .apub-cal__filterbar,
 .apub-cal__filterrow,
@@ -21,25 +83,34 @@
 .apub-cal-bulk {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: var(--ref-spacing-xs);
 }
+.apub-cal__filterbar,
+.apub-cal__filterrow,
+.apub-cal-bulk {
+  flex-wrap: wrap;
+}
 .apub-cal__bar {
-  justify-content: space-between;
+  min-height: 52px;
   border-bottom: 1px solid var(--ref-color-grey-20);
 }
-.apub-cal__bar .apub-cal-tabs {
-  align-self: flex-end;
+.apub-cal__period,
+.apub-cal__tools {
+  flex: none;
+}
+.apub-cal__tools {
+  gap: var(--ref-spacing-xxs);
+}
+.apub-cal__arrows {
+  display: inline-flex;
+  margin-right: var(--ref-spacing-xxs);
 }
 .apub-cal__range {
   display: inline-flex;
   align-items: center;
-  gap: var(--ref-spacing-xs);
-  margin-left: var(--ref-spacing-xxs);
+  gap: var(--ref-spacing-xxxs);
 }
 .apub-cal__range-label {
-  font-size: var(--sys-text-style-subtitle-size);
-  line-height: var(--sys-text-style-subtitle-line-height);
   font-weight: var(--ref-font-weight-bold);
   white-space: nowrap;
 }
@@ -47,8 +118,34 @@
   width: 44px;
   overflow: hidden;
 }
+/* The view switch in the middle (prod's wide mode, margin-inline: auto). */
 .apub-cal-tabs {
-  margin: 0 var(--ref-spacing-xxs);
+  flex: none;
+  width: auto;
+  align-self: flex-end;
+  margin-inline: auto;
+}
+.apub-cal__tz {
+  min-width: 0;
+}
+/* A quiet select (prod's ghost ng-select): no frame until you point at it. */
+.apub-cal-select--quiet {
+  min-width: 0;
+}
+.apub-cal-select--quiet > summary {
+  border-color: transparent;
+  background: transparent;
+}
+.apub-cal-select--quiet > summary:hover {
+  border-color: var(--ref-color-grey-20);
+}
+.apub-cal-select--quiet .ap-select-value {
+  font-weight: var(--ref-font-weight-bold);
+  color: var(--ref-color-grey-80);
+}
+.apub-cal-select__icon {
+  font-size: 16px;
+  color: var(--ref-color-grey-80);
 }
 .apub-cal__filterrow {
   padding: var(--ref-spacing-xs) 0;
@@ -56,10 +153,9 @@
   border-bottom: 1px solid var(--ref-color-grey-20);
 }
 .apub-cal__search {
-  /* The search gives way first, so the toolbar holds its rows down to 1280. */
-  flex: 1 1 160px;
-  min-width: 0;
-  max-width: 240px;
+  /* Prod's default input width; it gives way first, so the bar holds one row at 1280. */
+  flex: 0 1 var(--comp-input-width-default, 240px);
+  min-width: 160px;
 }
 
 /* A popover: a <details> whose summary is the control, its menu below it. */
@@ -102,6 +198,7 @@
   flex-direction: column;
   gap: var(--ref-spacing-xxs);
   padding: var(--ref-spacing-xs);
+  width: max-content;
 }
 .apub-cal-display__row {
   min-height: 32px;
@@ -139,15 +236,15 @@
   flex-direction: column;
   gap: var(--ref-spacing-xxs);
   min-width: 0;
-  padding: var(--ref-spacing-xs);
+  padding: 0 var(--ref-spacing-xxs) var(--ref-spacing-xs);
   border-left: 1px solid var(--ref-color-grey-20);
+}
+/* A past day steps back (prod: grey-05 at half). */
+.apub-cal-day.is-past {
+  background: color-mix(in srgb, var(--ref-color-grey-05) 50%, transparent);
 }
 .apub-cal-week .apub-cal-day {
   min-height: 560px;
-  gap: var(--ref-spacing-xxs);
-}
-.apub-cal-week .apub-cal-day__head {
-  padding-bottom: var(--ref-spacing-xxs);
 }
 .apub-cal-day:nth-child(1) {
   border-left: 0;
@@ -159,43 +256,58 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--ref-spacing-xxxs);
+  min-height: 48px;
+}
+.apub-cal-month .apub-cal-day__head {
   min-height: 32px;
 }
 .apub-cal-day__date {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--ref-spacing-xxs);
-  padding: var(--ref-spacing-xxxs) var(--ref-spacing-xxs);
+  padding: 0;
   border: 0;
-  border-radius: var(--ref-border-radius-sm);
   background: none;
   color: var(--ref-color-grey-100);
   font: inherit;
+  font-weight: var(--ref-font-weight-bold);
   cursor: pointer;
 }
-.apub-cal-day__date:hover {
+.apub-cal-day__date > span {
+  color: var(--ref-color-grey-80);
+  font-weight: var(--ref-font-weight-regular);
+}
+.apub-cal-day__date:hover,
+.apub-cal-day__date:hover > span {
   color: var(--ref-color-electric-blue-100);
 }
-/* Today: the date on a blue disc (blue as a time marker, like the Now line's place). */
+/* The date on a 22px disc; today's on electric blue (prod). */
 .apub-cal-day__date b {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  height: 24px;
-  border-radius: 12px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 var(--ref-spacing-xxxs);
+  box-sizing: border-box;
+  border-radius: 11px;
+  font-size: var(--sys-text-style-caption-size);
   font-variant-numeric: tabular-nums;
 }
 .apub-cal-day__date.is-today b {
-  padding: 0 var(--ref-spacing-xxxs);
-  box-sizing: border-box;
-  background: var(--ref-color-electric-blue-100);
-  color: var(--ref-color-white);
+  background: var(--ref-color-electric-blue-20);
+  color: var(--ref-color-electric-blue-150);
 }
-/* Add note and Schedule show on the day you point at, or tab into. */
+/* Create note and Schedule: prod's round buttons, on the day you point at or tab into. */
 .apub-cal-day__actions {
   display: inline-flex;
+  gap: var(--ref-spacing-xxxs);
   opacity: 0;
+}
+.apub-cal-day__actions > button {
+  border-radius: 50%;
+  background: var(--ref-color-electric-blue-10);
 }
 .apub-cal-day:hover .apub-cal-day__actions,
 .apub-cal-day:focus-within .apub-cal-day__actions {
@@ -207,6 +319,9 @@
   flex-direction: column;
   gap: var(--ref-spacing-xxs);
   min-width: 0;
+}
+.apub-cal-month .apub-cal-day__items {
+  gap: 1px;
 }
 .apub-cal-day__notes:empty {
   display: none;
@@ -232,25 +347,28 @@
   align-self: flex-start;
 }
 
-/* ── A post, a ghost, the marks ── */
+/* ── A post: prod's week card ── */
 .apub-cal-post,
 .apub-cal-ghost {
+  container: apub-cal-card / inline-size;
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xxs);
   min-width: 0;
-  padding: var(--ref-spacing-xxs);
+  padding: 0;
   border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--ref-border-radius-md);
+  border-radius: var(--sys-border-radius-lg);
   background: var(--ref-color-white);
   color: var(--ref-color-grey-100);
   font: inherit;
   text-align: left;
 }
+/* The states that ask for you frame the card (prod). */
+.apub-cal-post:is(.is-unapproved, .is-mine, .is-rejected, .is-failed) {
+  border-color: var(--apub-cal-tone);
+}
 .apub-cal-post:hover,
-.apub-cal-ghost:hover,
-.apub-cal-tile:hover {
+.apub-cal-ghost:hover {
   border-color: var(--ref-color-electric-blue-100);
 }
 .apub-cal-post[draggable="true"] {
@@ -258,24 +376,6 @@
 }
 .apub-cal-post.is-dragging {
   opacity: 0.5;
-}
-/* What already went out steps back: its text reads secondary, the future leads. */
-.apub-cal-post.is-published .apub-cal-post__text {
-  color: var(--ref-color-grey-80);
-}
-/* What needs you is framed by its state (prod: a coloured edge on the card). */
-.apub-cal-post.is-failed {
-  border-color: var(--ref-color-red-100);
-}
-.apub-cal-post.is-unapproved,
-.apub-cal-post.is-rejected {
-  border-color: var(--ref-color-orange-100);
-}
-.apub-cal-post.is-compact,
-.apub-cal-ghost.is-compact {
-  flex-direction: row;
-  align-items: center;
-  padding: var(--ref-spacing-xxxs) var(--ref-spacing-xxs);
 }
 .apub-cal-post__open {
   position: absolute;
@@ -293,21 +393,72 @@
   outline: 2px solid var(--ref-color-electric-blue-100);
   outline-offset: 1px;
 }
-.apub-cal-post > :not(.apub-cal-post__open) {
+.apub-cal-post > :not(.apub-cal-post__open, .apub-cal-mark) {
   pointer-events: none;
 }
+/* The status header on top (ap-status-card): the card's corners. */
+.apub-cal-post__top {
+  border-radius: calc(var(--sys-border-radius-lg) - 1px) calc(var(--sys-border-radius-lg) - 1px) 0 0;
+}
+.apub-cal-post__reason {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+/* The head: grey-05, the status bar on its edge, the account, the time. */
 .apub-cal-post__head {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xxs);
   min-width: 0;
+  height: 40px;
+  padding: 0 var(--ref-spacing-xxs);
+  background: var(--ref-color-grey-05);
+}
+.apub-cal-post__open + .apub-cal-post__head,
+.apub-cal-ghost > .apub-cal-post__head:first-child {
+  border-radius: calc(var(--sys-border-radius-lg) - 1px) calc(var(--sys-border-radius-lg) - 1px) 0 0;
+}
+.apub-cal-post__bar {
+  flex: none;
+  width: 4px;
+  height: 24px;
+  margin-left: calc(-1 * var(--ref-spacing-xxs));
+  border-radius: 0 var(--ref-border-radius-sm) var(--ref-border-radius-sm) 0;
+  background: var(--apub-cal-tone);
+}
+.apub-cal-post__who {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--sys-text-style-caption-size);
+  font-weight: var(--ref-font-weight-bold);
 }
 .apub-cal-post__time {
-  font-weight: var(--ref-font-weight-bold);
+  margin-left: auto;
   font-size: var(--sys-text-style-caption-size);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-
+/* Prod hides the account under 1440: here, when the card is too narrow for it. */
+@container apub-cal-card (width < 150px) {
+  .apub-cal-post__who {
+    display: none;
+  }
+}
+.apub-cal-post__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  min-width: 0;
+  padding: var(--ref-spacing-xxs);
+}
 .apub-cal-post__text {
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -315,39 +466,17 @@
   overflow: hidden;
   font-size: var(--sys-text-style-caption-size);
   line-height: var(--sys-text-style-caption-line-height);
+  white-space: pre-line;
 }
-.is-compact .apub-cal-post__text {
-  display: block;
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.apub-cal-post__line {
-  display: flex;
-  gap: var(--ref-spacing-xxxs);
+/* What already went out steps back. */
+.apub-cal-post.is-published .apub-cal-post__text {
   color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
 }
-.apub-cal-post__line.is-error {
-  /* The reason in full is in the post panel; the card keeps two lines. */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.apub-cal-post__state {
-  flex: none;
-  margin-left: auto;
-  color: var(--ref-color-orange-100);
-}
-.apub-cal-post.is-failed .apub-cal-post__state {
-  color: var(--ref-color-red-100);
-}
-.apub-cal-post__line.is-error i {
-  flex: none;
-  margin-right: var(--ref-spacing-xxxs);
-  color: var(--ref-color-red-100);
+.apub-cal-post__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  padding: 0 var(--ref-spacing-xxs) var(--ref-spacing-xxs);
 }
 .apub-cal-media,
 .apub-cal-labels {
@@ -365,7 +494,61 @@
   text-overflow: ellipsis;
 }
 
-/* The agents' marks: their own buttons stay clickable over the Open button. */
+/* The Month chip: prod's one-line post, 4px bar, account, time, text, network. */
+.apub-cal-post.is-compact,
+.apub-cal-ghost.is-compact {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  min-height: 20px;
+  padding: 0 var(--ref-spacing-xxxs) 0 0;
+  border-color: transparent;
+  border-radius: var(--ref-border-radius-sm);
+  background: transparent;
+  color: var(--ref-color-grey-80);
+}
+.apub-cal-post.is-compact:is(.is-unapproved, .is-mine, .is-rejected, .is-failed) {
+  border-color: transparent;
+  background: var(--apub-cal-tint);
+}
+.apub-cal-post.is-compact:hover,
+.apub-cal-ghost.is-compact:hover {
+  border-color: var(--ref-color-electric-blue-100);
+}
+.is-compact .apub-cal-post__bar {
+  height: 16px;
+  margin-left: 0;
+  border-radius: var(--ref-border-radius-sm);
+}
+.is-compact .apub-cal-post__time {
+  margin-left: 0;
+  font-weight: var(--ref-font-weight-bold);
+}
+.is-compact .apub-cal-post__text {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ref-color-grey-100);
+  font-weight: var(--ref-font-weight-bold);
+}
+.apub-cal-post__net {
+  font-size: 12px;
+}
+.apub-cal-post__state {
+  flex: none;
+  font-size: 12px;
+  color: var(--apub-cal-tone);
+}
+@container apub-cal-card (width < 120px) {
+  .is-compact .apub-cal-post__text {
+    display: none;
+  }
+}
+
+/* The agents' marks: a by-line at the card's foot; Undo / Stop stay their own buttons. */
 .apub-cal-mark {
   position: relative;
   z-index: 1;
@@ -373,29 +556,61 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--ref-spacing-xxxs);
-  padding-top: var(--ref-spacing-xxs);
+  margin: 0 var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-xxs) 0;
   border-top: 1px solid var(--ref-color-grey-20);
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
-  pointer-events: auto !important;
+  line-height: var(--sys-text-style-caption-line-height);
 }
 .apub-cal-mark > span:not(.apub-agent) {
-  /* Keeps the icon beside its text in a narrow Month cell; Undo / Stop wrap below. */
-  flex: 1 1 0;
+  /* Keeps the icon beside its text; Undo / Stop go to the next line when it's narrow. */
+  flex: 1 1 auto;
   min-width: 0;
+  max-width: calc(100% - 24px);
 }
 .apub-cal-mark.is-window i {
   color: var(--ref-color-orange-100);
 }
-/* The Stop menu opens over the List's sticky day headers (z-index 1). */
+/* The Stop menu opens over what follows. */
 .apub-cal-mark:has(.apub-cal-pop[open]) {
   z-index: 2;
 }
+.is-compact .apub-cal-mark {
+  order: 1;
+  flex-basis: 100%;
+  flex-wrap: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 0 0 var(--ref-spacing-xxs);
+  border-top: 0;
+  overflow: hidden;
+}
+.is-compact .apub-cal-mark > .ap-link,
+.is-compact .apub-cal-mark > details {
+  flex: none;
+}
+.is-compact .apub-cal-mark > span:not(.apub-agent) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A proposal on its slot: the post's anatomy, dashed. The week's plan reads To approve. */
 .apub-cal-ghost {
+  --apub-cal-tone: var(--ref-color-grey-40);
   border-style: dashed;
-  border-color: var(--ref-color-grey-20);
-  background: var(--ref-color-grey-05);
   cursor: pointer;
+}
+.apub-cal-ghost.is-plan {
+  --apub-cal-tone: var(--ref-color-orange-100);
+}
+.apub-cal-ghost > .apub-cal-post__head {
+  background: transparent;
+}
+.apub-cal-ghost .apub-cal-post__text {
+  color: var(--ref-color-grey-80);
 }
 .apub-cal-ghost__by {
   display: inline-flex;
@@ -405,35 +620,52 @@
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
 }
+.apub-cal-ghost.is-compact {
+  border-style: dashed;
+  border-color: var(--ref-color-grey-20);
+}
+
+/* Now: prod's marker, an orange dot, the time, Now, a 2px line. */
 .apub-cal-now {
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xxs);
-  color: var(--ref-color-red-100);
+  min-height: 24px;
+  color: var(--ref-color-orange-100);
   font-size: var(--sys-text-style-caption-size);
-  font-weight: var(--ref-font-weight-bold);
+  line-height: var(--sys-text-style-caption-line-height);
+  white-space: nowrap;
+}
+.apub-cal-now > i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ref-color-orange-100);
 }
 .apub-cal-now::after {
   content: "";
   flex: 1;
   height: 2px;
-  background: var(--ref-color-red-100);
+  border-radius: 100px;
+  background: var(--ref-color-orange-100);
 }
 
-/* A note: its colour as a tint and a dot (prod's ten). */
+/* A note: prod's light ground and saturated edge (its ten colours, as DS tokens). */
 .apub-cal-note {
   --note: var(--ref-color-yellow-100);
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xxs);
   min-width: 0;
-  padding: var(--ref-spacing-xxxs) var(--ref-spacing-xxs);
-  border: 0;
+  padding: 2px var(--ref-spacing-xxs);
+  border: 1px solid var(--note);
   border-radius: var(--ref-border-radius-sm);
-  background: color-mix(in srgb, var(--note) 14%, var(--ref-color-white));
+  background: color-mix(in srgb, var(--note) 12%, var(--ref-color-white));
   color: var(--ref-color-grey-100);
   font: inherit;
   font-size: var(--sys-text-style-caption-size);
+  font-weight: var(--ref-font-weight-bold);
   text-align: left;
   cursor: pointer;
 }
@@ -442,9 +674,13 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.apub-cal-note:hover {
+  border-color: var(--ref-color-electric-blue-100);
+}
 .apub-cal-note.is-full {
   align-items: flex-start;
   padding: var(--ref-spacing-xs);
+  font-weight: var(--ref-font-weight-regular);
 }
 .apub-cal-note.is-full > span:last-child {
   white-space: normal;
@@ -487,34 +723,129 @@
   --note: var(--ref-color-grey-60);
 }
 
-/* ── List ── */
-.apub-cal-list {
-  width: 100%;
+/* A media's thumbnail: prod's fallback tile, the glyph on grey-05. */
+.apub-cal-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-grey-05);
+  color: var(--ref-color-grey-80);
+  font-size: 16px;
 }
-.apub-cal-list__check {
-  width: 40px;
+.apub-cal-thumb.is-empty {
+  visibility: hidden;
+}
+.apub-cal-thumb.is-lg {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--ref-border-radius-md);
+  font-size: 24px;
+}
+
+/* ── List: prod's list page ── */
+.apub-cal-list {
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+}
+.apub-cal-list__cols,
+.apub-cal-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-md);
+  padding: 0 var(--ref-spacing-sm);
+}
+.apub-cal-list__cols {
+  min-height: 40px;
+  border-bottom: 1px solid var(--ref-color-grey-20);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+}
+.apub-cal-row {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding-block: var(--ref-spacing-xxs);
+  border: 0;
+  border-bottom: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-white);
+  color: var(--ref-color-grey-100);
+  font: inherit;
+  text-align: left;
+}
+.apub-cal-row:hover {
+  background: var(--ref-color-grey-05);
+}
+.apub-cal-row.is-selected {
+  background: var(--ref-color-electric-blue-05);
+}
+.apub-cal-list__group:last-child > .apub-cal-row:last-child {
+  border-bottom: 0;
 }
 .apub-cal-list__when {
-  width: 80px;
-  font-weight: var(--ref-font-weight-bold);
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  flex: 0 0 136px;
+}
+.apub-cal-list__check {
+  flex: none;
+  min-width: 16px;
+}
+.apub-cal-list__time {
+  flex: 0 0 48px;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* A <div> in the cell: a flex <td> leaves the table and its marks overflow the
-   DS's fixed row height, under the next day's header. */
 .apub-cal-list__what {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  flex: 2 1 416px;
+  min-width: 0;
+}
+.apub-cal-list__copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--ref-spacing-xxs);
+  gap: var(--ref-spacing-xxxs);
+  flex: 1;
+  min-width: 0;
+}
+.apub-cal-list__labels {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.apub-cal-list__state {
+  flex: 0 0 120px;
+}
+.apub-cal-list__gutter {
+  flex: 0 0 32px;
+  display: flex;
+  justify-content: flex-end;
+}
+/* The row's actions show on the row you point at (prod's gutter). */
+.apub-cal-row > .apub-cal-list__gutter > * {
+  opacity: 0;
+}
+.apub-cal-row:is(:hover, :focus-within) > .apub-cal-list__gutter > *,
+.apub-cal-list__gutter > .apub-cal-pop[open] {
+  opacity: 1;
 }
 .apub-cal-list__who {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
 }
 .apub-cal-list__text {
+  max-width: 100%;
   padding: 0;
   border: 0;
   background: none;
@@ -522,109 +853,213 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-}
-.apub-cal-list__text:hover {
-  color: var(--ref-color-electric-blue-100);
-}
-.apub-cal-list.is-compact .apub-cal-list__text {
-  max-width: 560px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.apub-cal-list__menu {
-  width: 48px;
+button.apub-cal-list__text:hover {
+  color: var(--ref-color-electric-blue-100);
 }
-.apub-cal-list__day th {
-  padding-top: var(--ref-spacing-md);
-  text-align: left;
-  font-weight: var(--ref-font-weight-bold);
-}
-.apub-cal-list__row.is-selected {
-  background: var(--ref-color-electric-blue-05);
+.apub-cal-list.is-preview .apub-cal-list__text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
 }
 .apub-cal-list .apub-cal-mark {
+  margin: 0;
+  padding: 0;
   border-top: 0;
-  padding-top: 0;
+}
+/* The day head: prod's, grey-05, Today, the day, its count. */
+.apub-cal-list__day {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  min-height: 40px;
+  margin: 0;
+  padding: 0 var(--ref-spacing-sm);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-grey-05);
+  font-size: var(--sys-text-style-body-size);
+  font-weight: var(--ref-font-weight-bold);
+}
+.apub-cal-list .apub-cal-now {
+  padding: var(--ref-spacing-xxxs) var(--ref-spacing-sm);
+}
+.apub-cal-row.is-ghost {
+  cursor: pointer;
+}
+.apub-cal-row.is-ghost .apub-cal-list__text {
+  color: var(--ref-color-grey-80);
+}
+.apub-cal-row.is-ghost:hover {
+  outline: 1px dashed var(--ref-color-electric-blue-100);
+  outline-offset: -1px;
 }
 
-/* ── Grid (Instagram) ── */
-.apub-cal-feed {
-  max-width: 760px;
-  margin: 0 auto;
-  width: 100%;
+/* ── Grid: prod's Instagram grid, the posts on the left, the phone on the right ── */
+.apub-cal-gridview {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-lg);
+}
+.apub-cal-events {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-md);
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 640px;
+}
+.apub-cal-events__month {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+}
+.apub-cal-events__month h3 {
+  margin: 0;
+  font-size: var(--sys-text-style-subtitle-size);
+  line-height: var(--sys-text-style-subtitle-line-height);
+}
+.apub-cal-ev {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-sm);
+  max-height: 180px;
+  padding: var(--ref-spacing-sm);
   border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--ref-border-radius-md);
   background: var(--ref-color-white);
+  color: var(--ref-color-grey-100);
+  font: inherit;
+  text-align: left;
+}
+.apub-cal-ev:hover {
+  border-color: var(--ref-color-electric-blue-100);
+}
+.apub-cal-ev > :not(.apub-cal-post__open) {
+  pointer-events: none;
+}
+.apub-cal-ev.is-ghost {
+  --apub-cal-tone: var(--ref-color-grey-40);
+  border-style: dashed;
+  cursor: pointer;
+}
+.apub-cal-ev.is-ghost.is-plan {
+  --apub-cal-tone: var(--ref-color-orange-100);
+}
+.apub-cal-ev__bar {
+  position: absolute;
+  top: var(--ref-spacing-sm);
+  left: -1px;
+  width: 4px;
+  height: 54px;
+  border-radius: 0 var(--ref-border-radius-sm) var(--ref-border-radius-sm) 0;
+  background: var(--apub-cal-tone);
+}
+.apub-cal-ev__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  min-width: 0;
+}
+.apub-cal-ev__text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.apub-cal-feed__head {
+.apub-cal-ev.is-ghost .apub-cal-ev__text {
+  color: var(--ref-color-grey-80);
+}
+.apub-cal-ev__when {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  flex-wrap: wrap;
   gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-sm);
-  border-bottom: 1px solid var(--ref-color-grey-20);
-}
-.apub-cal-feed__head > span:last-child {
-  margin-left: auto;
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
+}
+.apub-cal-phone {
+  position: sticky;
+  top: var(--ref-spacing-md);
+  flex: 0 0 384px;
+  box-sizing: border-box;
+  padding: var(--ref-spacing-md) 0;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: 28px;
+  background: var(--ref-color-white);
+}
+.apub-cal-phone__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  padding: 0 var(--ref-spacing-sm) var(--ref-spacing-sm);
+}
+.apub-cal-phone__head > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.apub-cal-phone__head > span > span {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+}
+.apub-cal-phone__head > i {
+  font-size: 40px;
 }
 .apub-cal-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 154px;
+  gap: 2px;
 }
-.apub-cal-tile,
-.apub-cal-grid .apub-cal-ghost {
+.apub-cal-tile {
   position: relative;
-  aspect-ratio: 1;
   display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxs);
-  padding: var(--ref-spacing-sm);
+  padding: 0;
   border: 0;
-  border-radius: 0;
-  /* Hairlines between tiles, none on the card's own edge. */
-  box-shadow:
-    1px 0 0 var(--ref-color-grey-20),
-    0 1px 0 var(--ref-color-grey-20);
-  background: var(--ref-color-white);
-  overflow: hidden;
-}
-.apub-cal-grid .apub-cal-ghost {
   background: var(--ref-color-grey-05);
-}
-.apub-cal-tile:hover {
-  box-shadow: inset 0 0 0 1px var(--ref-color-electric-blue-100);
-}
-.apub-cal-tile.is-failed {
-  box-shadow: inset 0 0 0 1px var(--ref-color-red-100);
-}
-.apub-cal-tile.is-unapproved,
-.apub-cal-tile.is-rejected {
-  box-shadow: inset 0 0 0 1px var(--ref-color-orange-100);
+  font: inherit;
 }
 .apub-cal-tile > :not(.apub-cal-post__open) {
   pointer-events: none;
 }
-.apub-cal-tile__text {
-  flex: 1;
-  display: -webkit-box;
-  -webkit-line-clamp: 5;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.apub-cal-tile .apub-cal-thumb {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  font-size: 32px;
 }
-.apub-cal-tile.is-published .apub-cal-tile__text {
-  color: var(--ref-color-grey-80);
+.apub-cal-tile .apub-cal-thumb.is-empty {
+  visibility: visible;
 }
-.apub-cal-tile__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
+.apub-cal-tile:hover {
+  outline: 1px solid var(--ref-color-electric-blue-100);
+  outline-offset: -1px;
+  z-index: 1;
+}
+.apub-cal-tile.is-ghost {
+  outline: 1px dashed var(--ref-color-grey-40);
+  outline-offset: -1px;
+  background: var(--ref-color-white);
+  cursor: pointer;
+}
+.apub-cal-tile.is-ghost .apub-cal-thumb {
+  background: transparent;
+}
+.apub-cal-tile__dot {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ref-color-grey-05);
+  border-radius: 50%;
+  background: var(--apub-cal-tone);
 }
 
 /* ── The side panel (on <body>), the Inbox's model (PANEL-SIDEBAR-RULES 15) ── */
@@ -662,26 +1097,35 @@
     width: max(560px, calc((100vw - var(--app-sidebar-width, 180px)) / 3));
   }
 }
+/* Prod's list panel: the head (title, subtitle, state, Close), a grey body. */
 .apub-cal-panel__head {
   display: flex;
   align-items: center;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-sm) var(--ref-spacing-sm) var(--ref-spacing-sm) var(--ref-spacing-md);
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
   border-bottom: 1px solid var(--ref-color-grey-20);
 }
 .apub-cal-panel__head > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--ref-spacing-xs);
   flex: 1;
   min-width: 0;
-}
-.apub-cal-panel__who {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
 }
 .apub-cal-panel__title {
   margin: 0;
   font-size: var(--sys-text-style-subtitle-size);
   line-height: var(--sys-text-style-subtitle-line-height);
+}
+.apub-cal-panel__sub {
+  color: var(--ref-color-grey-80);
+}
+.apub-cal-panel__state {
+  flex: none;
+}
+.apub-cal-panel__status {
+  flex: none;
 }
 /* A failed post the Guardian has a fix for: the fix and its two answers. */
 .apub-cal-fix {
@@ -704,8 +1148,9 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-md);
-  padding: var(--ref-spacing-md);
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm);
+  background: var(--ref-color-grey-bg);
   overflow-y: auto;
 }
 /* The body scrolls; its blocks keep their height (an infobox shrank to a sliver). */
@@ -721,26 +1166,62 @@
 .apub-cal-panel__foot {
   display: flex;
   justify-content: flex-end;
-  gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
   border-top: 1px solid var(--ref-color-grey-20);
 }
 /* The one left-hand action: Delete, held away from the others. */
 .apub-cal-panel__delete {
   margin-right: auto;
 }
+/* A white card on the panel's grey: prod's list preview card (500px), and the
+   panel's other blocks (the fix, the figures, the details). */
+.apub-cal-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 500px;
+  margin-inline: auto;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+  overflow: hidden;
+}
+.apub-cal-panel__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm);
+}
+.apub-cal-card__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: var(--ref-spacing-xs);
+  border-top: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-grey-05);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+}
 .apub-cal-preview {
-  /* The post as it goes out, an inset zone as in Up next's cards. */
+  /* The post as it goes out, on the network. */
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xs);
   padding: var(--ref-spacing-sm);
-  border-radius: var(--ref-border-radius-md);
-  background: var(--ref-color-grey-05);
 }
 .apub-cal-preview p {
   margin: 0;
   white-space: pre-wrap;
+}
+.apub-cal-preview__who > span {
+  display: flex;
+  flex-direction: column;
+}
+.apub-cal-preview__who > span > span {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
 }
 .apub-cal-preview__who,
 .apub-cal-preview__media {
@@ -753,7 +1234,8 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--ref-spacing-xs);
-  margin: 0;
+  margin: 0 auto;
+  padding: var(--ref-spacing-sm);
 }
 .apub-cal-metrics dt,
 .apub-cal-facts dt {
@@ -776,6 +1258,9 @@
   gap: var(--ref-spacing-xs);
   padding: var(--ref-spacing-xxs) 0;
   border-bottom: 1px solid var(--ref-color-grey-20);
+}
+.apub-cal-facts > div:last-child {
+  border-bottom: 0;
 }
 .apub-cal-facts dd {
   margin: 0;
@@ -874,40 +1359,8 @@
   margin-right: var(--ref-spacing-xxs);
 }
 
-.apub-cal__bar {
-  flex-wrap: nowrap;
-}
-.apub-cal__tz {
-  margin-left: auto;
-}
-.apub-cal-post__status {
-  display: flex;
-}
-.apub-cal__tools,
-.apub-cal__period {
-  flex: none;
-  flex-wrap: nowrap;
-}
-.apub-cal-post.is-compact {
-  flex-wrap: wrap;
-}
-.apub-cal-post.is-compact .apub-cal-mark {
-  order: 1;
-  flex-basis: 100%;
-}
-/* In a Month cell the mark keeps one line: who moved it, then Undo. */
-.apub-cal-post.is-compact .apub-cal-mark {
-  flex-wrap: nowrap;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-}
-.apub-cal-post.is-compact .apub-cal-mark > .ap-link,
-.apub-cal-post.is-compact .apub-cal-mark > details {
-  flex: none;
-}
-.apub-cal-post.is-compact .apub-cal-mark > span:not(.apub-agent) {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+/* The day panel: the day's notes and posts as on the Week, on the panel's grey. */
+.apub-cal-daypanel > .apub-cal-post,
+.apub-cal-daypanel > .apub-cal-ghost {
+  flex-shrink: 0;
 }

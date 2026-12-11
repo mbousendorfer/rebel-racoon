@@ -8,35 +8,36 @@
 // draft lives in `form` and the panel is not rebuilt while it is open, so a
 // repaint (any store change) never eats what is being typed.
 
-import { html, raw, compactNumber } from "../../../utils.js?v=3311";
-import { getPath } from "../../../router.js?v=3311";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3311";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3311";
+import { html, raw, compactNumber, plural } from "../../../utils.js?v=3316";
+import { getPath } from "../../../router.js?v=3316";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3316";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3316";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   networkMeta,
   networkLabel,
-} from "../../../social-profiles.js?v=3311";
-import { validatePost } from "../../../post-validation.js?v=3311";
-import { memberName } from "../../../org.js?v=3311";
-import { getContextById } from "../../../contexts-store.js?v=3311";
-import { agentOf } from "../agents/catalog.js?v=3311";
-import { getProposals } from "../state/proposals.js?v=3311";
-import { isOpen } from "../agents/needs-you.js?v=3311";
-import { agentAvatar, fixBlock } from "../agents/pages.js?v=3311";
-import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3311";
+} from "../../../social-profiles.js?v=3316";
+import { validatePost } from "../../../post-validation.js?v=3316";
+import { memberName } from "../../../org.js?v=3316";
+import { getContextById } from "../../../contexts-store.js?v=3316";
+import { agentOf } from "../agents/catalog.js?v=3316";
+import { getProposals } from "../state/proposals.js?v=3316";
+import { isOpen } from "../agents/needs-you.js?v=3316";
+import { agentAvatar, fixBlock } from "../agents/pages.js?v=3316";
+import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3316";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../../../modal-coordinator.js?v=3311";
-import * as D from "./dates.js?v=3311";
-import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3311";
+} from "../../../modal-coordinator.js?v=3316";
+import * as D from "./dates.js?v=3316";
+import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3316";
 import {
   avatar,
+  tone,
   profileName,
   status,
   mediaChip,
@@ -46,7 +47,7 @@ import {
   check,
   select,
   keepFocus,
-} from "./view.js?v=3311";
+} from "./view.js?v=3316";
 
 let scrim = null;
 let panel = null;
@@ -138,9 +139,11 @@ export function unmountPanels() {
   noteEl = noteBackdrop = null;
 }
 
-const head = (title, sub = "") =>
+// Prod's list panel head: the title, its subtitle, the state, Close.
+const head = (title, sub = "", side = "") =>
   html`<header class="apub-cal-panel__head">
     <div>${raw(title)}${sub ? raw(html`<span class="apub-cal-panel__sub">${raw(sub)}</span>`) : ""}</div>
+    ${raw(side)}
     <button type="button" class="ap-icon-button" aria-label="Close" data-apub-cal-close>
       <i class="ap-icon-close"></i>
     </button>
@@ -195,17 +198,32 @@ function postPanel(id) {
   const meta = networkMeta(p.network);
   const { errors } = p.status === "published" ? { errors: [] } : validatePost(asDraft(p));
   const rejected = p.approvalRejected && [...p.history].reverse().find((h) => h.note || h.to === "unapproved");
+  // Prod's approval status card, unframed under the head, with its answers.
   const approval =
     p.status === "unapproved"
-      ? infobox(
-          p.approvalRejected ? "error" : "warning",
-          p.approvalRejected ? "ap-icon-error" : "ap-icon-warning",
-          p.approvalRejected
-            ? `Changes requested by ${who(rejected?.by)}`
-            : `Waiting for ${p.assigneeIds?.length ? memberName(p.assigneeIds[0]) : "approval"}`,
-          rejected?.note ||
-            (p.when == null ? "Once approved, it waits in Drafts for a date." : "It goes out once it's approved."),
-          html`<span class="apub-cal-panel__acts">
+      ? html`<div
+          class="ap-status-card ${raw(
+            p.approvalRejected ? "red" : tone(p) === "mine" ? "orange" : "tagOrange",
+          )} apub-cal-panel__status"
+        >
+          <div class="upper">
+            <i class="${p.approvalRejected ? "ap-icon-error" : "ap-icon-user"}" aria-hidden="true"></i>
+            <div class="flow">
+              ${p.approvalRejected ? "Changes requested by" : "Waiting for"}
+              <span
+                >${p.approvalRejected
+                  ? who(rejected?.by)
+                  : p.assigneeIds?.length
+                    ? memberName(p.assigneeIds[0])
+                    : "approval"}</span
+              >
+            </div>
+          </div>
+          <p>
+            ${rejected?.note ||
+            (p.when == null ? "Once approved, it waits in Drafts for a date." : "It goes out once it's approved.")}
+          </p>
+          <span class="apub-cal-panel__acts">
             <button type="button" class="ap-button stroked grey" data-apub-cal-approve="${p.id}">Approve</button>
             ${group.length > 1
               ? raw(
@@ -221,8 +239,8 @@ function postPanel(id) {
                     Request changes
                   </button>`,
                 )}
-          </span>`,
-        )
+          </span>
+        </div>`
       : "";
   // A failed post the Guardian has a fix for: the fix, and the answers Needs you
   // gives it (Open the proposal, Retry with this fix: agents/index.js handles both).
@@ -230,7 +248,10 @@ function postPanel(id) {
     p.status === "failed" &&
     getProposals().find((x) => x.action === "fix-failed" && x.sourcePostId === p.id && x.post && isOpen(x));
   const fixSection = fix
-    ? html`<section class="apub-cal-fix" aria-label="The fix ${agentOf(fix.agent)?.name} proposes">
+    ? html`<section
+        class="apub-cal-fix apub-cal-card apub-cal-panel__section"
+        aria-label="The fix ${agentOf(fix.agent)?.name} proposes"
+      >
         <span class="apub-cal-fix__who"
           >${raw(agentAvatar(fix.agent, 24))}<span><b>${agentOf(fix.agent)?.name}</b> has a fix</span></span
         >
@@ -263,35 +284,58 @@ function postPanel(id) {
       ? [["Group", `${group.length} posts: ${group.map((g) => profileName(g.profileId, g.network)).join(", ")}`]]
       : []),
   ];
+  const others = group.filter((g) => g.id !== p.id);
   return html`${raw(
       head(
-        html`<span class="apub-cal-panel__who"
-          >${raw(avatar(p.profileId, p.network))}
-          <h2 class="apub-cal-panel__title">${profileName(p.profileId, p.network)}</h2>
-          ${raw(status(p))}</span
-        >`,
+        html`<h2 class="apub-cal-panel__title">${profileName(p.profileId, p.network)}</h2>`,
+        p.when == null ? "No date" : `${D.dayLong(D.keyOf(p.when))}, ${D.clock(p.when)}`,
+        html`<span class="apub-cal-panel__state">${raw(status(p))}</span>`,
       ),
     )}
+    ${raw(approval)}
     <div class="apub-cal-panel__body">
-      ${raw(approval)} ${p.failure ? raw(infobox("error", "ap-icon-error", "This post failed", p.failure.message)) : ""}
-      ${raw(fixSection)}
       ${errors.length
         ? raw(
             infobox("warning", "ap-icon-warning", "It can't publish as it is", errors.map((e) => e.message).join(" ")),
           )
         : ""}
-      <section class="apub-cal-preview" aria-label="Preview on ${meta?.label || p.network}">
-        <span class="apub-cal-preview__who"
-          >${raw(avatar(p.profileId, p.network, 32))}<b>${profileName(p.profileId, p.network)}</b></span
-        >
-        ${(p.text || "").split(/\n{2,}/).map((t) => html`<p>${t}</p>`)}
-        ${p.media?.length
-          ? raw(html`<div class="apub-cal-preview__media">${p.media.map((m) => mediaChip([m]))}</div>`)
+      <article class="apub-cal-card" aria-label="Preview on ${meta?.label || p.network}">
+        ${p.failure
+          ? raw(
+              html`<div class="ap-status-card red">
+                <div class="upper">
+                  <i class="ap-icon-error" aria-hidden="true"></i>
+                  <div class="flow"><span>This post failed</span></div>
+                </div>
+                <p>${p.failure.message}</p>
+              </div>`,
+            )
           : ""}
-      </section>
+        <div class="apub-cal-preview">
+          <span class="apub-cal-preview__who"
+            >${raw(avatar(p.profileId, p.network, 32))}<span
+              ><b>${profileName(p.profileId, p.network)}</b
+              ><span>${p.when == null ? "No date" : `${D.dayShort(D.keyOf(p.when))}, ${D.clock(p.when)}`}</span></span
+            ></span
+          >
+          ${(p.text || "").split(/\n{2,}/).map((t) => html`<p>${t}</p>`)}
+          ${p.media?.length
+            ? raw(html`<div class="apub-cal-preview__media">${p.media.map((m) => mediaChip([m]))}</div>`)
+            : ""}
+        </div>
+        ${others.length
+          ? raw(
+              html`<footer class="apub-cal-card__foot">
+                <span>Also on</span
+                ><span class="ap-avatar-group">${others.map((g) => raw(avatar(g.profileId, g.network)))}</span>
+              </footer>`,
+            )
+          : ""}
+      </article>
+      ${raw(fixSection)}
       ${p.metrics
         ? raw(
-            html`<dl class="apub-cal-metrics">
+            html`<dl class="apub-cal-metrics apub-cal-card">
               ${[
                 ["Impressions", p.metrics.impressions],
                 ["Engagement", p.metrics.engagement],
@@ -306,35 +350,37 @@ function postPanel(id) {
             </dl>`,
           )
         : ""}
-      <dl class="apub-cal-facts">
-        ${rows.map(
-          ([k, v]) =>
-            html`<div>
-              <dt>${k}</dt>
-              <dd>${v}</dd>
-            </div>`,
-        )}
-      </dl>
-      ${p.history?.length
-        ? raw(
-            html`<section class="apub-cal-history">
-              <h3>History</h3>
-              <ol>
-                ${[...p.history]
-                  .reverse()
-                  .map(
-                    (h) =>
-                      html`<li>
-                        <span>${(HISTORY[h.kind] || (() => h.kind))(h)}</span
-                        ><span class="apub-cal-history__by"
-                          >${who(h.by)} · ${D.dayShort(D.keyOf(h.at))}, ${D.clock(h.at)}</span
-                        >
-                      </li>`,
-                  )}
-              </ol>
-            </section>`,
-          )
-        : ""}
+      <section class="apub-cal-card apub-cal-panel__section" aria-label="Details">
+        <dl class="apub-cal-facts">
+          ${rows.map(
+            ([k, v]) =>
+              html`<div>
+                <dt>${k}</dt>
+                <dd>${v}</dd>
+              </div>`,
+          )}
+        </dl>
+        ${p.history?.length
+          ? raw(
+              html`<section class="apub-cal-history">
+                <h3>History</h3>
+                <ol>
+                  ${[...p.history]
+                    .reverse()
+                    .map(
+                      (h) =>
+                        html`<li>
+                          <span>${(HISTORY[h.kind] || (() => h.kind))(h)}</span
+                          ><span class="apub-cal-history__by"
+                            >${who(h.by)} · ${D.dayShort(D.keyOf(h.at))}, ${D.clock(h.at)}</span
+                          >
+                        </li>`,
+                    )}
+                </ol>
+              </section>`,
+            )
+          : ""}
+      </section>
     </div>
     <footer class="apub-cal-panel__foot">
       <button type="button" class="ap-button ghost red apub-cal-panel__delete" data-apub-cal-delete="${p.id}">
@@ -542,25 +588,27 @@ function dayPanel(key) {
     ...posts.map((p) => [p.when, postCard(p, opts)]),
     ...ghosts.map((x) => [x.slot.when, ghostCard(x)]),
   ].sort((a, b) => a[0] - b[0]);
-  return html`${raw(head(html`<h2 class="apub-cal-panel__title">${D.dayLong(key)}</h2>`))}
+  const count = [posts.length && plural(posts.length, "post"), notes.length && plural(notes.length, "note")]
+    .filter(Boolean)
+    .join(", ");
+  return html`${raw(head(html`<h2 class="apub-cal-panel__title">${D.dayLong(key)}</h2>`, count))}
     <div class="apub-cal-panel__body apub-cal-daypanel">
-      <span class="apub-cal-panel__acts">
-        <button type="button" class="ap-button stroked grey" data-apub-cal-note-new="${key}">
-          <i class="ap-icon-note"></i><span>Add note</span>
-        </button>
-        <button type="button" class="ap-button primary blue" data-apub-cal-schedule="${key}">
-          <i class="ap-icon-calendar--plus"></i><span>Schedule</span>
-        </button>
-      </span>
       ${notes.map(
         (n) =>
           html`<button type="button" class="apub-cal-note is-${n.color} is-full" data-apub-cal-note="${n.id}">
-            <span class="apub-cal-note__dot" aria-hidden="true"></span
-            ><span><b>${n.title}</b>${n.body ? raw(html`<br />${n.body}`) : ""}</span>
+            <span><b>${n.title}</b>${n.body ? raw(html`<br />${n.body}`) : ""}</span>
           </button>`,
       )}
       ${items.length ? items.map(([, h]) => h) : raw(html`<p class="apub-cal__hint">Nothing on this day yet.</p>`)}
-    </div>`;
+    </div>
+    <footer class="apub-cal-panel__foot">
+      <button type="button" class="ap-button stroked grey" data-apub-cal-note-new="${key}">
+        <i class="ap-icon-note--plus"></i><span>Create note</span>
+      </button>
+      <button type="button" class="ap-button primary blue" data-apub-cal-schedule="${key}">
+        <i class="ap-icon-paper-plane"></i><span>Schedule</span>
+      </button>
+    </footer>`;
 }
 
 // ── The note dialog ───────────────────────────────────────────────────────

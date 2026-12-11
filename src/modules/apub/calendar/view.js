@@ -18,16 +18,22 @@
 // Beside them, not a hook: « On hold » on a post that won't go out at its time,
 // and the brakes (Pause all, the critical alert) said once above the view.
 
-import { html, raw, plural } from "../../../utils.js?v=3311";
-import { getConnectedProfiles, getAccountById, renderAvatar, networkLabel } from "../../../social-profiles.js?v=3311";
-import { memberName } from "../../../org.js?v=3311";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3311";
-import { notesBetween } from "../state/collections.js?v=3311";
-import { agentOf } from "../agents/catalog.js?v=3311";
-import { HOOKS } from "../hooks.js?v=3311";
-import { STOP_REASONS } from "../agents/actions.js?v=3311";
-import { brakes, agentAvatar } from "../agents/pages.js?v=3311";
-import * as D from "./dates.js?v=3311";
+import { html, raw, plural } from "../../../utils.js?v=3316";
+import {
+  getConnectedProfiles,
+  getAccountById,
+  renderAvatar,
+  networkLabel,
+  NETWORK_ICON_BY_PLATFORM,
+} from "../../../social-profiles.js?v=3316";
+import { memberName } from "../../../org.js?v=3316";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3316";
+import { notesBetween } from "../state/collections.js?v=3316";
+import { agentOf } from "../agents/catalog.js?v=3316";
+import { HOOKS } from "../hooks.js?v=3316";
+import { STOP_REASONS } from "../agents/actions.js?v=3316";
+import { brakes, agentAvatar } from "../agents/pages.js?v=3316";
+import * as D from "./dates.js?v=3316";
 import {
   ui,
   VIEWS,
@@ -49,19 +55,13 @@ import {
   hasFilters,
   profileOn,
   assignedToMe,
-} from "./model.js?v=3311";
+} from "./model.js?v=3316";
 
 export const NOTE_COLORS = ["yellow", "purple", "pink", "red", "blue", "green", "orange", "mint", "cyan", "grey"];
-const STATUS_TONE = {
-  scheduled: "grey",
-  queued: "grey",
-  pending: "grey",
-  published: "green",
-  unapproved: "orange",
-  failed: "red",
-  rejected: "red",
-  draft: "grey",
-};
+// One status tone per post, prod's (list-status.tones.ts): it colours the card's
+// bar, the List pill, the Month chip and the Grid dot. A post to approve that is
+// assigned to you is prod's « assigned to me » tone.
+export const tone = (p) => (statusKey(p) === "unapproved" && p.assigneeIds?.includes("u-me") ? "mine" : statusKey(p));
 // A repaint replaces the markup: the focused control is found again by its
 // data-apub-cal-* hook (name and value), so the keyboard keeps its place.
 export function keepFocus(root, paint) {
@@ -87,8 +87,9 @@ const attrs = (pairs) =>
       .join(" "),
   );
 
+// Prod's list status: a dot and the state, on the state's tint.
 export const status = (p) =>
-  html`<span class="ap-status ${STATUS_TONE[statusKey(p)]}">${STATUS_LABEL[statusKey(p)]}</span>`;
+  html`<span class="apub-cal-pill is-${tone(p)}"><i aria-hidden="true"></i>${STATUS_LABEL[statusKey(p)]}</span>`;
 
 // A post keeps the account it was written for, connected or not (getAccountById):
 // never the brand's « NS » initials on a grey disc.
@@ -98,22 +99,25 @@ export function avatar(profileId, network, size = 24) {
 }
 export const profileName = (id, network) => getAccountById(id)?.handle || networkLabel(network);
 
-// On a card, as in prod, the routine states (Published, Scheduled, Queued) carry no
-// chip: the Now line and the muted text of what went out say it, and the card's
-// Open button names it. The states that ask for you keep the DS chip, so they
-// stand out of the column. List and Grid show every state.
-const QUIET = new Set(["published", "scheduled", "queued"]);
-// In a Month cell the exception says itself with an icon too, never by its border alone.
+// In a Month chip the exception says itself with an icon too, never by its tint alone.
 const STATE_ICON = { failed: "ap-icon-error", unapproved: "ap-icon-clock", rejected: "ap-icon-warning" };
 
 const MEDIA_ICON = { image: "ap-icon-image", video: "ap-icon-video", document: "ap-icon-file" };
+const mediaIcon = (media) =>
+  media.length > 1 && media[0].kind === "image" ? "ap-icon-multiple-images" : MEDIA_ICON[media[0].kind];
 export function mediaChip(media) {
   if (!media?.length) return "";
   const first = media[0];
-  const icon = media.length > 1 && first.kind === "image" ? "ap-icon-multiple-images" : MEDIA_ICON[first.kind];
   const name = media.length > 1 ? `${first.name} + ${media.length - 1}` : first.name;
-  return html`<span class="apub-cal-media"><i class="${icon}" aria-hidden="true"></i><span>${name}</span></span>`;
+  return html`<span class="apub-cal-media"
+    ><i class="${mediaIcon(media)}" aria-hidden="true"></i><span>${name}</span></span
+  >`;
 }
+// The seed's media carry no picture: prod's fallback tile, the media's glyph on grey-05.
+const thumb = (media, cls = "") =>
+  media?.length
+    ? html`<span class="apub-cal-thumb ${cls}" aria-hidden="true"><i class="${mediaIcon(media)}"></i></span>`
+    : html`<span class="apub-cal-thumb is-empty ${cls}" aria-hidden="true"></span>`;
 
 // The labels, and « Boosted » on paid content (prod's card tag).
 const labels = (p) =>
@@ -165,20 +169,22 @@ export const check = (attr, value, label, on) =>
     <input type="checkbox" value="${value}" ${attrs({ [attr]: value })} ${raw(on ? "checked" : "")} />
     <i aria-hidden="true"></i><span class="ap-select-option-text">${label}</span>
   </label>`;
-export function select(id, inline, value, options, { multi = false } = {}) {
+export function select(id, inline, value, options, { multi = false, icon = "", label = "", cls = "" } = {}) {
   return pop(
     id,
     html`${inline ? raw(html`<span class="ap-select-inline-label">${inline}</span>`) : ""}
+      ${icon ? raw(`<i class="${icon} apub-cal-select__icon" aria-hidden="true"></i>`) : ""}
       <span class="ap-select-value">${value}</span>
       <i class="ap-icon-chevron-down ap-select-arrow" aria-hidden="true"></i>`,
-    html`<div class="ap-select-dropdown" role="${multi ? "group" : "listbox"}" aria-label="${inline || id}">
+    html`<div class="ap-select-dropdown" role="${multi ? "group" : "listbox"}" aria-label="${inline || label || id}">
       <div class="ap-select-options">${raw(options)}</div>
     </div>`,
-    { cls: "ap-select apub-cal-select", sumCls: "ap-select-trigger" },
+    { cls: `ap-select apub-cal-select ${cls}`, sumCls: "ap-select-trigger", label: inline ? null : label || null },
   );
 }
 
-// ── Toolbar ───────────────────────────────────────────────────────────────
+// ── Toolbar: prod's calendar nav. Today · ← → · the period · the timezone, the
+// view switch in the middle (prod's wide mode), then display, Create post, more. ──
 function toolbar(q, days) {
   const unit = { week: "week", month: "month", list: "month" }[q.view];
   const label =
@@ -207,7 +213,7 @@ function toolbar(q, days) {
   const display = pop(
     "display",
     `<i class="ap-icon-cog"></i>`,
-    html`<div class="ap-action-dropdown apub-cal-menu apub-cal-display">
+    html`<div class="ap-action-dropdown apub-cal-menu apub-cal-display is-right">
       ${[
         ["compact", "Compact", q.view === "list" && !d.preview],
         ["preview", "Preview", q.view === "list" && d.preview],
@@ -255,7 +261,7 @@ function toolbar(q, days) {
       </button>
     </div>
     ${ui.pop === "create"
-      ? raw(menu([{ label: "Create note", icon: "ap-icon-note", attrs: { "data-apub-cal-note-new": q.date } }]))
+      ? raw(menu([{ label: "Create note", icon: "ap-icon-note--plus", attrs: { "data-apub-cal-note-new": q.date } }]))
       : ""}
   </div>`;
   const more = pop(
@@ -269,18 +275,17 @@ function toolbar(q, days) {
       ${q.view === "grid"
         ? ""
         : raw(
-            html`<button type="button" class="ap-button stroked grey" data-apub-cal-nav="today">Today</button>
-              <button
-                type="button"
-                class="ap-icon-button stroked"
-                aria-label="Previous ${unit}"
-                data-apub-cal-nav="prev"
-              >
-                <i class="ap-icon-chevron-left"></i>
+            html`<button type="button" class="ap-button stroked grey transparent" data-apub-cal-nav="today">
+                Today
               </button>
-              <button type="button" class="ap-icon-button stroked" aria-label="Next ${unit}" data-apub-cal-nav="next">
-                <i class="ap-icon-chevron-right"></i>
-              </button>`,
+              <span class="apub-cal__arrows">
+                <button type="button" class="ap-icon-button" aria-label="Previous ${unit}" data-apub-cal-nav="prev">
+                  <i class="ap-icon-arrow-left"></i>
+                </button>
+                <button type="button" class="ap-icon-button" aria-label="Next ${unit}" data-apub-cal-nav="next">
+                  <i class="ap-icon-arrow-right"></i>
+                </button>
+              </span>`,
           )}
       <label class="apub-cal__range">
         <span class="apub-cal__range-label">${label}</span>
@@ -292,16 +297,18 @@ function toolbar(q, days) {
               /></span>`,
             )}
       </label>
+      <span class="apub-cal__tz">${raw(tzSelect())}</span>
     </div>
     ${raw(tabs)}
     <div class="apub-cal__tools">${raw(display)} ${raw(create)} ${raw(more)}</div>
   </div>`;
 }
 
+// Prod's timezone: a quiet select, a clock and the zone's name.
 function tzSelect() {
   return select(
     "tz",
-    "Timezone",
+    "",
     D.tzLabel(),
     D.TIMEZONES.map(
       ([id, name]) =>
@@ -315,9 +322,11 @@ function tzSelect() {
           <span class="ap-select-option-text">${name}</span>
         </button>`,
     ).join(""),
+    { icon: "ap-icon-clock", label: "Timezone", cls: "apub-cal-select--quiet" },
   );
 }
 
+// Prod's filter bar: the saved view, the profiles, the search, Filters, Assigned to me.
 function filterBar(q) {
   const profiles = getConnectedProfiles();
   const picked = profiles.filter((p) => profileOn(q, p.id));
@@ -330,8 +339,8 @@ function filterBar(q) {
         : `${picked.length} profiles`;
   const views = select(
     "views",
-    "Saved views",
-    ui.savedViews.find((v) => v.id === ui.savedId)?.name || "None",
+    "",
+    ui.savedViews.find((v) => v.id === ui.savedId)?.name || "All posts",
     [
       ...ui.savedViews.map(
         (v) =>
@@ -351,10 +360,11 @@ function filterBar(q) {
         ><span class="ap-select-option-text">Save this view</span>
       </button>`,
     ].join(""),
+    { label: "Saved views", cls: "apub-cal-select--quiet" },
   );
   const prof = select(
     "profiles",
-    "Profiles",
+    "",
     profileValue,
     [
       check("data-apub-cal-profiles-all", "all", "All profiles", !q.profiles || picked.length === profiles.length),
@@ -363,7 +373,7 @@ function filterBar(q) {
         check("data-apub-cal-profile", p.id, `${p.handle} · ${networkLabel(p.platform)}`, profileOn(q, p.id)),
       ),
     ].join(""),
-    { multi: true },
+    { multi: true, label: "Profiles", cls: "apub-cal-select--quiet" },
   );
   const n = activeFilterCount(q);
   const mine = assignedToMe();
@@ -380,18 +390,17 @@ function filterBar(q) {
           data-apub-cal-search
         />
       </div>
-      <button type="button" class="ap-filter-chip" aria-pressed="${mineOn}" data-apub-cal-mine>
-        Assigned to me (${mine})
-      </button>
       <button
         type="button"
-        class="ap-button stroked grey"
+        class="ap-button stroked grey transparent"
         aria-expanded="${String(!!ui.filtersOpen)}"
         data-apub-cal-filters
       >
         <i class="ap-icon-filter"></i><span>Filters${n ? ` (${n})` : ""}</span>
       </button>
-      <span class="apub-cal__tz">${raw(tzSelect())}</span>
+      <button type="button" class="ap-filter-chip" aria-pressed="${mineOn}" data-apub-cal-mine>
+        <i class="ap-icon-user--arrow-right" aria-hidden="true"></i>Assigned to me (${mine})
+      </button>
     </div>
     ${ui.filtersOpen ? raw(filterRow(q)) : ""}`;
 }
@@ -423,50 +432,78 @@ function filterRow(q) {
 // ── A post on the calendar ────────────────────────────────────────────────
 // A <div> with a stretched Open button, so the marks inside it (Undo, Stop) stay
 // their own buttons. A published or publishing post doesn't drag.
+// Week: prod's week card. On top, the state that asks for you (prod's status
+// header: an approval, a failure); a grey-05 head with the status bar, the
+// account and the time; the text; the labels; the agents' marks at the foot.
+// Month (compact): prod's one-line chip, the bar, the account, the time, the text.
 export function postCard(p, { moves, windows, compact = false } = {}) {
   const move = moves?.get(p.id);
   const win = windows?.get(p.id);
   const drag = p.status !== "published" && p.status !== "pending";
-  const head = html`<span class="apub-cal-post__head">
-    ${raw(avatar(p.profileId, p.network, compact ? 16 : 24))}
-    <span class="apub-cal-post__time">${p.when == null ? "No date" : D.clock(p.when)}</span>
-    ${compact && STATE_ICON[statusKey(p)]
-      ? raw(`<i class="${STATE_ICON[statusKey(p)]} apub-cal-post__state" aria-hidden="true"></i>`)
-      : ""}
-  </span>`;
-  return html`<div
-    class="apub-cal-post is-${statusKey(p)}${raw(compact ? " is-compact" : "")}"
-    ${attrs({ "data-apub-cal-post": p.id, draggable: drag ? "true" : "false" })}
+  const key = statusKey(p);
+  const open = html`<button
+    type="button"
+    class="apub-cal-post__open"
+    data-apub-cal-open="${p.id}"
+    aria-label="${STATUS_LABEL[key]} post on ${profileName(p.profileId, p.network)}${p.when
+      ? `, ${D.clock(p.when)}`
+      : ""}: ${p.text}"
+  ></button>`;
+  const time = p.when == null ? "No date" : D.clock(p.when);
+  const shell = (body) =>
+    html`<div
+      class="apub-cal-post is-${tone(p)}${raw(compact ? " is-compact" : "")}"
+      ${attrs({ "data-apub-cal-post": p.id, draggable: drag ? "true" : "false" })}
+    >
+      ${raw(open)}${raw(body)}${raw(marks(p, move, win))}
+    </div>`;
+  if (compact)
+    return shell(
+      html`<span class="apub-cal-post__bar" aria-hidden="true"></span>${raw(avatar(p.profileId, null, 16))}
+        <span class="apub-cal-post__time">${time}</span>
+        <span class="apub-cal-post__text">${p.text}</span>
+        ${STATE_ICON[key] ? raw(`<i class="${STATE_ICON[key]} apub-cal-post__state" aria-hidden="true"></i>`) : ""}
+        <i class="${NETWORK_ICON_BY_PLATFORM[p.network] || ""} apub-cal-post__net" aria-hidden="true"></i>`,
+    );
+  return shell(
+    html`${raw(topCard(p))}
+      <span class="apub-cal-post__head">
+        <span class="apub-cal-post__bar" aria-hidden="true"></span>
+        ${raw(avatar(p.profileId, p.network, 24))}
+        <span class="apub-cal-post__who">${profileName(p.profileId, p.network)}</span>
+        <span class="apub-cal-post__time">${time}</span>
+      </span>
+      <span class="apub-cal-post__body">
+        <span class="apub-cal-post__text">${p.text}</span>
+        ${raw(mediaChip(p.media))}
+      </span>
+      ${p.labels?.length || p.paid ? raw(html`<span class="apub-cal-post__foot">${raw(labels(p))}</span>`) : ""}`,
+  );
+}
+
+// Prod's status header on a card (ap-status-card): an approval, or a failure.
+function topCard(p) {
+  if (p.failure)
+    return html`<span class="ap-status-card red apub-cal-post__top">
+      <span class="upper"
+        ><i class="ap-icon-error" aria-hidden="true"></i><span class="flow"><span>Failed</span></span></span
+      >
+      <span class="apub-cal-post__reason">${p.failure.message}</span>
+    </span>`;
+  if (p.status !== "unapproved") return "";
+  const who = p.assigneeIds?.length ? memberName(p.assigneeIds[0]) : "approval";
+  return html`<span
+    class="ap-status-card ${raw(
+      p.approvalRejected ? "red" : tone(p) === "mine" ? "orange" : "tagOrange",
+    )} apub-cal-post__top"
   >
-    <button
-      type="button"
-      class="apub-cal-post__open"
-      data-apub-cal-open="${p.id}"
-      aria-label="${STATUS_LABEL[statusKey(p)]} post on ${profileName(p.profileId, p.network)}${p.when
-        ? `, ${D.clock(p.when)}`
-        : ""}: ${p.text}"
-    ></button>
-    ${raw(head)}
-    ${compact || QUIET.has(statusKey(p)) ? "" : raw(`<span class="apub-cal-post__status">${status(p)}</span>`)}
-    <span class="apub-cal-post__text">${p.text}</span>
-    ${compact ? "" : raw(mediaChip(p.media) + labels(p))}
-    ${!compact && p.status === "unapproved"
-      ? raw(
-          html`<span class="apub-cal-post__line"
-            >${p.approvalRejected ? "Changes requested" : "Waiting for"}
-            ${p.assigneeIds?.length ? memberName(p.assigneeIds[0]) : "approval"}</span
-          >`,
-        )
-      : ""}
-    ${!compact && p.failure
-      ? raw(
-          html`<span class="apub-cal-post__line is-error"
-            ><i class="ap-icon-error" aria-hidden="true"></i>${p.failure.message}</span
-          >`,
-        )
-      : ""}
-    ${raw(marks(p, move, win))}
-  </div>`;
+    <span class="upper"
+      ><i class="ap-icon-user" aria-hidden="true"></i
+      ><span class="flow"
+        >${p.approvalRejected ? "Changes requested by" : "Waiting for"} <span>${who}</span></span
+      ></span
+    >
+  </span>`;
 }
 
 // The agents' marks on a post, in a card and in a List row: moved (Undo), in the
@@ -509,29 +546,47 @@ function marks(p, move, win) {
     .join("");
 }
 
-// A proposal on its slot: the whole ghost is the hook (the agents open it).
-export function ghostCard(x, { compact = false } = {}) {
+// A proposal on its slot, in the post's own anatomy, dashed: the whole ghost is
+// the hook (the agents open it). A post of the week's plan reads To approve.
+const ghostWhat = (x) => {
   const by = agentOf(x.agent)?.name;
-  const what = x.planId ? "To approve · the week's plan" : x.post ? `Proposed by ${by}` : `${by} suggests this time`;
+  return x.planId ? "To approve · the week's plan" : x.post ? `Proposed by ${by}` : `${by} suggests this time`;
+};
+const ghostHooks = (x) => attrs({ [HOOKS.proposal]: x.id, [HOOKS.plan]: x.planId || null });
+export function ghostCard(x, { compact = false } = {}) {
+  const net = ghostNetwork(x);
   return html`<button
     type="button"
-    class="apub-cal-ghost${raw(compact ? " is-compact" : "")}"
-    ${attrs({
-      [HOOKS.proposal]: x.id,
-      [HOOKS.plan]: x.planId || null,
-    })}
+    class="apub-cal-ghost${raw(compact ? " is-compact" : "")}${raw(x.planId ? " is-plan" : "")}"
+    ${ghostHooks(x)}
   >
-    <span class="apub-cal-post__head">
-      ${raw(avatar(x.slot.profileId, ghostNetwork(x), compact ? 16 : 24))}
-      <span class="apub-cal-post__time">${D.clock(x.slot.when)}</span>
-    </span>
-    ${compact ? "" : raw(html`<span class="apub-cal-ghost__by">${raw(agentAvatar(x.agent, 16))}${what}</span>`)}
-    <span class="apub-cal-post__text">${ghostText(x)}</span>
+    ${compact
+      ? raw(
+          html`<span class="apub-cal-post__bar" aria-hidden="true"></span>${raw(agentAvatar(x.agent, 16))}
+            <span class="apub-cal-post__time">${D.clock(x.slot.when)}</span>
+            <span class="apub-cal-post__text">${ghostText(x)}</span>
+            <i class="${NETWORK_ICON_BY_PLATFORM[net] || ""} apub-cal-post__net" aria-hidden="true"></i>`,
+        )
+      : raw(
+          html`<span class="apub-cal-post__head">
+              <span class="apub-cal-post__bar" aria-hidden="true"></span>
+              ${raw(avatar(x.slot.profileId, net, 24))}
+              <span class="apub-cal-post__who">${profileName(x.slot.profileId, net)}</span>
+              <span class="apub-cal-post__time">${D.clock(x.slot.when)}</span>
+            </span>
+            <span class="apub-cal-post__body">
+              <span class="apub-cal-ghost__by">${raw(agentAvatar(x.agent, 16))}<span>${ghostWhat(x)}</span></span>
+              <span class="apub-cal-post__text">${ghostText(x)}</span>
+            </span>`,
+        )}
   </button>`;
 }
 
+// Prod's Now marker (the List's): an orange dot, the time, Now, a line.
 const nowLine = (now) =>
-  html`<div class="apub-cal-now" ${attrs({ [HOOKS.now]: now })}><span>Now ${D.clock(now)}</span></div>`;
+  html`<div class="apub-cal-now" ${attrs({ [HOOKS.now]: now })}>
+    <i aria-hidden="true"></i><span>${D.clock(now)}</span><b>Now</b>
+  </div>`;
 
 // The items of a day, by time; the Now line among them on today.
 function dayItems(key, posts, ghosts, now, opts) {
@@ -543,23 +598,28 @@ function dayItems(key, posts, ghosts, now, opts) {
   return items.sort((a, b) => a[0] - b[0]).map(([, h]) => h);
 }
 
+// Prod's calendar note: its colour as a light ground and a saturated edge.
 const NOTE_LIMIT = 2;
-function dayNotes(key, notes) {
-  if (!ui.display.notes) return "";
+const notesOf = (key, notes) => {
   const from = D.whenOf(key);
   const to = D.whenOf(D.addDays(key, 1));
-  return notes
-    .filter((n) => n.start < to && n.end >= from)
+  return notes.filter((n) => n.start < to && n.end >= from);
+};
+function dayNotes(key, notes) {
+  if (!ui.display.notes) return "";
+  return notesOf(key, notes)
     .slice(0, NOTE_LIMIT)
     .map(
       (n) =>
         html`<button type="button" class="apub-cal-note is-${n.color}" data-apub-cal-note="${n.id}" title="${n.body}">
-          <span class="apub-cal-note__dot" aria-hidden="true"></span><span>${n.title}</span>
+          <span>${n.title}</span>
         </button>`,
     )
     .join("");
 }
 
+// Prod's day head: the day and its date (today on a blue disc), Create note and
+// Schedule as round buttons on the day you point at.
 function dayHead(key, { long = false } = {}) {
   const today = key === D.todayKey();
   return html`<div class="apub-cal-day__head">
@@ -574,36 +634,33 @@ function dayHead(key, { long = false } = {}) {
     <span class="apub-cal-day__actions">
       <button
         type="button"
-        class="ap-icon-button"
-        aria-label="Add note on ${D.dayShort(key)}"
-        title="Add note"
+        class="ap-icon-button blue"
+        aria-label="Create note on ${D.dayShort(key)}"
+        title="Create note"
         data-apub-cal-note-new="${key}"
       >
-        <i class="ap-icon-note"></i>
+        <i class="ap-icon-note--plus"></i>
       </button>
       <button
         type="button"
-        class="ap-icon-button"
+        class="ap-icon-button blue"
         aria-label="Schedule on ${D.dayShort(key)}"
         title="Schedule"
         data-apub-cal-schedule="${key}"
       >
-        <i class="ap-icon-calendar--plus"></i>
+        <i class="ap-icon-paper-plane"></i>
       </button>
     </span>
   </div>`;
 }
+const dayCls = (key) => (key === D.todayKey() ? " is-today" : key < D.todayKey() ? " is-past" : "");
 
 // ── The views ─────────────────────────────────────────────────────────────
 function week(q, days, ctx) {
   return html`<div class="apub-cal-week" style="--apub-cal-cols: ${days.length}">
     ${days.map(
       (key) =>
-        html`<section
-          class="apub-cal-day${raw(key === D.todayKey() ? " is-today" : "")}"
-          data-apub-cal-day="${key}"
-          aria-label="${D.dayLong(key)}"
-        >
+        html`<section class="apub-cal-day${raw(dayCls(key))}" data-apub-cal-day="${key}" aria-label="${D.dayLong(key)}">
           ${raw(dayHead(key, { long: true }))}
           <div class="apub-cal-day__notes">${raw(dayNotes(key, ctx.notes))}</div>
           <div class="apub-cal-day__items">
@@ -622,24 +679,27 @@ function month(q, days, ctx) {
     ${days.slice(0, cols).map((k) => html`<div class="apub-cal-month__dow" aria-hidden="true">${D.dayName(k)}</div>`)}
     ${days.map((key) => {
       const items = dayItems(key, ctx.posts, ctx.ghosts, ctx.now, { ...ctx, compact: true });
+      const hidden = items.length - MONTH_ITEMS;
+      const notesHidden = ui.display.notes ? Math.max(0, notesOf(key, ctx.notes).length - NOTE_LIMIT) : 0;
       return html`<section
-        class="apub-cal-day apub-cal-month__cell${raw(key.slice(0, 7) !== inMonth ? " is-out" : "")}${raw(
-          key === D.todayKey() ? " is-today" : "",
-        )}"
+        class="apub-cal-day apub-cal-month__cell${raw(key.slice(0, 7) !== inMonth ? " is-out" : "")}${raw(dayCls(key))}"
         data-apub-cal-day="${key}"
         aria-label="${D.dayLong(key)}"
       >
         ${raw(dayHead(key))}
         <div class="apub-cal-day__notes">${raw(dayNotes(key, ctx.notes))}</div>
         <div class="apub-cal-day__items">${items.slice(0, MONTH_ITEMS)}</div>
-        ${items.length > MONTH_ITEMS
+        ${hidden > 0 || notesHidden
           ? raw(
               html`<button
                 type="button"
                 class="ap-link small standalone apub-cal-month__more"
                 data-apub-cal-day-open="${key}"
               >
-                ${items.length - MONTH_ITEMS} more
+                More
+                (${[hidden > 0 && plural(hidden, "post"), notesHidden && plural(notesHidden, "note")]
+                  .filter(Boolean)
+                  .join(" + ")})
               </button>`,
             )
           : ""}
@@ -648,8 +708,9 @@ function month(q, days, ctx) {
   </div>`;
 }
 
-// The List: grouped by day (Today; No date for the drafts), a Now row, one row
-// per post — or per group of posts under Group posts.
+// The List: prod's list page. A day head (Today, the day, its count), a Now
+// marker, one row per post: when (select, time, account), what (media, text),
+// labels, state, and its actions on the row you point at.
 function listView(q, ctx) {
   const now = ctx.now;
   const today = D.todayKey();
@@ -667,47 +728,57 @@ function listView(q, ctx) {
   const selectable = rows.slice(0, BULK_MAX);
   const allOn = selectable.length > 0 && selectable.every((p) => ui.selected.has(p.id));
   const preview = ui.display.preview;
-  return html`<table class="ap-table apub-cal-list${raw(preview ? "" : " is-compact")}">
-    <thead>
-      <tr>
-        <th class="apub-cal-list__check">
-          <label class="ap-checkbox-container" aria-label="Select all ${selectable.length} posts"
-            ><input type="checkbox" data-apub-cal-select-all ${raw(allOn ? "checked" : "")} /><i></i
-          ></label>
-        </th>
-        <th>When</th>
-        <th>Post</th>
-        <th>Labels</th>
-        <th>Status</th>
-        <th aria-label="Actions"></th>
-      </tr>
-    </thead>
-    ${keys.map(
-      (key) =>
-        html`<tbody>
-          <tr class="apub-cal-list__day">
-            <th colspan="6" scope="rowgroup">
-              ${key === "none" ? "No date" : key === today ? `Today · ${D.dayShort(key)}` : D.dayLong(key)}
-            </th>
-          </tr>
-          ${byDay
-            .get(key)
-            .sort((a, b) => a[0] - b[0])
-            .map(([, kind, item]) =>
-              kind === "now"
-                ? html`<tr class="apub-cal-list__now">
-                    <td colspan="6">${raw(nowLine(now))}</td>
-                  </tr>`
-                : kind === "ghost"
-                  ? html`<tr class="apub-cal-list__ghost">
-                      <td></td>
-                      <td colspan="5">${raw(ghostCard(item))}</td>
-                    </tr>`
-                  : listRow(item, ctx, preview),
-            )}
-        </tbody>`,
-    )}
-  </table>`;
+  return html`<div class="apub-cal-list${raw(preview ? " is-preview" : "")}">
+    <div class="apub-cal-list__cols">
+      <span class="apub-cal-list__when">
+        <label class="ap-checkbox-container" aria-label="Select all ${selectable.length} posts"
+          ><input type="checkbox" data-apub-cal-select-all ${raw(allOn ? "checked" : "")} /><i></i
+        ></label>
+        <span>When</span>
+      </span>
+      <span class="apub-cal-list__what">Post</span>
+      <span class="apub-cal-list__labels">Labels</span>
+      <span class="apub-cal-list__state">Status</span>
+      <span class="apub-cal-list__gutter"></span>
+    </div>
+    ${keys.map((key) => {
+      const items = byDay.get(key).sort((a, b) => a[0] - b[0]);
+      const count = items.filter(([, k]) => k !== "now").length;
+      return html`<section class="apub-cal-list__group" aria-label="${key === "none" ? "No date" : D.dayLong(key)}">
+        <h3 class="apub-cal-list__day">
+          <span>${key === "none" ? "No date" : key === today ? `Today · ${D.dayLong(key)}` : D.dayLong(key)}</span>
+          <span class="ap-counter normal grey">${String(count)}</span>
+        </h3>
+        ${items.map(([, kind, item]) =>
+          kind === "now" ? nowLine(now) : kind === "ghost" ? ghostRow(item) : listRow(item, ctx, preview),
+        )}
+      </section>`;
+    })}
+  </div>`;
+}
+
+function ghostRow(x) {
+  const net = ghostNetwork(x);
+  return html`<button type="button" class="apub-cal-row is-ghost${raw(x.planId ? " is-plan" : "")}" ${ghostHooks(x)}>
+    <span class="apub-cal-list__when">
+      <span class="apub-cal-list__check" aria-hidden="true"></span>
+      <span class="apub-cal-list__time">${D.clock(x.slot.when)}</span>${raw(avatar(x.slot.profileId, net, 24))}
+    </span>
+    <span class="apub-cal-list__what">
+      ${raw(thumb(x.post?.media))}
+      <span class="apub-cal-list__copy">
+        <span class="apub-cal-ghost__by">${raw(agentAvatar(x.agent, 16))}<span>${ghostWhat(x)}</span></span>
+        <span class="apub-cal-list__text">${ghostText(x)}</span>
+      </span>
+    </span>
+    <span class="apub-cal-list__labels"></span>
+    <span class="apub-cal-list__state"
+      ><span class="apub-cal-pill is-${x.planId ? "mine" : "draft"}"
+        ><i aria-hidden="true"></i>${x.planId ? "To approve" : "Proposed"}</span
+      ></span
+    >
+    <span class="apub-cal-list__gutter"></span>
+  </button>`;
 }
 
 function listRow(p, ctx, preview) {
@@ -743,41 +814,49 @@ function listRow(p, ctx, preview) {
         ]
       : []),
   ];
-  return html`<tr
-    class="apub-cal-list__row${raw(ui.selected.has(p.id) ? " is-selected" : "")}"
+  const on = ui.selected.has(p.id);
+  return html`<div
+    class="apub-cal-row is-${tone(p)}${raw(on ? " is-selected" : "")}"
     ${attrs({ "data-apub-cal-post": p.id, draggable: "false" })}
   >
-    <td class="apub-cal-list__check">
-      <label class="ap-checkbox-container" aria-label="Select this post"
-        ><input type="checkbox" data-apub-cal-select="${p.id}" ${raw(ui.selected.has(p.id) ? "checked" : "")} /><i></i
+    <span class="apub-cal-list__when">
+      <label class="ap-checkbox-container apub-cal-list__check" aria-label="Select this post"
+        ><input type="checkbox" data-apub-cal-select="${p.id}" ${raw(on ? "checked" : "")} /><i></i
       ></label>
-    </td>
-    <td class="apub-cal-list__when">${p.when == null ? "No date" : D.clock(p.when)}</td>
-    <td>
-      <div class="apub-cal-list__what">
-        <span class="apub-cal-list__who">
-          ${group.length > 1
-            ? raw(
-                html`<span class="ap-avatar-group">${group.map((g) => avatar(g.profileId, g.network))}</span
-                  ><span>${plural(group.length, "profile")}</span>`,
-              )
-            : raw(html`${raw(avatar(p.profileId, p.network))}<span>${profileName(p.profileId, p.network)}</span>`)}
-        </span>
+      <span class="apub-cal-list__time">${p.when == null ? "No date" : D.clock(p.when)}</span>
+      ${group.length > 1
+        ? raw(
+            html`<span class="ap-avatar-group" title="${plural(group.length, "profile")}"
+              >${group.slice(0, 2).map((g) => avatar(g.profileId, g.network))}</span
+            >`,
+          )
+        : raw(avatar(p.profileId, p.network))}
+    </span>
+    <span class="apub-cal-list__what">
+      ${raw(thumb(p.media))}
+      <span class="apub-cal-list__copy">
+        ${preview
+          ? raw(
+              html`<span class="apub-cal-list__who"
+                >${group.length > 1 ? plural(group.length, "profile") : profileName(p.profileId, p.network)}</span
+              >`,
+            )
+          : ""}
         <button type="button" class="apub-cal-list__text" data-apub-cal-open="${p.id}">${p.text}</button>
         ${preview ? raw(mediaChip(p.media)) : ""} ${raw(marks(p, move, win))}
-      </div>
-    </td>
-    <td>${raw(labels(p))}</td>
-    <td>${raw(status(p))}</td>
-    <td class="apub-cal-list__menu">
+      </span>
+    </span>
+    <span class="apub-cal-list__labels">${raw(labels(p))}</span>
+    <span class="apub-cal-list__state">${raw(status(p))}</span>
+    <span class="apub-cal-list__gutter">
       ${raw(
         pop(`row:${p.id}`, `<i class="ap-icon-more"></i>`, menu(rowMenu, "is-right"), {
           sumCls: "ap-icon-button",
           label: "Post actions",
         }),
       )}
-    </td>
-  </tr>`;
+    </span>
+  </div>`;
 }
 
 function bulkBar(q, ctx) {
@@ -834,46 +913,91 @@ function bulkBar(q, ctx) {
   </div>`;
 }
 
-// The Grid: the Instagram feed as it will look, newest first, in a card headed by
-// the profile it previews. The seed's media carry no picture, so a tile reads as
-// its post: the media it holds, the first lines of the text, its state and date.
+// The Grid: prod's Instagram grid. On the left the posts, newest first, under
+// their month; on the right the feed as it will look on a phone. The seed's media
+// carry no picture, so a tile is prod's fallback: the media's glyph on grey-05,
+// its state as a dot.
+// A tile with no media: prod's error placeholder, the image glyph.
+const NO_MEDIA = [{ kind: "image" }];
 function grid(q, ctx) {
   const posts = gridPosts(q);
-  const tiles = [
-    ...ctx.ghosts.filter((x) => ghostNetwork(x) === "instagram").map((x) => [x.slot.when, ghostCard(x)]),
-    ...posts.map((p) => [
-      p.when,
-      html`<div class="apub-cal-tile is-${statusKey(p)}" ${attrs({ "data-apub-cal-post": p.id, draggable: "false" })}>
-        <button
-          type="button"
-          class="apub-cal-post__open"
-          data-apub-cal-open="${p.id}"
-          aria-label="${STATUS_LABEL[statusKey(p)]} Instagram post, ${D.dayShort(D.keyOf(p.when))} ${D.clock(
-            p.when,
-          )}: ${p.text}"
-        ></button>
-        ${raw(
-          mediaChip(p.media) ||
-            html`<span class="apub-cal-media"
-              ><i class="ap-icon-image" aria-hidden="true"></i><span>No media</span></span
-            >`,
-        )}
-        <span class="apub-cal-tile__text">${p.text?.trim() || "No text"}</span>
-        <span class="apub-cal-tile__foot"
-          >${raw(status(p))}<span>${D.dayShort(D.keyOf(p.when))}, ${D.clock(p.when)}</span></span
-        >
-      </div>`,
-    ]),
-  ].sort((a, b) => b[0] - a[0]);
+  const ghosts = ctx.ghosts.filter((x) => ghostNetwork(x) === "instagram");
+  const all = [...ghosts.map((x) => [x.slot.when, "ghost", x]), ...posts.map((p) => [p.when, "post", p])].sort(
+    (a, b) => b[0] - a[0],
+  );
+  const event = ([when, kind, it]) =>
+    kind === "ghost"
+      ? html`<button type="button" class="apub-cal-ev is-ghost${raw(it.planId ? " is-plan" : "")}" ${ghostHooks(it)}>
+          <span class="apub-cal-ev__bar" aria-hidden="true"></span>${raw(thumb(it.post?.media, "is-lg"))}
+          <span class="apub-cal-ev__copy">
+            <span class="apub-cal-ghost__by">${raw(agentAvatar(it.agent, 16))}<span>${ghostWhat(it)}</span></span>
+            <span class="apub-cal-ev__text">${ghostText(it)}</span>
+            <span class="apub-cal-ev__when">${D.dayShort(D.keyOf(when))}, ${D.clock(when)}</span>
+          </span>
+        </button>`
+      : html`<div class="apub-cal-ev is-${tone(it)}" ${attrs({ "data-apub-cal-post": it.id, draggable: "false" })}>
+          <button
+            type="button"
+            class="apub-cal-post__open"
+            data-apub-cal-open="${it.id}"
+            aria-label="${STATUS_LABEL[statusKey(it)]} Instagram post, ${D.dayShort(D.keyOf(when))} ${D.clock(
+              when,
+            )}: ${it.text}"
+          ></button>
+          <span class="apub-cal-ev__bar" aria-hidden="true"></span>${raw(thumb(it.media, "is-lg"))}
+          <span class="apub-cal-ev__copy">
+            <span class="apub-cal-ev__text">${it.text?.trim() || "No text"}</span>
+            <span class="apub-cal-ev__when">${D.dayShort(D.keyOf(when))}, ${D.clock(when)} ${raw(status(it))}</span>
+          </span>
+        </div>`;
+  const months = [];
+  for (const row of all) {
+    const m = D.monthLabel(D.keyOf(row[0]));
+    if (months.at(-1)?.[0] !== m) months.push([m, []]);
+    months.at(-1)[1].push(row);
+  }
+  const tile = ([, kind, it]) =>
+    kind === "ghost"
+      ? html`<button type="button" class="apub-cal-tile is-ghost" ${ghostHooks(it)} aria-label="${ghostWhat(it)}">
+          ${raw(thumb(it.post?.media?.length ? it.post.media : NO_MEDIA))}
+        </button>`
+      : html`<div class="apub-cal-tile is-${tone(it)}" ${attrs({ "data-apub-cal-post": it.id, draggable: "false" })}>
+          <button
+            type="button"
+            class="apub-cal-post__open"
+            data-apub-cal-open="${it.id}"
+            aria-label="${STATUS_LABEL[statusKey(it)]} Instagram post, ${D.dayShort(D.keyOf(it.when))} ${D.clock(
+              it.when,
+            )}"
+          ></button>
+          ${raw(thumb(it.media?.length ? it.media : NO_MEDIA))}<span
+            class="apub-cal-tile__dot"
+            aria-hidden="true"
+          ></span>
+        </div>`;
   const ids = [...new Set(posts.map((p) => p.profileId))];
   const who =
     ids.length === 1
-      ? html`${raw(avatar(ids[0], "instagram", 32))}<b>${profileName(ids[0], "instagram")}</b>`
-      : html`<i class="ap-icon-instagram" aria-hidden="true"></i><b>${ids.length} Instagram profiles</b>`;
-  return html`<section class="apub-cal-feed" aria-label="Instagram feed preview">
-    <header class="apub-cal-feed__head">${raw(who)}<span>Feed preview, newest first</span></header>
-    <div class="apub-cal-grid">${tiles.map(([, h]) => h)}</div>
-  </section>`;
+      ? html`${raw(avatar(ids[0], null, 40))}<span
+            ><b>${profileName(ids[0], "instagram")}</b><span>Instagram</span></span
+          >`
+      : html`<i class="ap-icon-instagram-official" aria-hidden="true"></i
+          ><span><b>${plural(ids.length, "Instagram profile")}</b><span>Feed preview</span></span>`;
+  return html`<div class="apub-cal-gridview">
+    <div class="apub-cal-events">
+      ${months.map(
+        ([m, rows]) =>
+          html`<section class="apub-cal-events__month" aria-label="${m}">
+            <h3>${m}</h3>
+            ${rows.map(event)}
+          </section>`,
+      )}
+    </div>
+    <section class="apub-cal-phone" aria-label="Instagram feed preview">
+      <header class="apub-cal-phone__head">${raw(who)}</header>
+      <div class="apub-cal-grid">${all.map(tile)}</div>
+    </section>
+  </div>`;
 }
 
 function empty(kind, q) {

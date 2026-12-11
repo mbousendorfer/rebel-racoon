@@ -25,12 +25,12 @@
 // draft, a rejected, a published or a failed post, nor a post of a paused queue.
 // Their signatures don't move.
 
-import { scheduledQueue as SEED, APUB_POSTS } from "./mocks.js?v=3311";
-import { createNotifier } from "./store-utils.js?v=3311";
-import { isFlagOn } from "./feature-flags.js?v=3311";
-import { isNewUser } from "./user-mode.js?v=3311";
-import { newId } from "./utils.js?v=3311";
-import { get as getCollection } from "./modules/apub/state/collections.js?v=3311";
+import { scheduledQueue as SEED, APUB_POSTS } from "./mocks.js?v=3316";
+import { createNotifier } from "./store-utils.js?v=3316";
+import { isFlagOn } from "./feature-flags.js?v=3316";
+import { isNewUser } from "./user-mode.js?v=3316";
+import { newId } from "./utils.js?v=3316";
+import { get as getCollection } from "./modules/apub/state/collections.js?v=3316";
 
 const clone = (p) => ({ ...p, history: [...(p.history || [])] });
 let posts = isFlagOn("aPub") ? (isNewUser() ? [] : APUB_POSTS.map(clone)) : SEED.slice();
