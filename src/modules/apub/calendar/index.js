@@ -13,8 +13,8 @@
 // The proposals are read only here: a click on an agentic slot goes to the
 // agents (screen.js → agents.onHook), never to this file.
 
-import { newId, plural } from "../../../utils.js?v=3280";
-import { getPath } from "../../../router.js?v=3280";
+import { newId, plural } from "../../../utils.js?v=3281";
+import { getPath } from "../../../router.js?v=3281";
 import {
   getPost,
   getPosts,
@@ -25,20 +25,20 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3280";
-import { getConnectedProfileById } from "../../../social-profiles.js?v=3280";
-import { CURRENT_USER } from "../../../org.js?v=3280";
-import { showToast } from "../../../components/toast.js?v=3280";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3280";
-import { open as askName } from "../../../components/rename-modal.js?v=3280";
-import { isOverlayEscape } from "../../../modal-coordinator.js?v=3280";
+} from "../../../schedule-store.js?v=3281";
+import { getConnectedProfileById } from "../../../social-profiles.js?v=3281";
+import { CURRENT_USER } from "../../../org.js?v=3281";
+import { showToast } from "../../../components/toast.js?v=3281";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3281";
+import { open as askName } from "../../../components/rename-modal.js?v=3281";
+import { isOverlayEscape } from "../../../modal-coordinator.js?v=3281";
 import {
   add as addItem,
   update as updateItem,
   remove as removeItem,
   get as getItem,
-} from "../state/collections.js?v=3280";
-import * as D from "./dates.js?v=3280";
+} from "../state/collections.js?v=3281";
+import * as D from "./dates.js?v=3281";
 import {
   ui,
   readQuery,
@@ -49,9 +49,9 @@ import {
   FILTERS,
   STATUS_LABEL,
   statusKey,
-} from "./model.js?v=3280";
-import { renderPage, keepFocus, BULK_MAX } from "./view.js?v=3280";
-import * as P from "./panel.js?v=3280";
+} from "./model.js?v=3281";
+import { renderPage, keepFocus, BULK_MAX } from "./view.js?v=3281";
+import * as P from "./panel.js?v=3281";
 
 let target = null;
 let lastCtx = null;
