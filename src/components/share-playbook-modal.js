@@ -25,8 +25,8 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3302";
-import { getContextById, updateContext, appendHistory } from "../contexts-store.js?v=3302";
+} from "../modal-coordinator.js?v=3303";
+import { getContextById, updateContext, appendHistory } from "../contexts-store.js?v=3303";
 import {
   canTransfer,
   isMine,
@@ -35,10 +35,10 @@ import {
   recipientsOf,
   tiedProfile,
   profileBlockFor,
-} from "../playbook-access.js?v=3302";
-import { MEMBERS, ORG, CURRENT_USER, getMember, memberName } from "../org.js?v=3302";
-import { showToast } from "./toast.js?v=3302";
-import { html, raw, escapeHtml, fold } from "../utils.js?v=3302";
+} from "../playbook-access.js?v=3303";
+import { MEMBERS, ORG, CURRENT_USER, getMember, memberName } from "../org.js?v=3303";
+import { showToast } from "./toast.js?v=3303";
+import { html, raw, escapeHtml, fold } from "../utils.js?v=3303";
 
 const MODAL_ID = "sharePlaybook";
 

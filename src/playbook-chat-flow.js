@@ -22,7 +22,7 @@
 // exists only in the new chat's hero, opened from its « No Playbook created yet »
 // card; everywhere else the run's screens make the Playbook.
 
-import { getThread, refreshThread, postAssistantMessage, postUserTurn, postVoiceTurn } from "./assistant.js?v=3302";
+import { getThread, refreshThread, postAssistantMessage, postUserTurn, postVoiceTurn } from "./assistant.js?v=3303";
 import {
   createAltDraft,
   readAltWebsite,
@@ -35,12 +35,12 @@ import {
   getDraft,
   patchDraft,
   save,
-} from "./context-builder.js?v=3302";
-import { nextInterviewQuestion } from "./context-mock-analysis.js?v=3302";
-import { LANGUAGE_OPTIONS } from "./languages.js?v=3302";
-import { connectors as connectorMocks } from "./mocks.js?v=3302";
-import { buildConnectedProfileItems } from "./social-profiles.js?v=3302";
-import { flowSteps, STEP_TEXT, voiceAccounts } from "./screens/welcome-alt-shell.js?v=3302";
+} from "./context-builder.js?v=3303";
+import { nextInterviewQuestion } from "./context-mock-analysis.js?v=3303";
+import { LANGUAGE_OPTIONS } from "./languages.js?v=3303";
+import { connectors as connectorMocks } from "./mocks.js?v=3303";
+import { buildConnectedProfileItems } from "./social-profiles.js?v=3303";
+import { flowSteps, STEP_TEXT, voiceAccounts } from "./screens/welcome-alt-shell.js?v=3303";
 import {
   OTHER_WAYS,
   VOICE_WAYS,
@@ -48,8 +48,8 @@ import {
   DOC_READS,
   normalizeUrl,
   fallbackFor,
-} from "./screens/welcome-alt-steps.js?v=3302";
-import { LOADING_STAGES, FILE_LOADING_STAGES, INTERVIEW_LOADING_STAGES } from "./screens/welcome-alt-recap.js?v=3302";
+} from "./screens/welcome-alt-steps.js?v=3303";
+import { LOADING_STAGES, FILE_LOADING_STAGES, INTERVIEW_LOADING_STAGES } from "./screens/welcome-alt-recap.js?v=3303";
 
 // « 2 of 5 », counted on the run's own steps.
 function stepLabel(step) {

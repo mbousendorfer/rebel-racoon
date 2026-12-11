@@ -8,30 +8,30 @@
 // draft lives in `form` and the panel is not rebuilt while it is open, so a
 // repaint (any store change) never eats what is being typed.
 
-import { html, raw, compactNumber } from "../../../utils.js?v=3302";
-import { getPath } from "../../../router.js?v=3302";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3302";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3302";
+import { html, raw, compactNumber } from "../../../utils.js?v=3303";
+import { getPath } from "../../../router.js?v=3303";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3303";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3303";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   networkMeta,
   networkLabel,
-} from "../../../social-profiles.js?v=3302";
-import { validatePost } from "../../../post-validation.js?v=3302";
-import { memberName } from "../../../org.js?v=3302";
-import { getContextById } from "../../../contexts-store.js?v=3302";
-import { agentOf } from "../agents/catalog.js?v=3302";
-import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3302";
+} from "../../../social-profiles.js?v=3303";
+import { validatePost } from "../../../post-validation.js?v=3303";
+import { memberName } from "../../../org.js?v=3303";
+import { getContextById } from "../../../contexts-store.js?v=3303";
+import { agentOf } from "../agents/catalog.js?v=3303";
+import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3303";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../../../modal-coordinator.js?v=3302";
-import * as D from "./dates.js?v=3302";
-import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3302";
+} from "../../../modal-coordinator.js?v=3303";
+import * as D from "./dates.js?v=3303";
+import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3303";
 import {
   avatar,
   profileName,
@@ -43,7 +43,7 @@ import {
   check,
   select,
   keepFocus,
-} from "./view.js?v=3302";
+} from "./view.js?v=3303";
 
 let scrim = null;
 let panel = null;

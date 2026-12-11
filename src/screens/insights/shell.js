@@ -31,27 +31,27 @@
 // host is never repainted without `destroyChartsIn(host)` first — the one rule
 // that keeps a brand switch from leaking a chart per repaint.
 
-import { html } from "../../utils.js?v=3302";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3302";
-import { subscribe as subscribeContexts, updateContext } from "../../contexts-store.js?v=3302";
+import { html } from "../../utils.js?v=3303";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3303";
+import { subscribe as subscribeContexts, updateContext } from "../../contexts-store.js?v=3303";
 import {
   subscribe as subscribeScope,
   getActivePlaybook,
   getActivePlaybookId,
   setActivePlaybook,
-} from "../../active-playbook.js?v=3302";
-import { getPath, navigate } from "../../router.js?v=3302";
-import { isFlagOn } from "../../feature-flags.js?v=3302";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3302";
-import { open as openObjectiveModal } from "../../components/objective-modal.js?v=3302";
-import { openObjectiveInChat, repurposePostInChat } from "../../objective-flow.js?v=3302";
-import { openNewPlaybookFlow } from "../../context-builder.js?v=3302";
-import { renderAvatar } from "../../social-profiles.js?v=3302";
-import { firstRunText, FIRST_RUN_BRAND } from "../home/lists.js?v=3302";
-import { playbookTitle, objectiveTopbarActions } from "./pieces.js?v=3302";
-import { objectiveEntries, playbookRollup, entryByKey } from "./model.js?v=3302";
-import { destroyChartsIn, reflowChartsIn } from "./charts.js?v=3302";
-import { DEFAULT_LAYOUT, readLayoutId, writeLayoutId, layoutById, viewSwitch } from "./views.js?v=3302";
+} from "../../active-playbook.js?v=3303";
+import { getPath, navigate } from "../../router.js?v=3303";
+import { isFlagOn } from "../../feature-flags.js?v=3303";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3303";
+import { open as openObjectiveModal } from "../../components/objective-modal.js?v=3303";
+import { openObjectiveInChat, repurposePostInChat } from "../../objective-flow.js?v=3303";
+import { openNewPlaybookFlow } from "../../context-builder.js?v=3303";
+import { renderAvatar } from "../../social-profiles.js?v=3303";
+import { firstRunText, FIRST_RUN_BRAND } from "../home/lists.js?v=3303";
+import { playbookTitle, objectiveTopbarActions } from "./pieces.js?v=3303";
+import { objectiveEntries, playbookRollup, entryByKey } from "./model.js?v=3303";
+import { destroyChartsIn, reflowChartsIn } from "./charts.js?v=3303";
+import { DEFAULT_LAYOUT, readLayoutId, writeLayoutId, layoutById, viewSwitch } from "./views.js?v=3303";
 
 // ── Module state ──────────────────────────────────────────────────────────
 

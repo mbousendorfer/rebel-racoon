@@ -4,10 +4,10 @@
 // Asset library (library.js) and the queues (queues.js); this file routes the
 // handler contract of ../screen.js to the page on screen.
 
-import { bindSelectDismiss } from "../../../screens/clips/shared.js?v=3302";
-import { closeDialog } from "./dialog.js?v=3302";
-import * as library from "./library.js?v=3302";
-import * as queues from "./queues.js?v=3302";
+import { bindSelectDismiss } from "../../../screens/clips/shared.js?v=3303";
+import { closeDialog } from "./dialog.js?v=3303";
+import * as library from "./library.js?v=3303";
+import * as queues from "./queues.js?v=3303";
 
 let unbindSelects = null;
 const page = (ctx) => (ctx.surface === "queues" ? queues : library);

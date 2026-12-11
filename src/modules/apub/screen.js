@@ -26,23 +26,23 @@
 // Flag OFF: /calendar and /drafts stay the New Nav's placeholders; the other
 // routes go home.
 
-import { navigate, getPath } from "../../router.js?v=3302";
-import { isFlagOn } from "../../feature-flags.js?v=3302";
-import { parseHashParams } from "../../url-state.js?v=3302";
-import { setTopbarActions } from "../../components/topbar.js?v=3302";
-import { renderSidebar } from "../../components/sidebar.js?v=3302";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3302";
-import { subscribe as subscribePosts } from "../../schedule-store.js?v=3302";
-import { subscribe as subscribeTopics } from "../../topics-store.js?v=3302";
-import { subscribe as subscribeProposals } from "./state/proposals.js?v=3302";
-import { subscribe as subscribeCollections } from "./state/collections.js?v=3302";
-import { subscribe as subscribeAgents, isPaused } from "./agents/state.js?v=3302";
-import { HOOK_SELECTOR } from "./hooks.js?v=3302";
-import { needsYouCount } from "./agents/needs-you.js?v=3302";
-import * as calendar from "./calendar/index.js?v=3302";
-import * as drafts from "./drafts/index.js?v=3302";
-import * as assets from "./assets/index.js?v=3302";
-import * as agents from "./agents/index.js?v=3302";
+import { navigate, getPath } from "../../router.js?v=3303";
+import { isFlagOn } from "../../feature-flags.js?v=3303";
+import { parseHashParams } from "../../url-state.js?v=3303";
+import { setTopbarActions } from "../../components/topbar.js?v=3303";
+import { renderSidebar } from "../../components/sidebar.js?v=3303";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3303";
+import { subscribe as subscribePosts } from "../../schedule-store.js?v=3303";
+import { subscribe as subscribeTopics } from "../../topics-store.js?v=3303";
+import { subscribe as subscribeProposals } from "./state/proposals.js?v=3303";
+import { subscribe as subscribeCollections } from "./state/collections.js?v=3303";
+import { subscribe as subscribeAgents, isPaused } from "./agents/state.js?v=3303";
+import { HOOK_SELECTOR } from "./hooks.js?v=3303";
+import { needsYouCount } from "./agents/needs-you.js?v=3303";
+import * as calendar from "./calendar/index.js?v=3303";
+import * as drafts from "./drafts/index.js?v=3303";
+import * as assets from "./assets/index.js?v=3303";
+import * as agents from "./agents/index.js?v=3303";
 
 const SURFACES = {
   upnext: [agents, "Up next"],
