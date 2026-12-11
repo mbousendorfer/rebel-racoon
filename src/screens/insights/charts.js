@@ -25,9 +25,9 @@
 // both. The shell calls destroyChartsIn(host) before every paint and on
 // teardown — layouts never destroy on their own.
 
-import Highcharts from "../../../vendor/highcharts/highcharts-12.4.0.esm.js?v=3317";
-import { escapeAttr } from "../../utils.js?v=3317";
-import { MONTHS } from "./model.js?v=3317";
+import Highcharts from "../../../vendor/highcharts/highcharts-12.4.0.esm.js?v=3322";
+import { escapeAttr } from "../../utils.js?v=3322";
+import { MONTHS } from "./model.js?v=3322";
 
 // ── Tokens ────────────────────────────────────────────────────────────────
 

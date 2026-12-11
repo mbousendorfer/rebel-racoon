@@ -136,7 +136,7 @@
   font-size: var(--sys-text-style-subtitle-size);
   line-height: var(--sys-text-style-subtitle-line-height);
   font-weight: var(--ref-font-weight-bold);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .apub-ag__sub {
@@ -173,6 +173,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Up next's three figures: prod's analytics overview card (its title in grey-80,
+   the figure under it), as cells of one box. Scoped: the Agents page shares the dl. */
+.apub-ag__overview .apub-ag__counters div {
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm);
+}
+.apub-ag__overview .apub-ag__counters dd {
+  font-size: var(--ref-font-size-xxl);
+  line-height: 1.2;
+}
+
 /* What the agents did alone, opened in place under the overview. */
 .apub-ag__overview .apub-ag__alone {
   grid-column: 1 / -1;
@@ -183,23 +194,22 @@
   border-bottom: 0;
 }
 
-/* ── Needs you: one white section, one decision ── */
+/* ── Needs you: the screen's one tinted surface, the decision as a white card on it ── */
 .apub-ag__needs {
   display: flex;
   flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm) var(--ref-spacing-sm);
   border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--ref-border-radius-md);
-  background: var(--ref-color-white);
+  background: var(--ref-color-grey-05);
 }
 
 .apub-ag__needs-head {
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xs);
-  min-height: 60px;
-  box-sizing: border-box;
-  padding: var(--ref-spacing-xxs) var(--ref-spacing-md);
-  border-bottom: 1px solid var(--ref-color-grey-20);
+  min-height: 44px;
 }
 .apub-ag__needs-head .apub-ag__pager {
   margin-left: auto;
@@ -219,10 +229,103 @@
   color: var(--ref-color-grey-100);
 }
 
+/* The decision: the section's white body, unframed; the posts are the framed objects. */
 .apub-ag__decision {
   display: flex;
   gap: var(--ref-spacing-sm);
   padding: var(--ref-spacing-md);
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-white);
+}
+/* A lane's empty state spans the lane, like the cards it stands for. */
+.apub-ag__section > .apub-ag__empty {
+  align-self: stretch;
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+/* Caught up: the empty state sits on the grey, not in a second box. */
+.apub-ag__needs .apub-ag__empty {
+  border: 0;
+  background: none;
+}
+
+/* ── A post as it will read: prod's social preview, one chrome in DS tokens ── */
+.apub-ag-post {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  min-width: 0;
+}
+.apub-ag-post__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  min-width: 0;
+}
+.apub-ag-post__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.apub-ag-post__who b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.apub-ag-post__who span {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+.apub-ag-post__text {
+  white-space: pre-line;
+}
+.apub-ag-post__text .apub-ag__text {
+  -webkit-line-clamp: unset;
+  display: block;
+}
+.apub-ag-post.is-clamped .apub-ag-post__text {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* The preview on its own white card (Needs you), the status card on its top edge. */
+.apub-ag-postcard {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+  overflow: hidden;
+}
+.apub-ag-postcard > .apub-ag-post {
+  padding: var(--ref-spacing-sm);
+}
+.apub-ag-postcard.is-old .apub-ag-post__text {
+  color: var(--ref-color-grey-80);
+}
+/* A failure: the failed post beside the fix, side by side when there is room. */
+.apub-ag__decision-body {
+  container: apub-decision / inline-size;
+}
+.apub-ag__compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ref-spacing-sm);
+}
+.apub-ag__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  min-width: 0;
+}
+@container apub-decision (width > 640px) {
+  .apub-ag__compare:not(.is-stacked) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .apub-ag__decision-body {
@@ -349,11 +452,10 @@
 .apub-ag__card {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-sm) var(--ref-spacing-sm) 0;
   border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--ref-border-radius-md);
   background: var(--ref-color-white);
+  overflow: hidden;
   cursor: pointer;
 }
 .apub-ag__card:hover {
@@ -366,23 +468,26 @@
   outline-offset: 1px;
 }
 
+/* Who proposes it: the Calendar card's grey-05 head, without its status bar. */
 .apub-ag__card-head {
   display: flex;
   align-items: center;
-  gap: var(--ref-spacing-xxs);
+  gap: var(--ref-spacing-xs);
   min-width: 0;
-}
-
-/* The post as it will read: its account, then its text, on an inset zone. */
-.apub-ag__preview {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxs);
-  padding: var(--ref-spacing-xs);
-  border-radius: var(--ref-border-radius-sm);
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-sm);
+  border-bottom: 1px solid var(--ref-color-grey-20);
   background: var(--ref-color-grey-05);
 }
-.apub-ag__preview-head,
+.apub-ag__card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm);
+}
+
 .apub-ag__net {
   display: inline-flex;
   align-items: center;
@@ -391,12 +496,6 @@
   font-size: var(--sys-text-style-caption-size);
   line-height: var(--sys-text-style-caption-line-height);
 }
-.apub-ag__preview-head b {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.apub-ag__preview-head i,
 .apub-ag__net i {
   flex: none;
   width: 16px;
@@ -422,6 +521,8 @@
   gap: var(--ref-spacing-xxs);
 }
 .apub-ag__angle h3 {
+  font-size: var(--sys-text-style-subtitle-size);
+  line-height: var(--sys-text-style-subtitle-line-height);
   text-wrap: pretty;
 }
 
@@ -469,9 +570,8 @@
 .apub-ag__card-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--ref-spacing-xs);
-  margin: auto calc(-1 * var(--ref-spacing-sm)) 0;
+  justify-content: flex-end;
+  gap: var(--ref-spacing-sm);
   padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
   border-top: 1px solid var(--ref-color-grey-20);
 }
@@ -605,6 +705,9 @@
 }
 
 .apub-ag__day > h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
   padding: var(--ref-spacing-xs) var(--ref-spacing-md);
   border-bottom: 1px solid var(--ref-color-grey-20);
   background: var(--ref-color-grey-05);
@@ -614,7 +717,8 @@
 
 .apub-ag__planrow {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 48px auto minmax(0, 1fr);
+  align-items: start;
   gap: var(--ref-spacing-sm);
   padding: var(--ref-spacing-sm) var(--ref-spacing-md);
   border-bottom: 1px solid var(--ref-color-grey-20);
@@ -623,6 +727,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xxxs);
+}
+.apub-ag__planwhen {
+  font-weight: var(--ref-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 32px;
+}
+.apub-ag__planrow .apub-ag__card-meta b {
+  color: var(--ref-color-grey-100);
 }
 .apub-ag__day:last-child .apub-ag__planrow:last-child {
   border-bottom: 0;
@@ -816,7 +928,8 @@
   right: 0;
   bottom: 0;
   z-index: 61;
-  width: min(560px, 100%);
+  width: max(610px, calc((100vw - var(--app-sidebar-width, 180px)) / 3));
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   background: var(--ref-color-white);
@@ -832,7 +945,9 @@
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  min-height: 61px;
+  box-sizing: border-box;
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
 }
 
 .apub-ag-panel__head {
@@ -857,31 +972,41 @@
 
 .apub-ag-panel__foot {
   justify-content: flex-end;
-  min-height: 60px;
-  box-sizing: border-box;
+  gap: var(--ref-spacing-sm);
   border-top: 1px solid var(--ref-color-grey-20);
 }
 
+/* The body: grey, its blocks white cards (the Calendar panel's .apub-cal-card). */
 .apub-ag-panel__body {
   flex: 1;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-md);
-  padding: var(--ref-spacing-md);
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm);
+  background: var(--ref-color-grey-bg);
 }
-
-.apub-ag-panel__body section {
+.apub-ag-panel__body > * {
+  flex-shrink: 0;
+}
+.apub-ag-panel__post,
+.apub-ag-panel__failed {
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xs);
 }
-
-.apub-ag-panel__meta {
+.apub-ag-panel__post {
+  padding: var(--ref-spacing-sm);
+}
+.apub-ag-panel__failed {
+  width: 100%;
+  max-width: 500px;
+  margin-inline: auto;
+}
+.apub-ag-panel__angle {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xxs) var(--ref-spacing-sm);
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
 }
 
 .apub-ag-panel__text {
@@ -892,12 +1017,6 @@
 
 .apub-ag-panel__topic .ap-link {
   align-self: flex-start;
-}
-
-.apub-ag-panel__ask {
-  padding: var(--ref-spacing-sm);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--ref-border-radius-md);
 }
 
 .apub-ag-panel__angles {
