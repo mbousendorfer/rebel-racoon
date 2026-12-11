@@ -7,8 +7,8 @@
 // screen.js repaints on the four stores only, so a change here notifies its own
 // subscribers (agents/index.js re-renders the page and the panel).
 
-import { ACTIONS, PRESETS, actionOf } from "./catalog.js?v=3281";
-import { createNotifier } from "../../../store-utils.js?v=3281";
+import { ACTIONS, PRESETS, actionOf } from "./catalog.js?v=3282";
+import { createNotifier } from "../../../store-utils.js?v=3282";
 
 const S = {
   levels: Object.fromEntries(ACTIONS.filter((a) => !a.locked).map((a) => [a.id, a.level])),

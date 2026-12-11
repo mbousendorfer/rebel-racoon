@@ -9,16 +9,16 @@
 // next: J next, K previous, A the visible answer; ⇧N plays the next event of the
 // demo clock on any APub surface; Escape closes the panel.
 
-import { navigate } from "../../../router.js?v=3281";
-import { setHashQuery } from "../../../url-state.js?v=3281";
-import { renderSidebar } from "../../../components/sidebar.js?v=3281";
-import { showToast } from "../../../components/toast.js?v=3281";
-import { getProposal, getProposals, updateProposal } from "../state/proposals.js?v=3281";
-import { agentOf } from "./catalog.js?v=3281";
-import { needsYou } from "./needs-you.js?v=3281";
-import { subscribe as subscribeState, setLevel, setPaused, setAlert, presetLevels } from "./state.js?v=3281";
-import * as A from "./actions.js?v=3281";
-import * as P from "./pages.js?v=3281";
+import { navigate } from "../../../router.js?v=3282";
+import { setHashQuery } from "../../../url-state.js?v=3282";
+import { renderSidebar } from "../../../components/sidebar.js?v=3282";
+import { showToast } from "../../../components/toast.js?v=3282";
+import { getProposal, getProposals, updateProposal } from "../state/proposals.js?v=3282";
+import { agentOf } from "./catalog.js?v=3282";
+import { needsYou } from "./needs-you.js?v=3282";
+import { subscribe as subscribeState, setLevel, setPaused, setAlert, presetLevels } from "./state.js?v=3282";
+import * as A from "./actions.js?v=3282";
+import * as P from "./pages.js?v=3282";
 
 const MINE = new Set(["upnext", "plan", "agents", "activity"]);
 const ui = {
@@ -63,7 +63,7 @@ export function overlay(ctx, force = false) {
   if (!id || !getProposal(id)) return removePanel();
   if (ui.panel.id !== id) ui.panel = { id, article: false, message: "", dismissing: null, draft: null };
   const x = getProposal(id);
-  const key = JSON.stringify([x.history.length, x.status, x.level, ui.panel]);
+  const key = JSON.stringify([x.history.length, x.status, x.level, { ...ui.panel, draft: null }]);
   // A repaint while you type keeps what you typed.
   const typing =
     document.activeElement?.closest?.(".apub-ag-panel") && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
@@ -85,6 +85,7 @@ export function overlay(ctx, force = false) {
 }
 
 function removePanel() {
+  ui.panel.draft = null;
   document.querySelector(".apub-ag-panel")?.remove();
   document.querySelector(".apub-ag-scrim")?.remove();
   panelKey = "";
@@ -249,6 +250,7 @@ export function onKeydown(e) {
   if (e.key === "Escape" && document.querySelector(".apub-ag-panel")) return (flushEdit(), closePanel());
   if (e.key === "Enter" && e.target.matches?.("[data-apub-ag-askinput]")) {
     e.preventDefault();
+    flushEdit();
     return CLICKS.apubAgAsk(ui.panel.id);
   }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
