@@ -259,7 +259,6 @@
 /* The post a decision is about, quoted on an inset zone. */
 .apub-ag__quote,
 .apub-ag__fix {
-  max-width: 72ch;
   padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
   border-radius: var(--ref-border-radius-sm);
   background: var(--ref-color-grey-05);
@@ -281,10 +280,6 @@
   display: block;
 }
 
-.apub-ag__failure {
-  max-width: 72ch;
-}
-
 /* The answers: the visible one last, at the right. */
 .apub-ag__actions {
   display: flex;
@@ -296,6 +291,8 @@
 }
 .apub-ag__whybtn {
   margin-right: auto;
+  /* Its label lines up with the text above, not its padding. */
+  margin-left: calc(-1 * var(--ref-spacing-sm));
 }
 
 .apub-ag__whybox {

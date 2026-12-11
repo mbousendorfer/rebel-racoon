@@ -36,7 +36,12 @@
 }
 
 .apub-drafts__search {
-  width: 200px;
+  /* The search gives way first, so the filters hold one row down to 1280. */
+  flex: 1 1 140px;
+  max-width: 220px;
+}
+.apub-drafts__filters {
+  gap: var(--ref-spacing-xxs);
 }
 
 .apub-drafts__create {

@@ -18,16 +18,16 @@
 // Beside them, not a hook: « On hold » on a post that won't go out at its time,
 // and the brakes (Pause all, the critical alert) said once above the view.
 
-import { html, raw, plural } from "../../../utils.js?v=3303";
-import { getConnectedProfiles, getAccountById, renderAvatar, networkLabel } from "../../../social-profiles.js?v=3303";
-import { memberName } from "../../../org.js?v=3303";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3303";
-import { notesBetween } from "../state/collections.js?v=3303";
-import { agentOf } from "../agents/catalog.js?v=3303";
-import { HOOKS } from "../hooks.js?v=3303";
-import { STOP_REASONS } from "../agents/actions.js?v=3303";
-import { brakes, agentAvatar } from "../agents/pages.js?v=3303";
-import * as D from "./dates.js?v=3303";
+import { html, raw, plural } from "../../../utils.js?v=3308";
+import { getConnectedProfiles, getAccountById, renderAvatar, networkLabel } from "../../../social-profiles.js?v=3308";
+import { memberName } from "../../../org.js?v=3308";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3308";
+import { notesBetween } from "../state/collections.js?v=3308";
+import { agentOf } from "../agents/catalog.js?v=3308";
+import { HOOKS } from "../hooks.js?v=3308";
+import { STOP_REASONS } from "../agents/actions.js?v=3308";
+import { brakes, agentAvatar } from "../agents/pages.js?v=3308";
+import * as D from "./dates.js?v=3308";
 import {
   ui,
   VIEWS,
@@ -49,7 +49,7 @@ import {
   hasFilters,
   profileOn,
   assignedToMe,
-} from "./model.js?v=3303";
+} from "./model.js?v=3308";
 
 export const NOTE_COLORS = ["yellow", "purple", "pink", "red", "blue", "green", "orange", "mint", "cyan", "grey"];
 const STATUS_TONE = {
@@ -103,6 +103,8 @@ export const profileName = (id, network) => getAccountById(id)?.handle || networ
 // Open button names it. The states that ask for you keep the DS chip, so they
 // stand out of the column. List and Grid show every state.
 const QUIET = new Set(["published", "scheduled", "queued"]);
+// In a Month cell the exception says itself with an icon too, never by its border alone.
+const STATE_ICON = { failed: "ap-icon-error", unapproved: "ap-icon-clock", rejected: "ap-icon-warning" };
 
 const MEDIA_ICON = { image: "ap-icon-image", video: "ap-icon-video", document: "ap-icon-file" };
 export function mediaChip(media) {
@@ -428,6 +430,9 @@ export function postCard(p, { moves, windows, compact = false } = {}) {
   const head = html`<span class="apub-cal-post__head">
     ${raw(avatar(p.profileId, p.network, compact ? 16 : 24))}
     <span class="apub-cal-post__time">${p.when == null ? "No date" : D.clock(p.when)}</span>
+    ${compact && STATE_ICON[statusKey(p)]
+      ? raw(`<i class="${STATE_ICON[statusKey(p)]} apub-cal-post__state" aria-hidden="true"></i>`)
+      : ""}
   </span>`;
   return html`<div
     class="apub-cal-post is-${statusKey(p)}${raw(compact ? " is-compact" : "")}"
@@ -829,11 +834,14 @@ function bulkBar(q, ctx) {
   </div>`;
 }
 
-// The Grid: the Instagram feed as it will look, newest first.
+// The Grid: the Instagram feed as it will look, newest first, in a card headed by
+// the profile it previews. The seed's media carry no picture, so a tile reads as
+// its post: the media it holds, the first lines of the text, its state and date.
 function grid(q, ctx) {
+  const posts = gridPosts(q);
   const tiles = [
     ...ctx.ghosts.filter((x) => ghostNetwork(x) === "instagram").map((x) => [x.slot.when, ghostCard(x)]),
-    ...gridPosts(q).map((p) => [
+    ...posts.map((p) => [
       p.when,
       html`<div class="apub-cal-tile is-${statusKey(p)}" ${attrs({ "data-apub-cal-post": p.id, draggable: "false" })}>
         <button
@@ -844,15 +852,28 @@ function grid(q, ctx) {
             p.when,
           )}: ${p.text}"
         ></button>
-        <i class="${MEDIA_ICON[p.media?.[0]?.kind] || "ap-icon-image"} apub-cal-tile__glyph" aria-hidden="true"></i>
-        <span class="apub-cal-tile__name">${p.media?.[0]?.name || "No media"}</span>
+        ${raw(
+          mediaChip(p.media) ||
+            html`<span class="apub-cal-media"
+              ><i class="ap-icon-image" aria-hidden="true"></i><span>No media</span></span
+            >`,
+        )}
+        <span class="apub-cal-tile__text">${p.text?.trim() || "No text"}</span>
         <span class="apub-cal-tile__foot"
           >${raw(status(p))}<span>${D.dayShort(D.keyOf(p.when))}, ${D.clock(p.when)}</span></span
         >
       </div>`,
     ]),
   ].sort((a, b) => b[0] - a[0]);
-  return html`<div class="apub-cal-grid">${tiles.map(([, h]) => h)}</div>`;
+  const ids = [...new Set(posts.map((p) => p.profileId))];
+  const who =
+    ids.length === 1
+      ? html`${raw(avatar(ids[0], "instagram", 32))}<b>${profileName(ids[0], "instagram")}</b>`
+      : html`<i class="ap-icon-instagram" aria-hidden="true"></i><b>${ids.length} Instagram profiles</b>`;
+  return html`<section class="apub-cal-feed" aria-label="Instagram feed preview">
+    <header class="apub-cal-feed__head">${raw(who)}<span>Feed preview, newest first</span></header>
+    <div class="apub-cal-grid">${tiles.map(([, h]) => h)}</div>
+  </section>`;
 }
 
 function empty(kind, q) {

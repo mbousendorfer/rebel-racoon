@@ -3,20 +3,20 @@
 // stores and of `ui` (index.js's view state); every gesture is a data-apub-ag-*
 // attribute that index.js handles.
 
-import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3303";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3303";
-import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3303";
-import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3303";
-import { getContexts, getContextById } from "../../../contexts-store.js?v=3303";
-import { networkLabel, networkIcon, getAccountById } from "../../../social-profiles.js?v=3303";
-import { renderTopicArticle } from "../../../topic-article.js?v=3303";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3303";
-import { getProposals, getProposal } from "../state/proposals.js?v=3303";
-import { get as getCollection } from "../state/collections.js?v=3303";
-import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3303";
-import { needsYou, lanes, isOpen } from "./needs-you.js?v=3303";
-import { getLevel, currentPreset, isPaused, getAlert, holdReason } from "./state.js?v=3303";
-import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3303";
+import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3308";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3308";
+import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3308";
+import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3308";
+import { getContexts, getContextById } from "../../../contexts-store.js?v=3308";
+import { networkLabel, networkIcon, getAccountById } from "../../../social-profiles.js?v=3308";
+import { renderTopicArticle } from "../../../topic-article.js?v=3308";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3308";
+import { getProposals, getProposal } from "../state/proposals.js?v=3308";
+import { get as getCollection } from "../state/collections.js?v=3308";
+import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3308";
+import { needsYou, lanes, isOpen } from "./needs-you.js?v=3308";
+import { getLevel, currentPreset, isPaused, getAlert, holdReason } from "./state.js?v=3308";
+import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3308";
 
 const DAY = 86400000;
 const at = (ts) => (ts == null ? "No slot yet" : `${formatDayLabel(ts)}, ${formatTimeOfDay(ts)}`);
@@ -362,7 +362,7 @@ function needsSection(queue, ui) {
   return html`<section class="apub-ag__needs" aria-labelledby="apub-needs">
     <header class="apub-ag__needs-head">
       <h2 id="apub-needs">Needs you</h2>
-      ${queue.length ? raw(html`<span class="ap-counter normal orange">${queue.length}</span>`) : ""}
+      ${queue.length ? raw(html`<span class="ap-counter normal grey">${queue.length}</span>`) : ""}
       ${queue.length > 1 ? raw(html`<span class="apub-ag__hint">Most urgent first</span>`) : ""} ${raw(pager)}
       ${queue.length && !ui.full
         ? raw(html`<a class="ap-link standalone" href="#/publishing?needs=1">Full screen</a>`)
@@ -678,7 +678,7 @@ export function agents(selected) {
   const presets = [...Object.keys(PRESETS), ...(preset === "custom" ? ["custom"] : [])];
   const onAct = (id) => {
     const acts = ACTIONS.filter((x) => x.agent === id && !x.locked);
-    return `${acts.filter((x) => getLevel(x.id) === "act").length} of ${plural(acts.length, "action")} on Act`;
+    return `Acts alone on ${acts.filter((x) => getLevel(x.id) === "act").length} of ${plural(acts.length, "action")}`;
   };
   return html`<div class="apub-ag apub-ag--agents">
     ${raw(brakes())}
@@ -749,7 +749,7 @@ export function agents(selected) {
               <dd>${count((x) => x.status === "done")}</dd>
             </div>
             <div>
-              <dt>Rejected by you</dt>
+              <dt>Dismissed by you</dt>
               <dd>${count((x) => x.status === "dismissed")}</dd>
             </div>
             <div>
@@ -806,7 +806,7 @@ export const FILTERS = [
   ["done", "Done"],
   ["approved", "Approved by you"],
   ["edited", "Edited by you"],
-  ["dismissed", "Rejected"],
+  ["dismissed", "Dismissed by you"],
   ["undone", "Undone"],
 ];
 const edited = (x) => x.history.some((h) => h.by === "u-me" && ["edited", "changes-requested"].includes(h.kind));
@@ -818,9 +818,7 @@ export function activity(filter = "all", agent = null) {
     .filter((x) => filter === "all" || (filter === "edited" ? edited(x) : x.status === filter))
     .sort((a, b) => b.history.at(-1).at - a.history.at(-1).at);
   const chip = ([, l], attr, cur) =>
-    html`<button type="button" class="ap-filter-chip${cur ? " blue" : ""}" aria-pressed="${cur}" ${raw(attr)}>
-      ${l}
-    </button>`;
+    html`<button type="button" class="ap-filter-chip" aria-pressed="${cur}" ${raw(attr)}>${l}</button>`;
   return html`<div class="apub-ag">
     ${raw(brakes())}
     <div class="apub-ag__filters" role="group" aria-label="What happened">
@@ -842,8 +840,8 @@ export function activity(filter = "all", agent = null) {
 
 const STATUS = {
   done: ["green", "Done"],
-  approved: ["blue", "Approved by you"],
-  dismissed: ["grey", "Rejected"],
+  approved: ["green", "Approved by you"],
+  dismissed: ["grey", "Dismissed by you"],
   undone: ["grey", "Undone"],
 };
 function subject(x) {

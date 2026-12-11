@@ -8,11 +8,11 @@
 // this list too), then the review. Right, the scene that teaches what a
 // Playbook changes (welcome-alt-explainer.js).
 
-import { html, raw } from "../utils.js?v=3303";
-import { navigate } from "../router.js?v=3303";
-import { flowSteps, startFlow, STEP_TEXT, tint } from "./welcome-alt-shell.js?v=3303";
-import { RECAP_SECTIONS } from "../playbook-view.js?v=3303";
-import { paintExplainer } from "./welcome-alt-explainer.js?v=3303";
+import { html, raw } from "../utils.js?v=3308";
+import { navigate } from "../router.js?v=3308";
+import { flowSteps, startFlow, STEP_TEXT, tint } from "./welcome-alt-shell.js?v=3308";
+import { RECAP_SECTIONS } from "../playbook-view.js?v=3308";
+import { paintExplainer } from "./welcome-alt-explainer.js?v=3308";
 
 // What a Playbook holds, shown rather than told: its parts, under their
 // Playbook names, glyphs and tints.

@@ -73,7 +73,12 @@
 }
 
 .apub-assets__search {
-  width: 220px;
+  /* The search gives way first, so the filters hold one row down to 1280. */
+  flex: 1 1 160px;
+  max-width: 240px;
+}
+.apub-assets__filters {
+  gap: var(--ref-spacing-xxs);
 }
 
 .apub-assets__tools {
@@ -226,6 +231,17 @@
 .apub-assets__tile--folder .apub-assets__tile-actions {
   top: 50%;
   transform: translateY(-50%);
+  opacity: 0;
+}
+/* Rename and Delete show on the folder you point at or tab into. */
+.apub-assets__tile--folder:hover .apub-assets__tile-actions,
+.apub-assets__tile--folder:focus-within .apub-assets__tile-actions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .apub-assets__tile--folder .apub-assets__tile-actions {
+    opacity: 1;
+  }
 }
 
 .apub-assets__tile-actions {

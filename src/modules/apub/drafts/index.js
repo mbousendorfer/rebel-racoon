@@ -10,7 +10,7 @@
 // (`?post=<id>`, P3a); a draft written in a chat links back to its chat.
 // Filters, selection and folded categories are this page's state, in memory.
 
-import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3303";
+import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3308";
 import {
   getPosts,
   getPost,
@@ -19,23 +19,23 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3303";
-import { list, add, update, remove } from "../state/collections.js?v=3303";
-import { agentOf } from "../agents/catalog.js?v=3303";
-import { memberName } from "../../../org.js?v=3303";
+} from "../../../schedule-store.js?v=3308";
+import { list, add, update, remove } from "../state/collections.js?v=3308";
+import { agentOf } from "../agents/catalog.js?v=3308";
+import { memberName } from "../../../org.js?v=3308";
 import {
   NETWORK_LABEL,
   getAccountById,
   profileForNetwork,
   normalizeNetwork,
   renderProfileTag,
-} from "../../../social-profiles.js?v=3303";
-import { setHashQuery } from "../../../url-state.js?v=3303";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3303";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3303";
-import { open as askName } from "../../../components/rename-modal.js?v=3303";
-import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3303";
-import { openDialog, closeDialog } from "../assets/dialog.js?v=3303";
+} from "../../../social-profiles.js?v=3308";
+import { setHashQuery } from "../../../url-state.js?v=3308";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3308";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3308";
+import { open as askName } from "../../../components/rename-modal.js?v=3308";
+import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3308";
+import { openDialog, closeDialog } from "../assets/dialog.js?v=3308";
 
 const NONE = "none"; // the "No category" group
 const FILTERS = { profile: "Profile", type: "Post type", creator: "Creator", label: "Labels" };
@@ -216,7 +216,7 @@ function filterBar(drafts) {
     creator: [...new Set(drafts.map((p) => p.createdBy).filter(Boolean))].map((id) => [id, who(id)]),
     label: [...new Set(drafts.flatMap((p) => p.labels || []))].sort().map((l) => [l, l]),
   };
-  const all = { profile: "All profiles", type: "All post types", creator: "Anyone", label: "All labels" };
+  const all = { profile: "All profiles", type: "Any", creator: "Anyone", label: "All labels" };
   return html`<div class="apub-drafts__filters">
     <div class="ap-input-group apub-drafts__search">
       <i class="ap-icon-search" aria-hidden="true"></i>

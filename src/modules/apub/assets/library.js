@@ -7,18 +7,18 @@
 // schedule-store whose media carry the file.
 // Folder and bin live in the URL (Back works); the rest is this page's state.
 
-import { html, raw, fold, plural, formatDayLabel } from "../../../utils.js?v=3303";
-import { getPosts } from "../../../schedule-store.js?v=3303";
-import { list, get, add, update, remove } from "../state/collections.js?v=3303";
-import { memberName } from "../../../org.js?v=3303";
-import { setHashQuery } from "../../../url-state.js?v=3303";
-import { navigate } from "../../../router.js?v=3303";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3303";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3303";
-import { open as askName } from "../../../components/rename-modal.js?v=3303";
-import { dsSelect } from "../../../screens/clips/shared.js?v=3303";
-import { labelsDialog } from "../drafts/index.js?v=3303";
-import { openDialog } from "./dialog.js?v=3303";
+import { html, raw, fold, plural, formatDayLabel } from "../../../utils.js?v=3308";
+import { getPosts } from "../../../schedule-store.js?v=3308";
+import { list, get, add, update, remove } from "../state/collections.js?v=3308";
+import { memberName } from "../../../org.js?v=3308";
+import { setHashQuery } from "../../../url-state.js?v=3308";
+import { navigate } from "../../../router.js?v=3308";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3308";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3308";
+import { open as askName } from "../../../components/rename-modal.js?v=3308";
+import { dsSelect } from "../../../screens/clips/shared.js?v=3308";
+import { labelsDialog } from "../drafts/index.js?v=3308";
+import { openDialog } from "./dialog.js?v=3308";
 
 const MAX_DEPTH = 4;
 const BIN_DAYS = 30;
@@ -70,13 +70,13 @@ const box = (id, label) =>
     ></label>`,
   );
 
-const thumb = (a) =>
+const thumb = (a, size = "ap-icon-xl") =>
   raw(
     a.url
       ? a.kind === "video"
         ? html`<video src="${a.url}" muted playsinline preload="metadata" aria-hidden="true"></video>`
         : html`<img src="${a.url}" alt="" />`
-      : html`<i class="${a.kind === "video" ? "ap-icon-video" : "ap-icon-image"} ap-icon-xl" aria-hidden="true"></i>`,
+      : html`<i class="${a.kind === "video" ? "ap-icon-video" : "ap-icon-image"} ${size}" aria-hidden="true"></i>`,
   );
 
 const usedText = (n) => (n ? `Used in ${plural(n, "post")}` : "Unused");
@@ -143,7 +143,7 @@ function fileRow(a, used, showPath) {
     <td class="apub-assets__pickcol">${box(a.id, `Select ${a.name}`)}</td>
     <td>
       <span class="apub-assets__rowname"
-        ><span class="apub-assets__thumb apub-assets__thumb--small">${thumb(a)}</span><b>${a.name}</b></span
+        ><span class="apub-assets__thumb apub-assets__thumb--small">${thumb(a, "")}</span><b>${a.name}</b></span
       >
     </td>
     <td>${a.kind === "video" ? `Video${a.durationSec ? `, ${duration(a.durationSec)}` : ""}` : "Image"}</td>
@@ -193,7 +193,7 @@ function filterBar(assets) {
     creator: [...new Set(assets.map((a) => a.createdBy))].map((id) => [id, memberName(id) || "Unknown"]),
   };
   const names = { type: "Type", usage: "Usage", label: "Labels", creator: "Creator" };
-  const all = { type: "All files", usage: "Used or not", label: "All labels", creator: "Anyone" };
+  const all = { type: "All files", usage: "Any", label: "All labels", creator: "Anyone" };
   const pick = (k, label, options, current, allLabel) =>
     dsSelect({
       label,
@@ -413,7 +413,7 @@ function binPage() {
                   html`<tr>
                     <td>
                       <span class="apub-assets__rowname"
-                        ><span class="apub-assets__thumb apub-assets__thumb--small">${thumb(a)}</span
+                        ><span class="apub-assets__thumb apub-assets__thumb--small">${thumb(a, "")}</span
                         ><b>${a.name}</b></span
                       >
                     </td>
