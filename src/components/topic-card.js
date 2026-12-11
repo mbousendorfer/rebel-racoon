@@ -73,10 +73,10 @@
 // Everything inside the body is a <span> for the same reason — a button may only
 // contain phrasing content, so no h3 and no p in there.
 
-import { html, raw, escapeAttr } from "../utils.js?v=3272";
-import { topicTitle } from "../topics-store.js?v=3272";
-import { renderTopicStates } from "../topic-article.js?v=3272";
-import { findTopicSource } from "../topics-catalog.js?v=3272";
+import { html, raw, escapeAttr } from "../utils.js?v=3280";
+import { topicTitle } from "../topics-store.js?v=3280";
+import { renderTopicStates } from "../topic-article.js?v=3280";
+import { findTopicSource } from "../topics-catalog.js?v=3280";
 
 // ── The state chips ───────────────────────────────────────────────────────
 // `renderTopicStates` comes from topic-article.js, which is where a Topic's
