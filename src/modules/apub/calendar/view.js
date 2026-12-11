@@ -15,19 +15,19 @@
 //               Stop is data-apub-hook="stop".
 //   now         data-apub-now="<epoch ms>": the Now line, in Week and in List.
 
-import { html, raw, plural } from "../../../utils.js?v=3270";
+import { html, raw, plural } from "../../../utils.js?v=3281";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   renderAvatar,
   networkLabel,
-} from "../../../social-profiles.js?v=3270";
-import { memberName } from "../../../org.js?v=3270";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3270";
-import { notesBetween } from "../state/collections.js?v=3270";
-import { agentOf } from "../agents/catalog.js?v=3270";
-import { HOOKS } from "../hooks.js?v=3270";
-import * as D from "./dates.js?v=3270";
+} from "../../../social-profiles.js?v=3281";
+import { memberName } from "../../../org.js?v=3281";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3281";
+import { notesBetween } from "../state/collections.js?v=3281";
+import { agentOf } from "../agents/catalog.js?v=3281";
+import { HOOKS } from "../hooks.js?v=3281";
+import * as D from "./dates.js?v=3281";
 import {
   ui,
   VIEWS,
@@ -48,7 +48,7 @@ import {
   hasFilters,
   profileOn,
   assignedToMe,
-} from "./model.js?v=3270";
+} from "./model.js?v=3281";
 
 export const NOTE_COLORS = ["yellow", "purple", "pink", "red", "blue", "green", "orange", "mint", "cyan", "grey"];
 const STATUS_TONE = {
@@ -61,6 +61,21 @@ const STATUS_TONE = {
   rejected: "red",
   draft: "grey",
 };
+// A repaint replaces the markup: the focused control is found again by its
+// data-apub-cal-* hook (name and value), so the keyboard keeps its place.
+export function keepFocus(root, paint) {
+  const a = document.activeElement;
+  const attr = root.contains(a) && [...a.attributes].find((x) => x.name.startsWith("data-apub-cal-"));
+  const caret = attr && a.selectionStart;
+  paint();
+  if (!attr) return;
+  const sel = attr.value ? `[${attr.name}="${CSS.escape(attr.value)}"]` : `[${attr.name}]`;
+  const next = root.querySelector(sel);
+  if (!next) return;
+  next.focus({ preventScroll: true });
+  if (typeof caret === "number") next.setSelectionRange?.(caret, caret);
+}
+
 export const BULK_MAX = 200;
 
 const attrs = (pairs) =>
@@ -349,12 +364,7 @@ function filterBar(q) {
           data-apub-cal-search
         />
       </div>
-      <button
-        type="button"
-        class="ap-filter-chip${raw(mineOn ? " is-on" : "")}"
-        aria-pressed="${mineOn}"
-        data-apub-cal-mine
-      >
+      <button type="button" class="ap-filter-chip" aria-pressed="${mineOn}" data-apub-cal-mine>
         Assigned to me (${mine})
       </button>
       <button type="button" class="ap-button stroked grey" aria-expanded="${ui.filtersOpen}" data-apub-cal-filters>

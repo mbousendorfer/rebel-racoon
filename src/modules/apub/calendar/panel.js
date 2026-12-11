@@ -8,30 +8,30 @@
 // draft lives in `form` and the panel is not rebuilt while it is open, so a
 // repaint (any store change) never eats what is being typed.
 
-import { html, raw, compactNumber } from "../../../utils.js?v=3270";
-import { getPath } from "../../../router.js?v=3270";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3270";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3270";
+import { html, raw, compactNumber } from "../../../utils.js?v=3281";
+import { getPath } from "../../../router.js?v=3281";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3281";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3281";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   networkMeta,
   networkLabel,
-} from "../../../social-profiles.js?v=3270";
-import { validatePost } from "../../../post-validation.js?v=3270";
-import { memberName } from "../../../org.js?v=3270";
-import { getContextById } from "../../../contexts-store.js?v=3270";
-import { agentOf } from "../agents/catalog.js?v=3270";
-import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3270";
+} from "../../../social-profiles.js?v=3281";
+import { validatePost } from "../../../post-validation.js?v=3281";
+import { memberName } from "../../../org.js?v=3281";
+import { getContextById } from "../../../contexts-store.js?v=3281";
+import { agentOf } from "../agents/catalog.js?v=3281";
+import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3281";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../../../modal-coordinator.js?v=3270";
-import * as D from "./dates.js?v=3270";
-import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3270";
+} from "../../../modal-coordinator.js?v=3281";
+import * as D from "./dates.js?v=3281";
+import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3281";
 import {
   avatar,
   profileName,
@@ -42,7 +42,8 @@ import {
   NOTE_COLORS,
   check,
   select,
-} from "./view.js?v=3270";
+  keepFocus,
+} from "./view.js?v=3281";
 
 let scrim = null;
 let panel = null;
@@ -67,7 +68,8 @@ export function overlay() {
   }
   if (form && panel?.classList.contains("is-open") && panel.dataset.key === key) {
     // Only the menus inside the form follow a repaint; its fields stay put.
-    panel.querySelector("[data-apub-cal-form-pops]")?.replaceChildren(...frag(formPops()));
+    const pops = panel.querySelector("[data-apub-cal-form-pops]");
+    if (pops) keepFocus(pops, () => pops.replaceChildren(...frag(formPops())));
     const count = panel.querySelector("[data-apub-cal-count]");
     if (count) count.textContent = countText();
     return;
@@ -189,7 +191,7 @@ function postPanel(id) {
   const group = getPosts({ groupId: p.groupId });
   const meta = networkMeta(p.network);
   const { errors } = p.status === "published" ? { errors: [] } : validatePost(asDraft(p));
-  const rejected = p.approvalRejected && [...p.history].reverse().find((h) => h.note);
+  const rejected = p.approvalRejected && [...p.history].reverse().find((h) => h.note || h.to === "unapproved");
   const approval =
     p.status === "unapproved"
       ? infobox(

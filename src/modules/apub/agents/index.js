@@ -9,16 +9,16 @@
 // next: J next, K previous, A the visible answer; ⇧N plays the next event of the
 // demo clock on any APub surface; Escape closes the panel.
 
-import { navigate } from "../../../router.js?v=3270";
-import { setHashQuery } from "../../../url-state.js?v=3270";
-import { renderSidebar } from "../../../components/sidebar.js?v=3270";
-import { showToast } from "../../../components/toast.js?v=3270";
-import { getProposal, getProposals, updateProposal } from "../state/proposals.js?v=3270";
-import { agentOf } from "./catalog.js?v=3270";
-import { needsYou } from "./needs-you.js?v=3270";
-import { subscribe as subscribeState, setLevel, setPaused, setAlert, presetLevels } from "./state.js?v=3270";
-import * as A from "./actions.js?v=3270";
-import * as P from "./pages.js?v=3270";
+import { navigate } from "../../../router.js?v=3281";
+import { setHashQuery } from "../../../url-state.js?v=3281";
+import { renderSidebar } from "../../../components/sidebar.js?v=3281";
+import { showToast } from "../../../components/toast.js?v=3281";
+import { getProposal, getProposals, updateProposal } from "../state/proposals.js?v=3281";
+import { agentOf } from "./catalog.js?v=3281";
+import { needsYou } from "./needs-you.js?v=3281";
+import { subscribe as subscribeState, setLevel, setPaused, setAlert, presetLevels } from "./state.js?v=3281";
+import * as A from "./actions.js?v=3281";
+import * as P from "./pages.js?v=3281";
 
 const MINE = new Set(["upnext", "plan", "agents", "activity"]);
 const ui = {

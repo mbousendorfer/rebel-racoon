@@ -339,7 +339,7 @@
 }
 .apub-cal-ghost {
   border-style: dashed;
-  border-color: var(--ref-color-grey-40);
+  border-color: var(--ref-color-grey-20);
   background: var(--ref-color-grey-05);
   cursor: pointer;
 }

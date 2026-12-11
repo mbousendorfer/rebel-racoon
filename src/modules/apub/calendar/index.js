@@ -13,8 +13,8 @@
 // The proposals are read only here: a click on an agentic slot goes to the
 // agents (screen.js → agents.onHook), never to this file.
 
-import { newId, plural } from "../../../utils.js?v=3270";
-import { getPath } from "../../../router.js?v=3270";
+import { newId, plural } from "../../../utils.js?v=3281";
+import { getPath } from "../../../router.js?v=3281";
 import {
   getPost,
   getPosts,
@@ -25,19 +25,20 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3270";
-import { getConnectedProfileById } from "../../../social-profiles.js?v=3270";
-import { CURRENT_USER } from "../../../org.js?v=3270";
-import { showToast } from "../../../components/toast.js?v=3270";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3270";
-import { open as askName } from "../../../components/rename-modal.js?v=3270";
+} from "../../../schedule-store.js?v=3281";
+import { getConnectedProfileById } from "../../../social-profiles.js?v=3281";
+import { CURRENT_USER } from "../../../org.js?v=3281";
+import { showToast } from "../../../components/toast.js?v=3281";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3281";
+import { open as askName } from "../../../components/rename-modal.js?v=3281";
+import { isOverlayEscape } from "../../../modal-coordinator.js?v=3281";
 import {
   add as addItem,
   update as updateItem,
   remove as removeItem,
   get as getItem,
-} from "../state/collections.js?v=3270";
-import * as D from "./dates.js?v=3270";
+} from "../state/collections.js?v=3281";
+import * as D from "./dates.js?v=3281";
 import {
   ui,
   readQuery,
@@ -48,9 +49,9 @@ import {
   FILTERS,
   STATUS_LABEL,
   statusKey,
-} from "./model.js?v=3270";
-import { renderPage, BULK_MAX } from "./view.js?v=3270";
-import * as P from "./panel.js?v=3270";
+} from "./model.js?v=3281";
+import { renderPage, keepFocus, BULK_MAX } from "./view.js?v=3281";
+import * as P from "./panel.js?v=3281";
 
 let target = null;
 let lastCtx = null;
@@ -65,14 +66,11 @@ export function render(el, ctx) {
   const q = readQuery();
   // The List's selection only holds what the List shows.
   if (q.view !== "list") ui.selected.clear();
-  const search = document.activeElement?.matches?.("[data-apub-cal-search]");
-  const caret = search && document.activeElement.selectionStart;
-  el.innerHTML = renderPage(q);
-  if (search) {
-    const input = el.querySelector("[data-apub-cal-search]");
-    input.focus();
-    input.setSelectionRange(caret, caret);
+  if (q.view === "list") {
+    const shown = new Set(postsFor(q, period(q)).map((p) => p.id));
+    for (const id of ui.selected) if (!shown.has(id)) ui.selected.delete(id);
   }
+  keepFocus(el, () => (el.innerHTML = renderPage(q)));
 }
 
 export function overlay() {
@@ -202,7 +200,7 @@ export function onClick(e) {
         ui.savedViews.push(v);
         ui.savedId = v.id;
         refresh();
-        showToast(`Saved as « ${name} ».`);
+        showToast(`Saved as "${name}".`);
       },
     });
   }
@@ -314,7 +312,8 @@ export function onInput(e) {
 }
 
 export function onKeydown(e) {
-  if (e.key !== "Escape") return;
+  // A confirm, rename or note dialog takes its own Escape.
+  if (e.key !== "Escape" || isOverlayEscape(e)) return;
   if (ui.pop) {
     ui.pop = null;
     return refresh();
@@ -451,7 +450,7 @@ function runBulk(kind) {
   if (kind.startsWith("label:")) {
     const label = kind.slice(6);
     for (const p of groups) if (!p.labels?.includes(label)) setLabels(p.id, [...(p.labels || []), label]);
-    return showToast(`« ${label} » added to ${plural(groups.length, "post")}.`);
+    return showToast(`"${label}" added to ${plural(groups.length, "post")}.`);
   }
   const del = kind === "delete-groups" ? groups.map((p) => p.id) : ids;
   confirm({
@@ -485,7 +484,7 @@ function saveForm(kind) {
   if (old) {
     updatePost(old.id, fields);
     const next = kind === "draft" ? "draft" : ["unapproved", "queued"].includes(old.status) ? old.status : "scheduled";
-    if (next !== old.status || old.approvalRejected) setPostStatus(old.id, next);
+    if (next !== old.status || old.approvalRejected) setPostStatus(old.id, next, { failure: null });
   } else {
     const id = newId("apost");
     addToQueue({
