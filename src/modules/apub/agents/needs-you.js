@@ -2,9 +2,10 @@
 // counter and Up next's Needs you. No DOM and no UI import, so new-nav.js can read
 // it without a cycle. Owned by the agents (P3c), who sort it by urgency.
 
-import { getProposals } from "../state/proposals.js?v=3279";
-import { getPost } from "../../../schedule-store.js?v=3279";
-import { actionOf, GUARDRAILS } from "./catalog.js?v=3279";
+import { getProposals } from "../state/proposals.js?v=3270";
+import { getPost } from "../../../schedule-store.js?v=3270";
+import { actionOf, GUARDRAILS } from "./catalog.js?v=3270";
+import { isLetGo } from "./state.js?v=3270";
 
 // Open = pending, or snoozed past its time.
 export const isOpen = (p, now = Date.now()) =>
@@ -12,7 +13,9 @@ export const isOpen = (p, now = Date.now()) =>
 
 // The proposals that wait on a decision (a fix, a better slot, a rule, the plan:
 // one entry per plan), and the posts an agent scheduled on Act that go out in
-// the send window (as the proposal that wrote them).
+// the send window (as the proposal that wrote them). Most urgent first: what
+// goes out in the next 10 minutes, a failed post, a decision dated by its slot
+// (the plan by its first post), then the rest, oldest first.
 export function needsYou(now = Date.now()) {
   const plans = new Set();
   const decisions = getProposals()
@@ -21,8 +24,14 @@ export function needsYou(now = Date.now()) {
   const windowMs = GUARDRAILS.sendWindowMinutes * 60000;
   const inWindow = getProposals({ status: "done" }).filter((p) => {
     const post = p.level === "act" && p.postId && getPost(p.postId);
-    return post && post.status === "scheduled" && post.when > now && post.when - now <= windowMs;
+    return post && post.status === "scheduled" && post.when > now && post.when - now <= windowMs && !isLetGo(post.id);
   });
+  const rank = (p) => (p.action === "fix-failed" ? 0 : p.slot?.when != null ? 1 : 2);
+  const dated = (p) =>
+    p.planId
+      ? Math.min(...getProposals({ planId: p.planId, status: p.status }).map((x) => x.slot?.when ?? Infinity))
+      : (p.slot?.when ?? Infinity);
+  decisions.sort((a, b) => rank(a) - rank(b) || dated(a) - dated(b) || a.createdAt - b.createdAt);
   return [...inWindow, ...decisions];
 }
 

@@ -337,3 +337,12 @@ Plus de flag : `voicePerNetwork` figé ON le 2026-11-19 (demandé : « bake in �
 - La ligne « Written in the LinkedIn voice » sous un draft (un draft dans la voix de son réseau ne dit rien).
 - La **comparaison** « le même post dans chaque voix » dans le chat et dans la review de création, et le post avant / après sous une voix apprise.
 - L'intro dans la review de création : un nouvel utilisateur n'a pas connu l'app avant.
+
+## APub : ce qu'un agent fait seul, et ce qui se défait
+
+Tranché en P3c le 2026-12-11 (FEATURES §22 Agents).
+
+- **Undo** : un déplacement fait seul par un agent se défait tant que le post n'est pas parti (le seed montre un déplacement du Guardian vieux de deux jours, et le Calendar le marque « Moved by Guardian · Undo ») ; un post qu'un agent a écrit et programmé seul se défait pendant 30 minutes et avant son départ (il retourne en Drafts) ; un fix déjà retenté ne se défait pas. Vos propres approbations ne se défont pas depuis l'Activity : le post est dans le Calendar.
+- **Une règle de voix ne s'écrit jamais depuis Publishing** : l'approuver ouvre la voix du réseau dans le Playbook (`/playbook/:id?tab=voice&voice=`), où vous l'ajoutez. Le Playbook ne montre pas encore de règle en attente : à faire du côté du Playbook, pas des agents.
+- **Pause all et l'alerte critique ne figent pas les agents** : ils proposent toujours ; ce qu'ils publieraient seuls reste une proposition ouverte au niveau Draft. Un déplacement reste permis. Rien ne reprend seul : Resume all now, ou It's handled.
+- **L'Activity n'a pas de journal à elle** : elle se lit dans l'historique des propositions (`done` par un agent = fait seul ; `approved` ; `edited` par vous ; `dismissed` = Rejected ; `undone`).

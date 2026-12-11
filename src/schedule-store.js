@@ -22,11 +22,11 @@
 // i.e. a dated post that is scheduled, queued, to approve or publishing — never a
 // draft, a rejected, a published or a failed post. Their signatures don't move.
 
-import { scheduledQueue as SEED, APUB_POSTS } from "./mocks.js?v=3279";
-import { createNotifier } from "./store-utils.js?v=3279";
-import { isFlagOn } from "./feature-flags.js?v=3279";
-import { isNewUser } from "./user-mode.js?v=3279";
-import { newId } from "./utils.js?v=3279";
+import { scheduledQueue as SEED, APUB_POSTS } from "./mocks.js?v=3270";
+import { createNotifier } from "./store-utils.js?v=3270";
+import { isFlagOn } from "./feature-flags.js?v=3270";
+import { isNewUser } from "./user-mode.js?v=3270";
+import { newId } from "./utils.js?v=3270";
 
 const clone = (p) => ({ ...p, history: [...(p.history || [])] });
 let posts = isFlagOn("aPub") ? (isNewUser() ? [] : APUB_POSTS.map(clone)) : SEED.slice();

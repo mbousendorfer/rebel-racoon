@@ -6,16 +6,16 @@
 // timeslot, in queue order, so the Calendar (which reads the store) shows them
 // on their slots. Any change to the order or the timeslots re-slots them.
 
-import { html, raw, plural, formatDayLabel, formatTimeOfDay, newId } from "../../../utils.js?v=3279";
-import { getPosts, addToQueue, movePost, updatePost } from "../../../schedule-store.js?v=3279";
-import { list, get, add, update, remove } from "../state/collections.js?v=3279";
-import { agentOf } from "../agents/catalog.js?v=3279";
-import { getConnectedProfiles, getConnectedProfileById, renderProfileTag } from "../../../social-profiles.js?v=3279";
-import { setHashQuery } from "../../../url-state.js?v=3279";
-import { navigate } from "../../../router.js?v=3279";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3279";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3279";
-import { openDialog } from "./dialog.js?v=3279";
+import { html, raw, plural, formatDayLabel, formatTimeOfDay, newId } from "../../../utils.js?v=3270";
+import { getPosts, addToQueue, movePost, updatePost } from "../../../schedule-store.js?v=3270";
+import { list, get, add, update, remove } from "../state/collections.js?v=3270";
+import { agentOf } from "../agents/catalog.js?v=3270";
+import { getConnectedProfiles, getConnectedProfileById, renderProfileTag } from "../../../social-profiles.js?v=3270";
+import { setHashQuery } from "../../../url-state.js?v=3270";
+import { navigate } from "../../../router.js?v=3270";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3270";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3270";
+import { openDialog } from "./dialog.js?v=3270";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 // The DS colours a queue can wear (prod offers a palette plus a custom one).

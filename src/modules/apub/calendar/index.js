@@ -13,8 +13,8 @@
 // The proposals are read only here: a click on an agentic slot goes to the
 // agents (screen.js → agents.onHook), never to this file.
 
-import { newId, plural } from "../../../utils.js?v=3279";
-import { getPath } from "../../../router.js?v=3279";
+import { newId, plural } from "../../../utils.js?v=3270";
+import { getPath } from "../../../router.js?v=3270";
 import {
   getPost,
   getPosts,
@@ -25,19 +25,19 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3279";
-import { getConnectedProfileById } from "../../../social-profiles.js?v=3279";
-import { CURRENT_USER } from "../../../org.js?v=3279";
-import { showToast } from "../../../components/toast.js?v=3279";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3279";
-import { open as askName } from "../../../components/rename-modal.js?v=3279";
+} from "../../../schedule-store.js?v=3270";
+import { getConnectedProfileById } from "../../../social-profiles.js?v=3270";
+import { CURRENT_USER } from "../../../org.js?v=3270";
+import { showToast } from "../../../components/toast.js?v=3270";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3270";
+import { open as askName } from "../../../components/rename-modal.js?v=3270";
 import {
   add as addItem,
   update as updateItem,
   remove as removeItem,
   get as getItem,
-} from "../state/collections.js?v=3279";
-import * as D from "./dates.js?v=3279";
+} from "../state/collections.js?v=3270";
+import * as D from "./dates.js?v=3270";
 import {
   ui,
   readQuery,
@@ -48,9 +48,9 @@ import {
   FILTERS,
   STATUS_LABEL,
   statusKey,
-} from "./model.js?v=3279";
-import { renderPage, BULK_MAX } from "./view.js?v=3279";
-import * as P from "./panel.js?v=3279";
+} from "./model.js?v=3270";
+import { renderPage, BULK_MAX } from "./view.js?v=3270";
+import * as P from "./panel.js?v=3270";
 
 let target = null;
 let lastCtx = null;

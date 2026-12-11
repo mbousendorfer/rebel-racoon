@@ -15,19 +15,19 @@
 //               Stop is data-apub-hook="stop".
 //   now         data-apub-now="<epoch ms>": the Now line, in Week and in List.
 
-import { html, raw, plural } from "../../../utils.js?v=3279";
+import { html, raw, plural } from "../../../utils.js?v=3270";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   renderAvatar,
   networkLabel,
-} from "../../../social-profiles.js?v=3279";
-import { memberName } from "../../../org.js?v=3279";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3279";
-import { notesBetween } from "../state/collections.js?v=3279";
-import { agentOf } from "../agents/catalog.js?v=3279";
-import { HOOKS } from "../hooks.js?v=3279";
-import * as D from "./dates.js?v=3279";
+} from "../../../social-profiles.js?v=3270";
+import { memberName } from "../../../org.js?v=3270";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3270";
+import { notesBetween } from "../state/collections.js?v=3270";
+import { agentOf } from "../agents/catalog.js?v=3270";
+import { HOOKS } from "../hooks.js?v=3270";
+import * as D from "./dates.js?v=3270";
 import {
   ui,
   VIEWS,
@@ -48,7 +48,7 @@ import {
   hasFilters,
   profileOn,
   assignedToMe,
-} from "./model.js?v=3279";
+} from "./model.js?v=3270";
 
 export const NOTE_COLORS = ["yellow", "purple", "pink", "red", "blue", "green", "orange", "mint", "cyan", "grey"];
 const STATUS_TONE = {
