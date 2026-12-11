@@ -8,30 +8,33 @@
 // draft lives in `form` and the panel is not rebuilt while it is open, so a
 // repaint (any store change) never eats what is being typed.
 
-import { html, raw, compactNumber } from "../../../utils.js?v=3308";
-import { getPath } from "../../../router.js?v=3308";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3308";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3308";
+import { html, raw, compactNumber } from "../../../utils.js?v=3310";
+import { getPath } from "../../../router.js?v=3310";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3310";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3310";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   networkMeta,
   networkLabel,
-} from "../../../social-profiles.js?v=3308";
-import { validatePost } from "../../../post-validation.js?v=3308";
-import { memberName } from "../../../org.js?v=3308";
-import { getContextById } from "../../../contexts-store.js?v=3308";
-import { agentOf } from "../agents/catalog.js?v=3308";
-import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3308";
+} from "../../../social-profiles.js?v=3310";
+import { validatePost } from "../../../post-validation.js?v=3310";
+import { memberName } from "../../../org.js?v=3310";
+import { getContextById } from "../../../contexts-store.js?v=3310";
+import { agentOf } from "../agents/catalog.js?v=3310";
+import { getProposals } from "../state/proposals.js?v=3310";
+import { isOpen } from "../agents/needs-you.js?v=3310";
+import { agentAvatar, fixBlock } from "../agents/pages.js?v=3310";
+import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3310";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../../../modal-coordinator.js?v=3308";
-import * as D from "./dates.js?v=3308";
-import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3308";
+} from "../../../modal-coordinator.js?v=3310";
+import * as D from "./dates.js?v=3310";
+import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3310";
 import {
   avatar,
   profileName,
@@ -43,7 +46,7 @@ import {
   check,
   select,
   keepFocus,
-} from "./view.js?v=3308";
+} from "./view.js?v=3310";
 
 let scrim = null;
 let panel = null;
@@ -221,6 +224,25 @@ function postPanel(id) {
           </span>`,
         )
       : "";
+  // A failed post the Guardian has a fix for: the fix, and the answers Needs you
+  // gives it (Open the proposal, Retry with this fix: agents/index.js handles both).
+  const fix =
+    p.status === "failed" &&
+    getProposals().find((x) => x.action === "fix-failed" && x.sourcePostId === p.id && x.post && isOpen(x));
+  const fixSection = fix
+    ? html`<section class="apub-cal-fix" aria-label="The fix ${agentOf(fix.agent)?.name} proposes">
+        <span class="apub-cal-fix__who"
+          >${raw(agentAvatar(fix.agent, 24))}<span><b>${agentOf(fix.agent)?.name}</b> has a fix</span></span
+        >
+        ${raw(fixBlock(fix, p, { withOld: false }))}
+        <span class="apub-cal-fix__acts">
+          <button type="button" class="ap-button stroked grey" data-apub-ag-open="${fix.id}">Open the proposal</button>
+          <button type="button" class="ap-button stroked blue" data-apub-ag-approve="${fix.id}">
+            Retry with this fix
+          </button>
+        </span>
+      </section>`
+    : "";
   const rows = [
     ["When", p.when == null ? "No date" : `${D.dayLong(D.keyOf(p.when))}, ${D.clock(p.when)} (${D.tzLabel()})`],
     ["Playbook", getContextById(p.playbookId)?.name || "None"],
@@ -252,6 +274,7 @@ function postPanel(id) {
     )}
     <div class="apub-cal-panel__body">
       ${raw(approval)} ${p.failure ? raw(infobox("error", "ap-icon-error", "This post failed", p.failure.message)) : ""}
+      ${raw(fixSection)}
       ${errors.length
         ? raw(
             infobox("warning", "ap-icon-warning", "It can't publish as it is", errors.map((e) => e.message).join(" ")),

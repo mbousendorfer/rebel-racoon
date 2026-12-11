@@ -1,9 +1,9 @@
-import { html, raw, escapeText } from "../utils.js?v=3308";
-import { bindReorder } from "../drag-reorder.js?v=3308";
-import { getQueueOn, busyCountsByDay, dayKey, subscribe as subscribeQueue } from "../schedule-store.js?v=3308";
-import { scheduleFromChat, scheduledToast } from "../apub-bridge.js?v=3308";
-import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3308";
-import { renderProfileTag, profileForNetwork } from "../social-profiles.js?v=3308";
+import { html, raw, escapeText } from "../utils.js?v=3310";
+import { bindReorder } from "../drag-reorder.js?v=3310";
+import { getQueueOn, busyCountsByDay, dayKey, subscribe as subscribeQueue } from "../schedule-store.js?v=3310";
+import { scheduleFromChat, scheduledToast } from "../apub-bridge.js?v=3310";
+import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3310";
+import { renderProfileTag, profileForNetwork } from "../social-profiles.js?v=3310";
 // The optimal-times map and the date helpers are the engine's; this file keeps
 // only what differs (its CADENCES wording, its NETWORK_ICON).
 import {
@@ -12,8 +12,8 @@ import {
   startOfDay,
   defaultStartFrom,
   pickHour,
-} from "../schedule-engine.js?v=3308";
-import { toDateInput, toLocalInput } from "./schedule-modal.js?v=3308";
+} from "../schedule-engine.js?v=3310";
+import { toDateInput, toLocalInput } from "./schedule-modal.js?v=3310";
 
 // ⚠️ LEGACY — the schedule modal as it was before the redesign, kept behind
 // the `newScheduleModal` flag ("New SM", default ON) so the two can be

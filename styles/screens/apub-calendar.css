@@ -683,6 +683,23 @@
   font-size: var(--sys-text-style-subtitle-size);
   line-height: var(--sys-text-style-subtitle-line-height);
 }
+/* A failed post the Guardian has a fix for: the fix and its two answers. */
+.apub-cal-fix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+}
+.apub-cal-fix__who {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+}
+.apub-cal-fix__acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ref-spacing-xs);
+}
+
 .apub-cal-panel__body {
   flex: 1;
   display: flex;
@@ -690,6 +707,10 @@
   gap: var(--ref-spacing-md);
   padding: var(--ref-spacing-md);
   overflow-y: auto;
+}
+/* The body scrolls; its blocks keep their height (an infobox shrank to a sliver). */
+.apub-cal-panel__body > * {
+  flex-shrink: 0;
 }
 .apub-cal-panel__acts {
   display: flex;

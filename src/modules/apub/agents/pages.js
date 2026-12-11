@@ -3,20 +3,21 @@
 // stores and of `ui` (index.js's view state); every gesture is a data-apub-ag-*
 // attribute that index.js handles.
 
-import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3308";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3308";
-import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3308";
-import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3308";
-import { getContexts, getContextById } from "../../../contexts-store.js?v=3308";
-import { networkLabel, networkIcon, getAccountById } from "../../../social-profiles.js?v=3308";
-import { renderTopicArticle } from "../../../topic-article.js?v=3308";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3308";
-import { getProposals, getProposal } from "../state/proposals.js?v=3308";
-import { get as getCollection } from "../state/collections.js?v=3308";
-import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3308";
-import { needsYou, lanes, isOpen } from "./needs-you.js?v=3308";
-import { getLevel, currentPreset, isPaused, getAlert, holdReason } from "./state.js?v=3308";
-import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3308";
+import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3310";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3310";
+import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3310";
+import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3310";
+import { getContexts, getContextById } from "../../../contexts-store.js?v=3310";
+import { networkLabel, networkIcon, getAccountById } from "../../../social-profiles.js?v=3310";
+import { renderTopicArticle } from "../../../topic-article.js?v=3310";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3310";
+import { diffWords, diffParagraphs, hasChanges } from "../../../word-diff.js?v=3310";
+import { getProposals, getProposal } from "../state/proposals.js?v=3310";
+import { get as getCollection } from "../state/collections.js?v=3310";
+import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3310";
+import { needsYou, lanes, isOpen } from "./needs-you.js?v=3310";
+import { getLevel, currentPreset, isPaused, getAlert, holdReason } from "./state.js?v=3310";
+import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3310";
 
 const DAY = 86400000;
 const at = (ts) => (ts == null ? "No slot yet" : `${formatDayLabel(ts)}, ${formatTimeOfDay(ts)}`);
@@ -71,6 +72,41 @@ const mediaLine = (media) =>
         <i class="ap-icon-image" aria-hidden="true"></i><span>${media.map((m) => m.name).join(", ")}</span>
       </p>`
     : "";
+// A fix beside the text it replaces, in the draft's word diff (word-diff.js): the
+// failed text with its removed words struck, the fix with its new words marked.
+// Only while the post still failed (a retried post holds the fix's text), only
+// when the words changed, and unmarked when most of them did: a rewrite reads
+// better as two plain texts than as one long strike-through.
+const paras = (t) => String(t || "").split(/\n{2,}/);
+const plain = (t) => paras(t).map((p) => html`<p class="apub-ag__text">${p}</p>`);
+function textChange(x, src) {
+  if (src?.status !== "failed" || !src.text || !x.post?.text) return null;
+  const runs = diffWords(paras(src.text), paras(x.post.text));
+  if (!hasChanges(runs)) return null;
+  const count = (type) => runs.filter((r) => r.type === type).reduce((n, r) => n + r.tokens.length, 0);
+  const marked = count("eq") >= count("del");
+  const view = (v, t) => (marked ? diffParagraphs(runs, v).map((p) => `<p class="apub-ag__text">${p}</p>`) : plain(t));
+  return { before: view("before", src.text).join(""), after: view("after", x.post.text).join("") };
+}
+function failedText(x, src) {
+  const c = textChange(x, src);
+  return c
+    ? html`<div class="apub-ag__fix is-old">
+        <span class="apub-ag__fix-k">The text that failed</span>
+        ${raw(c.before)}
+      </div>`
+    : "";
+}
+// `withOld: false` where the failed text is already on screen (the post panel's preview).
+export function fixBlock(x, src, { withOld = true } = {}) {
+  const c = textChange(x, src);
+  return html`${raw(withOld ? failedText(x, src) : "")}
+    <div class="apub-ag__fix">
+      <span class="apub-ag__fix-k">The fix I'd retry</span>
+      ${raw(c ? c.after : html`<p class="apub-ag__text">${x.post.text}</p>`)} ${raw(mediaLine(x.post.media))}
+    </div>`;
+}
+
 // A DS action dropdown under its button. `ui.menu` says which one is open, so a
 // repaint keeps it open; a click outside or Escape closes it (index.js).
 // `icon`: an icon button (⋯) instead of a labelled one. `up`: it opens above (a footer).
@@ -450,12 +486,7 @@ export function decision(x) {
   if (x.action === "fix-failed")
     return {
       title: `The ${networkLabel(src?.network)} post failed`,
-      body: html`${raw(failure(src?.failure?.message || "It failed."))}
-        <div class="apub-ag__fix">
-          <span class="apub-ag__fix-k">The fix I'd retry</span>
-          <p class="apub-ag__text">${x.post.text}</p>
-          ${raw(mediaLine(x.post.media))}
-        </div>`,
+      body: html`${raw(failure(src?.failure?.message || "It failed."))} ${raw(fixBlock(x, src))}`,
       primary: { label: "Retry with this fix", attr: `data-apub-ag-approve="${x.id}"` },
       others: [
         { label: "Open the proposal", attr: `data-apub-ag-open="${x.id}"` },
@@ -1003,7 +1034,9 @@ ${p.draft ?? x.post.text}</textarea
             </section>`,
           )
         : ""}
-      ${src && x.action === "fix-failed" && x.post ? raw(failure(src.failure?.message || "It failed.")) : ""}
+      ${src && x.action === "fix-failed" && x.post
+        ? raw(failure(src.failure?.message || "It failed.") + failedText(x, src))
+        : ""}
       ${p.dismissing === x.id
         ? raw(
             html`<section class="apub-ag-panel__ask">

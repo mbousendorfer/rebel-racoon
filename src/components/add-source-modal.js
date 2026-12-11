@@ -9,29 +9,29 @@
 // upload state machines live outside in sources-stream.js so they
 // continue running even after the modal closes.
 
-import { html, raw, escapeHtml } from "../utils.js?v=3308";
-import { iconFor } from "../file-kinds.js?v=3308";
-import { connectorDocs } from "../mocks.js?v=3308";
+import { html, raw, escapeHtml } from "../utils.js?v=3310";
+import { iconFor } from "../file-kinds.js?v=3310";
+import { connectorDocs } from "../mocks.js?v=3310";
 import {
   getConnectors,
   findConnector,
   setConnectorStatus,
   subscribe as subscribeConnectors,
-} from "../connectors-store.js?v=3308";
-import { postConnectPrompt } from "../assistant.js?v=3308";
-import { URL_SERVICES, detectUrlService } from "../url-services.js?v=3308";
+} from "../connectors-store.js?v=3310";
+import { postConnectPrompt } from "../assistant.js?v=3310";
+import { URL_SERVICES, detectUrlService } from "../url-services.js?v=3310";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3308";
-import { navigate } from "../router.js?v=3308";
-import { renderConnectorLogo } from "../connectors-view.js?v=3308";
-import { isFlagOn } from "../feature-flags.js?v=3308";
-import { showToast } from "./toast.js?v=3308";
-import { dropzoneHTML } from "./dropzone.js?v=3308";
+} from "../modal-coordinator.js?v=3310";
+import { navigate } from "../router.js?v=3310";
+import { renderConnectorLogo } from "../connectors-view.js?v=3310";
+import { isFlagOn } from "../feature-flags.js?v=3310";
+import { showToast } from "./toast.js?v=3310";
+import { dropzoneHTML } from "./dropzone.js?v=3310";
 
 const MODAL_ID = "addSource";
 import {
@@ -43,7 +43,7 @@ import {
   cancelUpload,
   getUploads,
   subscribeUploads,
-} from "../sources-stream.js?v=3308";
+} from "../sources-stream.js?v=3310";
 
 let backdrop, modal, contentEl, footerEl, fileInput;
 let initialized = false;

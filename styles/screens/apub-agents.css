@@ -270,6 +270,14 @@
   gap: var(--ref-spacing-xxxs);
   white-space: normal;
 }
+/* The text that failed: the old one, on the card's own white, kept readable. */
+.apub-ag__fix.is-old {
+  background: var(--ref-color-white);
+  border: 1px solid var(--ref-color-grey-20);
+}
+.apub-ag__fix.is-old .apub-ag__text {
+  color: var(--ref-color-grey-80);
+}
 .apub-ag__fix-k,
 .apub-ag__topic-k {
   color: var(--ref-color-grey-80);
