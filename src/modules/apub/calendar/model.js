@@ -11,15 +11,15 @@
 // In memory (`ui`, lost on reload like every APub store): the search text, the
 // display options, the saved views, the open menu, the List's selection.
 
-import { getPath } from "../../../router.js?v=3279";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3279";
-import { fold } from "../../../utils.js?v=3279";
-import { getPosts, getPost } from "../../../schedule-store.js?v=3279";
-import { getConnectedProfiles } from "../../../social-profiles.js?v=3279";
-import { MEMBERS, CURRENT_USER } from "../../../org.js?v=3279";
-import { getProposals } from "../state/proposals.js?v=3279";
-import { GUARDRAILS } from "../agents/catalog.js?v=3279";
-import * as D from "./dates.js?v=3279";
+import { getPath } from "../../../router.js?v=3280";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3280";
+import { fold } from "../../../utils.js?v=3280";
+import { getPosts, getPost } from "../../../schedule-store.js?v=3280";
+import { getConnectedProfiles } from "../../../social-profiles.js?v=3280";
+import { MEMBERS, CURRENT_USER } from "../../../org.js?v=3280";
+import { getProposals } from "../state/proposals.js?v=3280";
+import { GUARDRAILS } from "../agents/catalog.js?v=3280";
+import * as D from "./dates.js?v=3280";
 
 export const ui = {
   search: "",
