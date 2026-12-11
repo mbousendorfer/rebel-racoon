@@ -1,15 +1,10 @@
-import { html, raw, escapeText } from "../utils.js?v=3282";
-import { showToast } from "./toast.js?v=3282";
-import { bindReorder } from "../drag-reorder.js?v=3282";
-import {
-  getQueueOn,
-  busyCountsByDay,
-  dayKey,
-  addToQueue,
-  subscribe as subscribeQueue,
-} from "../schedule-store.js?v=3282";
-import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3282";
-import { renderProfileTag, profileForNetwork } from "../social-profiles.js?v=3282";
+import { html, raw, escapeText } from "../utils.js?v=3287";
+import { showToast } from "./toast.js?v=3287";
+import { bindReorder } from "../drag-reorder.js?v=3287";
+import { getQueueOn, busyCountsByDay, dayKey, subscribe as subscribeQueue } from "../schedule-store.js?v=3287";
+import { scheduleFromChat } from "../apub-bridge.js?v=3287";
+import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3287";
+import { renderProfileTag, profileForNetwork } from "../social-profiles.js?v=3287";
 // The optimal-times map and the date helpers are the engine's; this file keeps
 // only what differs (its CADENCES wording, its NETWORK_ICON).
 import {
@@ -18,8 +13,8 @@ import {
   startOfDay,
   defaultStartFrom,
   pickHour,
-} from "../schedule-engine.js?v=3282";
-import { toDateInput, toLocalInput } from "./schedule-modal.js?v=3282";
+} from "../schedule-engine.js?v=3287";
+import { toDateInput, toLocalInput } from "./schedule-modal.js?v=3287";
 
 // ⚠️ LEGACY — the schedule modal as it was before the redesign, kept behind
 // the `newScheduleModal` flag ("New SM", default ON) so the two can be
@@ -181,7 +176,7 @@ export function init() {
   });
 }
 
-export function open({ posts, onConfirm }) {
+export function open({ posts, onConfirm, playbookId = null, sessionId = null }) {
   if (!posts || posts.length === 0) return;
   // Register with the coordinator first so any other overlay currently
   // up gets closed before we paint. Also snapshots the trigger element so
@@ -216,6 +211,7 @@ export function open({ posts, onConfirm }) {
     strategy,
     slots,
     onConfirm: typeof onConfirm === "function" ? onConfirm : null,
+    from: sessionId ? { sessionId, playbookId } : null, // flag aPub: the posts land in APub
     status: "idle",
     errorMessage: "",
     computed: false,
@@ -466,14 +462,8 @@ function confirmSchedule() {
   // Push into the live schedule queue so the calendar immediately
   // reflects them on the next open. This happens before onConfirm
   // because onConfirm may close the modal.
-  addToQueue(
-    state.slots.map((s) => ({
-      id: `q-${s.post.id}-${s.when}`,
-      network: s.post.network || "linkedin",
-      text: extractFirstLine(s.post),
-      when: s.when,
-    })),
-  );
+  // Flag aPub: full posts of the chat in APub (apub-bridge); off, the same summary entries.
+  scheduleFromChat(state.slots, state.from);
 
   let result;
   try {

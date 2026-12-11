@@ -8,9 +8,10 @@
  *   showToast("Source added");
  *   showToast("Idea unpinned", { action: { label: "Undo", onClick: () => ... } });
  *   showToast("Failed to import", { variant: "error" });
+ *   showToast("2 drafts scheduled", { action: [undo, { label: "View in Calendar", onClick }] });
  */
 
-import { escapeHtml } from "../utils.js?v=3282";
+import { escapeHtml } from "../utils.js?v=3287";
 
 const REGION_ID = "toastRegion";
 const MAX_VISIBLE = 3;
@@ -27,7 +28,7 @@ function getRegion() {
  * @param {object} [opts]
  * @param {"success"|"error"} [opts.variant] — defaults to success
  * @param {number} [opts.duration] — ms before auto-dismiss; pass 0 to keep open
- * @param {{ label: string, onClick: () => void }} [opts.action]
+ * @param {{ label: string, onClick: () => void } | Array} [opts.action] — one action, or several
  */
 export function showToast(message, opts = {}) {
   const region = getRegion();
@@ -35,7 +36,7 @@ export function showToast(message, opts = {}) {
 
   const variant = opts.variant === "error" ? "error" : "success";
   const duration = opts.duration ?? DEFAULT_DURATION;
-  const action = opts.action;
+  const actions = [opts.action].flat().filter(Boolean);
 
   // Trim the oldest if we're over the cap.
   const live = region.querySelectorAll(".ap-snackbar:not(.animate-out)");
@@ -51,7 +52,7 @@ export function showToast(message, opts = {}) {
       <span>${escapeHtml(message)}</span>
     </div>
     <div class="ap-snackbar-right">
-      ${action ? `<button type="button" class="ap-link" data-toast-action>${escapeHtml(action.label)}</button>` : ""}
+      ${actions.map((a, i) => `<button type="button" class="ap-link" data-toast-action="${i}">${escapeHtml(a.label)}</button>`).join("")}
       <button type="button" aria-label="Close" data-toast-close>
         <i class="ap-icon-close" aria-hidden="true"></i>
       </button>
@@ -59,15 +60,15 @@ export function showToast(message, opts = {}) {
   `;
   region.appendChild(el);
 
-  if (action) {
-    el.querySelector("[data-toast-action]")?.addEventListener("click", () => {
+  el.querySelectorAll("[data-toast-action]").forEach((btn) =>
+    btn.addEventListener("click", () => {
       try {
-        action.onClick();
+        actions[btn.dataset.toastAction].onClick();
       } finally {
         dismiss(el);
       }
-    });
-  }
+    }),
+  );
   el.querySelector("[data-toast-close]")?.addEventListener("click", () => dismiss(el));
 
   if (duration > 0) {

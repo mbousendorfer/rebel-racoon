@@ -13,8 +13,8 @@
 // The proposals are read only here: a click on an agentic slot goes to the
 // agents (screen.js → agents.onHook), never to this file.
 
-import { newId, plural } from "../../../utils.js?v=3282";
-import { getPath } from "../../../router.js?v=3282";
+import { newId, plural } from "../../../utils.js?v=3287";
+import { getPath } from "../../../router.js?v=3287";
 import {
   getPost,
   getPosts,
@@ -25,20 +25,20 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3282";
-import { getConnectedProfileById } from "../../../social-profiles.js?v=3282";
-import { CURRENT_USER } from "../../../org.js?v=3282";
-import { showToast } from "../../../components/toast.js?v=3282";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3282";
-import { open as askName } from "../../../components/rename-modal.js?v=3282";
-import { isOverlayEscape } from "../../../modal-coordinator.js?v=3282";
+} from "../../../schedule-store.js?v=3287";
+import { getConnectedProfileById } from "../../../social-profiles.js?v=3287";
+import { CURRENT_USER } from "../../../org.js?v=3287";
+import { showToast } from "../../../components/toast.js?v=3287";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3287";
+import { open as askName } from "../../../components/rename-modal.js?v=3287";
+import { isOverlayEscape } from "../../../modal-coordinator.js?v=3287";
 import {
   add as addItem,
   update as updateItem,
   remove as removeItem,
   get as getItem,
-} from "../state/collections.js?v=3282";
-import * as D from "./dates.js?v=3282";
+} from "../state/collections.js?v=3287";
+import * as D from "./dates.js?v=3287";
 import {
   ui,
   readQuery,
@@ -49,9 +49,9 @@ import {
   FILTERS,
   STATUS_LABEL,
   statusKey,
-} from "./model.js?v=3282";
-import { renderPage, keepFocus, BULK_MAX } from "./view.js?v=3282";
-import * as P from "./panel.js?v=3282";
+} from "./model.js?v=3287";
+import { renderPage, keepFocus, BULK_MAX } from "./view.js?v=3287";
+import * as P from "./panel.js?v=3287";
 
 let target = null;
 let lastCtx = null;
@@ -390,7 +390,8 @@ const groupOf = (id) => getPosts({ groupId: getPost(id)?.groupId });
 function approveGroups(ids, wholeGroup) {
   const posts = wholeGroup || ids.length > 1 ? ids.flatMap(groupOf) : ids.map(getPost);
   const toApprove = [...new Set(posts)].filter((p) => p?.status === "unapproved");
-  for (const p of toApprove) setPostStatus(p.id, "scheduled");
+  // A post sent for review from a chat has no date yet: approved, it waits in Drafts.
+  for (const p of toApprove) setPostStatus(p.id, p.when == null ? "draft" : "scheduled");
   showToast(toApprove.length ? `${plural(toApprove.length, "post")} approved.` : "Nothing here waits for approval.");
 }
 

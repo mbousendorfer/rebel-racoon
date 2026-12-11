@@ -1,18 +1,23 @@
-import { html, raw, escapeText, escapeAttr, formatTimeOfDay, formatClock, formatDayLabel } from "../utils.js?v=3282";
-import { showToast } from "./toast.js?v=3282";
-import { isFlagOn } from "../feature-flags.js?v=3282";
-import { getQueueOn, dayKey, addToQueue, subscribe as subscribeQueue } from "../schedule-store.js?v=3282";
-import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3282";
+import { html, raw, escapeText, escapeAttr, formatTimeOfDay, formatClock, formatDayLabel } from "../utils.js?v=3287";
+import { showToast } from "./toast.js?v=3287";
+import { isFlagOn } from "../feature-flags.js?v=3287";
+import { getQueueOn, dayKey, subscribe as subscribeQueue } from "../schedule-store.js?v=3287";
+import { scheduleFromChat, undoFromChat } from "../apub-bridge.js?v=3287";
+import { getProposals } from "../modules/apub/state/proposals.js?v=3287";
+import { agentOf } from "../modules/apub/agents/catalog.js?v=3287";
+import { STATUS_LABEL, statusKey, ghostText, ghostNetwork } from "../modules/apub/calendar/model.js?v=3287";
+import { navigate } from "../router.js?v=3287";
+import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3287";
 import {
   renderProfileTag,
   profileForNetwork,
   NETWORK_LABEL,
   NETWORK_ICON_BY_PLATFORM,
   normalizeNetwork,
-} from "../social-profiles.js?v=3282";
-import { getContextById } from "../contexts-store.js?v=3282";
-import { canEdit } from "../playbook-access.js?v=3282";
-import { getPreset, savePreset } from "../schedule-presets-store.js?v=3282";
+} from "../social-profiles.js?v=3287";
+import { getContextById } from "../contexts-store.js?v=3287";
+import { canEdit } from "../playbook-access.js?v=3287";
+import { getPreset, savePreset } from "../schedule-presets-store.js?v=3287";
 import {
   CADENCES,
   startOfDay,
@@ -20,9 +25,8 @@ import {
   defaultStrategy,
   networkOf,
   planSlots,
-  queueEntries,
   firstLine as extractFirstLine,
-} from "../schedule-engine.js?v=3282";
+} from "../schedule-engine.js?v=3287";
 
 // Schedule modal — one column, result first.
 //   • Header   — "Schedule N drafts" + one line saying I already picked.
@@ -101,6 +105,10 @@ function emptyState() {
     peekId: null, // the row whose day agenda is unfolded (one at a time)
     playbook: null, // the chat's Playbook — whose rhythm preset we read / save
     onConfirm: null,
+    // flag aPub: the chat the drafts come from ({ sessionId, playbookId }), and
+    // what puts them back in it when the toast's Undo takes the posts out of APub.
+    from: null,
+    onUndo: null,
     status: "idle", // 'idle' | 'scheduling' | 'error'
     errorMessage: "",
   };
@@ -189,7 +197,7 @@ export function init() {
 }
 
 // series (FS clipFreeExplo): a batch of clip drafts, planned one clip per day.
-export function open({ posts, onConfirm, playbookId = null, series = false }) {
+export function open({ posts, onConfirm, playbookId = null, series = false, sessionId = null, onUndo = null }) {
   if (!posts || posts.length === 0) return;
   // Register with the coordinator first so any other overlay currently
   // up gets closed before we paint; it also snapshots the trigger for focus.
@@ -204,6 +212,8 @@ export function open({ posts, onConfirm, playbookId = null, series = false }) {
     // a batch always starts tomorrow.
     strategy: { ...defaultStrategy(playbook?.id), series },
     onConfirm: typeof onConfirm === "function" ? onConfirm : null,
+    from: sessionId ? { sessionId, playbookId } : null,
+    onUndo,
   };
   // Dates are proposed on open — the user waits for them, never asks for them.
   compute();
@@ -372,7 +382,9 @@ function confirmSchedule() {
   const slots = state.slots.map((s) => ({ postId: s.post.id, when: s.when }));
 
   // Push into the live schedule queue before onConfirm, which may close the modal.
-  addToQueue(queueEntries(state.slots));
+  // Flag aPub: full posts of the chat in APub, whose ids the toast's Undo takes back.
+  const ids = scheduleFromChat(state.slots, state.from);
+  const onUndo = state.onUndo;
 
   let result;
   try {
@@ -383,14 +395,22 @@ function confirmSchedule() {
   }
 
   if (result && typeof result.then === "function") {
-    Promise.resolve(result).then(() => onConfirmSucceeded(slots), onConfirmFailed);
+    Promise.resolve(result).then(() => onConfirmSucceeded(slots, ids, onUndo), onConfirmFailed);
   } else {
-    onConfirmSucceeded(slots);
+    onConfirmSucceeded(slots, ids, onUndo);
   }
 }
 
-function onConfirmSucceeded(slots) {
-  showToast(`${slots.length} ${slots.length === 1 ? "draft" : "drafts"} scheduled`);
+// Flag aPub: Undo takes the posts out of APub and puts the drafts back in the
+// chat; View in Calendar opens the Calendar on the first date.
+function onConfirmSucceeded(slots, ids = null, onUndo = null) {
+  const first = Math.min(...slots.map((s) => s.when));
+  showToast(`${slots.length} ${slots.length === 1 ? "draft" : "drafts"} scheduled`, {
+    action: ids && [
+      { label: "Undo", onClick: () => (undoFromChat(ids), onUndo?.()) },
+      { label: "View in Calendar", onClick: () => navigate(`/calendar?date=${dayKey(first)}`) },
+    ],
+  });
   close();
 }
 
@@ -768,9 +788,12 @@ function dayAgenda(slot) {
     ...getQueueOn(slot.when).map((e) => ({
       when: e.when,
       network: platformOf(e.network),
-      text: e.text,
+      text: extractFirstLine(e),
+      // flag aPub: anything but plain Scheduled says its status (To approve, Queued, Publishing).
+      status: e.status && e.status !== "scheduled" ? STATUS_LABEL[statusKey(e)] : null,
       isBatch: false,
     })),
+    ...ghostsOn(slot.when),
     ...state.slots
       .filter((s) => s !== slot && !s.pending && dayKey(s.when) === key)
       .map((s) => ({
@@ -780,9 +803,25 @@ function dayAgenda(slot) {
         isBatch: true,
       })),
   ]
-    .map((e) => ({ ...e, clash: e.network === mine && Math.abs(e.when - slot.when) < CLASH_MS }))
+    .map((e) => ({ ...e, clash: !e.ghost && e.network === mine && Math.abs(e.when - slot.when) < CLASH_MS }))
     .sort((a, b) => a.when - b.when);
   return { items, clash: items.find((e) => e.clash) || null };
+}
+
+// flag aPub: the agents' proposals on that day (a Draft-level one on a slot, the
+// Calendar's ghost). Not scheduled, so never a clash and not in the count.
+function ghostsOn(when) {
+  if (!isFlagOn("aPub")) return [];
+  const from = new Date(when).setHours(0, 0, 0, 0);
+  return getProposals({ from, to: from + 86400000, status: "pending" })
+    .filter((x) => x.level === "draft" && (x.post || x.sourcePostId))
+    .map((x) => ({
+      when: x.slot.when,
+      network: platformOf(ghostNetwork(x)),
+      text: extractFirstLine({ text: ghostText(x) }),
+      status: `Proposed by ${agentOf(x.agent)?.name || "an agent"}`,
+      ghost: true,
+    }));
 }
 
 function formatGap(ms) {
@@ -801,13 +840,15 @@ function renderDayNote(slot, agenda) {
   if (!agenda.items.length) return "";
   const id = escapeText(slot.post.id);
   const open = state.peekId === slot.post.id;
-  const n = agenda.items.length;
+  const n = agenda.items.filter((e) => !e.ghost).length;
   const label = agenda.clash
     ? (() => {
         const gap = formatGap(agenda.clash.when - slot.when);
         return gap === "same time" ? "Same time" : `${gap} apart`;
       })()
-    : `+${n} scheduled that day`; // no noun: the modal says « draft » throughout
+    : n
+      ? `+${n} scheduled that day` // no noun: the modal says « draft » throughout
+      : `+${agenda.items.length} proposed that day`;
   return `
     <span class="schedule-modal__when-note${agenda.clash ? " is-clash" : ""}">
       <i class="${agenda.clash ? "ap-icon-warning_fill" : "ap-icon-calendar"}" aria-hidden="true"></i>
@@ -882,7 +923,9 @@ function renderPeek(slot, agenda) {
               ? `<span class="ap-status orange no-dot">${formatGap(e.when - slot.when)} apart</span>`
               : e.isBatch
                 ? `<span class="ap-status grey no-dot">This batch</span>`
-                : ""
+                : e.status
+                  ? `<span class="ap-status grey no-dot">${escapeText(e.status)}</span>`
+                  : ""
         }
       </li>`,
     )

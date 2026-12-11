@@ -4,8 +4,8 @@
 // shell's delegated clicks write it through setDraftsFilter / setDraftsNetwork.
 // Moved out of right-panel.js, unchanged.
 
-import { sessionPlaybookId } from "../../active-playbook.js?v=3282";
-import { NETWORK_LABEL, networkMeta } from "../../social-profiles.js?v=3282";
+import { sessionPlaybookId } from "../../active-playbook.js?v=3287";
+import { NETWORK_LABEL, networkMeta } from "../../social-profiles.js?v=3287";
 import {
   getPosts,
   removePost,
@@ -14,27 +14,28 @@ import {
   attachImageToDraft,
   attachCarouselToDraft,
   undoRevision,
-} from "../../posts-store.js?v=3282";
-import { getContextById, getBrandKitGaps } from "../../contexts-store.js?v=3282";
-import { renderPostCard } from "../post-card.js?v=3282";
-import { isPostValid } from "../../post-validation.js?v=3282";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3282";
-import { html, raw } from "../../utils.js?v=3282";
-import { isFlagOn } from "../../feature-flags.js?v=3282";
-import { open as openNewScheduleModal } from "../schedule-modal.js?v=3282";
-import { open as openLegacyScheduleModal } from "../schedule-modal-legacy.js?v=3282";
-import { open as openConfirmModal } from "../confirm-modal.js?v=3282";
-import { open as openAssignModal } from "../assign-modal.js?v=3282";
-import { requireAccountFor } from "../connect-account-modal.js?v=3282";
-import { showToast } from "../toast.js?v=3282";
-import { addMention as addComposerMention } from "../../composer-mentions.js?v=3282";
-import { startDraftImageFlow } from "../../draft-image-flow.js?v=3282";
-import { openDraftStudio, quickImagePreset } from "../../modules/image-studio/index.js?v=3282";
-import { closeInline, activeSessionId, renderPanel } from "../right-panel.js?v=3282";
-import { navigate } from "../../router.js?v=3282";
-import { giveNetworkVoice } from "../../network-voice-flow.js?v=3282";
-import { startRewrite } from "../../draft-rewrite.js?v=3282";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3282";
+} from "../../posts-store.js?v=3287";
+import { getContextById, getBrandKitGaps } from "../../contexts-store.js?v=3287";
+import { renderPostCard } from "../post-card.js?v=3287";
+import { isPostValid } from "../../post-validation.js?v=3287";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3287";
+import { html, raw } from "../../utils.js?v=3287";
+import { isFlagOn } from "../../feature-flags.js?v=3287";
+import { open as openNewScheduleModal } from "../schedule-modal.js?v=3287";
+import { open as openLegacyScheduleModal } from "../schedule-modal-legacy.js?v=3287";
+import { open as openConfirmModal } from "../confirm-modal.js?v=3287";
+import { open as openAssignModal } from "../assign-modal.js?v=3287";
+import { requireAccountFor } from "../connect-account-modal.js?v=3287";
+import { showToast } from "../toast.js?v=3287";
+import { writeFromChat, undoFromChat } from "../../apub-bridge.js?v=3287";
+import { addMention as addComposerMention } from "../../composer-mentions.js?v=3287";
+import { startDraftImageFlow } from "../../draft-image-flow.js?v=3287";
+import { openDraftStudio, quickImagePreset } from "../../modules/image-studio/index.js?v=3287";
+import { closeInline, activeSessionId, renderPanel } from "../right-panel.js?v=3287";
+import { navigate } from "../../router.js?v=3287";
+import { giveNetworkVoice } from "../../network-voice-flow.js?v=3287";
+import { startRewrite } from "../../draft-rewrite.js?v=3287";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3287";
 
 // Drafts-mode local UI state — Lot 21 rich-card view. Filter strip at the
 // top of the panel head drives both axes : status (all / needs_fixes) and
@@ -363,7 +364,14 @@ function renderDraftsEmpty() {
 // comparison. Same call shape; the legacy one ignores `playbookId`.
 // A draft written for a network with no account (genWithoutAccounts) asks for
 // it first; the cards then show the account that was just connected.
+// Flag aPub: the posts land in APub as the chat's (`sessionId`), and the toast's
+// Undo puts the drafts back where they were (`snapshotOf` before they leave).
 function openScheduleModal(opts) {
+  const sid = activeSessionId();
+  if (sid && !opts.sessionId) {
+    const snapshot = snapshotOf(sid, opts.posts);
+    opts = { sessionId: sid, onUndo: () => restore(sid, snapshot), ...opts };
+  }
   requireAccountFor(
     opts.posts,
     (connected) => {
@@ -485,9 +493,12 @@ export function onSectionSchedule(network) {
 // lets the chat say what happened.
 export function openScheduleForPosts(sid, posts, onScheduled, { series = false } = {}) {
   if (!sid || !posts.length) return;
+  const snapshot = snapshotOf(sid, posts);
   openScheduleModal({
     posts,
     series,
+    sessionId: sid,
+    onUndo: () => restore(sid, snapshot),
     playbookId: sessionPlaybookId(sid) || null,
     onConfirm: (slots) => {
       commitScheduled(sid, posts);
@@ -525,9 +536,20 @@ export function openAssignForPosts(sid, posts, { reviewerId = null, onAssigned =
 // The drafts leave the chat for the reviewer's queue — toast + Undo. Shared by
 // the modal and the chat's "Send N posts for review" (which confirms without it).
 export function commitAssigned(sid, posts, assignment) {
-  const snapshot = getPosts(sid)
-    .map((post, idx) => ({ post, idx }))
-    .filter(({ post }) => posts.some((p) => p.id === post.id));
+  const snapshot = snapshotOf(sid, posts);
+  // Flag aPub: they land in APub To approve, assigned to the reviewer (the due
+  // date is the review's, not the post's: no `when`).
+  const ids = writeFromChat(
+    snapshot.map(({ post }) => post),
+    from(sid),
+    () => ({
+      status: "unapproved",
+      assigneeIds: [assignment.reviewer.id],
+      history: [
+        { at: Date.now(), kind: "status", by: "u-me", from: "draft", to: "unapproved", note: assignment.comment || "" },
+      ],
+    }),
+  );
   for (const { post } of snapshot) {
     removePost(sid, post.id);
     selectedDraftIds.delete(post.id);
@@ -538,11 +560,26 @@ export function commitAssigned(sid, posts, assignment) {
     action: {
       label: "Undo",
       onClick: () => {
-        for (const { post, idx } of snapshot) insertPost(sid, post, idx);
-        renderPanel();
+        undoFromChat(ids);
+        restore(sid, snapshot);
       },
     },
   });
+}
+
+// The chat a draft leaves (flag aPub: its posts in APub say where they came from).
+const from = (sid) => ({ sessionId: sid, playbookId: sessionPlaybookId(sid) || null });
+
+// The drafts with their place in the chat, so an Undo puts them back in order.
+function snapshotOf(sid, posts) {
+  return getPosts(sid)
+    .map((post, idx) => ({ post, idx }))
+    .filter(({ post }) => posts.some((p) => p.id === post.id));
+}
+
+function restore(sid, snapshot) {
+  for (const { post, idx } of snapshot) insertPost(sid, post, idx);
+  renderPanel();
 }
 
 function onPostAssign(postId) {
@@ -571,17 +608,23 @@ export function onSectionSave(network) {
   if (snapshot.length === 0) return;
   const count = snapshot.length;
   const draftWord = count === 1 ? "draft" : "drafts";
-  Promise.all([import("../save-folder-modal.js?v=3282"), import("../../folders-store.js?v=3282")]).then(
+  Promise.all([import("../save-folder-modal.js?v=3287"), import("../../folders-store.js?v=3287")]).then(
     ([{ open: openSaveModal }, { addDraftsToFolder }]) => {
       openSaveModal({
         count,
         // folder === null → save as separate drafts; otherwise file into it.
+        // Flag aPub: drafts in APub, and the « folder » is a Drafts category.
         onConfirm: (folder) => {
+          const ids = writeFromChat(
+            snapshot.map(({ post }) => post),
+            from(sid),
+            () => ({ categoryId: folder?.id ?? null }),
+          );
           for (const { post } of snapshot) {
             removePost(sid, post.id);
             selectedDraftIds.delete(post.id);
           }
-          if (folder) addDraftsToFolder(folder.id, count);
+          if (folder && !ids) addDraftsToFolder(folder.id, count);
           renderPanel();
           const message = folder
             ? `${count} ${draftWord} saved to "${folder.name}"`
@@ -591,7 +634,8 @@ export function onSectionSave(network) {
               label: "Undo",
               onClick: () => {
                 for (const { post, idx } of snapshot) insertPost(sid, post, idx);
-                if (folder) addDraftsToFolder(folder.id, -count);
+                if (ids) undoFromChat(ids);
+                else if (folder) addDraftsToFolder(folder.id, -count);
                 renderPanel();
               },
             },
@@ -609,6 +653,7 @@ function onPostSaveAsDraft(postId) {
   const idx = getPosts(sid).findIndex((p) => p.id === postId);
   if (idx < 0) return;
   const post = getPosts(sid)[idx];
+  const ids = writeFromChat([post], from(sid)); // flag aPub: a draft in APub, no category
   removePost(sid, postId);
   selectedDraftIds.delete(postId);
   renderPanel();
@@ -616,6 +661,7 @@ function onPostSaveAsDraft(postId) {
     action: {
       label: "Undo",
       onClick: () => {
+        undoFromChat(ids);
         insertPost(sid, post, idx);
         renderPanel();
       },
@@ -1000,7 +1046,7 @@ export function handleDraftsClick(event) {
     if (!ref || !ref.sourceId || !ref.clipId) return true;
     const source = getStreamSources(sid).find((s) => s.id === ref.sourceId);
     if (!source) return true;
-    import("../../screens/clips/open-in-clips.js?v=3282").then(({ openInClips }) =>
+    import("../../screens/clips/open-in-clips.js?v=3287").then(({ openInClips }) =>
       openInClips(sid, source, ref.clipId),
     );
     return true;

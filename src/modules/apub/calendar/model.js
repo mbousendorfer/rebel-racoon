@@ -11,15 +11,15 @@
 // In memory (`ui`, lost on reload like every APub store): the search text, the
 // display options, the saved views, the open menu, the List's selection.
 
-import { getPath } from "../../../router.js?v=3282";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3282";
-import { fold } from "../../../utils.js?v=3282";
-import { getPosts, getPost } from "../../../schedule-store.js?v=3282";
-import { getConnectedProfiles } from "../../../social-profiles.js?v=3282";
-import { MEMBERS, CURRENT_USER } from "../../../org.js?v=3282";
-import { getProposals } from "../state/proposals.js?v=3282";
-import { GUARDRAILS } from "../agents/catalog.js?v=3282";
-import * as D from "./dates.js?v=3282";
+import { getPath } from "../../../router.js?v=3287";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3287";
+import { fold } from "../../../utils.js?v=3287";
+import { getPosts, getPost } from "../../../schedule-store.js?v=3287";
+import { getConnectedProfiles } from "../../../social-profiles.js?v=3287";
+import { MEMBERS, CURRENT_USER } from "../../../org.js?v=3287";
+import { getProposals } from "../state/proposals.js?v=3287";
+import { GUARDRAILS } from "../agents/catalog.js?v=3287";
+import * as D from "./dates.js?v=3287";
 
 export const ui = {
   search: "",
@@ -183,12 +183,13 @@ const matches = (q, p) => {
   return FILTERS.every((f) => !q.filters[f.key].length || f.test(p, q.filters[f.key]));
 };
 
-// The posts a view shows. The List adds the undated drafts when Draft is picked.
+// The posts a view shows. The List adds the undated posts of the picked statuses
+// (drafts, and a post sent for review from a chat, To approve without a date).
 export function postsFor(q, days) {
   const [from, to] = bounds(days);
   const dated = getPosts({ from, to }).filter((p) => matches(q, p));
-  if (q.view !== "list" || !q.filters.status.includes("draft")) return dated;
-  return dated.concat(getPosts({ status: "draft" }).filter((p) => p.when == null && matches(q, p)));
+  if (q.view !== "list" || !q.filters.status.length) return dated;
+  return dated.concat(getPosts().filter((p) => p.when == null && matches(q, p)));
 }
 
 export const gridPosts = (q) =>

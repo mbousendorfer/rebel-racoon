@@ -9,16 +9,16 @@
 // next: J next, K previous, A the visible answer; ⇧N plays the next event of the
 // demo clock on any APub surface; Escape closes the panel.
 
-import { navigate } from "../../../router.js?v=3282";
-import { setHashQuery } from "../../../url-state.js?v=3282";
-import { renderSidebar } from "../../../components/sidebar.js?v=3282";
-import { showToast } from "../../../components/toast.js?v=3282";
-import { getProposal, getProposals, updateProposal } from "../state/proposals.js?v=3282";
-import { agentOf } from "./catalog.js?v=3282";
-import { needsYou } from "./needs-you.js?v=3282";
-import { subscribe as subscribeState, setLevel, setPaused, setAlert, presetLevels } from "./state.js?v=3282";
-import * as A from "./actions.js?v=3282";
-import * as P from "./pages.js?v=3282";
+import { navigate } from "../../../router.js?v=3287";
+import { setHashQuery } from "../../../url-state.js?v=3287";
+import { renderSidebar } from "../../../components/sidebar.js?v=3287";
+import { showToast } from "../../../components/toast.js?v=3287";
+import { getProposal, getProposals, updateProposal } from "../state/proposals.js?v=3287";
+import { agentOf } from "./catalog.js?v=3287";
+import { needsYou } from "./needs-you.js?v=3287";
+import { subscribe as subscribeState, setLevel, setPaused, setAlert, presetLevels } from "./state.js?v=3287";
+import * as A from "./actions.js?v=3287";
+import * as P from "./pages.js?v=3287";
 
 const MINE = new Set(["upnext", "plan", "agents", "activity"]);
 const ui = {
@@ -124,6 +124,7 @@ const CLICKS = {
     A.writeIt(v);
     showToast("Written: it's in Ready to schedule");
   },
+  apubAgChat: (v) => A.writeInChat(v),
   apubAgSnooze: (v) => (A.snoozeProposal(v), closePanel()),
   apubAgDismissask: (v) => ((ui.panel.dismissing = v), repaint()),
   apubAgDismiss: (v, el) => {

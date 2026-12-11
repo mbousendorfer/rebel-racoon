@@ -23,20 +23,20 @@
 // message: the image appearing in the slot is the feedback; a failure says so
 // in a toast.
 
-import { sessionPlaybookId } from "./active-playbook.js?v=3282";
-import { showToast } from "./components/toast.js?v=3282";
-import { setHandoff } from "./handoff.js?v=3282";
-import { navigate } from "./router.js?v=3282";
-import * as inlineQuestion from "./inline-question.js?v=3282";
+import { sessionPlaybookId } from "./active-playbook.js?v=3287";
+import { showToast } from "./components/toast.js?v=3287";
+import { setHandoff } from "./handoff.js?v=3287";
+import { navigate } from "./router.js?v=3287";
+import * as inlineQuestion from "./inline-question.js?v=3287";
 import {
   finishPending,
   postAssistantMessage,
   postImageLookSet,
   postSelectionEcho,
   startPending,
-} from "./assistant.js?v=3282";
-import { attachImageToDraft, getPosts, updatePostContent } from "./posts-store.js?v=3282";
-import { escapeHtml, newChatPath } from "./utils.js?v=3282";
+} from "./assistant.js?v=3287";
+import { attachImageToDraft, getPosts, updatePostContent } from "./posts-store.js?v=3287";
+import { escapeHtml, newChatPath } from "./utils.js?v=3287";
 import {
   defaultQuickLook,
   generateQuickImage,
@@ -45,7 +45,7 @@ import {
   setImageLook,
   styleFromImages,
   suggestImageSubject,
-} from "./modules/image-studio/index.js?v=3282";
+} from "./modules/image-studio/index.js?v=3287";
 
 const FALLBACK_SUBJECT = "One simple object that stands for the idea, on a plain background. No text in the image.";
 

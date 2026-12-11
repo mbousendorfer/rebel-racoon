@@ -1125,3 +1125,14 @@ button.ap-link {
   flex-shrink: 0;
   white-space: nowrap;
 }
+
+/* ── .ap-snackbar — a link action, or two ──
+   CSS-UI sizes every child of .ap-snackbar-right at 20px (made for the close
+   icon), so a text action spills out of its box: one « Undo » got away with
+   it, a second link (« Undo · View in Calendar », toast.js) drew on top of
+   it. A link takes its own width, on one line. */
+.ap-snackbar-right > .ap-link {
+  width: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}

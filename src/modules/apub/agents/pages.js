@@ -3,20 +3,20 @@
 // stores and of `ui` (index.js's view state); every gesture is a data-apub-ag-*
 // attribute that index.js handles.
 
-import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3282";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3282";
-import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3282";
-import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3282";
-import { getContexts, getContextById } from "../../../contexts-store.js?v=3282";
-import { networkLabel, networkIcon } from "../../../social-profiles.js?v=3282";
-import { renderTopicArticle } from "../../../topic-article.js?v=3282";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3282";
-import { getProposals, getProposal } from "../state/proposals.js?v=3282";
-import { get as getCollection } from "../state/collections.js?v=3282";
-import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3282";
-import { needsYou, lanes, isOpen } from "./needs-you.js?v=3282";
-import { getLevel, currentPreset, isPaused, getAlert } from "./state.js?v=3282";
-import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3282";
+import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3287";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3287";
+import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3287";
+import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3287";
+import { getContexts, getContextById } from "../../../contexts-store.js?v=3287";
+import { networkLabel, networkIcon } from "../../../social-profiles.js?v=3287";
+import { renderTopicArticle } from "../../../topic-article.js?v=3287";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3287";
+import { getProposals, getProposal } from "../state/proposals.js?v=3287";
+import { get as getCollection } from "../state/collections.js?v=3287";
+import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3287";
+import { needsYou, lanes, isOpen } from "./needs-you.js?v=3287";
+import { getLevel, currentPreset, isPaused, getAlert } from "./state.js?v=3287";
+import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3287";
 
 const DAY = 86400000;
 const at = (ts) => (ts == null ? "No slot yet" : `${formatDayLabel(ts)}, ${formatTimeOfDay(ts)}`);
@@ -874,6 +874,13 @@ ${ui.draft ?? x.post.text}</textarea
           html`<footer class="apub-ag-panel__foot">
             <button type="button" class="ap-button transparent grey" data-apub-ag-snooze="${x.id}">Not now</button>
             <button type="button" class="ap-button stroked grey" data-apub-ag-dismissask="${x.id}">Dismiss</button>
+            ${t && !x.planId
+              ? raw(
+                  html`<button type="button" class="ap-button stroked grey" data-apub-ag-chat="${x.id}">
+                    Write it in a chat
+                  </button>`,
+                )
+              : ""}
             ${x.slot && !toWrite && !d
               ? raw(
                   html`<button type="button" class="ap-button stroked grey" data-apub-ag-draft="${x.id}">

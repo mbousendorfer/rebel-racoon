@@ -17,9 +17,16 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3282";
-import { getFolders, addFolder } from "../folders-store.js?v=3282";
-import { escapeHtml } from "../utils.js?v=3282";
+} from "../modal-coordinator.js?v=3287";
+import * as folders from "../folders-store.js?v=3287";
+import { draftCategories } from "../apub-bridge.js?v=3287";
+import { isFlagOn } from "../feature-flags.js?v=3287";
+import { escapeHtml } from "../utils.js?v=3287";
+
+// Flag aPub: the drafts land in APub's Drafts, so the picker lists its
+// categories (same two verbs) and says « category ».
+const store = () => (isFlagOn("aPub") ? draftCategories : folders);
+const word = () => (isFlagOn("aPub") ? "category" : "folder");
 
 const MODAL_ID = "saveFolder";
 
@@ -173,8 +180,10 @@ function injectOnce() {
 }
 
 function updateTrigger() {
-  const f = getFolders().find((x) => x.id === selectedFolderId);
-  valueEl.innerHTML = f ? escapeHtml(f.name) : `<span class="ap-select-placeholder">Choose a folder…</span>`;
+  const f = store()
+    .getFolders()
+    .find((x) => x.id === selectedFolderId);
+  valueEl.innerHTML = f ? escapeHtml(f.name) : `<span class="ap-select-placeholder">Choose a ${word()}…</span>`;
 }
 
 function mode() {
@@ -194,7 +203,7 @@ const norm = (s) => s.trim().toLowerCase();
 function renderItems() {
   const raw = searchInput.value.trim();
   const q = norm(raw);
-  const all = getFolders();
+  const all = store().getFolders();
   const matches = q ? all.filter((f) => norm(f.name).includes(q)) : all;
 
   if (matches.length) {
@@ -213,7 +222,7 @@ function renderItems() {
       })
       .join("");
   } else {
-    itemsEl.innerHTML = `<div class="ap-selection-dropdown-empty">No folders match "${escapeHtml(raw)}"</div>`;
+    itemsEl.innerHTML = `<div class="ap-selection-dropdown-empty">No ${word() === "folder" ? "folders" : "categories"} match "${escapeHtml(raw)}"</div>`;
   }
 
   // Show the create item when there's a name typed that doesn't already exist.
@@ -226,7 +235,7 @@ function renderItems() {
 function createFolderFromSearch() {
   const name = searchInput.value.trim();
   if (!name) return;
-  const folder = addFolder(name);
+  const folder = store().addFolder(name);
   selectedFolderId = folder.id;
   searchInput.value = "";
   renderItems();
@@ -239,7 +248,10 @@ function submit() {
   const m = mode();
   let folder = null;
   if (m === "folder") {
-    folder = getFolders().find((f) => f.id === selectedFolderId) || null;
+    folder =
+      store()
+        .getFolders()
+        .find((f) => f.id === selectedFolderId) || null;
     if (!folder) return;
   }
   const fn = pendingOnConfirm;
@@ -271,11 +283,21 @@ export function open({ count = 0, onConfirm = null } = {}) {
     one ? "Save as a draft" : "Save as separate drafts",
     one ? "Filed on its own in your Agorapulse drafts." : "Each draft is filed on its own in your drafts.",
   );
-  say(
-    "folder",
-    "Save to a folder",
-    one ? "Filed in an Agorapulse folder you pick." : "Group these drafts in an Agorapulse folder.",
-  );
+  if (isFlagOn("aPub"))
+    say(
+      "folder",
+      "Save to a category",
+      one ? "Filed in a Drafts category you pick." : "Group these drafts in a Drafts category.",
+    );
+  else
+    say(
+      "folder",
+      "Save to a folder",
+      one ? "Filed in an Agorapulse folder you pick." : "Group these drafts in an Agorapulse folder.",
+    );
+  searchInput.placeholder = `Search or create a ${word()}…`;
+  searchInput.setAttribute("aria-label", `Search or create a ${word()}`);
+  itemsEl.setAttribute("aria-label", word() === "folder" ? "Folders" : "Categories");
   pendingOnConfirm = onConfirm;
 
   selectedFolderId = null;

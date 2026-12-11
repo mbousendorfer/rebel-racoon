@@ -73,7 +73,7 @@ export function getMember(id) {
 // A name to put in a sentence when the member record is gone (someone who left
 // the org, a seed pointing at nobody).
 export function memberName(id) {
-  return getMember(id)?.name || "a teammate";
+  return getReviewer(id)?.name || "a teammate";
 }
 
 // "member" | "manager" — the prototype control that lets one browser session

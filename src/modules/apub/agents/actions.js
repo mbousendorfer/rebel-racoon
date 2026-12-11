@@ -10,16 +10,17 @@
 // - a voice rule is never written: approving opens the network's voice in the
 //   Playbook, where you add it.
 
-import { getPosts, getPost, addToQueue, updatePost, movePost, setPostStatus } from "../../../schedule-store.js?v=3282";
-import { getTopicsForFeed, getTopicById, markUsed } from "../../../topics-store.js?v=3282";
-import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3282";
-import { getContexts } from "../../../contexts-store.js?v=3282";
-import { getPreset } from "../../../schedule-presets-store.js?v=3282";
-import { PER_NETWORK_OPTIMAL, FALLBACK_OPTIMAL, CADENCES } from "../../../schedule-engine.js?v=3282";
-import { networkLabel } from "../../../social-profiles.js?v=3282";
-import { newId } from "../../../utils.js?v=3282";
-import { navigate } from "../../../router.js?v=3282";
-import { showToast } from "../../../components/toast.js?v=3282";
+import { getPosts, getPost, addToQueue, updatePost, movePost, setPostStatus } from "../../../schedule-store.js?v=3287";
+import { getTopicsForFeed, getTopicById, markUsed } from "../../../topics-store.js?v=3287";
+import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3287";
+import { getContexts } from "../../../contexts-store.js?v=3287";
+import { getPreset } from "../../../schedule-presets-store.js?v=3287";
+import { PER_NETWORK_OPTIMAL, FALLBACK_OPTIMAL, CADENCES } from "../../../schedule-engine.js?v=3287";
+import { networkLabel } from "../../../social-profiles.js?v=3287";
+import { newId } from "../../../utils.js?v=3287";
+import { navigate } from "../../../router.js?v=3287";
+import { showToast } from "../../../components/toast.js?v=3287";
+import { useTopicInChat } from "../../../topic-flow.js?v=3287";
 import {
   getProposals,
   getProposal,
@@ -30,12 +31,15 @@ import {
   dismiss,
   snooze,
   undo,
-} from "../state/proposals.js?v=3282";
-import { list } from "../state/collections.js?v=3282";
-import { agentOf, GUARDRAILS } from "./catalog.js?v=3282";
-import * as E from "./engine.js?v=3282";
-import { getLevels, mayPublishAlone, isPaused, setAlert, letGo } from "./state.js?v=3282";
+} from "../state/proposals.js?v=3287";
+import { list } from "../state/collections.js?v=3287";
+import { agentOf, GUARDRAILS } from "./catalog.js?v=3287";
+import * as E from "./engine.js?v=3287";
+import { getLevels, mayPublishAlone, isPaused, setAlert, letGo } from "./state.js?v=3287";
 
+// What the Topic's history says when you approve a post made from it here
+// (markUsed's default note is the chat's « Used in a chat as a source. »).
+const USED_IN_PUBLISHING = "Used in Publishing, in a post you approved.";
 const MIN = 60000;
 const H = 60 * MIN;
 
@@ -113,6 +117,16 @@ function apply(x, by, opts) {
 
 // A post to write, written: Curator's text, on the Playbook's best slot. It
 // moves to Ready to schedule (Draft level), rewritten in place.
+// « Write it in a chat »: a proposal that cites a Topic goes through the Topic's
+// own door (Use in chat: the Topic is marked Used, a chat opens on its Playbook,
+// topic-flow's handoff). The proposal is settled as yours, so it leaves Needs you.
+export function writeInChat(id) {
+  const x = getProposal(id);
+  if (!x?.topicId || x.planId || !E.isOpen(x, Date.now())) return; // a plan is decided whole
+  approve(id, { note: "Taken to a chat" });
+  useTopicInChat(x.topicId);
+}
+
 export function writeIt(id, by = "u-me") {
   const x = getProposal(id);
   const t = x?.topicId && getTopicById(x.topicId);
@@ -141,7 +155,7 @@ export function approveProposal(id, { draft = false } = {}) {
   if (x.post && x.post.text == null) return null;
   const postId = apply(x, "u-me", { draft });
   approve(id, { postId, note: draft ? "Saved as a draft" : undefined });
-  if (x.topicId) markUsed(x.topicId);
+  if (x.topicId) markUsed(x.topicId, USED_IN_PUBLISHING);
   if (x.action === "voice-rule") {
     navigate(`/playbook/${x.playbookId}?tab=voice&voice=${x.rule.network}`);
     return null;
@@ -290,7 +304,7 @@ export function approvePlan(planId, ticked) {
     if (ticked.has(x.id)) {
       const postId = writePost(x, "u-me");
       approve(x.id, { postId });
-      if (x.topicId) markUsed(x.topicId);
+      if (x.topicId) markUsed(x.topicId, USED_IN_PUBLISHING);
     } else dismiss(x.id, "Unticked in the plan");
   }
   showToast(`${ticked.size} posts scheduled`);

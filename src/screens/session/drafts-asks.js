@@ -5,9 +5,9 @@
 // the thread. Plus the post-plan switch and the schedule plan's "Adjust dates".
 // Moved out of session.js, unchanged; it touches none of the screen's state.
 
-import { escapeHtml, formatDayLabel, formatTimeOfDay } from "../../utils.js?v=3282";
-import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../../social-profiles.js?v=3282";
-import { requireAccountFor } from "../../components/connect-account-modal.js?v=3282";
+import { escapeHtml, formatDayLabel, formatTimeOfDay } from "../../utils.js?v=3287";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../../social-profiles.js?v=3287";
+import { requireAccountFor } from "../../components/connect-account-modal.js?v=3287";
 import {
   getThread,
   postAssistantMessage,
@@ -20,39 +20,39 @@ import {
   startPending,
   finishPending,
   postActivity,
-} from "../../assistant.js?v=3282";
-import { startRewrite, languageOf, TRANSLATE_LANGUAGES } from "../../draft-rewrite.js?v=3282";
-import { startPostPlan, planAskNetworks } from "../../post-plan-flow.js?v=3282";
-import { startPostChat } from "../../post-chat-flow.js?v=3282";
+} from "../../assistant.js?v=3287";
+import { startRewrite, languageOf, TRANSLATE_LANGUAGES } from "../../draft-rewrite.js?v=3287";
+import { startPostPlan, planAskNetworks } from "../../post-plan-flow.js?v=3287";
+import { startPostChat } from "../../post-chat-flow.js?v=3287";
 import {
   MENTION_ASK,
   UNMENTION_ASK,
   mentionNamesIn,
   mentionInDrafts,
   unmentionInDrafts,
-} from "../../mention-flow.js?v=3282";
+} from "../../mention-flow.js?v=3287";
 import {
   getPlans as getPostPlans,
   getActivePlan as getActivePostPlan,
   setActivePlan as setActivePostPlan,
-} from "../../post-plan-store.js?v=3282";
-import { getSources } from "../../library.js?v=3282";
-import { getPosts, removePost, addPostDraft, updatePostContent } from "../../posts-store.js?v=3282";
-import * as inlineQuestion from "../../inline-question.js?v=3282";
-import { planSlots, defaultStrategy, CADENCES, queueEntries } from "../../schedule-engine.js?v=3282";
-import { addToQueue } from "../../schedule-store.js?v=3282";
-import { refLabel } from "../../chat-refs.js?v=3282";
+} from "../../post-plan-store.js?v=3287";
+import { getSources } from "../../library.js?v=3287";
+import { getPosts, removePost, addPostDraft, updatePostContent } from "../../posts-store.js?v=3287";
+import * as inlineQuestion from "../../inline-question.js?v=3287";
+import { planSlots, defaultStrategy, CADENCES } from "../../schedule-engine.js?v=3287";
+import { scheduleFromChat } from "../../apub-bridge.js?v=3287";
+import { refLabel } from "../../chat-refs.js?v=3287";
 import {
   openScheduleForPosts,
   onPostImage,
   openAssignForPosts,
   commitAssigned,
-} from "../../components/right-panel/drafts-view.js?v=3282";
-import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER } from "../../org.js?v=3282";
-import { isPostValid } from "../../post-validation.js?v=3282";
-import { reviewBlock } from "../../components/assign-modal.js?v=3282";
-import { isFlagOn } from "../../feature-flags.js?v=3282";
-import { focusInPanel, renderPanel } from "../../components/right-panel.js?v=3282";
+} from "../../components/right-panel/drafts-view.js?v=3287";
+import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER } from "../../org.js?v=3287";
+import { isPostValid } from "../../post-validation.js?v=3287";
+import { reviewBlock } from "../../components/assign-modal.js?v=3287";
+import { isFlagOn } from "../../feature-flags.js?v=3287";
+import { focusInPanel, renderPanel } from "../../components/right-panel.js?v=3287";
 
 // "Delete all the drafts" — a destructive, irreversible ask, so I confirm it in
 // the chat (Quickpicker) instead of acting on the sentence. Same set the Drafts
@@ -632,7 +632,7 @@ function planSchedule(session, drafts) {
         openPlanInModal(sessionId, planId);
         return;
       }
-      addToQueue(queueEntries(slots));
+      scheduleFromChat(slots, { sessionId, playbookId: session.contextId || null });
       for (const post of drafts) removePost(sessionId, post.id);
       finishSchedulePlan(sessionId, planId, slots);
     },

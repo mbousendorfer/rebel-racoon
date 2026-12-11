@@ -8,30 +8,30 @@
 // draft lives in `form` and the panel is not rebuilt while it is open, so a
 // repaint (any store change) never eats what is being typed.
 
-import { html, raw, compactNumber } from "../../../utils.js?v=3282";
-import { getPath } from "../../../router.js?v=3282";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3282";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3282";
+import { html, raw, compactNumber } from "../../../utils.js?v=3287";
+import { getPath } from "../../../router.js?v=3287";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3287";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3287";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   networkMeta,
   networkLabel,
-} from "../../../social-profiles.js?v=3282";
-import { validatePost } from "../../../post-validation.js?v=3282";
-import { memberName } from "../../../org.js?v=3282";
-import { getContextById } from "../../../contexts-store.js?v=3282";
-import { agentOf } from "../agents/catalog.js?v=3282";
-import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3282";
+} from "../../../social-profiles.js?v=3287";
+import { validatePost } from "../../../post-validation.js?v=3287";
+import { memberName } from "../../../org.js?v=3287";
+import { getContextById } from "../../../contexts-store.js?v=3287";
+import { agentOf } from "../agents/catalog.js?v=3287";
+import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3287";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../../../modal-coordinator.js?v=3282";
-import * as D from "./dates.js?v=3282";
-import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3282";
+} from "../../../modal-coordinator.js?v=3287";
+import * as D from "./dates.js?v=3287";
+import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3287";
 import {
   avatar,
   profileName,
@@ -43,7 +43,7 @@ import {
   check,
   select,
   keepFocus,
-} from "./view.js?v=3282";
+} from "./view.js?v=3287";
 
 let scrim = null;
 let panel = null;
@@ -200,7 +200,8 @@ function postPanel(id) {
           p.approvalRejected
             ? `Changes requested by ${who(rejected?.by)}`
             : `Waiting for ${p.assigneeIds?.length ? memberName(p.assigneeIds[0]) : "approval"}`,
-          rejected?.note || "It goes out once it's approved.",
+          rejected?.note ||
+            (p.when == null ? "Once approved, it waits in Drafts for a date." : "It goes out once it's approved."),
           html`<span class="apub-cal-panel__acts">
             <button type="button" class="ap-button stroked grey" data-apub-cal-approve="${p.id}">Approve</button>
             ${group.length > 1
@@ -227,7 +228,13 @@ function postPanel(id) {
     ["Labels", p.labels?.join(", ") || "None"],
     ["Assigned to", p.assigneeIds?.map(memberName).join(", ") || "Nobody"],
     ["Created by", who(p.createdBy) || "Unknown"],
-    ["Origin", ORIGIN(p)],
+    // A post written in a chat reopens its chat (the post itself stays here).
+    [
+      "Origin",
+      p.origin?.kind === "chat"
+        ? raw(html`Written in a chat · <a class="ap-link" href="#/session/${p.origin.sessionId}">Open the chat</a>`)
+        : ORIGIN(p),
+    ],
     ...(group.length > 1
       ? [["Group", `${group.length} posts: ${group.map((g) => profileName(g.profileId, g.network)).join(", ")}`]]
       : []),

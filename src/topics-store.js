@@ -44,13 +44,13 @@
 //   topicStates(topic)                 → string[]  (the six-state vocabulary)
 //   defaultFilters() / narrowedGroupCount(filters)
 //   getStatus(id) / getIgnoreReason(id)
-//   markUsed(id) / ignoreTopic(id, reason) / unignoreTopic(id)
+//   markUsed(id, note?) / ignoreTopic(id, reason) / unignoreTopic(id)
 //   subscribe(fn)                      → unsubscribe
 
-import { topics as seed } from "./mocks.js?v=3282";
-import { isNewUser } from "./user-mode.js?v=3282";
-import { createNotifier } from "./store-utils.js?v=3282";
-import { DEFAULT_MARKED_IDS, LIVE_SOURCE_IDS, TOPIC_STATES, findTopicState, kindOf } from "./topics-catalog.js?v=3282";
+import { topics as seed } from "./mocks.js?v=3287";
+import { isNewUser } from "./user-mode.js?v=3287";
+import { createNotifier } from "./store-utils.js?v=3287";
+import { DEFAULT_MARKED_IDS, LIVE_SOURCE_IDS, TOPIC_STATES, findTopicState, kindOf } from "./topics-catalog.js?v=3287";
 
 const topics = (isNewUser() ? [] : seed).map(cloneTopic);
 
@@ -347,14 +347,14 @@ function getStatus(topicId) {
  * setStatus, because Used is the only status any surface sets directly and the
  * mark has to land BEFORE the chat opens.
  */
-export function markUsed(topicId) {
+export function markUsed(topicId, note = "Used in a chat as a source.") {
   const t = topics.find((x) => x.id === topicId);
   if (!t) return null;
   const prev = triage.get(topicId) || { reason: "" };
   triage.set(topicId, {
     ...prev,
     status: "used",
-    entries: [...(prev.entries || []), { status: "used", when: "just now", note: "Used in a chat as a source." }],
+    entries: [...(prev.entries || []), { status: "used", when: "just now", note }],
   });
   notify();
   return withTriage(t);
