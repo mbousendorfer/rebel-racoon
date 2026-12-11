@@ -18,22 +18,22 @@
 // Beside them, not a hook: « On hold » on a post that won't go out at its time,
 // and the brakes (Pause all, the critical alert) said once above the view.
 
-import { html, raw, plural } from "../../../utils.js?v=3316";
+import { html, raw, plural } from "../../../utils.js?v=3317";
 import {
   getConnectedProfiles,
   getAccountById,
   renderAvatar,
   networkLabel,
   NETWORK_ICON_BY_PLATFORM,
-} from "../../../social-profiles.js?v=3316";
-import { memberName } from "../../../org.js?v=3316";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3316";
-import { notesBetween } from "../state/collections.js?v=3316";
-import { agentOf } from "../agents/catalog.js?v=3316";
-import { HOOKS } from "../hooks.js?v=3316";
-import { STOP_REASONS } from "../agents/actions.js?v=3316";
-import { brakes, agentAvatar } from "../agents/pages.js?v=3316";
-import * as D from "./dates.js?v=3316";
+} from "../../../social-profiles.js?v=3317";
+import { memberName } from "../../../org.js?v=3317";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3317";
+import { notesBetween } from "../state/collections.js?v=3317";
+import { agentOf } from "../agents/catalog.js?v=3317";
+import { HOOKS } from "../hooks.js?v=3317";
+import { STOP_REASONS } from "../agents/actions.js?v=3317";
+import { brakes, agentAvatar } from "../agents/pages.js?v=3317";
+import * as D from "./dates.js?v=3317";
 import {
   ui,
   VIEWS,
@@ -55,7 +55,7 @@ import {
   hasFilters,
   profileOn,
   assignedToMe,
-} from "./model.js?v=3316";
+} from "./model.js?v=3317";
 
 export const NOTE_COLORS = ["yellow", "purple", "pink", "red", "blue", "green", "orange", "mint", "cyan", "grey"];
 // One status tone per post, prod's (list-status.tones.ts): it colours the card's
@@ -491,7 +491,13 @@ function topCard(p) {
       <span class="apub-cal-post__reason">${p.failure.message}</span>
     </span>`;
   if (p.status !== "unapproved") return "";
-  const who = p.assigneeIds?.length ? memberName(p.assigneeIds[0]) : "approval";
+  // Who asked for changes comes from the history, as in the post panel.
+  const asked = p.approvalRejected && [...p.history].reverse().find((h) => h.note || h.to === "unapproved");
+  const who = p.approvalRejected
+    ? agentOf(asked?.by)?.name || memberName(asked?.by)
+    : p.assigneeIds?.length
+      ? memberName(p.assigneeIds[0])
+      : "approval";
   return html`<span
     class="ap-status-card ${raw(
       p.approvalRejected ? "red" : tone(p) === "mine" ? "orange" : "tagOrange",

@@ -572,9 +572,12 @@
 .apub-cal-mark.is-window i {
   color: var(--ref-color-orange-100);
 }
-/* The Stop menu opens over what follows. */
-.apub-cal-mark:has(.apub-cal-pop[open]) {
-  z-index: 2;
+/* The Stop menu opens over what follows: a card is its own stacking context
+   (its container query), so the card with the open menu rises above its siblings. */
+.apub-cal-mark:has(.apub-cal-pop[open]),
+.apub-cal-post:has(.apub-cal-pop[open]),
+.apub-cal-row:has(.apub-cal-pop[open]) {
+  z-index: 3;
 }
 .is-compact .apub-cal-mark {
   order: 1;
@@ -768,6 +771,7 @@
   font-size: var(--sys-text-style-caption-size);
 }
 .apub-cal-row {
+  position: relative;
   box-sizing: border-box;
   width: 100%;
   min-height: 48px;

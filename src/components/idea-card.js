@@ -27,9 +27,9 @@ function potentialFor(confidence) {
   return { label: "Low potential", color: "grey" };
 }
 
-import { iconFor } from "../file-kinds.js?v=3316";
-import { installMoreMenu } from "./more-menu.js?v=3316";
-import { IDEA_KIND_TAG } from "./idea-card-compact.js?v=3316";
+import { iconFor } from "../file-kinds.js?v=3317";
+import { installMoreMenu } from "./more-menu.js?v=3317";
+import { IDEA_KIND_TAG } from "./idea-card-compact.js?v=3317";
 
 // ── Overflow menu — one open at a time (shared behaviour) ──────────────
 // idea-card keeps a module-local listener (below) for the Sources toggle and
@@ -44,7 +44,7 @@ async function togglePinMenuItem(pinBtn) {
   setPinned(pinBtn, !wasPressed);
   closeAllIdeaMoreMenus();
 
-  const { showToast } = await import("./toast.js?v=3316");
+  const { showToast } = await import("./toast.js?v=3317");
   showToast(wasPressed ? "Idea unpinned" : "Idea pinned", {
     action: {
       label: "Undo",
