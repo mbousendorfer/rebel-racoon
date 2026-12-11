@@ -6,12 +6,12 @@
 // the side-effecting actions wired by the panel's delegated listeners. Every
 // change reloads the app so the stores re-seed under the new mode / flag.
 
-import { html, raw, escapeHtml } from "./utils.js?v=3258";
-import { FLAGS, FLAG_GROUPS } from "./ff-catalog.js?v=3258";
-import { getFlags, setFlag, isFlagOn } from "./feature-flags.js?v=3258";
-import { getUserMode, setUserMode } from "./user-mode.js?v=3258";
-import { getRole, setRole, ORG } from "./org.js?v=3258";
-import { NETWORKS, isNetworkConnected, setNetworkConnected } from "./social-profiles.js?v=3258";
+import { html, raw, escapeHtml } from "./utils.js?v=3261";
+import { FLAGS, FLAG_GROUPS } from "./ff-catalog.js?v=3261";
+import { getFlags, setFlag, isFlagOn } from "./feature-flags.js?v=3261";
+import { getUserMode, setUserMode } from "./user-mode.js?v=3261";
+import { getRole, setRole, ORG } from "./org.js?v=3261";
+import { NETWORKS, isNetworkConnected, setNetworkConnected } from "./social-profiles.js?v=3261";
 
 // Which hat I'm wearing inside my organisation. Only meaningful once Playbooks
 // have owners, so the section only exists behind that flag.
@@ -131,7 +131,8 @@ export function renderAdminMenu() {
   // One section per group; the row's tooltip says what the flag does.
   // A flag another one forces ON (forcedBy) shows ON and can't be switched.
   const flagRow = (flag) => {
-    const forcer = flag.forcedBy && flags[flag.forcedBy] ? FLAGS.find((f) => f.id === flag.forcedBy) : null;
+    const by = [flag.forcedBy].flat().find((id) => id && flags[id]);
+    const forcer = by ? FLAGS.find((f) => f.id === by) : null;
     const tip = forcer ? `On while ${forcer.label} is on.` : flag.tip;
     return `
       <label class="admin-menu__row admin-menu__flag" ${forcer ? "" : `data-admin-flag="${escapeHtml(flag.id)}"`} data-tooltip="${escapeHtml(tip)}">

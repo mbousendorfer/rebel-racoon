@@ -1,4 +1,4 @@
-import { FLAGS } from "./ff-catalog.js?v=3258";
+import { FLAGS } from "./ff-catalog.js?v=3261";
 
 const KEY = "archie-feature-flags";
 
@@ -72,7 +72,8 @@ function getFlagDefinition(id) {
 export function isFlagOn(id) {
   const flag = getFlagDefinition(id);
   if (!flag) return false;
-  if (flag.forcedBy && isFlagOn(flag.forcedBy)) return true;
+  // forcedBy: one flag id or a list; any of them ON forces this one ON.
+  if ([flag.forcedBy].flat().some((by) => by && isFlagOn(by))) return true;
   const stored = readStoredFlags();
   return Object.prototype.hasOwnProperty.call(stored, id) ? stored[id] === true : flag.default === true;
 }

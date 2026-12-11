@@ -181,6 +181,16 @@ Le vocabulaire de l'appartenance d'un Playbook. **Trois portées**, et ce qui le
 
 ⛔️ À ne pas dire : **« invite »**, **« collaborator »**, **« co-editor »**, **« permissions »** — rien de tout ça n'existe dans le modèle. On **partage** une fiche avec des gens ou avec l'org ; on n'invite personne, et un destinataire ne devient jamais co-auteur.
 
+### Publishing, statuts et agents (flag `aPub`)
+
+Le vocabulaire d'APub (FEATURES §22) :
+
+- **Statuts d'un post** : Draft · Scheduled · Queued · To approve (`unapproved`) · Rejected (`unapproved` + `approvalRejected`) · Publishing (`pending`) · Published · Failed. Un post Published ne se déplace pas.
+- **Proposition** (_proposed post_ à l'écran quand c'est un post) : ce qu'un agent propose, avec ses preuves ; jamais un post tant qu'on ne l'a pas approuvée. Niveaux **Suggest** (propose seulement) · **Draft** (écrit et pose sur un créneau, sans publier) · **Act** (programme seul, avec une fenêtre d'envoi et Undo).
+- **Les cinq agents** : **Planner** (le plan de la semaine), **Trends** (Topics Trending), **Curator** (nom provisoire, Topics To review), **Recycler** (republier), **Guardian** (échecs, créneaux, fenêtre d'envoi). Globaux, pas un par Playbook.
+- **Up next** : la page d'ouverture de Publishing ; **Needs you** : ce qui y attend une décision (son compte est celui de la nav).
+- **Queue** : une file evergreen à créneaux fixes, dans Library ; **Note** : une note posée sur un jour du calendrier.
+
 ### User mode (proto control)
 
 `localStorage.getItem("archie-user-mode")` :

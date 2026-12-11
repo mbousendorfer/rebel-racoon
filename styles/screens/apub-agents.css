@@ -1,0 +1,20 @@
+/* APub (flag aPub) — the agents' surfaces: Up next, the week's plan, Agents, Activity
+   (src/modules/apub/agents/). Owned by P3c. Foundation skeleton: the page only. */
+.apub-ag {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--app-content) + 2 * var(--ref-spacing-xl));
+  margin: 0 auto;
+  padding: var(--ref-spacing-md) var(--ref-spacing-xl) var(--ref-spacing-xxl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-md);
+  color: var(--ref-color-grey-100);
+}
+
+.apub-ag__meta {
+  display: block;
+  color: var(--ref-color-grey-60);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}

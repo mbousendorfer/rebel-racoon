@@ -214,7 +214,7 @@ Le workflow d'approbation **Agorapulse** ([`CONCEPTS.md`](CONCEPTS.md) §6) — 
 
 ## 5. Scheduling
 
-Store [`schedule-store.js`](../../src/schedule-store.js) : file upcoming, `getQueue` (tri asc), `getQueueOn(day)`, `busyCountsByDay` (dots calendrier), `addToQueue`.
+Store [`schedule-store.js`](../../src/schedule-store.js) : file upcoming, `getQueue` (tri asc), `getQueueOn(day)`, `busyCountsByDay` (dots calendrier), `addToQueue`. Sous `aPub` il devient le store de publication (tous les statuts, §22) ; `getQueue` ne rend que ce qui attend de partir.
 
 ### Modal Schedule ([`schedule-modal.js`](../../src/components/schedule-modal.js)) — flag `newScheduleModal` (« New SM », **ON** par défaut ; OFF rouvre l'ancienne modale, [`schedule-modal-legacy.js`](../../src/components/schedule-modal-legacy.js), §14)
 
@@ -629,7 +629,7 @@ Fichiers : [`screens/welcome-alt.js`](../../src/screens/welcome-alt.js) (le redi
 
 Créé le 2026-12-08, OFF par défaut (demandé : « retravailler la navigation et amener une deuxième profondeur … Mets ça dans un FS: New Nav »). `renderSidebar()` bifurque tôt ; même `#sidebar`, deux colonnes.
 
-- **Colonne 1, la Left Nav du produit** (Figma V2 Molecules « Left Nav », variante Archie, node `6824:63288` ; recette design-guidelines organisms O5), minifiable. **Chats** · **Publishing** › Clips, Calendar, Drafts · **Inbox** › Agents, To review (avec son compte), Activity, Escalations, Permissions (To review, Activity et Permissions sous le flag `agenticInbox` seulement), puis Notifications (compteur mock), Add user/profile, **Help & resources** (le popmenu existant : Send feedback, Report a bug, Keyboard shortcuts) et le bouton user (→ `/account`). Pas de « Create post » (demandé), pas de sélecteur de workspace.
+- **Colonne 1, la Left Nav du produit** (Figma V2 Molecules « Left Nav », variante Archie, node `6824:63288` ; recette design-guidelines organisms O5), minifiable. **Chats** · **Publishing** › Clips, Calendar, Drafts (sous `aPub` : Up next, Calendar, Drafts, Library, Agents, Clips, §22) · **Inbox** › Agents, To review (avec son compte), Activity, Escalations, Permissions (To review, Activity et Permissions sous le flag `agenticInbox` seulement), puis Notifications (compteur mock), Add user/profile, **Help & resources** (le popmenu existant : Send feedback, Report a bug, Keyboard shortcuts) et le bouton user (→ `/account`). Pas de « Create post » (demandé), pas de sélecteur de workspace.
 - **Accordéon** : un groupe est ouvert quand un de ses sous-items est courant, ou quand on l'a ouvert (état de session, pas de clé persistée). Minifiée, la tuile d'un groupe ouvre son premier sous-item.
 - **Colonne 2, les chats**, **sur les surfaces Archie seulement** (tout sauf Clips, Calendar, Drafts, Inbox, Notifications, Add user, Account — `hasChatsColumn()`) : New chat, Search… (⌘K, la modale ; pas de champ inline), Sort & group, la liste, **Playbooks**. Chats est alors l'entrée active. **Pas de scope** : la liste n'est jamais filtrée par Playbook.
 - **Topic Feed, Connectors, Insights** quittent la nav (demandé) ; leurs URL marchent toujours et gardent la colonne des chats.
@@ -693,6 +693,7 @@ Persistés en `localStorage` (`archie-feature-flags`), lus via `isFlagOn()` ([`f
 
 - **`newNav`** — _New Nav_ — **OFF**. La navigation à deux niveaux : la Left Nav du produit + la colonne des chats sur les surfaces Archie (§12). Créé le 2026-12-08.
 - **`agenticInbox`** — _Agentic Inbox_ — **OFF**. Les agents de l'Inbox et les Escalations (§21). **Force `newNav` ON** (`forcedBy` dans `ff-catalog.js`, lu par `isFlagOn`) : la ligne New Nav de l'Admin s'affiche ON et non modifiable. Créé le 2026-12-08.
+- **`aPub`** — _APub — Agentic Publishing_ — **OFF**. Publishing repensé autour de cinq agents (§22) : Up next, Calendar, Drafts, Library, Agents. **Force `newNav` ON**, comme `agenticInbox` (`forcedBy` est une liste). OFF : `/calendar` et `/drafts` restent des placeholders, le store de publication garde son seed d'avant. Créé le 2026-12-11.
 - **`insightsHub`** — _Insights hub (/insights)_ — **OFF**. ON : toute la section Insights (§19). OFF : ni ligne de rail, ni vue ; un `/insights` tapé rebondit sur `/` ([`insights/shell.js`](../../src/screens/insights/shell.js), `sidebar.js`, `topbar.js`).
 - **`connectors`** — _Connectors (live MCP sources)_ — **OFF**. ON : toute la feature connecteurs (§11) — `/connectors` + sa ligne de rail, la modale, le sous-menu Add → _Connected sources_ du composer, le groupe _Live connectors_ du panneau Sources, l'onglet Connectors de la modale Add source, et l'étape _Connect brand documents_ de l'onboarding (`context-builder.js`, §10).
 - **`conversationStatusCard`** — _Conversation status card_ — **OFF**. ON : la carte de statut flottante ([`conversation-status-card.js`](../../src/components/conversation-status-card.js)) ; elle remplace alors l'onglet Overview du panneau (`hasOverview()`). Le toggle « i » de la topbar n'existe que si `contentPanel` est OFF ; sous `contentPanel`, la carte se montre tant que le panneau est fermé.
@@ -1255,6 +1256,34 @@ Le prototype v21o d'Audrey (`agent-inbox-protos`, « V21 · Escalate »), porté
 - **`/inbox/permissions[/:key]` — Permissions.** Toute la config de la feature, et seulement elle (DECISIONS) : un onglet par agent puis Red lines (sans clé, le premier agent ; clé inconnue → `/inbox/permissions`). Par agent : Autonomy (Off · Suggest · Auto, et ce que le mode ferait de ses 14 derniers jours), Guidelines (éditer, enregistrer), From your feedback (les raisons de refus, ajoutables aux guidelines), Sources. Red lines : les cas activables (seuil du pic négatif), qui reçoit, comment il est notifié. Pas de preset global ni de permission par action.
 - **Pièces partagées** (`ui.js`) : avatars (`agAvatar`, `teamAvatar`, `meAvatar`), `status` / `modePill` / `doneStatus`, `byWho` (« On its own » ou « You », jamais « Agent in Auto »), `fig` (un chiffre toujours nommé), `facts`, `tile`, `tab` / `tabs`, `empty` (le `renderEmptyState` du repo), `refuseForm`, `bubble`, `answer`, `panelHead`, `stackNav` (le pager du panneau d'item). Le contrat d'actions des `data-ai-*` est vérifié par `scripts/check-inbox-actions.mjs` : sa sortie doit rester identique d'une passe d'UI à l'autre.
 - **Écarts avec v21o.** Pas de raisons pré-écrites (`REASONS`), pas d'assignation, pas de bannière de sync `?first=1`, pas de variantes `postview` ; avatars en initiales.
+
+## 22. APub — Agentic Publishing (flag `aPub`, défaut OFF)
+
+> **UI en exploration.** Ce § ne décrit que les objets, les routes, les comportements et le code. Rien de visuel n'y est une décision.
+
+Le Publishing d'Agorapulse (Calendar, Drafts, Library, queues) repensé autour de cinq agents qui proposent des posts : [`src/modules/apub/`](../../src/modules/apub/). Direction retenue en P1 (2026-12-11, [`prompts/apub.md`](../prompts/apub.md)) : **Up next**, Publishing s'ouvre sur ce que les agents proposent ; le calendrier est un onglet. Le flag force `newNav` (DECISIONS). Flag OFF : rien ne change, `/calendar` et `/drafts` restent les placeholders de la New Nav, les autres routes renvoient à `/`. L'état vit en mémoire : un reload re-seed ; `new-alt` part vide.
+
+### Le tronc commun
+
+- **Objets.**
+  - Un **post de publication** vit dans [`schedule-store.js`](../../src/schedule-store.js), le seul stock partagé avec les chats (le Schedule d'un chat y atterrit déjà ; le pont chat ↔ APub y ajoutera Save as draft et Assign ; `posts-store` reste par session). Un post = un profil ; un `groupId` rassemble les posts d'une même publication sur plusieurs profils. Statuts : `draft` (sans `when`) · `scheduled` · `queued` (dans une queue) · `unapproved` (Rejected = `unapproved` + `approvalRejected`) · `pending` (en cours d'envoi) · `published` (avec ses métriques) · `failed` (avec `failure`). Il porte son `playbookId`, son `origin` (`chat` · `agent` · `manual`) et son `history`.
+  - Une **proposition** ([`state/proposals.js`](../../src/modules/apub/state/proposals.js)) est ce qu'un agent propose : une action du catalogue, un Playbook (celui du feed de son Topic, sinon celui du post d'origine, jamais « celui du profil »), un créneau ou aucun (un post à écrire n'en a pas), le post écrit ou `null`, ses preuves (`why`, chaque chiffre nommé), un niveau `suggest · draft · act` et un statut `pending · approved · dismissed · snoozed · done · undone`. Le module tient les faits et les transitions, rien d'autre : approuver n'écrit pas de post et n'appelle pas `markUsed` (c'est le geste, côté agents, qui le fait, et seulement sur une approbation humaine).
+  - **Le plan** du Planner = les propositions d'un même `planId` (`plan-<lundi>`) et `planVersion`, approuvées en bloc.
+  - **Cinq agents globaux** (config, [`agents/catalog.js`](../../src/modules/apub/agents/catalog.js)) : **Planner** (le plan des jours vides), **Trends** (un Topic Trending → un post sur un créneau), **Curator** (nom provisoire : un Topic To review → un post à écrire), **Recycler** (republier un post Published ; republier n'est jamais dans le plan), **Guardian** (posts en échec, meilleur créneau, fenêtre d'envoi). Chaque action a un risque, un niveau (Suggest · Draft · Act, ou verrouillée) et dit si elle attend une décision ; trois presets (Cautious, Balanced, Autonomous) et les garde-fous (fenêtre d'envoi 10 min, 3 posts par profil et par jour, Undo 30 min). Une carte et le plan ne partagent jamais un post, un Topic ni un post publié.
+  - **À côté des posts** ([`state/collections.js`](../../src/modules/apub/state/collections.js)) : notes de calendrier, catégories de Drafts, dossiers et assets de la Library (une corbeille), queues (créneaux par jour, pause).
+  - **Needs you** ([`agents/needs-you.js`](../../src/modules/apub/agents/needs-you.js)) : les propositions qui attendent une décision (une entrée par plan) et les posts qu'un agent a programmés en Act et qui partent dans la fenêtre d'envoi. Son compte est celui d'Up next dans la nav.
+- **Routes.** `/publishing` (Up next), `/publishing/plan/:week`, `/publishing/agents[/:agent]`, `/publishing/activity`, `/calendar`, `/drafts`, `/library`, `/library/queues[/:id]` (ROUTES). Nav : Publishing › Up next (compte Needs you) · Calendar · Drafts · Library · Agents · Clips.
+- **Le contrat des surfaces** ([`screen.js`](../../src/modules/apub/screen.js), que plus personne n'édite) : un handler par dossier (`calendar/`, `drafts/`, `assets/`, `agents/`) expose `render(target, ctx)`, `overlay?(ctx)` (les panneaux qui s'ouvrent sur toute surface : `?post=` est au Calendar, `?proposal=` aux agents), `unmount?()` et `on<Event>?(e, ctx)` ; chacun n'agit que sur ses attributs (`data-apub-cal-*`, `data-apub-drafts-*`, `data-apub-assets-*`, `data-apub-ag-*`). Tout changement de store repeint la page.
+- **Les emplacements agentiques** ([`hooks.js`](../../src/modules/apub/hooks.js)) : un fantôme (`data-apub-proposal`, `data-apub-plan`), un post déplacé (`data-apub-moved` + `data-apub-from`), la fenêtre d'envoi (`data-apub-window` + `data-apub-until`), la ligne Now (`data-apub-now`). Le Calendar les rend, les agents en branchent les gestes : un clic sur l'un d'eux, sur toute surface, va à `agents.onHook`.
+- **Le seed** ([`mocks/apub.js`](../../src/mocks/apub.js), Northwind Studio) : cinq semaines de posts autour d'aujourd'hui (Published passés avec métriques, Scheduled futurs, deux échecs, un en envoi, des queued, à approuver, rejeté), huit drafts, et les propositions qui citent de vrais Topics seedés. `npm run check:apub` vérifie ses invariants (statut cohérent avec l'heure, Topics existants et du bon Playbook, cartes ≠ plan, 3 posts par profil et par jour).
+
+### Calendar
+
+### Drafts
+
+### Library & Queues
+
+### Agents
 
 ## Voir aussi
 

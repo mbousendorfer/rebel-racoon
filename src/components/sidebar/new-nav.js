@@ -1,6 +1,7 @@
 // Flag newNav — the two-level navigation. Column 1 is the product's Left Nav
 // (Figma V2 Molecules « Left Nav », Archie variant, node 6824:63288; recipe in
-// design-guidelines organisms O5): Chats · Publishing › Clips, Calendar, Drafts ·
+// design-guidelines organisms O5): Chats · Publishing › Clips, Calendar, Drafts (flag aPub:
+// Up next, Calendar, Drafts, Library, Agents, Clips) ·
 // Inbox › Escalations, To review, Agents, Activity, Permissions (all but Escalations and Agents under flag agenticInbox), then Notifications, Add user/profile, Help &
 // resources and the user. Column 2, on Archie surfaces only, is what the old
 // sidebar held for the chats: New chat, Search, the list, Playbooks at the foot.
@@ -10,21 +11,40 @@
 // the accordion). Collapse (⌘B, the slip, the R9 auto-collapse) minifies column 1
 // only; column 2 stays.
 
-import { isFlagOn } from "../../feature-flags.js?v=3258";
-import { allPending } from "../../modules/agentic-inbox/state.js?v=3258";
+import { isFlagOn } from "../../feature-flags.js?v=3261";
+import { allPending } from "../../modules/agentic-inbox/state.js?v=3261";
+import { needsYouCount } from "../../modules/apub/agents/needs-you.js?v=3261";
 
 // What the Inbox agents wait on you for, across agents (flag agenticInbox).
 export const reviewCount = () => allPending().length;
+
+const isClips = (p) => p === "/clips" || p.startsWith("/clips/");
 
 const GROUPS = [
   {
     id: "publishing",
     icon: "ap-icon-feature-publishing",
     label: "Publishing",
+    // Flag aPub: Up next (Needs you counted) · Calendar · Drafts · Library · Agents · Clips.
     children: [
-      { path: "/clips", label: "Clips", match: (p) => p === "/clips" || p.startsWith("/clips/") },
+      {
+        path: "/publishing",
+        label: "Up next",
+        match: (p) => p === "/publishing" || p.startsWith("/publishing/plan/"),
+        flag: "aPub",
+        count: needsYouCount,
+      },
+      { path: "/clips", label: "Clips", match: isClips, unless: "aPub" },
       { path: "/calendar", label: "Calendar" },
       { path: "/drafts", label: "Drafts" },
+      { path: "/library", label: "Library", match: (p) => p === "/library" || p.startsWith("/library/"), flag: "aPub" },
+      {
+        path: "/publishing/agents",
+        label: "Agents",
+        match: (p) => p.startsWith("/publishing/agents") || p === "/publishing/activity",
+        flag: "aPub",
+      },
+      { path: "/clips", label: "Clips", match: isClips, flag: "aPub" },
     ],
   },
   {
@@ -55,7 +75,7 @@ const GROUPS = [
 // Column 2 by page. Archie surfaces (chats, Playbooks, and the Topic Feed /
 // Connectors / Insights still reachable by URL) get the chats — and light Chats.
 // The other product pages, /inbox/* included, get none.
-const NON_ARCHIE = /^\/(clips|calendar|drafts|inbox|notifications|add-user|account)(\/|$)/;
+const NON_ARCHIE = /^\/(clips|calendar|drafts|publishing|library|inbox|notifications|add-user|account)(\/|$)/;
 
 export function secondColumn(path) {
   return NON_ARCHIE.test(path) ? null : "chats";
@@ -82,7 +102,10 @@ function entry({ icon, label, attrs, active = false, trailing = "" }) {
 }
 
 function group(g, path, collapsed) {
-  g = { ...g, children: g.children.filter((c) => !c.flag || isFlagOn(c.flag)) };
+  g = {
+    ...g,
+    children: g.children.filter((c) => (!c.flag || isFlagOn(c.flag)) && !(c.unless && isFlagOn(c.unless))),
+  };
   const current = g.children.some((c) => childActive(c, path));
   const isOpen = !collapsed && (current || opened.has(g.id));
   // Minified, the group's tile opens its first sub-item (organisms O5).

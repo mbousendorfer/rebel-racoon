@@ -17,6 +17,8 @@ Under `agenticInbox` (2026-12-08), **Inbox › Permissions** gathers every Inbox
 
 `agenticInbox` lives in the New Nav's Inbox, so it can't run without `newNav`. The flag catalogue says so (`forcedBy: "agenticInbox"` on `newNav`) and `isFlagOn` reads it, so a shared `?ff=agenticInbox` link, the Admin panel and every reader agree; the Admin row shows New Nav ON and disabled. Don't add the dependency in `toggleFlag` only: a URL would bypass it.
 
+`aPub` (2026-12-11) lives in the New Nav's Publishing for the same reason, so `forcedBy` takes a **list** (`["agenticInbox", "aPub"]`): one of them ON forces New Nav, and the Admin row names the one that does. A third flag that needs New Nav joins the list.
+
 ## Playbook sharing: the store holds the facts, `playbook-access` holds the rights
 
 Behind the `playbookSharing` flag a Playbook has an owner and one of **three** scopes — `personal`,

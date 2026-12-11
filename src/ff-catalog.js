@@ -10,8 +10,8 @@ export const FLAGS = Object.freeze([
     tip: "Two-level navigation: the product's Left Nav (Chats, Publishing, Inbox…) and, on Archie surfaces, a second column with the chats and Playbooks.",
     label: "New Nav",
     default: false,
-    // ON whatever its own switch says while Agentic Inbox is ON (feature-flags.js).
-    forcedBy: "agenticInbox",
+    // ON whatever its own switch says while Agentic Inbox or APub is ON (feature-flags.js).
+    forcedBy: ["agenticInbox", "aPub"],
     hides:
       "When OFF, the one-column Archie sidebar. ON swaps it for the V2 Molecules " +
       "Left Nav (Archie logo; Chats · Publishing › Clips, Calendar, Drafts · " +
@@ -33,6 +33,19 @@ export const FLAGS = Object.freeze([
       "feed, one tab per agent, counted in the nav), /inbox/activity, " +
       "/inbox/escalations and /inbox/permissions. " +
       "Forces newNav ON.",
+  },
+  {
+    id: "aPub",
+    group: "New surfaces",
+    tip: "APub, Agentic Publishing: Publishing opens on Up next, the posts five agents propose; Calendar, Drafts, Library and the agents' page. Turns New Nav on.",
+    label: "APub — Agentic Publishing",
+    default: false,
+    hides:
+      "When OFF, Publishing › Calendar and Drafts are placeholders. ON: Publishing › Up next " +
+      "(/publishing, its Needs you counter in the nav), Calendar, Drafts, Library (and its Queues), " +
+      "Agents (/publishing/agents, /publishing/activity) and Clips; the week's plan at " +
+      "/publishing/plan/:week. Five publishing agents (Planner, Trends, Curator, Recycler, Guardian) " +
+      "propose posts from the Topic Feed and the calendar. Forces newNav ON.",
   },
   {
     id: "insightsHub",

@@ -1,0 +1,13 @@
+/* APub (flag aPub) — Drafts (src/modules/apub/drafts/). Owned by P3b.
+   Foundation skeleton: the page only. */
+.apub-drafts {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--app-content) + 2 * var(--ref-spacing-xl));
+  margin: 0 auto;
+  padding: var(--ref-spacing-md) var(--ref-spacing-xl) var(--ref-spacing-xxl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-md);
+  color: var(--ref-color-grey-100);
+}

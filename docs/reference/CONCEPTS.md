@@ -160,6 +160,8 @@ Deux points de méthode que ce nettoyage a fixés, et qui resserviront :
 | **Source post** | Le post **de quelqu'un d'autre**, cité comme preuve dans un Topic | [`social-post-card.js`](../../src/components/social-post-card.js) |
 
 Un post programmé **reste un draft** : la Schedule ne publie pas, elle met en file.
+
+**Dans Publishing (flag `aPub`, FEATURES §22)**, le post porte un **statut** : `draft` (dans Drafts, sans date) · `scheduled` · `queued` · `unapproved` (Rejected = `unapproved` + `approvalRejected`) · `pending` · `published` · `failed`. Le statut `draft` est celui de l'onglet Drafts ; « draft = non publié » reste vrai dans le code (`posts-store`, `post-card.js`). Une **proposition** d'agent n'est pas un post : c'est un post _proposé_, qui n'existe dans le store de publication qu'une fois approuvé (ou fait en Act).
 Quand il faut parler des quatre à la fois, dire **« content »**, jamais « posts ».
 
 Une **mention** (`@Notion`, flag `draftMentions`) appartient au **draft** : c'est du contenu d'un post sur un réseau, résolu pour ce réseau. Ni le Playbook (une fiche d'identité, pas une liste de comptes à taguer), ni la session.
@@ -194,6 +196,9 @@ Ce que ça implique, et qui n'est pas négociable :
 | **Folders**             | Le classement de contenu d'Agorapulse, où un draft est rangé |
 | **Social accounts**     | Les comptes connectés du compte Agorapulse, pas d'Archie     |
 | **Top posts**           | L'historique de performance mesuré par Agorapulse            |
+| **APub** (flag `aPub`)  | Le Publishing d'Agorapulse lui-même, repensé avec des agents |
+
+Sous `aPub`, le proto construit la surface de publication elle-même (FEATURES §22) : le stock est un seul, `schedule-store.js`, où atterrit ce qui quitte un chat ; un chat reste le lieu où l'on écrit, Publishing celui où l'on programme et revoit.
 
 Conséquence pratique : avant de construire une capacité de publication, de classement ou de mesure **dans** Archie, se demander si la plateforme ne la possède pas déjà. Le proto la simule pour rendre le flow lisible ; ce n'est pas une invitation à la posséder.
 
