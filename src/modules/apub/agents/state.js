@@ -6,9 +6,9 @@
 //
 // screen.js repaints every APub surface on a change here, like on the stores.
 
-import { ACTIONS, PRESETS, actionOf } from "./catalog.js?v=3310";
-import { get as getCollection } from "../state/collections.js?v=3310";
-import { createNotifier } from "../../../store-utils.js?v=3310";
+import { ACTIONS, PRESETS, actionOf } from "./catalog.js?v=3311";
+import { get as getCollection } from "../state/collections.js?v=3311";
+import { createNotifier } from "../../../store-utils.js?v=3311";
 
 const S = {
   levels: Object.fromEntries(ACTIONS.filter((a) => !a.locked).map((a) => [a.id, a.level])),
