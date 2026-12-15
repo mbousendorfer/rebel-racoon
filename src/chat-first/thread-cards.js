@@ -29,18 +29,18 @@
 // (a card or the editor being typed in, model.js editingIn): commit the edit on
 // blur, and that commit repaints.
 
-import { html, raw, escapeText, formatTimeOfDay } from "../utils.js?v=3362";
-import { parseHashParams } from "../url-state.js?v=3362";
-import { networkIcon, networkLabel, networkMeta, getConnectedProfiles } from "../social-profiles.js?v=3362";
-import { validatePost } from "../post-validation.js?v=3362";
-import { addPostDraft } from "../posts-store.js?v=3362";
-import { postDraftResult, startPending, finishPending, getThread } from "../assistant.js?v=3362";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3362";
-import { setSourceUse } from "../sources-stream.js?v=3362";
-import { activeSessionId } from "../components/right-panel.js?v=3362";
-import { turnPosts, versionOf, draftsReady } from "./model.js?v=3362";
-import { openPostEditor } from "./post-editor.js?v=3362";
-import { proposeScheduling } from "./schedule-turn.js?v=3362";
+import { html, raw, escapeText, formatTimeOfDay } from "../utils.js?v=3364";
+import { parseHashParams } from "../url-state.js?v=3364";
+import { networkIcon, networkLabel, networkMeta, getConnectedProfiles } from "../social-profiles.js?v=3364";
+import { validatePost } from "../post-validation.js?v=3364";
+import { addPostDraft } from "../posts-store.js?v=3364";
+import { postDraftResult, startPending, finishPending, getThread } from "../assistant.js?v=3364";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3364";
+import { setSourceUse } from "../sources-stream.js?v=3364";
+import { activeSessionId } from "../components/right-panel.js?v=3364";
+import { turnPosts, versionOf, draftsReady } from "./model.js?v=3364";
+import { openPostEditor } from "./post-editor.js?v=3364";
+import { proposeScheduling } from "./schedule-turn.js?v=3364";
 
 const dayLabel = (ts) =>
   `${new Date(ts).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${formatTimeOfDay(ts)}`;

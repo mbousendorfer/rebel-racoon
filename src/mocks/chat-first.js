@@ -65,7 +65,7 @@ function seedChatFirstPosts() {
       playbookId: "ctx-founder-voice",
       status: "scheduled",
       when: at((4 - new Date().getDay() + 7) % 7 || 7, 9),
-      text: "The one founder story we won't tell, and why editorial restraint is a better brand move than another launch anthem.",
+      text: "The one founder story we won't tell — and why editorial restraint is a better brand move than another launch anthem.",
       origin: { kind: "chat", sessionId: "s-state-of-social", postId: "post-sos-2" },
     }),
     // Sent for review or saved as a draft: the chat's draft stays as it was.
@@ -100,7 +100,7 @@ function seedChatFirstPosts() {
       playbookId: "ctx-noba",
       status: "draft",
       when: null,
-      text: "Behind the bar: how we pick a single-origin for the month.",
+      text: "Three ways to wear the sand overshirt before the spring drop lands.",
       origin: { kind: "manual" },
     }),
   ];
