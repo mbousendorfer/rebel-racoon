@@ -7,8 +7,8 @@
 // openDialog({ title, body, confirmLabel, onConfirm(el), onMount?(el) }):
 // onConfirm returning false keeps the dialog open (a field to fix).
 
-import { html, raw } from "../../../utils.js?v=3344";
-import { requestOpen, notifyClose, showOverlay } from "../../../modal-coordinator.js?v=3344";
+import { html, raw } from "../../../utils.js?v=3345";
+import { requestOpen, notifyClose, showOverlay } from "../../../modal-coordinator.js?v=3345";
 
 const ID = "apub-dialog";
 let current = null;
