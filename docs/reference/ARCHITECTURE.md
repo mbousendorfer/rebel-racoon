@@ -203,6 +203,8 @@ src/
     topic-card.js         one Topic: the feed's card, the picker's card, the in-chat row
     social-post-card.js   someone ELSE's published post, as evidence (not top-post-card)
     top-post-card.js      MY published post that performed — the winners widget, its echo, Insights' card
+    post-preview.js       prod's per-network post previews (content/commons social-network-previews), its List card
+                          and compact view; used by APub only, chat's drafts stay on post-card.js
     more-menu.js          installMoreMenu(): the shared ⋯ popover on source / idea / clip cards
     dropzone.js           bindDropzone(): a dashed target that really accepts a drop
     tooltip.js            document-delegated [data-tooltip] — no per-screen wiring
