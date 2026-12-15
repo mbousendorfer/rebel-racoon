@@ -25,13 +25,13 @@
 // draft, a rejected, a published or a failed post, nor a post of a paused queue.
 // Their signatures don't move.
 
-import { scheduledQueue as SEED, APUB_POSTS, CHAT_FIRST_POSTS } from "./mocks.js?v=3408";
-import { createNotifier } from "./store-utils.js?v=3408";
-import { isFlagOn } from "./feature-flags.js?v=3408";
-import { isNewUser } from "./user-mode.js?v=3408";
-import { newId } from "./utils.js?v=3408";
-import { profileForNetwork } from "./social-profiles.js?v=3408";
-import { get as getCollection } from "./modules/apub/state/collections.js?v=3408";
+import { scheduledQueue as SEED, APUB_POSTS, CHAT_FIRST_POSTS } from "./mocks.js?v=3409";
+import { createNotifier } from "./store-utils.js?v=3409";
+import { isFlagOn } from "./feature-flags.js?v=3409";
+import { isNewUser } from "./user-mode.js?v=3409";
+import { newId } from "./utils.js?v=3409";
+import { profileForNetwork } from "./social-profiles.js?v=3409";
+import { get as getCollection } from "./modules/apub/state/collections.js?v=3409";
 
 const clone = (p) => ({ ...p, history: [...(p.history || [])] });
 // The seeds name a network, not an account: the one the chat would post with

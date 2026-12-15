@@ -26,17 +26,21 @@
 //                                   locked editor show
 //   cardLink(sessionId, postId)     the path that reopens a chat on a card (?card=)
 //   checkLine(post)                 what keeps it from going out, one light line
+//   qualityOf(post)                 prod's QualityScores for a draft: its own, the
+//                                   seed of its first version, else stand-in scores
+//                                   fixed per version (scoreBand: prod's bands)
 //   dropChatDrafts(stockPosts)      a post deleted in Publishing leaves its chat too
 //   editingIn(root)                 the focus is inside a `[data-cfp-editing]` of root:
 //                                   a store-driven repaint waits (right-panel.js: the editor's
 //                                   fields; thread-cards.js: « done » waits for it)
 
-import { isFlagOn } from "../feature-flags.js?v=3408";
-import { formatTimeOfDay, escapeHtml } from "../utils.js?v=3408";
-import { networkIcon, networkLabel } from "../social-profiles.js?v=3408";
-import { getPosts, updatePostContent, removePost } from "../posts-store.js?v=3408";
-import { getPosts as getPublishing } from "../schedule-store.js?v=3408";
-import { isPostValid, validatePost } from "../post-validation.js?v=3408";
+import { isFlagOn } from "../feature-flags.js?v=3409";
+import { formatTimeOfDay, escapeHtml } from "../utils.js?v=3409";
+import { networkIcon, networkLabel } from "../social-profiles.js?v=3409";
+import { getPosts, updatePostContent, removePost } from "../posts-store.js?v=3409";
+import { getPosts as getPublishing } from "../schedule-store.js?v=3409";
+import { isPostValid, validatePost } from "../post-validation.js?v=3409";
+import { QUALITY_SEEDS, QUALITY_FEEDBACK } from "../mocks.js?v=3409";
 
 export const isChatFirst = () => isFlagOn("chatFirstPosts");
 
@@ -136,3 +140,38 @@ export function dropChatDrafts(stockPosts) {
 }
 
 export const cardLink = (sessionId, postId) => `/session/${sessionId}?card=${encodeURIComponent(postId)}`;
+
+// ── Quality (prod's QualityScores, shown only in the editor) ─────────────────
+// Bands as prod's admin-voice-score: pass from 8, warn from 5, fail below.
+export const scoreBand = (n) => (n >= 8 ? "pass" : n >= 5 ? "warn" : "fail");
+
+// A draft from no source (a prompt alone) gets no accuracy score: prod skips it
+// and auto-passes at 10, which would read as a perfect score.
+const hasSource = (post) => !!(post.sourceIds?.length || post.ideaIds?.length || post.angle || post.clipRef);
+
+// ponytail: stand-in scores, stable per draft and version (a hash), where prod's
+// scorer runs at generation and on a rewrite. A hand edit keeps them, as in prod.
+function standIn(post) {
+  let h = 0;
+  for (const c of `${post.id}:${versionOf(post)}`) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const pick = (kind, score, k) => {
+    const bank = QUALITY_FEEDBACK[kind][scoreBand(score)];
+    return bank[(h >>> k) % bank.length];
+  };
+  const tone = 6 + (h % 4);
+  const practices = 5 + ((h >>> 3) % 5);
+  const fidelity = 7 + ((h >>> 6) % 4);
+  return {
+    toneScore: tone,
+    toneFeedback: pick("tone", tone, 2),
+    practicesScore: practices,
+    practicesFeedback: pick("practices", practices, 5),
+    sourceFidelityScore: fidelity,
+    sourceFidelityFeedback: pick("fidelity", fidelity, 8),
+  };
+}
+
+export function qualityOf(post) {
+  const scores = post.qualityScores || (versionOf(post) === 1 && QUALITY_SEEDS[post.id]) || standIn(post);
+  return hasSource(post) ? scores : { ...scores, sourceFidelityScoringSkipped: true };
+}

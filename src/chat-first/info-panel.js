@@ -15,23 +15,23 @@
 //   `data-cfp-info-all="<section>"` Show all, past three rows
 //   `data-cfp-info-toggle`        the topbar button
 
-import { html, raw } from "../utils.js?v=3408";
-import { getPosts } from "../posts-store.js?v=3408";
-import { getThread } from "../assistant.js?v=3408";
-import { turnPosts } from "./model.js?v=3408";
-import { getSources } from "../sources-stream.js?v=3408";
-import { iconFor } from "../file-kinds.js?v=3408";
-import { networkLabel } from "../social-profiles.js?v=3408";
-import { firstLine } from "../schedule-engine.js?v=3408";
+import { html, raw } from "../utils.js?v=3409";
+import { getPosts } from "../posts-store.js?v=3409";
+import { getThread } from "../assistant.js?v=3409";
+import { turnPosts } from "./model.js?v=3409";
+import { getSources } from "../sources-stream.js?v=3409";
+import { iconFor } from "../file-kinds.js?v=3409";
+import { networkLabel } from "../social-profiles.js?v=3409";
+import { firstLine } from "../schedule-engine.js?v=3409";
 import {
   registerPanelView,
   openPanelView,
   getPanelView,
   closePanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3408";
-import { renderPostRow, showCard } from "./thread-cards.js?v=3408";
-import { openPostEditor } from "./post-editor.js?v=3408";
+} from "../components/right-panel.js?v=3409";
+import { renderPostRow, showCard } from "./thread-cards.js?v=3409";
+import { openPostEditor } from "./post-editor.js?v=3409";
 
 const SHOWN = 3;
 

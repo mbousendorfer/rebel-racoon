@@ -98,13 +98,6 @@
   outline-offset: 1px;
 }
 
-/* The one shortcut is a real button above the open button, at the end of the head. */
-.cfp-card .cfp-card__generate {
-  position: relative;
-  z-index: 2;
-  margin-left: auto;
-}
-
 /* The stat line: what keeps it from going out, its icon in the state's colour. */
 .cfp-card__check {
   display: inline-flex;

@@ -23,10 +23,10 @@
 //     network's layout, renderNetworkLayout), the app's tooling hidden.
 // A draft that left the chat (scheduled, or in Publishing) reads in Preview only.
 
-import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3408";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3408";
-import { networkLabel, networkIcon, normalizeNetwork, renderAvatar } from "../social-profiles.js?v=3408";
-import { renderPostCard } from "../components/post-card.js?v=3408";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3409";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3409";
+import { networkLabel, networkIcon, normalizeNetwork, renderAvatar } from "../social-profiles.js?v=3409";
+import { renderPostCard } from "../components/post-card.js?v=3409";
 import {
   mentionMode,
   searchMentions,
@@ -37,7 +37,7 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3408";
+} from "../mentions.js?v=3409";
 import {
   registerPanelView,
   openPanelView,
@@ -45,10 +45,13 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3408";
-import { versionOf, publishingOf, formatDayTime, checkLine, asSent } from "./model.js?v=3408";
-import { isFlagOn } from "../feature-flags.js?v=3408";
-import { isOverlayEscape } from "../modal-coordinator.js?v=3408";
+} from "../components/right-panel.js?v=3409";
+import { versionOf, publishingOf, formatDayTime, checkLine, asSent, qualityOf, scoreBand } from "./model.js?v=3409";
+import { sessionPlaybookId } from "../active-playbook.js?v=3409";
+import { getContextById } from "../contexts-store.js?v=3409";
+import { networkVoice } from "../voice-parts.js?v=3409";
+import { isFlagOn } from "../feature-flags.js?v=3409";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3409";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 
@@ -272,11 +275,54 @@ registerPanelView("editor", {
         shown === "preview"
           ? html`${raw(locked ? renderLocked(post) : checkLine(post))}
               <div class="cfp-editor__preview" data-cfp-editor-preview>${raw(preview(asSent(post)))}</div>`
-          : html`${raw(renderText(post, peek))} ${raw(renderImage(post))} ${raw(renderMentions(post))}`,
+          : html`${raw(checkLine(post))} ${raw(renderText(post, peek))} ${raw(renderImage(post))}
+            ${raw(renderMentions(post))}`,
       )}
+      ${raw(renderQuality(post, sessionId))}
     </div>`;
   },
 });
+
+// Quality (Matt, 2026-12-15: « Dans l'éditeur seulement »): prod's three scores
+// (admin-voice-score: its labels, its bands as DS tags), each named in text with
+// its feedback, and the voice it was scored against, in the house words. Shown
+// in both modes, a post that left included. No other indicator.
+const BAND_TAG = { pass: "green", warn: "tagOrange", fail: "red" };
+
+function voiceUsed(sessionId, network) {
+  const ctx = getContextById(sessionPlaybookId(sessionId));
+  return ctx && networkVoice(ctx, network).state === "own"
+    ? `${networkLabel(normalizeNetwork(network))} voice`
+    : "default voice";
+}
+
+function renderQuality(post, sessionId) {
+  const q = qualityOf(post);
+  const row = (label, score, feedback, note = "") =>
+    typeof score === "number"
+      ? html`<li class="cfp-editor__score">
+          <span class="cfp-editor__score-head"
+            ><span class="ap-tag mini ${BAND_TAG[scoreBand(score)]}"><span>${label} ${score}/10</span></span
+            >${note ? raw(html`<span class="cfp-editor__muted">${note}</span>`) : ""}</span
+          >
+          ${feedback ? raw(html`<p class="cfp-editor__score-text">${feedback}</p>`) : ""}
+        </li>`
+      : "";
+  const rows = [
+    q.toneScoringSkipped
+      ? html`<li class="cfp-editor__muted">Voice not scored: no account was picked when it was written.</li>`
+      : row("Voice", q.toneScore, q.toneFeedback, `Scored against the ${voiceUsed(sessionId, post.network)}`),
+    row("Practices", q.practicesScore, q.practicesFeedback),
+    q.sourceFidelityScoringSkipped ? "" : row("Accuracy", q.sourceFidelityScore, q.sourceFidelityFeedback),
+  ].join("");
+  if (!rows.trim()) return "";
+  return html`<section class="cfp-editor__section" aria-labelledby="cfpEditorQuality">
+    <h3 class="cfp-editor__label" id="cfpEditorQuality">Quality</h3>
+    <ul class="cfp-editor__scores">
+      ${raw(rows)}
+    </ul>
+  </section>`;
+}
 
 // The versions live here (the card shows the latest): « v2 · See v1 », an
 // earlier one read-only, step by step, then back. `peek` (an index in

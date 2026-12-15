@@ -27,45 +27,44 @@
 // A card (Matt, 2026-12-15: nothing is edited in it; the post component, not a
 // card of its own): `data-cfp-card` (its host), `data-cfp-preview` (the stretched
 // open button → openPostEditor, the click and the keyboard),
-// `data-cfp-image-generate` (the one shortcut left, when the network can't go out
-// without media), and `data-cfp-schedule` on the turn (→ proposeScheduling).
+// and `data-cfp-schedule` on the turn (→ proposeScheduling). Nothing else: no
+// state, no check, no shortcut (Matt, 2026-12-15); the editor says them.
 //
 // Repaint contract (model.js): the thread is rebuilt with innerHTML; a card's
 // state is the draft (posts-store). What only the view holds (the card being
 // signalled) is module state here, never the DOM.
 
-import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3408";
-import { parseHashParams } from "../url-state.js?v=3408";
+import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3409";
+import { parseHashParams } from "../url-state.js?v=3409";
 import {
   networkLabel,
   networkMeta,
   networksNamedIn,
   getConnectedProfiles,
   profileForNetwork,
-} from "../social-profiles.js?v=3408";
-import { validatePost, isPostValid } from "../post-validation.js?v=3408";
-import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3408";
+} from "../social-profiles.js?v=3409";
+import { validatePost, isPostValid } from "../post-validation.js?v=3409";
+import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3409";
 import {
   postDraftResult,
   postUserTurn,
   postAssistantMessage,
   reportDraftFailure,
   getThread,
-} from "../assistant.js?v=3408";
-import { withPendingChip } from "../draft-flow.js?v=3408";
-import { requireNetworkVoices } from "../network-voice-flow.js?v=3408";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3408";
-import { startDraftImageFlow } from "../draft-image-flow.js?v=3408";
-import * as inlineQuestion from "../inline-question.js?v=3408";
-import { getSources, setSourceUse } from "../sources-stream.js?v=3408";
-import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3408";
-import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn, asSent } from "./model.js?v=3408";
-import { openPostEditor } from "./post-editor.js?v=3408";
-import { proposeScheduling } from "./schedule-turn.js?v=3408";
-import { formatDayTime, postChip, checkLine } from "./model.js?v=3408";
-import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3408";
-import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3408";
-import { renderPostEchoRow } from "../components/top-post-card.js?v=3408";
+} from "../assistant.js?v=3409";
+import { withPendingChip } from "../draft-flow.js?v=3409";
+import { requireNetworkVoices } from "../network-voice-flow.js?v=3409";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3409";
+import * as inlineQuestion from "../inline-question.js?v=3409";
+import { getSources, setSourceUse } from "../sources-stream.js?v=3409";
+import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3409";
+import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn, asSent } from "./model.js?v=3409";
+import { openPostEditor } from "./post-editor.js?v=3409";
+import { proposeScheduling } from "./schedule-turn.js?v=3409";
+import { formatDayTime, postChip, checkLine } from "./model.js?v=3409";
+import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3409";
+import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3409";
+import { renderPostEchoRow } from "../components/top-post-card.js?v=3409";
 
 const postsWord = (n) => (n === 1 ? "1 post" : `${n} posts`);
 const dayTime = formatDayTime;
@@ -111,37 +110,22 @@ const excerptOf = (post) =>
     .filter(Boolean)
     .join(" ");
 
-// What keeps it from going out, in one line, or where it went: the component's
-// stat line. Ready says nothing (protopulse's rule); a post that left always says
-// where. `action`: the one shortcut a card allows, Generate an image, when the
-// network can't go out without one.
-function stateOf(post) {
+// The Outputs row's stat line: what keeps it from going out, or where it went.
+// Ready says nothing (protopulse's rule). The thread's card says none of it
+// (Matt, 2026-12-15: « j'ai pas besoin de ces indications »): the editor does.
+function statLine(post) {
   const state = cardState(post);
-  const locked = post.status === "scheduled";
-  const left = locked || !!publishingOf(post.id);
-  const { errors, warnings } = locked ? { errors: [], warnings: [] } : validatePost(post);
-  const first = left ? null : errors[0] || warnings[0];
-  if (!first) return { state, line: state.label === "Ready" ? "" : escapeText(state.label), action: "" };
-  const media =
-    first.field === "media" && !post.isGeneratingImage && networkMeta(post.network)?.requiresMedia !== "video";
-  return {
-    state,
-    line: checkLine(post),
-    action: media
-      ? html`<button type="button" class="ap-button mermaid cfp-card__generate" data-cfp-image-generate="${post.id}">
-          <i class="ap-icon-sparkles-mermaid" aria-hidden="true"></i><span>Generate an image</span>
-        </button>`
-      : "",
-  };
+  const left = post.status === "scheduled" || !!publishingOf(post.id);
+  if (!left && !isPostValid(post)) return checkLine(post);
+  return state.label === "Ready" ? "" : escapeText(state.label);
 }
 
 // The post component (Matt, 2026-12-15: « reprendre la card des top posts en
 // agrandie »): renderPostEchoRow, the row a picked top post is quoted with, in
 // its large variant in the thread and its default size in Outputs. Its host keeps
 // what the thread needs: the id, the stretched open button, open / signalled.
-export function renderPostRow(draft, { large = false, withAction = large } = {}) {
+export function renderPostRow(draft, { large = false } = {}) {
   const post = asSent(draft);
-  const { line, action } = stateOf(post);
   const image = post.isGeneratingImage ? null : post.imageUrl || post.carousel?.[0] || null;
   const mediaType = post.clipRef ? "video" : image || post.isGeneratingImage ? "image" : "text";
   return renderPostEchoRow({
@@ -149,14 +133,13 @@ export function renderPostRow(draft, { large = false, withAction = large } = {})
     excerpt: post.isRegenerating ? "Rewriting…" : excerptOf(post),
     mediaType,
     image,
-    statsHtml: line,
-    actionHtml: withAction ? action : "",
+    // The thread's card is bare: picture, account, words (Matt, 2026-12-15).
+    statsHtml: large ? "" : statLine(post),
     className: large ? `top-post-echo--large${mediaType === "text" ? " is-text" : ""}` : "",
   });
 }
 
 function renderCard(post) {
-  const { state } = stateOf(post);
   const profile = profileForNetwork(post.network);
   const name = profile?.name || networkLabel(post.network);
   const signalled = signal.id === post.id && Date.now() < signal.until;
@@ -170,9 +153,7 @@ function renderCard(post) {
       class="cfp-card__open"
       data-cfp-preview="${post.id}"
       aria-expanded="${open ? "true" : "false"}"
-      aria-label="Edit the ${networkLabel(post.network)} post by ${name}${state.label === "Ready"
-        ? ""
-        : `, ${state.label}`}"
+      aria-label="Edit the ${networkLabel(post.network)} post by ${name}"
     ></button>
     ${raw(renderPostRow(post, { large: true }))}
   </article>`;
@@ -496,8 +477,6 @@ document.addEventListener("click", (event) => {
   if (show) return showCard(show.dataset.cfpShow);
   const preview = t.closest("[data-cfp-preview]");
   if (preview) return openPostEditor(sid, preview.dataset.cfpPreview);
-  const generate = t.closest("[data-cfp-image-generate]");
-  if (generate) return startDraftImageFlow(sid, generate.dataset.cfpImageGenerate, { repaint: () => {} });
   const schedule = t.closest("[data-cfp-schedule]");
   if (schedule) {
     const message = getThread(sid).find((m) => m.id === schedule.dataset.cfpSchedule);
