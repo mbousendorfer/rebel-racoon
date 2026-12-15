@@ -30,9 +30,9 @@
 // state is the draft (posts-store). What only the view holds (the card being
 // signalled) is module state here, never the DOM.
 
-import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3384";
-import { parseHashParams } from "../url-state.js?v=3384";
-import { iconFor } from "../file-kinds.js?v=3384";
+import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3390";
+import { parseHashParams } from "../url-state.js?v=3390";
+import { iconFor } from "../file-kinds.js?v=3390";
 import {
   networkIcon,
   networkLabel,
@@ -41,29 +41,29 @@ import {
   getConnectedProfiles,
   profileForNetwork,
   renderAvatar,
-} from "../social-profiles.js?v=3384";
-import { validatePost, isPostValid } from "../post-validation.js?v=3384";
-import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3384";
+} from "../social-profiles.js?v=3390";
+import { validatePost, isPostValid } from "../post-validation.js?v=3390";
+import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3390";
 import {
   postDraftResult,
   postUserTurn,
   postAssistantMessage,
   reportDraftFailure,
   getThread,
-} from "../assistant.js?v=3384";
-import { withPendingChip } from "../draft-flow.js?v=3384";
-import { requireNetworkVoices } from "../network-voice-flow.js?v=3384";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3384";
-import { startDraftImageFlow } from "../draft-image-flow.js?v=3384";
-import * as inlineQuestion from "../inline-question.js?v=3384";
-import { getSources, setSourceUse } from "../sources-stream.js?v=3384";
-import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3384";
-import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3384";
-import { openPostEditor } from "./post-editor.js?v=3384";
-import { proposeScheduling } from "./schedule-turn.js?v=3384";
-import { formatDayTime, postChip } from "./model.js?v=3384";
-import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3384";
-import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3384";
+} from "../assistant.js?v=3390";
+import { withPendingChip } from "../draft-flow.js?v=3390";
+import { requireNetworkVoices } from "../network-voice-flow.js?v=3390";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3390";
+import { startDraftImageFlow } from "../draft-image-flow.js?v=3390";
+import * as inlineQuestion from "../inline-question.js?v=3390";
+import { getSources, setSourceUse } from "../sources-stream.js?v=3390";
+import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3390";
+import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3390";
+import { openPostEditor } from "./post-editor.js?v=3390";
+import { proposeScheduling } from "./schedule-turn.js?v=3390";
+import { formatDayTime, postChip } from "./model.js?v=3390";
+import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3390";
+import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3390";
 
 const postsWord = (n) => (n === 1 ? "1 post" : `${n} posts`);
 const dayTime = formatDayTime;
@@ -112,8 +112,10 @@ function renderCheck(post, locked) {
   if (!first) return "";
   const media =
     first.field === "media" && !post.isGeneratingImage && networkMeta(post.network)?.requiresMedia !== "video";
-  return html`<p class="cfp-card__check${errors.length ? " is-error" : ""}">
-    <i class="${errors.length ? "ap-icon-error_fill" : "ap-icon-warning"}" aria-hidden="true"></i>
+  // Only the media missing is a next step: the warning, not the error.
+  const blocking = errors.some((e) => e.field !== "media");
+  return html`<p class="cfp-card__check${blocking ? " is-error" : ""}">
+    <i class="${blocking ? "ap-icon-error_fill" : "ap-icon-warning"}" aria-hidden="true"></i>
     <span>${first.message}</span>
     ${raw(
       media
@@ -149,7 +151,9 @@ function renderCard(post) {
   // The state says itself only when it says something: not the quiet default
   // (Ready), and not when the check line under the words already gives the reason.
   const check = renderCheck(post, locked);
-  const quiet = state.label === "Ready" || !!check;
+  // A post that already left (scheduled, in review, a draft in Publishing) always says where.
+  const left = locked || !!publishingOf(post.id);
+  const quiet = state.label === "Ready" || (!!check && !left);
   const excerpt = [
     ...(post.text || []),
     post.hashtags?.length ? post.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ") : "",
@@ -164,7 +168,7 @@ function renderCard(post) {
       type="button"
       class="cfp-card__open"
       data-cfp-preview="${post.id}"
-      aria-pressed="${open ? "true" : "false"}"
+      aria-expanded="${open ? "true" : "false"}"
       aria-label="Edit the ${networkLabel(post.network)} post by ${name}${state.label === "Ready"
         ? ""
         : `, ${state.label}`}"
@@ -229,23 +233,15 @@ export function renderDraftTurn(message, sessionId) {
     (m) =>
       m.variant?.startsWith("cfp-schedule") && m.status === "proposed" && open.every((p) => m.postIds?.includes(p.id)),
   );
-  const ready = open.length > 0 && open.every(isPostValid);
+  // A post that needs a fix doesn't hold the ready ones back: they schedule now.
+  const ready = open.filter(isPostValid);
+  const label =
+    ready.length === posts.length ? `Schedule ${postsWord(ready.length)}` : `Schedule ${ready.length} ready`;
   const action =
-    !open.length || proposed
+    !ready.length || proposed
       ? ""
-      : html`<button
-          type="button"
-          class="ap-button stroked grey"
-          data-cfp-schedule="${message.id}"
-          ${raw(ready ? "" : "disabled")}
-          ${raw(ready ? "" : `data-tooltip="Every post needs to be ready first"`)}
-        >
-          <i class="ap-icon-calendar" aria-hidden="true"></i>
-          <span
-            >${open.length === posts.length
-              ? `Schedule ${postsWord(open.length)}`
-              : `Schedule ${open.length} more`}</span
-          >
+      : html`<button type="button" class="ap-button stroked grey" data-cfp-schedule="${message.id}">
+          <i class="ap-icon-calendar" aria-hidden="true"></i><span>${label}</span>
         </button>`;
   return html`<div class="chat-turn chat-turn--assistant cfp-turn" data-cfp-turn="${message.id}">
     <div class="cfp-turn__head">
@@ -518,7 +514,7 @@ document.addEventListener("click", (event) => {
     const message = getThread(sid).find((m) => m.id === schedule.dataset.cfpSchedule);
     if (!message) return;
     const ids = turnPosts(sid, message)
-      .filter((p) => p.status !== "scheduled" && !publishingOf(p.id))
+      .filter((p) => p.status !== "scheduled" && !publishingOf(p.id) && isPostValid(p))
       .map((p) => p.id);
     proposeScheduling(sid, ids);
   }

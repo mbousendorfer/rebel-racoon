@@ -5,9 +5,9 @@
 // the thread. Plus the post-plan switch and the schedule plan's "Adjust dates".
 // Moved out of session.js, unchanged; it touches none of the screen's state.
 
-import { escapeHtml, formatDayLabel, formatTimeOfDay } from "../../utils.js?v=3384";
-import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../../social-profiles.js?v=3384";
-import { requireAccountFor } from "../../components/connect-account-modal.js?v=3384";
+import { escapeHtml, formatDayLabel, formatTimeOfDay } from "../../utils.js?v=3390";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../../social-profiles.js?v=3390";
+import { requireAccountFor } from "../../components/connect-account-modal.js?v=3390";
 import {
   getThread,
   postAssistantMessage,
@@ -20,28 +20,29 @@ import {
   startPending,
   finishPending,
   postActivity,
-} from "../../assistant.js?v=3384";
-import { startRewrite, languageOf, TRANSLATE_LANGUAGES } from "../../draft-rewrite.js?v=3384";
-import { startPostPlan, planAskNetworks } from "../../post-plan-flow.js?v=3384";
-import { startPostChat } from "../../post-chat-flow.js?v=3384";
+  postDraftResult,
+} from "../../assistant.js?v=3390";
+import { startRewrite, languageOf, TRANSLATE_LANGUAGES } from "../../draft-rewrite.js?v=3390";
+import { startPostPlan, planAskNetworks } from "../../post-plan-flow.js?v=3390";
+import { startPostChat } from "../../post-chat-flow.js?v=3390";
 import {
   MENTION_ASK,
   UNMENTION_ASK,
   mentionNamesIn,
   mentionInDrafts,
   unmentionInDrafts,
-} from "../../mention-flow.js?v=3384";
+} from "../../mention-flow.js?v=3390";
 import {
   getPlans as getPostPlans,
   getActivePlan as getActivePostPlan,
   setActivePlan as setActivePostPlan,
-} from "../../post-plan-store.js?v=3384";
-import { getSources } from "../../library.js?v=3384";
-import { getPosts, removePost, addPostDraft, updatePostContent } from "../../posts-store.js?v=3384";
-import * as inlineQuestion from "../../inline-question.js?v=3384";
-import { planSlots, defaultStrategy, CADENCES } from "../../schedule-engine.js?v=3384";
-import { scheduleFromChat, scheduledToast } from "../../apub-bridge.js?v=3384";
-import { refLabel } from "../../chat-refs.js?v=3384";
+} from "../../post-plan-store.js?v=3390";
+import { getSources } from "../../library.js?v=3390";
+import { getPosts, removePost, addPostDraft, updatePostContent } from "../../posts-store.js?v=3390";
+import * as inlineQuestion from "../../inline-question.js?v=3390";
+import { planSlots, defaultStrategy, CADENCES } from "../../schedule-engine.js?v=3390";
+import { scheduleFromChat, scheduledToast } from "../../apub-bridge.js?v=3390";
+import { refLabel } from "../../chat-refs.js?v=3390";
 import {
   openScheduleForPosts,
   snapshotOf,
@@ -49,14 +50,14 @@ import {
   onPostImage,
   openAssignForPosts,
   commitAssigned,
-} from "../../components/right-panel/drafts-view.js?v=3384";
-import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER } from "../../org.js?v=3384";
-import { isPostValid } from "../../post-validation.js?v=3384";
-import { reviewBlock } from "../../components/assign-modal.js?v=3384";
-import { isFlagOn } from "../../feature-flags.js?v=3384";
-import { proposeScheduling, routeScheduleAsk } from "../../chat-first/schedule-turn.js?v=3384";
-import { routeThreadAsk } from "../../chat-first/thread-cards.js?v=3384";
-import { focusInPanel, focusManyInPanel, renderPanel } from "../../components/right-panel.js?v=3384";
+} from "../../components/right-panel/drafts-view.js?v=3390";
+import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER } from "../../org.js?v=3390";
+import { isPostValid } from "../../post-validation.js?v=3390";
+import { reviewBlock } from "../../components/assign-modal.js?v=3390";
+import { isFlagOn } from "../../feature-flags.js?v=3390";
+import { proposeScheduling, routeScheduleAsk } from "../../chat-first/schedule-turn.js?v=3390";
+import { routeThreadAsk } from "../../chat-first/thread-cards.js?v=3390";
+import { focusInPanel, focusManyInPanel, renderPanel } from "../../components/right-panel.js?v=3390";
 
 // "Delete all the drafts" — a destructive, irreversible ask, so I confirm it in
 // the chat (Quickpicker) instead of acting on the sentence. Same set the Drafts
@@ -139,6 +140,9 @@ const REWRITE_INTENTS = [
 const ABOUT_EXISTING_DRAFTS = /\b(post|posts|draft|drafts|it|them|these|this|that|one|ones)\b/i;
 const NEW_POST_ASK = /\b(write|draft|create|make)\b.*\b(a|an|new)\b.*\b(post|draft)\b.*\babout\b/i;
 const REGENERATE_DRAFTS = /\b(regenerate|more drafts|another batch|generate more|a few more|new drafts)\b/i;
+// FS chatFirstPosts: a variant asked in words (« give me another take ») is a
+// fresh sibling too (journey 2 of docs/prompts/chat-first-posts.md).
+const VARIANT_ASK = /\b(another (take|version|variant)|a variant|one more (take|version))\b/i;
 const FIRST_COMMENT = /\bfirst comment\b/i;
 // "Send these to Julie for review" / "assign the LinkedIn ones to Sam".
 const REVIEW_DRAFTS = /\b(send|assign|submit)\b.*\b(review|approval|approve|to)\b|\bfor (review|approval)\b/i;
@@ -245,6 +249,15 @@ function regenerateDrafts(sessionId, targets) {
       fresh.ideaIds = d.ideaIds || null; // a sibling comes out of the same idea
       return fresh;
     });
+    // FS chatFirstPosts: a draft outside a drafts turn has no card; the new
+    // ones come as a turn of their own, like any other batch.
+    if (isFlagOn("chatFirstPosts")) {
+      const turn = getThread(sessionId).find(
+        (m) => m.variant === "draft" && m.drafts?.some((x) => x.id === targets[0].id),
+      );
+      postDraftResult(sessionId, { ideaTitle: turn?.ideaTitle, drafts: made });
+      return;
+    }
     postAssistantMessage(
       sessionId,
       `I added ${made.length === 1 ? "a new draft" : `${made.length} new drafts`} and kept the others:${made
@@ -454,7 +467,7 @@ function routeDraftsAsk(session, text) {
             ? "firstComment"
             : REVIEW_DRAFTS.test(text) && ABOUT_EXISTING_DRAFTS.test(text)
               ? "review"
-              : REGENERATE_DRAFTS.test(text)
+              : REGENERATE_DRAFTS.test(text) || (isFlagOn("chatFirstPosts") && VARIANT_ASK.test(text))
                 ? "regenerate"
                 : rewrite
                   ? "modify"

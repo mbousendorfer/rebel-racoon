@@ -30,14 +30,14 @@
 //     write for, as a new drafts turn in the thread (so it gets its card).
 // A scheduled draft is read-only here: the stock holds its snapshot.
 
-import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3384";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3390";
 import {
   getPosts,
   addPostDraft,
   attachImageToDraft,
   attachCarouselToDraft,
   updatePostContent,
-} from "../posts-store.js?v=3384";
+} from "../posts-store.js?v=3390";
 import {
   networkLabel,
   networkIcon,
@@ -45,8 +45,8 @@ import {
   normalizeNetwork,
   draftDestinations,
   renderAvatar,
-} from "../social-profiles.js?v=3384";
-import { renderPostCard } from "../components/post-card.js?v=3384";
+} from "../social-profiles.js?v=3390";
+import { renderPostCard } from "../components/post-card.js?v=3390";
 import {
   mentionMode,
   searchMentions,
@@ -57,9 +57,9 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3384";
-import { postDraftResult, getThread } from "../assistant.js?v=3384";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3384";
+} from "../mentions.js?v=3390";
+import { postDraftResult, getThread } from "../assistant.js?v=3390";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3390";
 import {
   registerPanelView,
   openPanelView,
@@ -67,9 +67,9 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3384";
-import { versionOf, publishingOf, formatDayTime } from "./model.js?v=3384";
-import { isFlagOn } from "../feature-flags.js?v=3384";
+} from "../components/right-panel.js?v=3390";
+import { versionOf, publishingOf, formatDayTime } from "./model.js?v=3390";
+import { isFlagOn } from "../feature-flags.js?v=3390";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 const firstLine = (post) => (post.text?.[0] || "").trim();
@@ -194,12 +194,21 @@ const dayLabel = formatDayTime;
 
 // The date the stock holds (the draft's own label is a seed's shorthand).
 function renderLocked(post) {
-  const at = publishingOf(post.id)?.when ?? post.scheduledFor;
+  const left = publishingOf(post.id);
+  const at = left?.when ?? post.scheduledFor;
   const when = at ? dayLabel(at) : post.scheduledForLabel || "";
+  const where =
+    post.status === "scheduled" || left?.status === "scheduled"
+      ? `Scheduled${when ? ` for ${escapeText(when)}` : ""}. It goes out as it is, so you can't edit it here.`
+      : left?.status === "published"
+        ? "Published. You can't edit it here."
+        : left?.status === "unapproved"
+          ? "In review in Publishing. The reviewer sees it as it was sent, so you can't edit it here."
+          : "Saved as a draft in Publishing. Edit it there, or Undo in this chat to bring it back.";
   return `<div class="ap-infobox info" role="status">
     <i class="ap-icon-info_fill" aria-hidden="true"></i>
     <div class="ap-infobox-content"><div class="ap-infobox-texts">
-      <div class="ap-infobox-message">Scheduled${when ? ` for ${escapeText(when)}` : ""}. It goes out as it is, so you can't edit it here.</div>
+      <div class="ap-infobox-message">${where}</div>
     </div></div>
   </div>`;
 }
@@ -210,11 +219,13 @@ registerPanelView("editor", {
     const post = findPost(sessionId, postId);
     if (!post) return "";
     const net = normalizeNetwork(post.network);
-    const locked = post.status === "scheduled";
+    // Locked once it left the chat: scheduled here, or sent to Publishing (the
+    // stock holds its copy, an edit here would never reach it).
+    const locked = post.status === "scheduled" || !!publishingOf(post.id);
     return html`<div class="cfp-editor${locked ? " is-locked" : ""}" data-cfp-editor="${post.id}">
       <header class="cfp-editor__head">
         <i class="${networkIcon(net)}" aria-hidden="true"></i>
-        <h2 class="cfp-editor__title">${networkLabel(net)} post</h2>
+        <h2 class="cfp-editor__title" tabindex="-1">${networkLabel(net)} post</h2>
         <button
           type="button"
           class="ap-icon-button transparent cfp-editor__close"
@@ -276,6 +287,12 @@ ${serialize(post)}</textarea
 
 export function openPostEditor(sessionId, postId) {
   openPanelView("editor", { sessionId, postId });
+  // Focus goes where the editing happens (keyboard and screen-reader users).
+  setTimeout(() => {
+    const root = document.querySelector(`[data-cfp-editor="${CSS.escape(postId)}"]`);
+    const target = root?.querySelector("#cfpEditorText:not([disabled])") || root?.querySelector(".cfp-editor__title");
+    target?.focus({ preventScroll: true });
+  }, 0);
 }
 
 export function closePostEditor() {

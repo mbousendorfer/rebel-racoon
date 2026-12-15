@@ -23,9 +23,9 @@
 // destroyed and red would flag a danger that is not there. The primary slot is
 // deliberately empty — there is no action here worth spotlighting.
 
-import { requestOpen, notifyClose, showOverlay, hideOverlay } from "../modal-coordinator.js?v=3384";
-import { escapeHtml } from "../utils.js?v=3384";
-import { getTopicById, topicTitle } from "../topics-store.js?v=3384";
+import { requestOpen, notifyClose, showOverlay, hideOverlay } from "../modal-coordinator.js?v=3390";
+import { escapeHtml } from "../utils.js?v=3390";
+import { getTopicById, topicTitle } from "../topics-store.js?v=3390";
 
 const MODAL_ID = "topic-ignore";
 

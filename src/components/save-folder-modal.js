@@ -17,11 +17,11 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3384";
-import * as folders from "../folders-store.js?v=3384";
-import { draftCategories } from "../apub-bridge.js?v=3384";
-import { isFlagOn } from "../feature-flags.js?v=3384";
-import { escapeHtml } from "../utils.js?v=3384";
+} from "../modal-coordinator.js?v=3390";
+import * as folders from "../folders-store.js?v=3390";
+import { draftCategories } from "../apub-bridge.js?v=3390";
+import { isFlagOn } from "../feature-flags.js?v=3390";
+import { escapeHtml } from "../utils.js?v=3390";
 
 // Flag aPub: the drafts land in APub's Drafts, so the picker lists its
 // categories (same two verbs) and says « category ».

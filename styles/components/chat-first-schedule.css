@@ -301,7 +301,7 @@
 
 .cfp-schedule__cell.has-pin {
   background: var(--ref-color-white);
-  box-shadow: inset 0 0 0 1px var(--ref-color-grey-80);
+  box-shadow: inset 0 0 0 1px var(--ref-color-grey-20);
   cursor: grab;
   touch-action: none;
 }
@@ -361,4 +361,9 @@
 /* A pin is dragged, never text-selected. */
 .cfp-schedule__grid {
   user-select: none;
+}
+
+.cfp-schedule__dayhead {
+  display: flex;
+  justify-content: center;
 }
