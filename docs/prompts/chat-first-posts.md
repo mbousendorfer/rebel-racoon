@@ -100,6 +100,8 @@ Maquettes, parcours comptés et matrice de couverture du scheduling : l'artifact
 - **La heatmap** : la forme de données de la prod (`composer-best-time-to-publish.service.ts` dans `~/code/platform` : par compte, par date, jusqu'à 3 créneaux avec leur nombre d'interactions), la grille dérivée en fonction pure dans `schedule-engine.js` ; les heures hors créneaux sont interpolées pour la démo. Chaque cellule est nommée en texte (le chiffre d'interactions dit ce qu'il est).
 - **Publishing** : calendrier et liste des posts à venir à partir d'aujourd'hui, et ce qui n'a pas de date (en relecture, drafts) ; filtres réseau et Playbook. « Open in chat » rouvre le chat scrollé sur la card, signalée, qui porte son état (« Scheduled · Thu, Dec 17 · 6:00 PM ») ; rien ne s'ouvre à droite.
 
+**Révisé par Matt le 2026-12-15, après P4 : un composant de post, un éditeur simple, le Calendar d'aPub.** Sur la capture de Publishing : « Les cards des posts sont trop custom. J'aimerais que tu en fasses un composant réutilisé, et peut-être tu peux déjà réutiliser la card des top post en agrandie », « la partie publishing est extrêmement pauvre. Et je ne veux pas que les posts cliqués redirigent vers la discussion, mais ouvrent un panneau également du post », et sur l'éditeur : « je m'attendais juste à un toggle quelque part dans le panneau de droite qui permet de passer en mode preview […] un genre d'éditeur d'artéfact/post simple ». Ses choix : la ligne d'écho des top posts agrandie (`renderPostEchoRow`) comme composant de post ; Publishing reprend le Calendar d'aPub ; un post cliqué dans Publishing ouvre un panneau de post propre à Publishing (pas l'éditeur du chat) ; l'éditeur ouvert depuis Outputs revient au petit panneau quand on le ferme. Ces points remplacent « Publishing minimal » (arbitrages) et la puce Publishing ci-dessus.
+
 ## Prompt 2 — Fondation (seule, avant tout le reste)
 
 > _[Contexte commun]_ + **Direction retenue : _[coller la section ci-dessus]_**
@@ -142,6 +144,20 @@ Maquettes, parcours comptés et matrice de couverture du scheduling : l'artifact
 > _[Contexte commun]_ + **Direction retenue : _[idem]_** + _[sha de la fondation]_
 >
 > **Ta mission :** l'écran `/publishing` de ce FS, dans ses fichiers seulement : calendrier et liste des posts à venir à partir d'aujourd'hui (et ceux sans date : drafts, en relecture), lus dans `schedule-store`, filtrables par réseau et par Playbook ; un post s'ouvre et **rouvre son chat** (`origin.sessionId`, focus sur sa card). Pas d'agents, pas de queues, pas de Library : c'est la version minimale. Avec `aPub` ON, rien de ce FS ne s'affiche. Un commit, seulement la sous-section Publishing.
+
+## Prompt 5 — Un composant de post, un éditeur simple, le Calendar d'aPub (après P4)
+
+> _[Contexte commun]_ + **Direction retenue : _[idem, avec les deux paragraphes « Révisé par Matt »]_**
+>
+> **Ta mission**, en une session, un commit, puis tu t'arrêtes pour la validation de Matt :
+>
+> 1. **Le composant de post.** Une variante agrandie de `renderPostEchoRow` (`src/components/top-post-card.js`) : vignette, compte (avatar + badge réseau), extrait, une ligne d'état / date (`statsHtml`), une action (`actionHtml` : « Generate an image » quand le réseau exige un média). `ref-preview.js` rend déjà un draft avec : c'est le précédent. **Son rendu par défaut ne bouge pas** (flow top posts, Sources, Insights, ref-preview). La card du fil (`thread-cards.js`) et les rangs d'Outputs (`info-panel.js`) l'utilisent ; plus de card maison. Les cellules du calendrier gardent la card d'aPub (la transcription de la prod) : ce composant sert au fil.
+> 2. **L'éditeur** (`post-editor.js`) : un éditeur de post simple, comme un artifact. Le mode **Edit** par défaut (le texte, l'image, les mentions sous `draftMentions`, « Also post to », les versions), un **toggle Preview** dans sa tête (`.ap-tabs` ; le segmented control du DS est Angular-only) qui bascule sur la preview fidèle seule. Pas de preview empilée sous le texte. Ouvert depuis Outputs, le fermer revient au petit panneau ; ouvert depuis une card, il ferme le panneau.
+> 3. **Publishing = le Calendar d'aPub, sans les agents.** Sous `chatFirstPosts` avec `aPub` OFF, l'entrée Publishing ouvre le Calendar d'`src/modules/apub/` (vues, toolbar, filtres, panneau d'un post `?post=` de `calendar/panel.js`, notes si elles viennent sans agents) par **une seule route** et un seul schéma d'URL. Les agents se coupent par un **paramètre du handler** (fantômes, « Moved by », fenêtre d'envoi, propositions de l'agenda du jour, fix du Guardian dans le panneau, Needs you) : ni copie du dossier, ni changement quand `aPub` est ON. Lis d'abord `screen.js`, `calendar/index.js`, `calendar/model.js`, `calendar/panel.js`, et ce que `schedule-store` / `mocks/apub.js` / `mocks/chat-first.js` seedent selon les flags.
+> 4. **Un post cliqué dans Publishing ouvre son panneau de post** (`?post=`), jamais le chat. Pour un post né dans un chat, « Open in chat » y reste en action secondaire.
+> 5. **Supprime le code mort** : `src/screens/publishing.js`, `styles/screens/publishing.css`, `cardLink` s'il n'a plus d'appelant, la card maison. Garde les seeds liés à de vrais drafts de chat.
+>
+> Vérifie dans le navigateur : flag OFF identique ; `aPub` ON seul identique (`check:apub`) ; `chatFirstPosts` seul ; les deux ON ; `new-alt` vide ; un clic sur un post de Publishing ne navigue plus vers le chat ; les 4 parcours du Prompt 1. Tous les `check:*`. Docs : FEATURES §23, §14, ROUTES, STORES (rien de visuel). Publie un artifact avant / après (la capture de Publishing de Matt et les cards comme « avant »). Ne touche pas `CLAUDE.md` : sa ligne dit « a minimal Publishing », Matt décide.
 
 ## Design lead — relecture continue (ajouté le 2026-12-15, demandé par Matt)
 
