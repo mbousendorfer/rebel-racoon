@@ -4,9 +4,9 @@
 // clip id, straight into that clip's editor — the one editor.
 // "Write posts", the other door, is clips-chat.js.
 
-import { navigate } from "../../router.js?v=3331";
-import { playbookForNewWork, sessionPlaybookId } from "../../active-playbook.js?v=3331";
-import { importFromSource } from "../../videos-store.js?v=3331";
+import { navigate } from "../../router.js?v=3335";
+import { playbookForNewWork, sessionPlaybookId } from "../../active-playbook.js?v=3335";
+import { importFromSource } from "../../videos-store.js?v=3335";
 
 export function openInClips(sessionId, source, clipId = null) {
   const contextId = sessionPlaybookId(sessionId) || playbookForNewWork()?.id || null;

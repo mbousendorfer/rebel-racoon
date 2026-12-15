@@ -15,9 +15,9 @@
 //   subscribe(sessionId, fn)      → unsubscribe
 //   renderInto(container, sessionId)
 
-import { escapeHtml, escapeAttr, newId } from "./utils.js?v=3331";
-import { createSessionNotifier } from "./store-utils.js?v=3331";
-import { MAX_FILE_BYTES, formatSize } from "./sources-stream.js?v=3331";
+import { escapeHtml, escapeAttr, newId } from "./utils.js?v=3335";
+import { createSessionNotifier } from "./store-utils.js?v=3335";
+import { MAX_FILE_BYTES, formatSize } from "./sources-stream.js?v=3335";
 
 const bySession = new Map();
 const notifier = createSessionNotifier("composer-attachments");
