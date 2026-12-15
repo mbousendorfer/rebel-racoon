@@ -1,0 +1,1115 @@
+/* post-preview — prod's social post previews (src/components/post-preview.js).
+   Inside .pp the network wins over the DS (prod's PREVIEW-INSTRUCTIONS.md): its
+   colours come in as --pp-* from the JS (NETS), its sizes are prod's own px.
+   The chrome around it (the Publishing card, the List card, the compact view)
+   is DS tokens. Footer icons are decorative: no hover, no pointer. */
+
+/* ── The card (base/post-preview.scss) ───────────────────────────────────── */
+.pp {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container: pp / inline-size;
+  border: 1px solid var(--pp-line);
+  border-radius: var(--pp-radius);
+  background: var(--ref-color-white);
+  color: var(--pp-ink);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.pp b {
+  font-weight: 600;
+}
+.pp-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.pp-about {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.pp-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--pp-ink);
+}
+.pp-meta {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--pp-meta);
+}
+.pp-dot {
+  margin: 0 4px;
+  color: var(--pp-meta);
+}
+.pp-menu {
+  flex-shrink: 0;
+  font-size: 20px;
+  color: var(--pp-meta);
+}
+.pp-tag {
+  color: var(--pp-link);
+}
+.pp-push {
+  flex: 1;
+}
+.pp-text {
+  white-space: pre-line;
+  word-break: break-word;
+}
+.pp-text .pp-more {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--pp-meta);
+  cursor: pointer;
+}
+.pp-text .pp-more:hover {
+  text-decoration: underline;
+}
+.pp-text[data-pp-text]:not(.is-open) .pp-full,
+.pp-text.is-clamped .pp-cut {
+  display: none;
+}
+.pp-text.is-clamped:not(.is-open) .pp-full {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+.pp-text.is-clamped.is-3:not(.is-open) .pp-full {
+  -webkit-line-clamp: 3;
+}
+.pp-text.is-open .pp-cut,
+.pp-text.is-open .pp-more,
+.pp-text.is-open > br {
+  display: none;
+}
+.pp-text.is-open .pp-full {
+  display: inline;
+}
+.pp-foot {
+  display: flex;
+  align-items: center;
+  color: var(--pp-meta);
+  cursor: default;
+}
+.pp-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pp-media {
+  position: relative;
+  overflow: hidden;
+}
+.pp-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pp-missing {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+  background: var(--ref-color-grey-20);
+  color: var(--ref-color-grey-60);
+  font-size: 20px;
+}
+.pp-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 55%);
+  color: var(--ref-color-white);
+  font-size: 28px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.pp-tile {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+.pp-tile .pp-img,
+.pp-tile .pp-missing {
+  position: absolute;
+  inset: 0;
+}
+.pp-plus {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 40%);
+  color: var(--ref-color-white);
+  font-size: 20px;
+}
+
+/* The mosaic (Facebook's getDisposition; LinkedIn shares it). */
+.pp-mosaic {
+  position: relative;
+  width: 100%;
+}
+.pp-mosaic__grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 3px;
+}
+.pp-mosaic__grid > :nth-child(1) {
+  grid-area: one;
+}
+.pp-mosaic__grid > :nth-child(2) {
+  grid-area: two;
+}
+.pp-mosaic__grid > :nth-child(3) {
+  grid-area: three;
+}
+.pp-mosaic__grid > :nth-child(4) {
+  grid-area: four;
+}
+.is-2-square,
+.is-2-portrait {
+  grid-template-areas: "one two";
+  grid-template-columns: 1fr 1fr;
+}
+.is-2-landscape {
+  grid-template-areas: "one" "two";
+}
+.is-3-square {
+  grid-template-areas: "one two three";
+  grid-template-columns: repeat(3, 1fr);
+}
+.is-3-landscape {
+  grid-template-areas: "one one" "two three";
+}
+.is-3-portrait {
+  grid-template-areas: "one two" "one three";
+}
+.is-4-square {
+  grid-template-areas: "one two" "three four";
+}
+.is-4-landscape {
+  grid-template-areas: "one one one" "two three four";
+  grid-template-rows: 2fr 1fr;
+}
+.is-4-portrait {
+  grid-template-areas: "one two" "one three" "one four";
+  grid-template-columns: 2fr 1fr;
+}
+
+/* A carousel (Instagram, Pinterest): the first media, a chevron, dots below. */
+.pp-carousel {
+  position: relative;
+  width: 100%;
+}
+.pp-carousel__next {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 80%);
+  color: var(--pp-ink);
+  font-size: 16px;
+  opacity: 0.8;
+  transform: translateY(-50%);
+}
+.pp-dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 0 0;
+}
+.pp-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ref-color-grey-40);
+}
+.pp-dots i.is-on {
+  background: var(--ref-color-electric-blue-100);
+}
+
+/* ── LinkedIn ────────────────────────────────────────────────────────────── */
+.pp--linkedin .pp-head {
+  padding: 12px 16px 0;
+  margin-bottom: 8px;
+}
+.pp--linkedin .pp-name {
+  font-size: 14px;
+}
+.pp--linkedin .pp-meta {
+  font-size: 12px;
+  line-height: 16px;
+}
+.pp--linkedin .pp-meta .ap-icon-web {
+  font-size: 12px;
+}
+.pp--linkedin .pp-text {
+  position: relative;
+  padding: 0 16px 8px;
+}
+.pp--linkedin .pp-tag {
+  font-weight: 600;
+}
+.pp--linkedin .pp-text.is-clamped:not(.is-open) .pp-more {
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  padding-left: 4px;
+  background: var(--ref-color-white);
+}
+.pp--linkedin .pp-text .pp-more:hover {
+  color: var(--pp-link);
+}
+.pp--linkedin .pp-media {
+  background: var(--pp-soft);
+}
+.pp-li__one .pp-img,
+.pp-fb__one .pp-img {
+  height: auto;
+}
+.pp-li__one,
+.pp-li__tall,
+.pp-li__portrait,
+.pp-fb__one,
+.pp-fb__portrait {
+  position: relative;
+}
+.pp-li__tall {
+  padding-top: 125%;
+}
+.pp-li__tall .pp-img {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+}
+.pp-li__portrait,
+.pp-fb__portrait {
+  padding-top: 100%;
+  background: #000;
+}
+.pp-li__portrait .pp-img,
+.pp-fb__portrait .pp-img {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+}
+.pp-foot--linkedin {
+  padding: 4px 8px;
+}
+.pp-foot--linkedin .pp-act {
+  flex: 1;
+  justify-content: center;
+  padding: 10px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pp-foot--linkedin i {
+  font-size: 16px;
+}
+@container pp (max-width: 459px) {
+  .pp-foot--linkedin .pp-act {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+/* ── X ───────────────────────────────────────────────────────────────────── */
+.pp--x {
+  font-size: 15px;
+  line-height: 20px;
+}
+.pp-x__tweet {
+  display: flex;
+  gap: 12px;
+  padding: 0 16px;
+}
+.pp-x__gutter {
+  flex-shrink: 0;
+  padding-top: 12px;
+}
+.pp-x__main {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 0;
+}
+.pp--x .pp-head {
+  align-items: center;
+}
+.pp--x .pp-about {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 4px;
+}
+.pp--x .pp-name {
+  flex-shrink: 1;
+  font-weight: 700;
+}
+.pp--x .pp-about .pp-meta:nth-child(2) {
+  overflow: hidden;
+  flex-shrink: 2;
+  text-overflow: ellipsis;
+}
+.pp--x .pp-menu {
+  font-size: 18px;
+}
+.pp--x .pp-text {
+  margin-top: 2px;
+}
+.pp--x .pp-text .pp-more {
+  color: var(--pp-link);
+}
+.pp--x .pp-media {
+  margin-top: 12px;
+  border: 1px solid var(--pp-line);
+  border-radius: 16px;
+}
+.pp-x__box {
+  position: relative;
+  padding-top: 56%;
+}
+.pp-x__box.is-square {
+  padding-top: 100%;
+  background: #000;
+}
+.pp-x__box > .pp-img,
+.pp-x__box > .pp-missing,
+.pp-x__grid {
+  position: absolute;
+  inset: 0;
+}
+.pp-x__box.is-square > .pp-img {
+  object-fit: contain;
+}
+.pp-x__wide .pp-img {
+  height: auto;
+  object-fit: contain;
+}
+.pp-x__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+.pp-x__grid.is-3 > :first-child {
+  grid-row: span 2;
+}
+.pp-x__grid.is-4,
+.pp-x__grid.is-3 {
+  grid-template-rows: 1fr 1fr;
+}
+.pp-foot--x {
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.pp-foot--x .pp-act {
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+}
+.pp-foot--x .pp-act:nth-child(2) {
+  font-size: 20px;
+}
+
+/* ── Instagram ───────────────────────────────────────────────────────────── */
+.pp--instagram .pp-head {
+  align-items: center;
+  padding: 10px 12px;
+}
+.pp--instagram .pp-about {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  line-height: 18px;
+}
+.pp--instagram .pp-menu {
+  color: var(--pp-ink);
+}
+.pp-ig__one {
+  position: relative;
+  width: 100%;
+}
+.pp-ig__foot {
+  padding: 12px 0;
+}
+.pp-foot--instagram {
+  gap: 16px;
+  padding: 0 12px;
+  color: var(--pp-ink);
+  font-size: 24px;
+}
+.pp--instagram .pp-text {
+  padding: 8px 12px 0;
+  line-height: 18px;
+}
+.pp--instagram .pp-text .pp-more {
+  color: var(--pp-meta);
+}
+
+/* ── Facebook ────────────────────────────────────────────────────────────── */
+.pp--facebook .pp-head {
+  padding: 12px 12px 8px;
+}
+.pp--facebook .pp-name {
+  font-size: 15px;
+}
+.pp--facebook .pp-meta {
+  margin-top: 5px;
+  font-size: 13px;
+}
+.pp--facebook .pp-meta .ap-icon-web {
+  font-size: 12px;
+}
+.pp-fb__dot {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  margin: 0 8px;
+  border-radius: 50%;
+  background: var(--pp-dot);
+}
+.pp-fb__content {
+  padding: 0 12px 12px;
+  font-size: 15px;
+  line-height: 135%;
+}
+.pp-fb__content.is-big {
+  font-size: 24px;
+}
+.pp--facebook .pp-text .pp-more {
+  font-weight: 600;
+  color: var(--pp-more);
+}
+.pp--facebook .pp-media {
+  border-top: 1px solid rgb(0 0 0 / 10%);
+  border-bottom: 1px solid rgb(0 0 0 / 10%);
+}
+.pp-fb__one .pp-img {
+  max-height: 750px;
+}
+.pp-fb__one.is-portrait .pp-img {
+  aspect-ratio: 4 / 5;
+}
+.pp-foot--facebook {
+  gap: 8px;
+  margin: 0 8px;
+  padding: 8px 0;
+}
+.pp-foot--facebook .pp-act {
+  padding: 8px 12px;
+  font-size: 18px;
+}
+
+/* ── TikTok: a 9:16 player, everything overlaid ──────────────────────────── */
+.pp--tiktok {
+  overflow: hidden;
+}
+.pp-tt__stage {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: #000;
+  color: var(--ref-color-white);
+}
+.pp-tt__stage > .pp-img,
+.pp-tt__stage > .pp-missing {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+}
+.pp-tt__stage i,
+.pp-tt__stage .ap-avatar {
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 45%));
+}
+.pp-tt__top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background: linear-gradient(180deg, rgb(0 0 0 / 35%), transparent);
+  font-size: 16px;
+}
+.pp-tt__rail {
+  position: absolute;
+  right: 8px;
+  bottom: 88px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  font-size: 25px;
+}
+.pp-tt__me {
+  position: relative;
+  margin-bottom: 4px;
+}
+.pp-tt__follow {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--pp-accent);
+  font-size: 10px;
+  transform: translateX(-50%);
+}
+.pp-tt__disc {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 3px solid var(--pp-disc);
+  border-radius: 50%;
+  background: var(--pp-ink);
+}
+.pp-tt__caption {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  padding: 12px 56px 16px 14px;
+  background: linear-gradient(0deg, rgb(0 0 0 / 55%) 0, transparent 62%);
+}
+.pp-tt__line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.pp-tt__line .pp-name {
+  font-size: 15px;
+  line-height: 18px;
+  font-weight: 700;
+}
+.pp-tt__stage .pp-name {
+  color: var(--ref-color-white);
+}
+.pp-tt__stage .pp-meta {
+  font-size: 13px;
+  color: rgb(255 255 255 / 85%);
+}
+.pp-tt__line .pp-meta::before {
+  content: "·";
+  margin: 0 4px;
+}
+.pp--tiktok .pp-text {
+  font-size: 14px;
+  line-height: 19px;
+}
+.pp--tiktok .pp-text .pp-tag {
+  font-weight: 700;
+  color: inherit;
+}
+.pp--tiktok .pp-text .pp-more {
+  margin-left: 4px;
+  font-weight: 700;
+  color: inherit;
+}
+.pp-tt__sound {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.pp-tt__sound i {
+  font-size: 16px;
+}
+.pp-tt__seek {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+  height: 3px;
+  background: rgb(255 255 255 / 30%);
+}
+.pp-tt__card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+/* ── YouTube ─────────────────────────────────────────────────────────────── */
+.pp--youtube {
+  font-family:
+    Roboto,
+    Arial,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  overflow: hidden;
+}
+.pp-yt__player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+}
+.pp-yt__player > .pp-img {
+  position: absolute;
+  inset: 0;
+}
+.pp-yt__controls {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 12px 8px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 70%));
+  color: var(--ref-color-white);
+  font-size: 12px;
+}
+.pp-yt__controls i {
+  font-size: 16px;
+}
+.pp-yt__meta {
+  padding: 12px;
+}
+.pp-yt__title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.pp-yt__channel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pp-yt__who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.pp-yt__who .pp-name {
+  font-size: 15px;
+  font-weight: 500;
+}
+.pp-yt__acts {
+  display: flex;
+  gap: 8px;
+}
+.pp-yt__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: var(--pp-soft);
+  font-weight: 500;
+}
+.pp-yt__div {
+  width: 1px;
+  height: 24px;
+  margin: 0 8px;
+  background: rgb(0 0 0 / 10%);
+}
+.pp-yt__desc {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--pp-soft);
+}
+.pp-yt__desc b {
+  font-weight: 500;
+}
+.pp-yt__desc p {
+  margin: 4px 0 0;
+  white-space: pre-line;
+}
+
+/* ── Threads, Bluesky ────────────────────────────────────────────────────── */
+.pp-th {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  font-size: 15px;
+  line-height: 21px;
+  letter-spacing: -0.24px;
+}
+.pp-bs {
+  padding-bottom: 8px;
+  letter-spacing: normal;
+}
+.pp-th__avatar {
+  flex-shrink: 0;
+}
+.pp-th__main {
+  flex: 1;
+  min-width: 0;
+}
+.pp-th .pp-head {
+  align-items: center;
+  gap: 6px;
+}
+.pp--threads .pp-head .pp-meta {
+  margin-left: auto;
+  padding-left: 8px;
+}
+.pp--threads .pp-menu {
+  font-size: 18px;
+}
+.pp-th .pp-text {
+  padding-top: 3px;
+}
+.pp--bluesky .pp-text {
+  line-height: 20px;
+}
+.pp-th .pp-media {
+  padding-top: 8px;
+}
+.pp-th__one,
+.pp-th__two {
+  position: relative;
+  max-height: 330px;
+}
+.pp-th__one .pp-img {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+.pp-th__two {
+  display: grid;
+  column-gap: 6px;
+}
+.pp-th__row {
+  display: flex;
+  gap: 6px;
+  height: 200px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pp-th__row .pp-tile {
+  flex-shrink: 0;
+  height: 100%;
+}
+.pp-th .pp-tile {
+  border-radius: 8px;
+}
+.pp-foot--threads {
+  gap: 18px;
+  padding-top: 8px;
+  color: var(--ref-color-grey-100);
+  font-size: 20px;
+}
+.pp-foot--threads .pp-act {
+  margin: 12px 0;
+}
+.pp-bs__one {
+  border: 1px solid var(--pp-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.pp-bs__one .pp-img {
+  height: auto;
+}
+.pp-bs__grid {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.pp-foot--bluesky {
+  gap: 24px;
+  padding-top: 4px;
+  color: var(--pp-icon);
+  font-size: 18px;
+}
+.pp-foot--bluesky .pp-act {
+  margin: 12px 0;
+}
+
+/* ── Pinterest ───────────────────────────────────────────────────────────── */
+.pp--pinterest .pp-head {
+  padding: 12px 12px 8px;
+}
+.pp--pinterest .pp-meta {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.pp-pin__one .pp-img {
+  height: auto;
+}
+.pp-pin__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px;
+  font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.pp-pin__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+}
+.pp-foot--pinterest {
+  gap: 28px;
+  padding: 0 16px;
+  color: var(--pp-ink);
+  font-size: 20px;
+}
+.pp-pin__save,
+.pp-pin__follow {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 24px;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pp-pin__save {
+  background: var(--pp-accent);
+  color: var(--ref-color-white);
+}
+.pp-pin__follow {
+  margin-left: auto;
+  background: var(--pp-soft);
+  color: var(--pp-ink);
+}
+.pp-pin__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: normal;
+}
+.pp-pin__desc {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 16px;
+  white-space: pre-line;
+}
+.pp-pin__who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 16px;
+  font-size: 16px;
+}
+
+/* ── Google Business Profile ─────────────────────────────────────────────── */
+.pp--google .pp-head {
+  padding: 12px 12px 8px;
+}
+.pp--google .pp-name {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+}
+.pp--google .pp-meta {
+  font-size: 12px;
+  line-height: 16px;
+}
+.pp-menu.is-vertical {
+  margin-top: 2px;
+  transform: rotate(90deg);
+}
+.pp-gg__one {
+  position: relative;
+}
+.pp--google .pp-text {
+  padding: 8px 16px;
+}
+.pp-gg__foot {
+  display: flex;
+  align-items: center;
+  padding: 4px 16px 12px;
+  color: var(--pp-meta);
+  font-size: 14px;
+}
+.pp-gg__foot i {
+  font-size: 20px;
+}
+
+/* ── The Publishing preview's status strip (publishing-*-preview) ────────── */
+.pp-pub {
+  position: relative;
+}
+.pp-strip {
+  position: absolute;
+  top: 19px;
+  left: 0;
+  z-index: 2;
+  width: 4px;
+  height: 32px;
+  border-radius: 0 4px 4px 0;
+}
+
+/* ── The Calendar List card (list-preview-card) ──────────────────────────── */
+.pp-list {
+  display: flex;
+  flex-direction: column;
+  width: 500px;
+  max-width: 100%;
+  overflow: clip;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--sys-border-radius-md);
+  background: var(--ref-color-white);
+  contain: inline-size;
+}
+.pp-list > .ap-status-card {
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+.pp-list .pp {
+  border: 0;
+  border-radius: 0;
+}
+.pp-list__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  min-height: 48px;
+  padding: var(--ref-spacing-xs);
+  border-top: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-grey-05);
+  font-size: var(--ref-font-size-sm);
+  color: var(--ref-color-grey-80);
+}
+
+/* ── The compact view (publishing-hover-post-preview) ────────────────────── */
+.pp-compact {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pp-compact__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  height: 40px;
+  padding: 0 var(--ref-spacing-xxs);
+  background: var(--ref-color-grey-05);
+}
+.pp-compact__bar {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 4px;
+  height: 24px;
+  border-radius: 0 var(--sys-border-radius-sm) var(--sys-border-radius-sm) 0;
+  background: var(--pp-bar);
+}
+.pp-compact__head .ap-avatar {
+  margin-left: var(--ref-spacing-xxs);
+}
+.pp-compact__who {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--ref-font-size-sm);
+  font-weight: var(--ref-font-weight-bold);
+  color: var(--ref-color-grey-100);
+}
+.pp-compact__time {
+  font-size: var(--ref-font-size-xs);
+  color: var(--ref-color-grey-100);
+  white-space: nowrap;
+}
+.pp-compact__content {
+  display: block;
+  padding: var(--ref-spacing-xxs);
+}
+.pp-compact__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+}
+.pp-compact__thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.pp-compact__thumb .pp-missing {
+  min-height: 0;
+  font-size: 16px;
+}
+.pp-compact__more {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 60%);
+  color: var(--ref-color-white);
+  font-size: 11px;
+  font-weight: var(--ref-font-weight-bold);
+}
+.pp-compact__text {
+  display: -webkit-box;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: var(--ref-font-size-xs);
+  line-height: var(--ref-font-line-height-xs);
+  color: var(--ref-color-grey-100);
+  white-space: pre-line;
+  word-break: break-word;
+}
+.pp-compact__none {
+  font-size: var(--ref-font-size-sm);
+  font-style: italic;
+  color: var(--ref-color-grey-80);
+  white-space: nowrap;
+}

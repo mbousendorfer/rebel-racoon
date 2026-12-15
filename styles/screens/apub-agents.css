@@ -251,61 +251,17 @@
   background: none;
 }
 
-/* ── A post as it will read: prod's social preview, one chrome in DS tokens ── */
-.apub-ag-post {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xs);
-  min-width: 0;
+/* A post as it will read: prod's List card (components/post-preview.js), at
+   the width of its column. */
+.apub-ag__decision-body .pp-list,
+.apub-ag-panel__body .pp-list {
+  width: 100%;
 }
-.apub-ag-post__head {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  min-width: 0;
-}
-.apub-ag-post__who {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.apub-ag-post__who b {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.apub-ag-post__who span {
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
-}
-.apub-ag-post__text {
-  white-space: pre-line;
-}
-.apub-ag-post__text .apub-ag__text {
-  -webkit-line-clamp: unset;
-  display: block;
-}
-.apub-ag-post.is-clamped .apub-ag-post__text {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-/* The preview on its own white card (Needs you), the status card on its top edge. */
-.apub-ag-postcard {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--ref-border-radius-md);
-  background: var(--ref-color-white);
-  overflow: hidden;
-}
-.apub-ag-postcard > .apub-ag-post {
-  padding: var(--ref-spacing-sm);
-}
-.apub-ag-postcard.is-old .apub-ag-post__text {
-  color: var(--ref-color-grey-80);
+.apub-ag-panel__failed,
+.apub-ag-panel__post {
+  width: 100%;
+  max-width: 500px;
+  margin-inline: auto;
 }
 /* A failure: the failed post beside the fix, side by side when there is room. */
 .apub-ag__decision-body {
@@ -323,7 +279,7 @@
   min-width: 0;
 }
 @container apub-decision (width > 640px) {
-  .apub-ag__compare:not(.is-stacked) {
+  .apub-ag__compare {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -360,26 +316,11 @@
 }
 
 /* The post a decision is about, quoted on an inset zone. */
-.apub-ag__quote,
-.apub-ag__fix {
+.apub-ag__quote {
   padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
   border-radius: var(--ref-border-radius-sm);
   background: var(--ref-color-grey-05);
   white-space: pre-line;
-}
-.apub-ag__fix {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxxs);
-  white-space: normal;
-}
-/* The text that failed: the old one, on the card's own white, kept readable. */
-.apub-ag__fix.is-old {
-  background: var(--ref-color-white);
-  border: 1px solid var(--ref-color-grey-20);
-}
-.apub-ag__fix.is-old .apub-ag__text {
-  color: var(--ref-color-grey-80);
 }
 .apub-ag__fix-k,
 .apub-ag__topic-k {
@@ -468,17 +409,25 @@
   outline-offset: 1px;
 }
 
-/* Who proposes it: the Calendar card's grey-05 head, without its status bar. */
-.apub-ag__card-head {
+/* The compact view (prod's hover preview): the account's head, then who
+   proposes it, as on the Calendar's ghost. */
+.apub-ag__card .pp-compact__head {
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+.apub-ag__card .pp-compact__content {
+  padding: 0;
+}
+.apub-ag__by {
   display: flex;
   align-items: center;
-  gap: var(--ref-spacing-xs);
+  gap: var(--ref-spacing-xxs);
   min-width: 0;
-  min-height: 40px;
-  box-sizing: border-box;
-  padding: var(--ref-spacing-xxs) var(--ref-spacing-sm);
-  border-bottom: 1px solid var(--ref-color-grey-20);
-  background: var(--ref-color-grey-05);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+.apub-ag__by b {
+  color: var(--ref-color-grey-100);
 }
 .apub-ag__card-body {
   flex: 1;
@@ -509,18 +458,12 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.apub-ag__activity .apub-ag__text,
-.apub-ag__fix .apub-ag__text {
+.apub-ag__activity .apub-ag__text {
   -webkit-line-clamp: 6;
 }
 
-/* A post to write: its network, then its angle as the title. */
+/* A post to write: its angle as the title. */
 .apub-ag__angle {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxs);
-}
-.apub-ag__angle h3 {
   font-size: var(--sys-text-style-subtitle-size);
   line-height: var(--sys-text-style-subtitle-line-height);
   text-wrap: pretty;
@@ -972,7 +915,7 @@
 
 .apub-ag-panel__foot {
   justify-content: flex-end;
-  gap: var(--ref-spacing-sm);
+  gap: var(--ref-spacing-xs);
   border-top: 1px solid var(--ref-color-grey-20);
 }
 
@@ -990,18 +933,18 @@
   flex-shrink: 0;
 }
 .apub-ag-panel__post,
-.apub-ag-panel__failed {
+.apub-ag-panel__failed,
+.apub-ag-panel__edit {
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xs);
 }
-.apub-ag-panel__post {
+.apub-cal-card.apub-ag-panel__post,
+.apub-ag-panel__edit {
   padding: var(--ref-spacing-sm);
 }
-.apub-ag-panel__failed {
-  width: 100%;
-  max-width: 500px;
-  margin-inline: auto;
+.apub-ag-panel__edit[hidden] {
+  display: none;
 }
 .apub-ag-panel__angle {
   display: flex;

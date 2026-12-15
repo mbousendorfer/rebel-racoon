@@ -96,10 +96,46 @@ export const APUB_ASSETS = [
   A("asset-pricing", "pricing-page-before-after.png", "image", null, [], "u-me", 18),
   A("asset-old-banner", "old-banner.jpg", "image", "fold-brand", [], "u-tom", 70, { deletedAt: NOW - 3 * DAY }),
 ];
+// What a post's preview shows of each media: a still and its real size (a
+// video is its poster). Not on the assets themselves: Library reads its own.
+const U = "https://images.unsplash.com/";
+const STILL = {
+  "asset-brand-grid": ["photo-1561070791-2526d30994b5", 1080, 1080],
+  "asset-team-photo": ["photo-1522071820081-009f0129c71c", 1600, 900],
+  "asset-launch-hero": ["photo-1552664730-d307ca884978", 1600, 900],
+  "asset-launch-plan": ["photo-1542744173-8e7e53415bb0", 1200, 627],
+  "asset-launch-teaser": ["photo-1531482615713-2afd69097998", 1080, 1920],
+  "asset-checklist": ["photo-1551288049-bebda4e38f71", 1080, 1080],
+  "asset-desk-overhead": ["photo-1513506003901-1e6a229e2d15", 1080, 1080],
+  "asset-desk-wall": ["photo-1507146426996-ef05306b995a", 1080, 1350],
+  "asset-desk-tour": ["photo-1517245386807-bb43f82c33c4", 1080, 1920],
+  "asset-riverside-1": ["photo-1600880292203-757bb62b4baf", 1600, 900],
+  "asset-riverside-2": ["photo-1551288049-bebda4e38f71", 1200, 800],
+  "asset-riverside-3": ["photo-1522071820081-009f0129c71c", 1920, 1080],
+  "asset-quote-card": ["photo-1548199973-03cce0bbc87b", 1080, 1080],
+  "asset-brightline": ["photo-1517245386807-bb43f82c33c4", 1200, 800],
+  "asset-noba-1": ["photo-1587300003388-59208cc962cb", 1080, 1350],
+  "asset-noba-2": ["photo-1518717758536-85ae29035b6d", 1080, 1080],
+  "asset-noba-3": ["photo-1548199973-03cce0bbc87b", 1080, 1920],
+  "asset-noba-4": ["photo-1555597673-b21d5c935865", 1080, 1080],
+  "asset-webinar": ["photo-1552664730-d307ca884978", 1200, 627],
+  "asset-changelog": ["photo-1551288049-bebda4e38f71", 1200, 675],
+  "asset-agents-demo": ["photo-1531482615713-2afd69097998", 1080, 1920],
+  "asset-founder-talk": ["photo-1542744173-8e7e53415bb0", 1920, 1080],
+  "asset-pricing": ["photo-1600880292203-757bb62b4baf", 1200, 675],
+  "asset-old-banner": ["photo-1513506003901-1e6a229e2d15", 1500, 500],
+};
+const still = (id) => {
+  const s = STILL[id];
+  if (!s) return {};
+  const [photo, w, h] = s;
+  const k = Math.min(1, 800 / Math.max(w, h));
+  return { src: `${U}${photo}?auto=format&fit=crop&w=${Math.round(w * k)}&h=${Math.round(h * k)}&q=70`, w, h };
+};
 const media = (...ids) =>
   ids.map((id) => {
     const a = APUB_ASSETS.find((x) => x.id === id);
-    return { id, kind: a.kind, name: a.name };
+    return { id, kind: a.kind, name: a.name, ...still(id) };
   });
 
 // ── Drafts categories ──────────────────────────────────────────────────────

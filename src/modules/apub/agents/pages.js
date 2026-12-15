@@ -3,21 +3,22 @@
 // stores and of `ui` (index.js's view state); every gesture is a data-apub-ag-*
 // attribute that index.js handles.
 
-import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3323";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3323";
-import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3323";
-import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3323";
-import { getContexts, getContextById } from "../../../contexts-store.js?v=3323";
-import { networkLabel, networkIcon, getAccountById, renderAvatar } from "../../../social-profiles.js?v=3323";
-import { renderTopicArticle } from "../../../topic-article.js?v=3323";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3323";
-import { diffWords, diffParagraphs, hasChanges } from "../../../word-diff.js?v=3323";
-import { getProposals, getProposal } from "../state/proposals.js?v=3323";
-import { get as getCollection } from "../state/collections.js?v=3323";
-import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3323";
-import { needsYou, lanes, isOpen } from "./needs-you.js?v=3323";
-import { getLevel, currentPreset, isPaused, getAlert, holdReason } from "./state.js?v=3323";
-import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3323";
+import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3329";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3329";
+import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3329";
+import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3329";
+import { getContexts, getContextById } from "../../../contexts-store.js?v=3329";
+import { networkLabel, networkIcon, getAccountById, renderAvatar } from "../../../social-profiles.js?v=3329";
+import { renderTopicArticle } from "../../../topic-article.js?v=3329";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3329";
+import { renderListCard, renderCompactHead, renderCompactBody } from "../../../components/post-preview.js?v=3329";
+import { diffWords, diffParagraphs, hasChanges } from "../../../word-diff.js?v=3329";
+import { getProposals, getProposal } from "../state/proposals.js?v=3329";
+import { get as getCollection } from "../state/collections.js?v=3329";
+import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3329";
+import { needsYou, lanes, isOpen } from "./needs-you.js?v=3329";
+import { getLevel, currentPreset, isPaused, getAlert, holdReason } from "./state.js?v=3329";
+import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3329";
 
 const DAY = 86400000;
 const at = (ts) => (ts == null ? "No slot yet" : `${formatDayLabel(ts)}, ${formatTimeOfDay(ts)}`);
@@ -72,76 +73,81 @@ const mediaLine = (media) =>
         <i class="ap-icon-image" aria-hidden="true"></i><span>${media.map((m) => m.name).join(", ")}</span>
       </p>`
     : "";
-// Prod's social post preview (content/commons/…/social-network-previews/ui/post-preview),
-// one chrome for every network in DS tokens: the account with its network badge,
-// its date line, the text, the media. `body` is trusted HTML (the word diff);
-// `when` left undefined drops the date line.
 const accountAvatar = (profileId, network, size) => {
   const a = getAccountById(profileId);
   return renderAvatar({ photo: a?.photo, initials: a?.initials, network, size });
 };
-const postHead = (profileId, network, when, extra = "") =>
-  html`<div class="apub-ag-post__head">
-    ${raw(accountAvatar(profileId, network, 40))}
-    <span class="apub-ag-post__who"
-      ><b>${handle(profileId, network)}</b>${when !== undefined
-        ? raw(html`<span>${at(when)}${raw(extra)}</span>`)
-        : ""}</span
-    >
-  </div>`;
-function preview({ profileId, network, when, text = "", body = null, media = null, cls = "" }) {
-  return html`<div class="apub-ag-post ${cls}">
-    ${raw(postHead(profileId, network, when))}
-    ${body != null
-      ? raw(`<div class="apub-ag-post__text">${body}</div>`)
-      : raw(html`<p class="apub-ag-post__text">${text}</p>`)}
-    ${raw(mediaLine(media))}
-  </div>`;
-}
-// A failed post: prod's status card on top of its preview (the Calendar's post
-// panel), the preview only when the text changed (the word diff marks it).
-const failedPost = (x, src, c) =>
-  html`<div class="apub-ag-postcard is-old">
-    <div class="ap-status-card red">
-      <div class="upper">
-        <i class="ap-icon-error" aria-hidden="true"></i>
-        <div class="flow"><span>This post failed</span></div>
-      </div>
-      <p>${src?.failure?.message || "It failed."}</p>
+// A post for prod's shared preview (components/post-preview.js): its account,
+// network, date, text, media. The strip is the Publishing preview's status bar.
+export const asPost = ({ profileId, network, when, text, media, title }) => ({
+  network,
+  when,
+  text,
+  media,
+  title,
+  account: getAccountById(profileId) || { name: networkLabel(network), handle: networkLabel(network) },
+});
+const STRIP_OF = { unapproved: "to-approve", mine: "assigned-to-me" };
+export const stripOf = (p) =>
+  !p?.status
+    ? null
+    : p.approvalRejected
+      ? "rejected"
+      : p.status === "unapproved" && p.assigneeIds?.includes("u-me")
+        ? "assigned-to-me"
+        : STRIP_OF[p.status] || p.status;
+// Prod's List card (list-preview-card): a status card on top, the post as its
+// network shows it, a grey footer. `textHtml`: the word diff, shown whole.
+const preview = (post, { status = "", foot = "", strip, textHtml } = {}) =>
+  renderListCard(asPost(post), { status, foot, strip: strip === undefined ? stripOf(post) : strip, textHtml });
+const failedCard = (msg) =>
+  html`<div class="ap-status-card red">
+    <div class="upper">
+      <i class="ap-icon-error" aria-hidden="true"></i>
+      <div class="flow"><span>This post failed</span></div>
     </div>
-    ${c
-      ? raw(
-          preview({
-            profileId: src?.profileId,
-            network: src?.network || x.post?.network,
-            when: src?.when,
-            body: c.before,
-          }),
-        )
-      : ""}
+    <p>${msg || "It failed."}</p>
   </div>`;
+// A failed post: prod's status card on top of its preview (the Calendar's post
+// panel), the words the fix changes marked in the text.
+const failedPost = (x, src, c) =>
+  preview(
+    { ...src, network: src?.network || x.post?.network },
+    { status: failedCard(src?.failure?.message), textHtml: c?.before },
+  );
 // Needs you on a failure: the failed post beside the fix, each named.
 function fixCompare(x, src) {
   const c = textChange(x, src);
-  return html`<div class="apub-ag__compare${c ? "" : " is-stacked"}">
+  return html`<div class="apub-ag__compare">
     <div class="apub-ag__side">
-      ${c ? raw('<span class="apub-ag__fix-k">The text that failed</span>') : ""} ${raw(failedPost(x, src, c))}
+      <span class="apub-ag__fix-k">The post that failed</span> ${raw(failedPost(x, src, c))}
     </div>
     <div class="apub-ag__side">
       <span class="apub-ag__fix-k">The fix I'd retry</span>
-      <div class="apub-ag-postcard">
-        ${raw(
-          preview({
-            profileId: src?.profileId,
-            network: x.post.network,
-            body: c ? c.after : null,
-            text: x.post.text,
-            media: x.post.media,
-          }),
-        )}
-      </div>
+      ${raw(fixPreview(x, src, c))}
     </div>
   </div>`;
+}
+
+// The fix as it would go out: the failed post's account and date, the fix's text and media.
+const fixPreview = (x, src, c) =>
+  preview(
+    { profileId: src?.profileId, network: x.post.network, when: src?.when, text: x.post.text, media: x.post.media },
+    { strip: null, textHtml: c?.after },
+  );
+
+// The proposal panel's post: as it would go out on its slot (a fix: on the failed
+// post's account and date, its changed words marked until you edit it).
+function panelPreview(x, src, c, p) {
+  const edited = p.draft != null && p.draft !== x.post.text;
+  const post = {
+    ...x.post,
+    profileId: x.slot?.profileId || src?.profileId,
+    when: x.action === "fix-failed" ? src?.when : (x.slot?.when ?? null),
+    text: p.draft ?? x.post.text,
+  };
+  const foot = x.goodUntil ? html`<span>Good until ${formatDayLabel(x.goodUntil)}</span>` : "";
+  return preview(post, { strip: null, foot, textHtml: !edited && c ? c.after : undefined });
 }
 
 // A fix beside the text it replaces, in the draft's word diff (word-diff.js): the
@@ -160,24 +166,10 @@ function textChange(x, src) {
   const view = (v, t) => (marked ? diffParagraphs(runs, v).map((p) => `<p class="apub-ag__text">${p}</p>`) : plain(t));
   return { before: view("before", src.text).join(""), after: view("after", x.post.text).join("") };
 }
-function failedText(x, src) {
-  const c = textChange(x, src);
-  return c
-    ? html`<div class="apub-ag__fix is-old">
-        <span class="apub-ag__fix-k">The text that failed</span>
-        ${raw(c.before)}
-      </div>`
-    : "";
-}
-// `withOld: false` where the failed text is already on screen (the post panel's preview).
-export function fixBlock(x, src, { withOld = true } = {}) {
-  const c = textChange(x, src);
-  return html`${raw(withOld ? failedText(x, src) : "")}
-    <div class="apub-ag__fix">
-      <span class="apub-ag__fix-k">The fix I'd retry</span>
-      ${raw(c ? c.after : html`<p class="apub-ag__text">${x.post.text}</p>`)} ${raw(mediaLine(x.post.media))}
-    </div>`;
-}
+// The Calendar's panel of a failed post: the fix, as it would go out (the failed
+// text is the post's own preview, just above).
+export const fixBlock = (x, src) =>
+  html`<span class="apub-ag__fix-k">The fix I'd retry</span> ${raw(fixPreview(x, src, textChange(x, src)))}`;
 
 // A DS action dropdown under its button. `ui.menu` says which one is open, so a
 // repaint keeps it open; a click outside or Escape closes it (index.js).
@@ -382,37 +374,28 @@ function card(x) {
   const toWrite = x.post?.text == null;
   const a = agentOf(x.agent);
   const fig = x.why[0];
+  const post = toWrite ? null : asPost({ ...x.post, profileId: x.slot?.profileId, when: x.slot?.when ?? null });
   return html`<article
     class="apub-ag__card"
     data-apub-ag-open="${x.id}"
     tabindex="0"
     aria-label="Proposed by ${a?.name}: ${toWrite ? x.angle : x.post.text}"
   >
-    <header class="apub-ag__card-head">
-      ${raw(agentAvatar(x.agent))}
-      <span class="apub-ag__who"><b>${a?.name}</b><span>${pbName(x.playbookId)}</span></span>
-    </header>
+    ${toWrite
+      ? raw(
+          html`<header class="pp-compact__head">
+            <span class="apub-ag__slot"
+              ><i class="${networkIcon(x.post.network)}" aria-hidden="true"></i>${networkLabel(x.post.network)} · No
+              slot yet</span
+            >
+          </header>`,
+        )
+      : raw(renderCompactHead(post, { time: x.slot?.when == null ? "No date" : at(x.slot.when) }))}
     <div class="apub-ag__card-body">
-      ${toWrite
-        ? raw(
-            html`<div class="apub-ag__angle">
-              <span class="apub-ag__slot"
-                ><i class="${networkIcon(x.post.network)}" aria-hidden="true"></i>${networkLabel(x.post.network)} · No
-                slot yet</span
-              >
-              <h3>${x.angle}</h3>
-            </div>`,
-          )
-        : raw(
-            preview({
-              profileId: x.slot?.profileId,
-              network: x.post.network,
-              when: x.slot?.when ?? null,
-              text: x.post.text,
-              media: x.post.media,
-              cls: "is-clamped",
-            }),
-          )}
+      <span class="apub-ag__by"
+        >${raw(agentAvatar(x.agent, 16))}<span>Proposed by <b>${a?.name}</b> · ${pbName(x.playbookId)}</span></span
+      >
+      ${toWrite ? raw(html`<h3 class="apub-ag__angle">${x.angle}</h3>`) : raw(renderCompactBody(post))}
       ${raw(topicLine(x.topicId))}
       ${fig ? raw(html`<p class="apub-ag__fig"><b>${fig.value}</b> <span>${fig.label}</span></p>`) : ""}
     </div>
@@ -540,17 +523,7 @@ export function decision(x) {
   if (x.status === "done" && post) {
     return {
       title: `Going out at ${formatTimeOfDay(post.when)} on ${networkLabel(post.network)}`,
-      body: html`<div class="apub-ag-postcard">
-          ${raw(
-            preview({
-              profileId: post.profileId,
-              network: post.network,
-              when: post.when,
-              text: post.text,
-              media: post.media,
-            }),
-          )}
-        </div>
+      body: html`${raw(preview(post))}
         <p class="apub-ag__hint">It goes out at ${formatTimeOfDay(post.when)} unless you stop it.</p>`,
       primary: {
         label: "Stop",
@@ -579,17 +552,7 @@ export function decision(x) {
   if (isMove(x))
     return {
       title: `Move it to ${at(x.slot.when)}?`,
-      body: html`<div class="apub-ag-postcard">
-          ${raw(
-            preview({
-              profileId: src?.profileId,
-              network: src?.network,
-              when: src?.when,
-              text: src?.text,
-              media: src?.media,
-            }),
-          )}
-        </div>
+      body: html`${raw(preview(src))}
         <p class="apub-ag__hint">Now at ${at(src?.when)} on ${networkLabel(src?.network)}.</p>`,
       primary: { label: "Move it", attr: `data-apub-ag-approve="${x.id}"` },
       secondary: {
@@ -622,7 +585,9 @@ export function decision(x) {
   }
   return {
     title: actionOf(x.action)?.label || x.action,
-    body: html`<p class="apub-ag__quote">${x.post?.text || x.angle || ""}</p>`,
+    body: x.post?.text
+      ? preview({ ...x.post, profileId: x.slot?.profileId, when: x.slot?.when ?? null }, { strip: null })
+      : html`<p class="apub-ag__quote">${x.angle || ""}</p>`,
     primary: { label: "Open", attr: `data-apub-ag-open="${x.id}"` },
     others: [],
   };
@@ -1055,51 +1020,52 @@ export function panel(id, p, ui) {
       ${src && x.action === "fix-failed" && x.post
         ? raw(
             html`<section class="apub-ag-panel__failed" aria-label="The text that failed">
-              ${c ? raw('<span class="apub-ag__fix-k">The text that failed</span>') : ""} ${raw(failedPost(x, src, c))}
+              <span class="apub-ag__fix-k">The post that failed</span> ${raw(failedPost(x, src, c))}
             </section>`,
           )
         : ""}
-      ${x.post
+      ${x.post && toWrite
         ? raw(
             html`<section class="apub-cal-card apub-ag-panel__post" aria-label="The post">
-              ${toWrite
-                ? raw(
-                    html`<div class="apub-ag-panel__angle">
-                      <span class="apub-ag__slot"
-                        ><i class="${networkIcon(x.post.network)}" aria-hidden="true"></i>${networkLabel(
-                          x.post.network,
-                        )}
-                        · No slot yet</span
-                      >
-                      <span class="apub-ag__fix-k">The angle</span>
-                      <h3>${x.angle}</h3>
-                    </div>`,
-                  )
-                : raw(
-                    html`${raw(
-                        postHead(
-                          x.slot?.profileId || src?.profileId,
-                          x.post.network,
-                          x.action === "fix-failed" ? undefined : (x.slot?.when ?? null),
-                          x.goodUntil ? html` · Good until ${formatDayLabel(x.goodUntil)}` : "",
-                        ),
-                      )}
-                      <div class="ap-textarea-field">
-                        <textarea
-                          class="apub-ag-panel__text"
-                          rows="7"
-                          aria-label="Post text"
-                          data-apub-ag-text="${x.id}"
-                          ${open ? "" : "readonly"}
-                        >
-${p.draft ?? x.post.text}</textarea
-                        >
-                      </div>`,
-                  )}
+              <div class="apub-ag-panel__angle">
+                <span class="apub-ag__slot"
+                  ><i class="${networkIcon(x.post.network)}" aria-hidden="true"></i>${networkLabel(x.post.network)} · No
+                  slot yet</span
+                >
+                <span class="apub-ag__fix-k">The angle</span>
+                <h3>${x.angle}</h3>
+              </div>
               ${raw(mediaLine(x.post.media))}
               ${p.message ? raw(html`<p class="apub-ag__hint" role="status">${p.message}</p>`) : ""}
             </section>`,
           )
+        : ""}
+      ${x.post && !toWrite
+        ? raw(
+            html`<section class="apub-ag-panel__post" aria-label="The post">
+              ${x.action === "fix-failed" ? raw('<span class="apub-ag__fix-k">The fix I\'d retry</span>') : ""}
+              ${raw(panelPreview(x, src, c, p))}
+              <div class="apub-cal-card apub-ag-panel__edit" ${open ? "" : "hidden"}>
+                <label class="apub-ag__fix-k" for="apub-ag-text-${x.id}">Edit the text</label>
+                <div class="ap-textarea-field">
+                  <textarea
+                    id="apub-ag-text-${x.id}"
+                    class="apub-ag-panel__text"
+                    rows="7"
+                    aria-label="Post text"
+                    data-apub-ag-text="${x.id}"
+                    ${open ? "" : "readonly"}
+                  >
+${p.draft ?? x.post.text}</textarea
+                  >
+                </div>
+              </div>
+              ${p.message ? raw(html`<p class="apub-ag__hint" role="status">${p.message}</p>`) : ""}
+            </section>`,
+          )
+        : ""}
+      ${x.post
+        ? ""
         : raw(
             html`<section class="${card}">
               <h3>${d.title}</h3>

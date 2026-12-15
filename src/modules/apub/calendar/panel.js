@@ -8,46 +8,46 @@
 // draft lives in `form` and the panel is not rebuilt while it is open, so a
 // repaint (any store change) never eats what is being typed.
 
-import { html, raw, compactNumber, plural } from "../../../utils.js?v=3323";
-import { getPath } from "../../../router.js?v=3323";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3323";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3323";
+import { html, raw, compactNumber, plural } from "../../../utils.js?v=3329";
+import { getPath } from "../../../router.js?v=3329";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3329";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3329";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   networkMeta,
   networkLabel,
-} from "../../../social-profiles.js?v=3323";
-import { validatePost } from "../../../post-validation.js?v=3323";
-import { memberName } from "../../../org.js?v=3323";
-import { getContextById } from "../../../contexts-store.js?v=3323";
-import { agentOf } from "../agents/catalog.js?v=3323";
-import { getProposals } from "../state/proposals.js?v=3323";
-import { isOpen } from "../agents/needs-you.js?v=3323";
-import { agentAvatar, fixBlock } from "../agents/pages.js?v=3323";
-import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3323";
+} from "../../../social-profiles.js?v=3329";
+import { validatePost } from "../../../post-validation.js?v=3329";
+import { memberName } from "../../../org.js?v=3329";
+import { getContextById } from "../../../contexts-store.js?v=3329";
+import { agentOf } from "../agents/catalog.js?v=3329";
+import { getProposals } from "../state/proposals.js?v=3329";
+import { isOpen } from "../agents/needs-you.js?v=3329";
+import { agentAvatar, fixBlock, asPost, stripOf } from "../agents/pages.js?v=3329";
+import { renderListCard } from "../../../components/post-preview.js?v=3329";
+import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3329";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../../../modal-coordinator.js?v=3323";
-import * as D from "./dates.js?v=3323";
-import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3323";
+} from "../../../modal-coordinator.js?v=3329";
+import * as D from "./dates.js?v=3329";
+import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3329";
 import {
   avatar,
   tone,
   profileName,
   status,
-  mediaChip,
-  postCard,
+  dayPost,
   ghostCard,
   NOTE_COLORS,
   check,
   select,
   keepFocus,
-} from "./view.js?v=3323";
+} from "./view.js?v=3329";
 
 let scrim = null;
 let panel = null;
@@ -195,7 +195,6 @@ function postPanel(id) {
       `<div class="apub-cal-panel__body"><p>It was deleted.</p></div>`
     );
   const group = getPosts({ groupId: p.groupId });
-  const meta = networkMeta(p.network);
   const { errors } = p.status === "published" ? { errors: [] } : validatePost(asDraft(p));
   const rejected = p.approvalRejected && [...p.history].reverse().find((h) => h.note || h.to === "unapproved");
   // Prod's approval status card, unframed under the head, with its answers.
@@ -255,7 +254,7 @@ function postPanel(id) {
         <span class="apub-cal-fix__who"
           >${raw(agentAvatar(fix.agent, 24))}<span><b>${agentOf(fix.agent)?.name}</b> has a fix</span></span
         >
-        ${raw(fixBlock(fix, p, { withOld: false }))}
+        ${raw(fixBlock(fix, p))}
         <span class="apub-cal-fix__acts">
           <button type="button" class="ap-button stroked grey" data-apub-ag-open="${fix.id}">Open the proposal</button>
           <button type="button" class="ap-button stroked blue" data-apub-ag-approve="${fix.id}">
@@ -299,40 +298,7 @@ function postPanel(id) {
             infobox("warning", "ap-icon-warning", "It can't publish as it is", errors.map((e) => e.message).join(" ")),
           )
         : ""}
-      <article class="apub-cal-card" aria-label="Preview on ${meta?.label || p.network}">
-        ${p.failure
-          ? raw(
-              html`<div class="ap-status-card red">
-                <div class="upper">
-                  <i class="ap-icon-error" aria-hidden="true"></i>
-                  <div class="flow"><span>This post failed</span></div>
-                </div>
-                <p>${p.failure.message}</p>
-              </div>`,
-            )
-          : ""}
-        <div class="apub-cal-preview">
-          <span class="apub-cal-preview__who"
-            >${raw(avatar(p.profileId, p.network, 32))}<span
-              ><b>${profileName(p.profileId, p.network)}</b
-              ><span>${p.when == null ? "No date" : `${D.dayShort(D.keyOf(p.when))}, ${D.clock(p.when)}`}</span></span
-            ></span
-          >
-          ${(p.text || "").split(/\n{2,}/).map((t) => html`<p>${t}</p>`)}
-          ${p.media?.length
-            ? raw(html`<div class="apub-cal-preview__media">${p.media.map((m) => mediaChip([m]))}</div>`)
-            : ""}
-        </div>
-        ${others.length
-          ? raw(
-              html`<footer class="apub-cal-card__foot">
-                <span>Also on</span
-                ><span class="ap-avatar-group">${others.map((g) => raw(avatar(g.profileId, g.network)))}</span>
-              </footer>`,
-            )
-          : ""}
-      </article>
-      ${raw(fixSection)}
+      ${raw(postPreview(p, others))} ${raw(fixSection)}
       ${p.metrics
         ? raw(
             html`<dl class="apub-cal-metrics apub-cal-card">
@@ -575,6 +541,32 @@ ${form.text}</textarea
     </div>`;
 }
 
+// Prod's List card (list-preview-card): the failure on top, the post as its
+// network shows it, « Also on » the group's other profiles in the grey footer.
+const failure = (p) =>
+  p.failure
+    ? html`<div class="ap-status-card red">
+        <div class="upper">
+          <i class="ap-icon-error" aria-hidden="true"></i>
+          <div class="flow"><span>This post failed</span></div>
+        </div>
+        <p>${p.failure.message}</p>
+      </div>`
+    : "";
+function postPreview(p, others = [], foot = "") {
+  return renderListCard(asPost(p), {
+    status: failure(p),
+    strip: stripOf(p),
+    foot: [
+      others.length
+        ? html`<span>Also on</span
+            ><span class="ap-avatar-group">${others.map((g) => avatar(g.profileId, g.network))}</span>`
+        : "",
+      foot,
+    ].join(""),
+  });
+}
+
 // ── The day panel ─────────────────────────────────────────────────────────
 function dayPanel(key) {
   const q = readQuery();
@@ -585,7 +577,7 @@ function dayPanel(key) {
   const notes = notesBetween(from, to);
   const opts = { moves: movesByPost(), windows: windowsByPost() };
   const items = [
-    ...posts.map((p) => [p.when, postCard(p, opts)]),
+    ...posts.map((p) => [p.when, dayPost(p, opts)]),
     ...ghosts.map((x) => [x.slot.when, ghostCard(x)]),
   ].sort((a, b) => a[0] - b[0]);
   const count = [posts.length && plural(posts.length, "post"), notes.length && plural(notes.length, "note")]

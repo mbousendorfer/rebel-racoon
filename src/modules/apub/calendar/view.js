@@ -18,22 +18,23 @@
 // Beside them, not a hook: « On hold » on a post that won't go out at its time,
 // and the brakes (Pause all, the critical alert) said once above the view.
 
-import { html, raw, plural } from "../../../utils.js?v=3323";
+import { html, raw, plural } from "../../../utils.js?v=3329";
 import {
   getConnectedProfiles,
   getAccountById,
   renderAvatar,
   networkLabel,
   NETWORK_ICON_BY_PLATFORM,
-} from "../../../social-profiles.js?v=3323";
-import { memberName } from "../../../org.js?v=3323";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3323";
-import { notesBetween } from "../state/collections.js?v=3323";
-import { agentOf } from "../agents/catalog.js?v=3323";
-import { HOOKS } from "../hooks.js?v=3323";
-import { STOP_REASONS } from "../agents/actions.js?v=3323";
-import { brakes, agentAvatar } from "../agents/pages.js?v=3323";
-import * as D from "./dates.js?v=3323";
+} from "../../../social-profiles.js?v=3329";
+import { memberName } from "../../../org.js?v=3329";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3329";
+import { notesBetween } from "../state/collections.js?v=3329";
+import { agentOf } from "../agents/catalog.js?v=3329";
+import { HOOKS } from "../hooks.js?v=3329";
+import { STOP_REASONS } from "../agents/actions.js?v=3329";
+import { brakes, agentAvatar, asPost, stripOf } from "../agents/pages.js?v=3329";
+import { renderListCard } from "../../../components/post-preview.js?v=3329";
+import * as D from "./dates.js?v=3329";
 import {
   ui,
   VIEWS,
@@ -55,7 +56,7 @@ import {
   hasFilters,
   profileOn,
   assignedToMe,
-} from "./model.js?v=3323";
+} from "./model.js?v=3329";
 
 export const NOTE_COLORS = ["yellow", "purple", "pink", "red", "blue", "green", "orange", "mint", "cyan", "grey"];
 // One status tone per post, prod's (list-status.tones.ts): it colours the card's
@@ -436,19 +437,42 @@ function filterRow(q) {
 // header: an approval, a failure); a grey-05 head with the status bar, the
 // account and the time; the text; the labels; the agents' marks at the foot.
 // Month (compact): prod's one-line chip, the bar, the account, the time, the text.
-export function postCard(p, { moves, windows, compact = false } = {}) {
-  const move = moves?.get(p.id);
-  const win = windows?.get(p.id);
-  const drag = p.status !== "published" && p.status !== "pending";
-  const key = statusKey(p);
-  const open = html`<button
+// The invisible button over a whole card: it opens the post's panel.
+const openButton = (p) =>
+  html`<button
     type="button"
     class="apub-cal-post__open"
     data-apub-cal-open="${p.id}"
-    aria-label="${STATUS_LABEL[key]} post on ${profileName(p.profileId, p.network)}${p.when
+    aria-label="${STATUS_LABEL[statusKey(p)]} post on ${profileName(p.profileId, p.network)}${p.when
       ? `, ${D.clock(p.when)}`
       : ""}: ${p.text}"
   ></button>`;
+const draggable = (p) => p.status !== "published" && p.status !== "pending";
+
+// The day panel's post: prod's List card (list-preview-card), the post as its
+// network shows it, the agents' marks in its grey footer. The whole card opens it.
+export function dayPost(p, { moves, windows } = {}) {
+  return html`<div
+    class="apub-cal-daypost"
+    ${attrs({ "data-apub-cal-post": p.id, draggable: draggable(p) ? "true" : "false" })}
+  >
+    ${raw(openButton(p))}
+    ${raw(
+      renderListCard(asPost(p), {
+        status: topCard(p),
+        strip: stripOf(p),
+        foot: marks(p, moves?.get(p.id), windows?.get(p.id)),
+      }),
+    )}
+  </div>`;
+}
+
+export function postCard(p, { moves, windows, compact = false } = {}) {
+  const move = moves?.get(p.id);
+  const win = windows?.get(p.id);
+  const drag = draggable(p);
+  const key = statusKey(p);
+  const open = openButton(p);
   const time = p.when == null ? "No date" : D.clock(p.when);
   const shell = (body) =>
     html`<div
