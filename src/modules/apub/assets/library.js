@@ -1,33 +1,53 @@
-// APub — the Asset library (/library?folder=<id> · ?bin=1). Folders four levels
-// deep, files (images, videos) in Grid or List, filters (Type, Usage, Labels,
-// Creator), a search in the folder or everywhere, Upload (a real file picker,
-// kept in memory), Create folder, Move, Add labels, Delete → the Recycle bin →
-// Restore, and Publish: the selection opens the Calendar's post panel with it
-// (`?post=new&media=<ids>`, P3a). « Used in N posts » counts the posts of
-// schedule-store whose media carry the file.
+// APub — the Asset library (/library?folder=<id> · ?bin=1), transcribed from
+// prod (content/library/frontend/libs/library/assets: library-asset-list,
+// -list-nav-top, -filter-nav, -list-actions, -create-actions, -grid-view,
+// -list-view, -list-empty). The top bar (the breadcrumb, the sort, Grid / List,
+// Create New), replaced by the bulk bar while files are selected; the filter
+// rail on the right (the search, « Search in this folder », Asset Type, Asset
+// usage, Labels, Creator); folders then files in three tile sizes, or the list.
+// Folders four levels deep, Upload (a real file picker, or files dropped on
+// the page, kept in memory), Move, Add labels, Delete → the Recycle bin →
+// Restore, Delete permanently, Empty bin; Publish opens the Calendar's post
+// panel with the selection (`?post=new&media=<ids>`, P3a). « Used in N posts »
+// counts the posts of schedule-store whose media carry the file.
 // Folder and bin live in the URL (Back works); the rest is this page's state.
 
-import { html, raw, fold, plural, formatDayLabel } from "../../../utils.js?v=3412";
-import { getPosts } from "../../../schedule-store.js?v=3412";
-import { list, get, add, update, remove } from "../state/collections.js?v=3412";
-import { memberName } from "../../../org.js?v=3412";
-import { setHashQuery } from "../../../url-state.js?v=3412";
-import { navigate } from "../../../router.js?v=3412";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3412";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3412";
-import { open as askName } from "../../../components/rename-modal.js?v=3412";
-import { dsSelect } from "../../../screens/clips/shared.js?v=3412";
-import { labelsDialog } from "../drafts/index.js?v=3412";
-import { openDialog } from "./dialog.js?v=3412";
+import { html, raw, fold, plural, formatDayLabel } from "../../../utils.js?v=3417";
+import { getPosts } from "../../../schedule-store.js?v=3417";
+import { list, get, add, update, remove } from "../state/collections.js?v=3417";
+import { getMember, memberName } from "../../../org.js?v=3417";
+import { setHashQuery } from "../../../url-state.js?v=3417";
+import { navigate } from "../../../router.js?v=3417";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3417";
+import { open as askName } from "../../../components/rename-modal.js?v=3417";
+import { dsSelect } from "../../../screens/clips/shared.js?v=3417";
+import { labelsDialog } from "../drafts/index.js?v=3417";
+import { showToast } from "../../../components/toast.js?v=3417";
+import { openDialog } from "./dialog.js?v=3417";
+import * as M from "../menu.js?v=3417";
 
 const MAX_DEPTH = 4;
 const BIN_DAYS = 30;
 const DAY = 86400000;
-const f = { type: "", usage: "", label: "", creator: "", q: "", scope: "folder" };
+const P = "assets";
+// The filters: multi-select, as prod's checkboxes; « Search in this folder » off by default.
+const f = { q: "", inFolder: false, type: new Set(), usage: new Set(), label: new Set(), creator: new Set() };
 const sel = new Set();
-let layout = "grid";
+let view = "grid";
+let size = "small";
+let sort = "";
 let root = null;
 let ctx = null;
+
+// Prod's sort options; the two by file size aren't kept (the files carry no size).
+const SORTS = {
+  "name-asc": "Name: A-Z",
+  "name-desc": "Name: Z-A",
+  "date-asc": "Oldest to Newest",
+  "date-desc": "Newest to Oldest",
+};
+const SIZES = { small: ["Small", "view-small-grid"], medium: ["Medium", "view-grid"], large: ["Large", "view-cards"] };
+const IMG = "./assets/illustrations/library/";
 
 // ── Facts ───────────────────────────────────────────────────────────────────
 const depth = (id) => (id ? 1 + depth(get("folders", id)?.parentId) : 0);
@@ -43,25 +63,40 @@ function usage() {
   for (const p of getPosts()) for (const m of p.media || []) n.set(m.id, (n.get(m.id) || 0) + 1);
   return n;
 }
-const duration = (s) => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "");
+const usedText = (n) => (n ? `Used in ${plural(n, "post")}` : "Unused");
+const ext = (a) => (a.name.match(/\.([a-z0-9]+)$/i)?.[1] || "").toUpperCase();
+const daysLeft = (a) => Math.max(0, BIN_DAYS - Math.floor((Date.now() - a.deletedAt) / DAY));
+const filtering = () => Boolean(f.q || f.type.size || f.usage.size || f.label.size || f.creator.size);
 
+// A search or a filter looks in every folder, unless « Search in this folder » (prod).
 function matches(a, used, folderId) {
-  const everywhere = f.q && f.scope === "all";
   return (
-    (everywhere || (a.folderId || null) === folderId) &&
+    (filtering() && !f.inFolder ? true : (a.folderId || null) === folderId) &&
     (!f.q || fold(a.name).includes(fold(f.q))) &&
-    (!f.type || a.kind === f.type) &&
-    (!f.usage || (f.usage === "used") === used.has(a.id)) &&
-    (!f.label || a.labels.includes(f.label)) &&
-    (!f.creator || a.createdBy === f.creator)
+    (!f.type.size || f.type.has(a.kind)) &&
+    (!f.usage.size || f.usage.has(used.has(a.id) ? "used" : "unused")) &&
+    (!f.label.size || a.labels.some((l) => f.label.has(l))) &&
+    (!f.creator.size || f.creator.has(a.createdBy))
   );
 }
-const filtering = () => Boolean(f.q || f.type || f.usage || f.label || f.creator);
+
+function sorted(items, bin) {
+  const by = sort || (bin ? "date-asc" : "name-asc");
+  const date = (a) => (bin ? a.deletedAt : a.createdAt) || 0;
+  const cmp = by.startsWith("name") ? (a, b) => a.name.localeCompare(b.name) : (a, b) => date(a) - date(b);
+  return [...items].sort(by.endsWith("desc") ? (a, b) => cmp(b, a) : cmp);
+}
 
 // ── Pieces ──────────────────────────────────────────────────────────────────
+// The tooltip says the action; the screen-reader name adds its object (« Delete agents-demo.mp4 »).
+const iconButton = (act, icon, label, cls = "transparent grey", name = label) =>
+  html`<button type="button" class="ap-icon-button ${cls}" data-apub-assets-act="${act}" data-tooltip="${label}">
+    <i class="ap-icon-${icon}" aria-hidden="true"></i><span class="apub-sr">${name}</span>
+  </button>`;
+
 const box = (id, label) =>
   raw(
-    html`<label class="ap-checkbox-container apub-assets__pick"
+    html`<label class="ap-checkbox-container"
       ><input
         type="checkbox"
         data-apub-assets-pick="${id}"
@@ -70,409 +105,564 @@ const box = (id, label) =>
     ></label>`,
   );
 
-const thumb = (a, size = "ap-icon-xl") =>
-  raw(
-    a.url
-      ? a.kind === "video"
-        ? html`<video src="${a.url}" muted playsinline preload="metadata" aria-hidden="true"></video>`
-        : html`<img src="${a.url}" alt="" />`
-      : html`<i class="${a.kind === "video" ? "ap-icon-video" : "ap-icon-image"} ${size}" aria-hidden="true"></i>`,
-  );
+// The still (a video's poster), an uploaded image itself, an uploaded video's first frame, or its glyph.
+function thumb(a) {
+  const src = a.thumb || (a.kind === "image" ? a.url : null);
+  if (src) return html`<img src="${src}" alt="" loading="lazy" />`;
+  if (a.url) return html`<video src="${a.url}" muted playsinline preload="metadata" aria-hidden="true"></video>`;
+  return html`<i class="ap-icon-${a.kind === "video" ? "video" : "image"}" aria-hidden="true"></i>`;
+}
 
-const usedText = (n) => (n ? `Used in ${plural(n, "post")}` : "Unused");
+// Prod's asset tile: the thumbnail, the play mark of a video, the white overlay
+// with its actions on hover, focus or selection, the checkbox, the name.
+function assetTile(a, used, bin) {
+  return html`<li class="apub-lib__asset${sel.has(a.id) ? " is-picked" : ""}" data-apub-assets-file="${a.id}">
+    <div class="apub-lib__thumb">
+      ${raw(thumb(a))}
+      ${a.kind === "video"
+        ? raw(`<span class="apub-lib__play" aria-hidden="true"><i class="ap-icon-play_fill"></i></span>`)
+        : ""}
+      <div class="apub-lib__over">
+        <span class="apub-lib__over-tl"
+          >${raw(
+            bin
+              ? iconButton(`purge:${a.id}`, "trash", "Delete permanently", undefined, `Delete ${a.name} permanently`)
+              : iconButton(`del:${a.id}`, "trash", "Delete", undefined, `Delete ${a.name}`),
+          )}</span
+        >
+        <span class="apub-lib__over-mid"
+          >${bin ? `${plural(daysLeft(a), "day")} remaining` : usedText(used.get(a.id) || 0)}</span
+        >
+        ${a.labels.length
+          ? raw(
+              html`<span class="apub-lib__over-bl" data-tooltip="${a.labels.join(", ")}"
+                ><i class="ap-icon-tag" aria-hidden="true"></i
+                ><span class="apub-sr">Labels: ${a.labels.join(", ")}</span></span
+              >`,
+            )
+          : ""}
+        ${bin
+          ? raw(
+              html`<span class="apub-lib__over-br"
+                >${raw(iconButton(`restore:${a.id}`, "reset", "Restore", undefined, `Restore ${a.name}`))}</span
+              >`,
+            )
+          : ""}
+      </div>
+      <span class="apub-lib__check">${box(a.id, `Select ${a.name}`)}</span>
+    </div>
+    <span class="apub-lib__name" title="${a.name}">${a.name}</span>
+  </li>`;
+}
 
+// Prod's folder tile: the folder, its name, its count; Delete and Rename on hover or focus.
 function folderTile(x, assets) {
   const files = assets.filter((a) => under(x.id).includes(a.folderId)).length;
-  return html`<li class="apub-assets__tile apub-assets__tile--folder">
-    <a class="apub-assets__folder" href="#/library?folder=${x.id}">
-      <i class="ap-icon-folder ap-icon-xl" aria-hidden="true"></i>
-      <span class="apub-assets__name">${x.name}</span>
-      <span class="apub-assets__meta">${plural(files, "file")}</span>
-    </a>
-    <span class="apub-assets__tile-actions">
-      <button
-        type="button"
-        class="ap-icon-button transparent grey"
-        data-apub-assets-act="renamefolder:${x.id}"
-        aria-label="Rename the folder ${x.name}"
-      >
-        <i class="ap-icon-pen" aria-hidden="true"></i>
-      </button>
-      <button
-        type="button"
-        class="ap-icon-button transparent grey"
-        data-apub-assets-act="delfolder:${x.id}"
-        aria-label="Delete the folder ${x.name}"
-      >
-        <i class="ap-icon-trash" aria-hidden="true"></i>
-      </button>
-    </span>
+  return html`<li class="apub-lib__folder">
+    <a class="apub-lib__folder-open" href="#/library?folder=${x.id}" title="${x.name}"
+      ><i class="ap-icon-folder" aria-hidden="true"></i><span class="apub-lib__folder-name">${x.name}</span></a
+    >
+    <span class="apub-lib__folder-count">${plural(files, "file")}</span>
+    <span class="apub-lib__folder-del">${raw(iconButton(`delfolder:${x.id}`, "trash", `Delete ${x.name}`))}</span>
+    <span class="apub-lib__folder-ren">${raw(iconButton(`renamefolder:${x.id}`, "pen", `Rename ${x.name}`))}</span>
   </li>`;
 }
 
-function fileTile(a, used, showPath) {
-  return html`<li class="apub-assets__tile${sel.has(a.id) ? " is-picked" : ""}" data-apub-assets-file="${a.id}">
-    ${box(a.id, `Select ${a.name}`)}
-    <span class="apub-assets__thumb"
-      >${thumb(a)}${a.durationSec
-        ? raw(html`<span class="apub-assets__dur">${duration(a.durationSec)}</span>`)
-        : ""}</span
-    >
-    <span class="apub-assets__name" title="${a.name}">${a.name}</span>
-    <span class="apub-assets__meta"
-      >${usedText(used.get(a.id) || 0)}${showPath
-        ? ` · ${
-            pathOf(a.folderId)
-              .map((x) => x.name)
-              .join(" › ") || "Library"
-          }`
-        : ""}</span
-    >
-    ${a.labels.length
-      ? raw(
-          html`<span class="apub-assets__labels"
-            >${a.labels.map((l) => html`<span class="ap-tag grey">${l}</span>`)}</span
-          >`,
-        )
-      : ""}
-  </li>`;
+// Prod's list view, as a DS table: folders, then files.
+function table(folders, files, assets, used, bin) {
+  const who = (id) => {
+    const m = getMember(id);
+    return html`<span class="apub-lib__who"
+      ><span class="ap-avatar size-16" aria-hidden="true"
+        ><span class="ap-avatar-initials">${m?.initials || "?"}</span></span
+      >${m ? memberName(id) : "Deleted user"}</span
+    >`;
+  };
+  return html`<table class="ap-table header-background apub-lib__table">
+    <thead>
+      <tr>
+        <th scope="col" class="apub-lib__col-pick"><span class="apub-sr">Select</span></th>
+        <th scope="col">Name</th>
+        <th scope="col">Creator</th>
+        <th scope="col">${bin ? "Deleted" : "Creation date"}</th>
+        <th scope="col">Extension</th>
+        <th scope="col">${bin ? "Deleted for good in" : "Usage"}</th>
+        <th scope="col"><span class="apub-sr">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      ${folders.map(
+        (x) =>
+          html`<tr class="apub-lib__row">
+            <td></td>
+            <td>
+              <a class="apub-lib__rowname" href="#/library?folder=${x.id}"
+                ><i class="ap-icon-folder apub-lib__rowfolder" aria-hidden="true"></i><b>${x.name}</b
+                ><span class="apub-lib__rowcount"
+                  >${plural(assets.filter((a) => under(x.id).includes(a.folderId)).length, "file")}</span
+                ></a
+              >
+            </td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td class="apub-lib__rowacts">
+              ${raw(iconButton(`renamefolder:${x.id}`, "pen", `Rename ${x.name}`))}
+              ${raw(iconButton(`delfolder:${x.id}`, "trash", `Delete ${x.name}`))}
+            </td>
+          </tr>`,
+      )}
+      ${files.map(
+        (a) =>
+          html`<tr class="apub-lib__row${sel.has(a.id) ? " is-picked" : ""}" data-apub-assets-file="${a.id}">
+            <td class="apub-lib__col-pick">${box(a.id, `Select ${a.name}`)}</td>
+            <td>
+              <span class="apub-lib__rowname"
+                ><span class="apub-lib__rowthumb" aria-hidden="true">${raw(thumb(a))}</span><b>${a.name}</b></span
+              >
+            </td>
+            <td>${raw(who(a.createdBy))}</td>
+            <td>${formatDayLabel(bin ? a.deletedAt : a.createdAt)}</td>
+            <td>${ext(a) || "—"}</td>
+            <td>${bin ? plural(daysLeft(a), "day") : usedText(used.get(a.id) || 0)}</td>
+            <td class="apub-lib__rowacts">
+              ${raw(
+                bin
+                  ? iconButton(`restore:${a.id}`, "reset", "Restore", undefined, `Restore ${a.name}`) +
+                      iconButton(
+                        `purge:${a.id}`,
+                        "trash",
+                        "Delete permanently",
+                        undefined,
+                        `Delete ${a.name} permanently`,
+                      )
+                  : iconButton(`del:${a.id}`, "trash", "Delete", undefined, `Delete ${a.name}`) +
+                      iconButton(
+                        `publish:${a.id}`,
+                        "paper-plane",
+                        "Publish this asset",
+                        undefined,
+                        `Publish ${a.name}`,
+                      ),
+              )}
+            </td>
+          </tr>`,
+      )}
+    </tbody>
+  </table>`;
 }
 
-function fileRow(a, used, showPath) {
-  return html`<tr data-apub-assets-file="${a.id}" class="${sel.has(a.id) ? "is-picked" : ""}">
-    <td class="apub-assets__pickcol">${box(a.id, `Select ${a.name}`)}</td>
-    <td>
-      <span class="apub-assets__rowname"
-        ><span class="apub-assets__thumb apub-assets__thumb--small">${thumb(a, "")}</span><b>${a.name}</b></span
-      >
-    </td>
-    <td>${a.kind === "video" ? `Video${a.durationSec ? `, ${duration(a.durationSec)}` : ""}` : "Image"}</td>
-    <td>
-      ${showPath
+function breadcrumb(folderId, bin) {
+  const step = (x, last) =>
+    html`<i class="ap-icon-chevron-right apub-lib__crumb-sep" aria-hidden="true"></i>${last
         ? raw(
-            html`<span class="apub-assets__path"
-              >${pathOf(a.folderId)
-                .map((x) => x.name)
-                .join(" › ") || "Library"}</span
+            html`<span class="apub-lib__crumb" aria-current="page"
+              ><i class="ap-icon-folder" aria-hidden="true"></i><b>${x.name}</b></span
             >`,
           )
-        : ""}${a.labels.map((l) => html`<span class="ap-tag grey">${l}</span>`)}
-    </td>
-    <td>${memberName(a.createdBy) || "Unknown"}</td>
-    <td class="apub-assets__num">${formatDayLabel(a.createdAt)}</td>
-    <td class="apub-assets__num">${usedText(used.get(a.id) || 0)}</td>
-  </tr>`;
-}
-
-// At the root the page title says Library already: no trail, no second title.
-function breadcrumb(folderId) {
-  const trail = pathOf(folderId);
-  if (!trail.length) return "";
-  return html`<nav class="apub-assets__crumbs" aria-label="Folder">
-    <a href="#/library">Library</a>
-    ${trail.map((x, i) =>
-      i === trail.length - 1
-        ? html`<i class="ap-icon-chevron-right" aria-hidden="true"></i><span aria-current="page">${x.name}</span>`
-        : html`<i class="ap-icon-chevron-right" aria-hidden="true"></i
-            ><a href="#/library?folder=${x.id}">${x.name}</a>`,
-    )}
+        : raw(
+            html`<a class="apub-lib__crumb" href="#/library?folder=${x.id}"
+              ><i class="ap-icon-folder" aria-hidden="true"></i><b>${x.name}</b></a
+            >`,
+          )}`;
+  const trail = bin ? [] : pathOf(folderId);
+  const rootLabel = html`<i class="ap-icon-${bin ? "trash" : "feature-library"}" aria-hidden="true"></i
+    ><b>${bin ? "Recycle bin" : "My library"}</b>`;
+  return html`<nav class="apub-lib__crumbs" aria-label="Folder">
+    ${trail.length
+      ? raw(html`<a class="apub-lib__crumb is-root" href="#/library">${raw(rootLabel)}</a>`)
+      : raw(html`<span class="apub-lib__crumb is-root" aria-current="page">${raw(rootLabel)}</span>`)}
+    ${trail.map((x, i) => step(x, i === trail.length - 1))}
   </nav>`;
 }
 
-function filterBar(assets) {
-  const opts = {
-    type: [
-      ["image", "Images"],
-      ["video", "Videos"],
-    ],
-    usage: [
-      ["used", "Used"],
-      ["unused", "Unused"],
-    ],
-    label: [...new Set(assets.flatMap((a) => a.labels))].sort().map((l) => [l, l]),
-    creator: [...new Set(assets.map((a) => a.createdBy))].map((id) => [id, memberName(id) || "Unknown"]),
-  };
-  const names = { type: "Type", usage: "Usage", label: "Labels", creator: "Creator" };
-  const all = { type: "All files", usage: "Any", label: "All labels", creator: "Anyone" };
-  const pick = (k, label, options, current, allLabel) =>
-    dsSelect({
-      label,
-      valueHtml: html`${options.find(([id]) => id === current)?.[1] || allLabel}`,
-      options: [
-        ...(allLabel ? [{ id: `${k}:`, label: allLabel }] : []),
-        ...options.map(([id, l]) => ({ id: `${k}:${id}`, label: l })),
-      ],
-      attr: "data-apub-assets-filter",
-      current: `${k}:${current}`,
-    });
-  return html`<div class="apub-assets__filters">
-    <div class="ap-input-group apub-assets__search">
-      <i class="ap-icon-search" aria-hidden="true"></i>
-      <input
-        type="search"
-        placeholder="Search files"
-        value="${f.q}"
-        data-apub-assets-search
-        aria-label="Search files"
-      />
-    </div>
-    ${raw(
-      pick(
-        "scope",
-        "Search in",
-        [
-          ["folder", "This folder"],
-          ["all", "Everywhere"],
-        ],
-        f.scope,
-      ),
-    )}
-    ${Object.keys(names).map((k) => pick(k, names[k], opts[k], f[k], all[k]))}
-    ${filtering()
-      ? raw(
-          html`<button type="button" class="ap-button ghost grey" data-apub-assets-act="clear">Reset filters</button>`,
-        )
-      : ""}
-  </div>`;
-}
-
-function bulkBar() {
-  return html`<div class="apub-assets__bulk" role="region" aria-label="Selected files">
-    <span>${plural(sel.size, "file selected", "files selected")}</span>
-    <button type="button" class="ap-button primary blue" data-apub-assets-act="publish">
-      <i class="ap-icon-calendar--plus" aria-hidden="true"></i><span>Publish</span>
-    </button>
-    <button type="button" class="ap-button stroked grey" data-apub-assets-act="move">
-      <i class="ap-icon-move" aria-hidden="true"></i><span>Move</span>
-    </button>
-    <button type="button" class="ap-button stroked grey" data-apub-assets-act="labels">
-      <i class="ap-icon-tag--plus" aria-hidden="true"></i><span>Add labels</span>
-    </button>
-    <button type="button" class="ap-button stroked grey" data-apub-assets-act="delete">
-      <i class="ap-icon-trash" aria-hidden="true"></i><span>Delete</span>
-    </button>
-    <button type="button" class="ap-button ghost grey" data-apub-assets-act="unselect">Clear selection</button>
-  </div>`;
-}
-
-function toolbar(folderId, binCount) {
+// Prod's « Create New » split button: the main button creates a folder (as
+// prod's does), the menu uploads files or creates a folder.
+function createButton(folderId) {
   const full = depth(folderId) >= MAX_DEPTH;
-  return html`<div class="apub-assets__tools">
-    <button type="button" class="ap-button stroked grey" data-apub-assets-act="bin">
-      <i class="ap-icon-trash" aria-hidden="true"></i><span>Recycle bin (${binCount})</span>
-    </button>
-    <span class="apub-assets__layout" role="group" aria-label="View">
+  const folderItem = [
+    "newfolder",
+    folderId ? "Create a subfolder" : "Create a new folder",
+    "ap-icon-folder--plus",
+    full ? { disabled: true, tooltip: "You can only have 4 levels of subfolders" } : {},
+  ];
+  return html`<span class="apub-menu apub-lib__create">
+    <span class="ap-split-button primary blue">
       <button
         type="button"
-        class="ap-icon-button transparent ${layout === "grid" ? "blue" : "grey"}"
-        data-apub-assets-act="layout:grid"
-        aria-pressed="${layout === "grid"}"
-        aria-label="Grid view"
-        data-tooltip="Grid view"
+        data-apub-assets-act="newfolder"
+        ${raw(full ? `disabled data-tooltip="You can only have 4 levels of subfolders"` : "")}
       >
-        <i class="ap-icon-view-grid" aria-hidden="true"></i>
+        <span>Create New</span>
       </button>
       <button
         type="button"
-        class="ap-icon-button transparent ${layout === "list" ? "blue" : "grey"}"
-        data-apub-assets-act="layout:list"
-        aria-pressed="${layout === "list"}"
-        aria-label="List view"
-        data-tooltip="List view"
+        data-apub-assets-menu="create"
+        aria-label="More ways to create"
+        aria-haspopup="menu"
+        aria-expanded="false"
       >
-        <i class="ap-icon-view-list" aria-hidden="true"></i>
+        <i class="ap-icon-chevron-down" aria-hidden="true"></i>
       </button>
     </span>
-    <button
+    ${raw(M.menuList(P, [["upload", "Upload file(s)", "ap-icon-upload"], folderItem], "is-right"))}
+  </span>`;
+}
+
+function viewButtons() {
+  const b = (v, icon, label) =>
+    html`<button
       type="button"
-      class="ap-button stroked grey"
-      data-apub-assets-act="newfolder"
-      ${raw(full ? `disabled title="Folders go ${MAX_DEPTH} levels deep at most"` : "")}
+      class="ap-icon-button stroked${view === v ? " blue" : ""}"
+      data-apub-assets-act="view:${v}"
+      aria-pressed="${view === v}"
+      data-tooltip="${label}"
     >
-      <i class="ap-icon-folder--plus" aria-hidden="true"></i><span>Create folder</span>
-    </button>
-    <button type="button" class="ap-button primary blue" data-apub-assets-act="upload">
-      <i class="ap-icon-upload" aria-hidden="true"></i><span>Upload files</span>
-    </button>
+      <i class="ap-icon-${icon}" aria-hidden="true"></i><span class="apub-sr">${label}</span>
+    </button>`;
+  return html`<span class="apub-lib__views" role="group" aria-label="View"
+    >${raw(b("grid", "view-small-grid", "Grid view") + b("list", "view-list", "List view"))}</span
+  >`;
+}
+
+function sortSelect(bin) {
+  const current = sort || (bin ? "date-asc" : "name-asc");
+  return dsSelect({
+    label: "Sort",
+    valueHtml: html`${SORTS[current]}`,
+    options: Object.entries(SORTS).map(([id, label]) => ({ id: `sort:${id}`, label })),
+    attr: "data-apub-assets-filter",
+    current: `sort:${current}`,
+    bare: true,
+    extraClass: "apub-lib__sort",
+  });
+}
+
+// Prod's bulk bar replaces the top bar while files are selected.
+function bulkBar(shown, bin) {
+  const all = shown.length && shown.every((a) => sel.has(a.id));
+  const picked = [...sel].map((id) => get("assets", id)).filter(Boolean);
+  const mixed = new Set(picked.map((a) => a.kind)).size > 1;
+  return html`<div class="apub-lib__bulk" role="region" aria-label="Selected files">
+    <label class="ap-checkbox-container${all ? "" : " indeterminate"}"
+      ><input type="checkbox" data-apub-assets-pickall checked /><i></i
+      ><span>${all ? "Unselect all" : "Select all"}</span></label
+    >
+    <span class="apub-lib__count" role="status">(${plural(sel.size, "file")} selected)</span>
+    ${raw(
+      bin
+        ? iconButton("bulkrestore", "reset", "Restore", "stroked") +
+            iconButton("bulkpurge", "trash", "Delete permanently", "stroked")
+        : iconButton("move", "folder--arrow-left", "Move to a folder", "stroked") +
+            iconButton("labels", "tag--plus", "Add labels", "stroked") +
+            iconButton("delete", "trash", "Delete", "stroked"),
+    )}
+    ${bin
+      ? ""
+      : raw(
+          html`<button
+            type="button"
+            class="ap-button primary blue apub-lib__publish"
+            data-apub-assets-act="publish"
+            ${raw(
+              mixed
+                ? `aria-disabled="true" data-tooltip="It is not possible to upload images and video at the same time"`
+                : "",
+            )}
+          >
+            <i class="ap-icon-paper-plane" aria-hidden="true"></i><span>Publish</span>
+          </button>`,
+        )}
+  </div>`;
+}
+
+function topBar(folderId, bin, shown, count) {
+  if (sel.size) return bulkBar(shown, bin);
+  const where = folderId ? `"${get("folders", folderId).name}"` : '"My library"';
+  return html`<div class="apub-lib__bar">
+    ${filtering()
+      ? raw(
+          html`<span class="apub-lib__searching"
+            >${f.inFolder ? raw(html`Search in <b>${where}</b>`) : "Search in all folders"}</span
+          >`,
+        )
+      : raw(breadcrumb(folderId, bin))}
+    ${raw(sortSelect(bin))} ${raw(viewButtons())}
+    ${bin
+      ? count
+        ? raw(
+            html`<button type="button" class="ap-button stroked red" data-apub-assets-act="emptybin">
+              <i class="ap-icon-trash" aria-hidden="true"></i><span>Empty bin</span>
+            </button>`,
+          )
+        : ""
+      : raw(createButton(folderId))}
     <input type="file" multiple accept="image/*,video/*" data-apub-assets-upload hidden />
   </div>`;
 }
 
-function libraryPage(folderId) {
+// Prod's filter rail.
+function rail(assets, bin) {
+  const group = (k, title, options) =>
+    options.length
+      ? html`<fieldset class="apub-lib__group">
+          <legend>${title}</legend>
+          <div class="apub-lib__options${k === "label" || k === "creator" ? " is-scroll" : ""}">
+            ${options.map(
+              ([id, label, lead = ""]) =>
+                html`<label class="ap-checkbox-container"
+                  ><input
+                    type="checkbox"
+                    data-apub-assets-check="${k}:${id}"
+                    ${raw(f[k].has(id) ? "checked" : "")}
+                  /><i></i><span class="apub-lib__option">${raw(lead)}<span>${label}</span></span></label
+                >`,
+            )}
+          </div>
+        </fieldset>`
+      : "";
+  const creators = [...new Set(assets.map((a) => a.createdBy))].map((id) => {
+    const m = getMember(id);
+    return [
+      id,
+      m ? memberName(id) : "Deleted user",
+      html`<span class="ap-avatar size-16" aria-hidden="true"
+        ><span class="ap-avatar-initials">${m?.initials || "?"}</span></span
+      >`,
+    ];
+  });
+  return html`<aside class="apub-lib__rail" aria-label="Filters">
+    <h2 class="ap-h4">Filters</h2>
+    <div class="ap-input-group apub-lib__search">
+      <i class="ap-icon-search" aria-hidden="true"></i>
+      <input
+        type="search"
+        placeholder="${bin ? "Search in the recycle bin" : "Search in library"}"
+        value="${f.q}"
+        data-apub-assets-search
+        aria-label="${bin ? "Search in the recycle bin" : "Search in library"}"
+      />
+    </div>
+    ${bin
+      ? ""
+      : raw(
+          html`<label class="ap-checkbox-container"
+            ><input type="checkbox" data-apub-assets-infolder ${raw(f.inFolder ? "checked" : "")} /><i></i
+            ><span>Search in this folder</span></label
+          >`,
+        )}
+    ${raw(
+      group("type", "Asset Type", [
+        ["image", "Images"],
+        ["video", "Videos"],
+      ]),
+    )}
+    ${raw(
+      group("usage", "Asset usage", [
+        ["used", "Used"],
+        ["unused", "Unused"],
+      ]),
+    )}
+    ${raw(
+      group(
+        "label",
+        "Labels",
+        [...new Set(assets.flatMap((a) => a.labels))].sort().map((l) => [l, l]),
+      ),
+    )}
+    ${raw(group("creator", "Creator", creators))}
+  </aside>`;
+}
+
+// Prod's empty states, one per case, each with its illustration.
+function empty(kind, folderId) {
+  const [img, w, h, title, line] = {
+    root: [
+      "folder",
+      330,
+      121,
+      "You don’t have any files in your library.",
+      "You can now upload a file or create a folder.",
+    ],
+    folder: [
+      "empty_folder",
+      152,
+      145,
+      "This folder is empty.",
+      "Drag and drop files onto this window to upload. Or click on the « Create New » button.",
+    ],
+    search: ["loupe", 399, 188, "None of your files or folders match your search", ""],
+    bin: ["bin", 135, 135, "The recycle bin is empty.", "Items placed in the recycle bin will appear here."],
+  }[kind];
+  return html`<div class="apub-lib__empty">
+    <img src="${IMG}${img}.png" alt="" width="${w}" height="${h}" />
+    <h2 class="ap-h1">${title}</h2>
+    ${line ? raw(html`<p class="ap-subtitle">${line}</p>`) : ""} ${kind === "root" ? raw(createButton(folderId)) : ""}
+  </div>`;
+}
+
+function page(folderId, bin) {
   if (folderId && !get("folders", folderId)) folderId = null;
   const all = list("assets");
   const assets = all.filter((a) => !a.deletedAt);
-  const binCount = all.length - assets.length;
+  const gone = all.filter((a) => a.deletedAt);
   const used = usage();
-  for (const id of sel) if (!assets.some((a) => a.id === id)) sel.delete(id);
-  const everywhere = Boolean(f.q && f.scope === "all");
-  const folders = filtering() ? [] : list("folders").filter((x) => (x.parentId || null) === folderId);
-  const files = assets.filter((a) => matches(a, used, folderId)).sort((a, b) => b.createdAt - a.createdAt);
+  const pool = bin ? gone : assets;
+  const folders =
+    bin || filtering()
+      ? []
+      : sorted(
+          list("folders").filter((x) => (x.parentId || null) === folderId),
+          false,
+        );
+  const files = sorted(
+    pool.filter((a) => (bin ? !filtering() || matches(a, used, a.folderId || null) : matches(a, used, folderId))),
+    bin,
+  );
+  // A file hidden by a filter, or gone elsewhere, leaves the selection.
+  for (const id of sel) if (!files.some((a) => a.id === id)) sel.delete(id);
 
   let body;
-  if (!folders.length && !files.length) {
-    body = filtering()
-      ? renderEmptyState({
-          icon: "ap-icon-search",
-          title: "No files match these filters",
-          body: everywhere ? "Nothing in the whole library." : "Nothing in this folder. Try searching everywhere.",
-          actionHtml: `<button type="button" class="ap-button stroked grey" data-apub-assets-act="clear">Reset filters</button>`,
-          wrapperClass: "apub-empty",
-          level: 2,
-        })
-      : renderEmptyState({
-          icon: "ap-icon-image",
-          title: folderId ? "This folder is empty" : "No files yet",
-          body: "Upload images and videos to use them in your posts.",
-          wrapperClass: "apub-empty",
-          level: 2,
-        });
-  } else if (layout === "list") {
-    body = html`${folders.length
-      ? raw(
-          html`<ul class="apub-assets__grid is-folders">
-            ${folders.map((x) => folderTile(x, assets))}
-          </ul>`,
-        )
-      : ""}
-    ${files.length
-      ? raw(
-          html`<table class="ap-table outer-border header-background clickable-rows apub-assets__table">
-            <thead>
-              <tr>
-                <th scope="col" class="apub-assets__pickcol"><span class="apub-sr">Select</span></th>
-                <th scope="col">Name</th>
-                <th scope="col">Type</th>
-                <th scope="col">${everywhere ? "Folder and labels" : "Labels"}</th>
-                <th scope="col">Creator</th>
-                <th scope="col">Added</th>
-                <th scope="col">Usage</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${files.map((a) => fileRow(a, used, everywhere))}
-            </tbody>
-          </table>`,
-        )
-      : ""}`;
-  } else {
-    body = html`${folders.length
-      ? raw(
-          html`<ul class="apub-assets__grid is-folders">
-            ${folders.map((x) => folderTile(x, assets))}
-          </ul>`,
-        )
-      : ""}
-    ${files.length
-      ? raw(
-          html`<ul class="apub-assets__grid">
-            ${files.map((a) => fileTile(a, used, everywhere))}
-          </ul>`,
-        )
-      : ""}`;
-  }
-  // The tools sit on the tabs' row (apub-assets.css), the filters on a row of their own.
-  return html`${raw(breadcrumb(folderId))}${raw(toolbar(folderId, binCount))}
-    <div class="apub-assets__head">${raw(sel.size ? bulkBar() : assets.length ? filterBar(assets) : "")}</div>
-    ${raw(body)}`;
-}
-
-function binPage() {
-  const gone = list("assets")
-    .filter((a) => a.deletedAt)
-    .sort((a, b) => b.deletedAt - a.deletedAt);
-  const left = (a) => Math.max(0, BIN_DAYS - Math.floor((Date.now() - a.deletedAt) / DAY));
-  return html`<nav class="apub-assets__crumbs" aria-label="Folder">
-      <a href="#/library">Library</a><i class="ap-icon-chevron-right" aria-hidden="true"></i
-      ><span aria-current="page">Recycle bin</span>
-    </nav>
-    <div class="apub-assets__head">
-      <p class="apub-assets__hint">Files stay here ${BIN_DAYS} days, then they're deleted for good.</p>
-      ${gone.length
-        ? raw(
-            html`<button type="button" class="ap-button stroked grey" data-apub-assets-act="emptybin">
-              Empty bin
+  if (!folders.length && !files.length)
+    body = empty(filtering() ? "search" : bin ? "bin" : folderId ? "folder" : "root", folderId);
+  else if (view === "list") body = table(folders, files, assets, used, bin);
+  else
+    body = html`<div class="apub-lib__sizes" role="group" aria-label="Tile size">
+        ${Object.entries(SIZES).map(
+          ([k, [label, icon]]) =>
+            html`<button
+              type="button"
+              class="ap-icon-button stroked${size === k ? " blue" : ""}"
+              data-apub-assets-act="size:${k}"
+              aria-pressed="${size === k}"
+              data-tooltip="${label}"
+            >
+              <i class="ap-icon-${icon}" aria-hidden="true"></i><span class="apub-sr">${label}</span>
             </button>`,
+        )}
+      </div>
+      ${folders.length
+        ? raw(
+            html`<h2 class="ap-h4">Folders</h2>
+              <ul class="apub-lib__grid is-${size}">
+                ${folders.map((x) => folderTile(x, assets))}
+              </ul>`,
           )
         : ""}
+      ${files.length
+        ? raw(
+            html`${bin ? "" : raw(`<h2 class="ap-h4">Files</h2>`)}
+              <ul class="apub-lib__grid is-${size}">
+                ${files.map((a) => assetTile(a, used, bin))}
+              </ul>`,
+          )
+        : ""}`;
+
+  return html`<div class="apub-lib${bin ? " is-bin" : ""}">
+    <div class="apub-lib__main" data-apub-assets-drop>
+      ${!bin && !folderId && !filtering() && !folders.length && !files.length
+        ? ""
+        : raw(topBar(folderId, bin, files, gone.length))}
+      ${bin
+        ? raw(
+            html`<div class="ap-infobox info apub-lib__note" role="note">
+              <i class="ap-icon-info" aria-hidden="true"></i>
+              <div class="ap-infobox-content">
+                <div class="ap-infobox-texts">
+                  <span class="ap-infobox-message"
+                    >Items placed in the recycle bin will be permanently deleted after ${BIN_DAYS} days</span
+                  >
+                </div>
+              </div>
+            </div>`,
+          )
+        : ""}
+      ${filtering() && (folders.length || files.length)
+        ? raw(html`<p class="apub-lib__results"><b>Search results</b> (${files.length})</p>`)
+        : ""}
+      <div class="apub-lib__content">${raw(body)}</div>
+      <div class="apub-lib__drop" aria-hidden="true">
+        <i class="ap-icon-image" aria-hidden="true"></i>
+        <p class="ap-h1">Drag and drop<br />your photos/videos here</p>
+      </div>
     </div>
-    ${gone.length
-      ? raw(
-          html`<table class="ap-table outer-border header-background apub-assets__table">
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Was in</th>
-                <th scope="col">Deleted</th>
-                <th scope="col"><span class="apub-sr">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              ${gone.map(
-                (a) =>
-                  html`<tr>
-                    <td>
-                      <span class="apub-assets__rowname"
-                        ><span class="apub-assets__thumb apub-assets__thumb--small">${thumb(a, "")}</span
-                        ><b>${a.name}</b></span
-                      >
-                    </td>
-                    <td>
-                      ${pathOf(a.folderId)
-                        .map((x) => x.name)
-                        .join(" › ") || "Library"}
-                    </td>
-                    <td>${formatDayLabel(a.deletedAt)} · deleted for good in ${plural(left(a), "day")}</td>
-                    <td class="apub-assets__rowactions">
-                      <button type="button" class="ap-button ghost blue" data-apub-assets-act="restore:${a.id}">
-                        Restore
-                      </button>
-                      <button type="button" class="ap-button ghost grey" data-apub-assets-act="purge:${a.id}">
-                        Delete for good
-                      </button>
-                    </td>
-                  </tr>`,
-              )}
-            </tbody>
-          </table>`,
-        )
-      : raw(
-          renderEmptyState({
-            icon: "ap-icon-trash",
-            title: "The Recycle bin is empty",
-            body: "Deleted files wait here for 30 days.",
-            wrapperClass: "apub-empty",
-            level: 2,
-          }),
-        )}`;
+    ${raw(rail(pool, bin))}
+  </div>`;
 }
 
 export function render(target, c) {
   root = target;
   ctx = c;
-  target.innerHTML = c.query.get("bin") ? binPage() : libraryPage(c.query.get("folder") || null);
+  const bin = Boolean(c.query.get("bin"));
+  target.innerHTML = page(bin ? null : c.query.get("folder") || null, bin);
+  const all = target.querySelector("[data-apub-assets-pickall]");
+  if (all) all.indeterminate = all.closest(".indeterminate") !== null;
+  bindDrop(target, bin);
 }
 
-const repaint = () => root?.isConnected && render(root, ctx);
+const repaint = () => root?.isConnected && M.keepFocus(root, P, () => render(root, ctx));
 const here = () => (get("folders", ctx.query.get("folder")) ? ctx.query.get("folder") : null);
+
+// ── Upload: the file picker, or files dropped on the page (prod's drop zone) ─
+function addFiles(files) {
+  const folderId = here();
+  for (const file of files) {
+    if (!/^(image|video)\//.test(file.type)) continue;
+    add("assets", {
+      name: file.name,
+      kind: file.type.startsWith("video/") ? "video" : "image",
+      folderId,
+      labels: [],
+      createdBy: "u-me",
+      createdAt: Date.now(),
+      deletedAt: null,
+      // In memory only: the prototype keeps the file for this visit.
+      url: URL.createObjectURL(file),
+    });
+  }
+}
+
+function bindDrop(target, bin) {
+  const zone = target.querySelector("[data-apub-assets-drop]");
+  if (!zone || bin) return;
+  const files = (e) => [...(e.dataTransfer?.items || [])].some((i) => i.kind === "file");
+  zone.addEventListener("dragover", (e) => {
+    if (!files(e)) return;
+    e.preventDefault();
+    zone.classList.add("is-dragging");
+  });
+  zone.addEventListener("dragleave", (e) => {
+    if (!zone.contains(e.relatedTarget)) zone.classList.remove("is-dragging");
+  });
+  zone.addEventListener("drop", (e) => {
+    if (!files(e)) return;
+    e.preventDefault();
+    zone.classList.remove("is-dragging");
+    addFiles(e.dataTransfer.files);
+  });
+}
 
 // ── Gestures ────────────────────────────────────────────────────────────────
 function moveDialog(ids) {
+  const from = new Set(ids.map((id) => get("assets", id)?.folderId || ""));
+  const here = from.size === 1 ? [...from][0] : null;
   const opt = (id, name, level) =>
     html`<label class="apub-dialog__choice" style="--apub-indent: ${level}"
-      ><span class="ap-radio-container"><input type="radio" name="apubMoveFolder" value="${id}" /></span
-      ><span>${name}</span></label
+      ><span class="ap-radio-container"
+        ><input type="radio" name="apubMoveFolder" value="${id}" ${raw(id === here ? "disabled" : "")} /></span
+      ><span>${name}${id === here ? " (current folder)" : ""}</span></label
     >`;
   const tree = (parentId, level) =>
     list("folders")
       .filter((x) => (x.parentId || null) === parentId)
       .flatMap((x) => [opt(x.id, x.name, level), ...tree(x.id, level + 1)]);
   openDialog({
-    title: `Move ${plural(ids.length, "file")} to a folder`,
+    title: "Move to a folder",
     confirmLabel: "Move",
     body: html`<fieldset class="apub-dialog__field apub-dialog__tree">
-      <legend class="apub-dialog__label">Folder</legend>
-      ${raw(opt("", "Library (no folder)", 0))} ${tree(null, 1)}
+      <legend class="apub-dialog__label">Select a folder</legend>
+      ${raw(opt("", "My library", 0))} ${tree(null, 1)}
     </fieldset>`,
     onConfirm(el) {
       const to = el.querySelector("input[name=apubMoveFolder]:checked");
@@ -488,28 +678,68 @@ function deleteFolder(id) {
   const ids = under(id);
   const files = list("assets").filter((a) => !a.deletedAt && ids.includes(a.folderId));
   confirm({
-    title: `Delete the folder "${x.name}"?`,
+    title: "Delete this folder?",
     body: files.length
-      ? `${files.length === 1 ? "Its file goes" : `Its ${files.length} files go`} to the Recycle bin for ${BIN_DAYS} days. The folder${ids.length > 1 ? " and its folders" : ""} can't be brought back.`
-      : "The folder can't be brought back.",
-    confirmLabel: "Delete folder",
+      ? `Its ${plural(files.length, "file")} will be sent to your recycle bin; restored, they come back to My library. The folder${ids.length > 1 ? ` and its ${plural(ids.length - 1, "subfolder")}` : ""} can't be brought back.`
+      : `The folder${ids.length > 1 ? ` and its ${plural(ids.length - 1, "subfolder")}` : ""} can't be brought back.`,
+    confirmLabel: "Delete",
     danger: true,
     onConfirm() {
       const at = Date.now();
       // A restored file comes back to the library's top level: its folder is gone.
       for (const a of files) update("assets", a.id, { deletedAt: at, folderId: null });
       for (const fid of ids) remove("folders", fid);
+      if (ids.includes(here())) navigate(x.parentId ? `/library?folder=${x.parentId}` : "/library");
     },
   });
 }
 
+function deleteFiles(ids) {
+  confirm({
+    title: ids.length === 1 ? "Delete this file?" : "Delete these files?",
+    body:
+      ids.length === 1
+        ? "If you delete this file, it will be sent to your recycle bin."
+        : `If you delete these files, they will be sent to your recycle bin. They will be permanently deleted in ${BIN_DAYS} days.`,
+    confirmLabel: "Delete",
+    danger: true,
+    onConfirm() {
+      const at = Date.now();
+      ids.forEach((id) => sel.delete(id));
+      for (const id of ids) update("assets", id, { deletedAt: at });
+    },
+  });
+}
+
+function purgeFiles(ids, label = "Delete permanently") {
+  confirm({
+    title: ids.length === 1 ? "Delete this file permanently?" : `Delete ${plural(ids.length, "file")} permanently?`,
+    body: `${ids.length === 1 ? "It" : "They"} will no longer be available in your library. This can't be undone.`,
+    confirmLabel: label,
+    danger: true,
+    onConfirm() {
+      ids.forEach((id) => sel.delete(id));
+      ids.forEach((id) => remove("assets", id));
+    },
+  });
+}
+
+// A restored file leaves the bin for a place the page doesn't show: the toast says where.
+function restoreFiles(ids) {
+  ids.forEach((id) => update("assets", id, { deletedAt: null }));
+  const where = pathOf(get("assets", ids[0])?.folderId).at(-1)?.name || "My library";
+  showToast(ids.length === 1 ? `Restored to ${where}.` : `${plural(ids.length, "file")} restored.`);
+}
+
+function publish(ids) {
+  const q = new URLSearchParams(ctx.query);
+  q.set("post", "new");
+  q.set("media", ids.join(","));
+  setHashQuery(ctx.path, q);
+}
+
 const act = {
-  publish() {
-    const q = new URLSearchParams(ctx.query);
-    q.set("post", "new");
-    q.set("media", [...sel].join(","));
-    setHashQuery(ctx.path, q);
-  },
+  publish: (id) => publish(id ? [id] : [...sel]),
   move: () => moveDialog([...sel]),
   labels: () =>
     labelsDialog({
@@ -521,93 +751,77 @@ const act = {
         for (const id of ids) update("assets", id, { labels: [...new Set([...get("assets", id).labels, ...labels])] });
       },
     }),
-  delete() {
-    const ids = [...sel];
-    confirm({
-      title: ids.length === 1 ? "Delete this file?" : `Delete ${plural(ids.length, "file")}?`,
-      body: `${ids.length === 1 ? "It goes" : "They go"} to the Recycle bin, where you can restore ${ids.length === 1 ? "it" : "them"} for ${BIN_DAYS} days.`,
-      confirmLabel: "Delete",
-      danger: true,
-      onConfirm() {
-        const at = Date.now();
-        sel.clear();
-        for (const id of ids) update("assets", id, { deletedAt: at });
-      },
-    });
-  },
-  unselect() {
-    sel.clear();
+  delete: () => deleteFiles([...sel]),
+  del: (id) => deleteFiles([id]),
+  view(v) {
+    view = v;
     repaint();
   },
-  clear() {
-    Object.assign(f, { type: "", usage: "", label: "", creator: "", q: "" });
+  size(v) {
+    size = v;
     repaint();
   },
-  layout(v) {
-    layout = v;
-    repaint();
-  },
-  bin: () => navigate("/library?bin=1"),
   upload: () => root.querySelector("[data-apub-assets-upload]").click(),
   newfolder() {
     const parentId = here();
     if (depth(parentId) >= MAX_DEPTH) return;
     askName({
-      title: "Create folder",
+      title: "New folder",
       placeholder: "Folder name",
-      confirmLabel: "Create folder",
+      confirmLabel: "Create",
       onSubmit: (name) => add("folders", { name: name.trim(), parentId }),
     });
   },
   renamefolder(id) {
     askName({
-      title: "Rename folder",
+      title: "Rename your folder",
       initialName: get("folders", id).name,
       placeholder: "Folder name",
+      confirmLabel: "Rename",
       onSubmit: (name) => update("folders", id, { name: name.trim() }),
     });
   },
   delfolder: deleteFolder,
-  restore: (id) => update("assets", id, { deletedAt: null }),
-  purge(id) {
-    confirm({
-      title: `Delete "${get("assets", id).name}" for good?`,
-      body: "It leaves the Recycle bin and can't be restored.",
-      confirmLabel: "Delete for good",
-      danger: true,
-      onConfirm: () => remove("assets", id),
-    });
+  // Restoring is undone by deleting again: no confirm (the house's destructive pattern).
+  restore(id) {
+    sel.delete(id);
+    restoreFiles([id]);
   },
-  emptybin() {
-    const gone = list("assets").filter((a) => a.deletedAt);
-    confirm({
-      title: `Delete ${plural(gone.length, "file")} for good?`,
-      body: "The Recycle bin is emptied. Nothing in it can be restored after this.",
-      confirmLabel: "Empty bin",
-      danger: true,
-      onConfirm: () => gone.forEach((a) => remove("assets", a.id)),
-    });
+  bulkrestore() {
+    const ids = [...sel];
+    sel.clear();
+    restoreFiles(ids);
   },
+  purge: (id) => purgeFiles([id]),
+  bulkpurge: () => purgeFiles([...sel]),
+  emptybin: () =>
+    purgeFiles(
+      list("assets")
+        .filter((a) => a.deletedAt)
+        .map((a) => a.id),
+      "Empty bin",
+    ),
 };
 
 export function onClick(e) {
   if (!root) return;
+  if (M.menuClick(e, root, P)) return;
   const t = e.target;
   const a = t.closest("[data-apub-assets-act]");
   if (a) {
+    if (a.disabled || a.getAttribute("aria-disabled") === "true") return;
     const [name, arg] = a.dataset.apubAssetsAct.split(/:(.*)/s);
     return act[name]?.(arg);
   }
   const opt = t.closest("[data-apub-assets-filter]");
   if (opt) {
-    const [k, v] = opt.dataset.apubAssetsFilter.split(/:(.*)/s);
-    f[k] = v;
+    sort = opt.dataset.apubAssetsFilter.split(":")[1];
     opt.closest("details")?.removeAttribute("open");
     return repaint();
   }
-  // A click on a file that isn't its checkbox picks it too: the library is a picker.
+  // A click on a file that isn't one of its controls picks it: the library is a picker.
   const file = t.closest("[data-apub-assets-file]");
-  if (file && !t.closest("input, .ap-checkbox-container, a, button")) {
+  if (file && !t.closest("input, .ap-checkbox-container, a, button, [tabindex]")) {
     const id = file.dataset.apubAssetsFile;
     sel.has(id) ? sel.delete(id) : sel.add(id);
     repaint();
@@ -620,30 +834,35 @@ export function onChange(e) {
     t.checked ? sel.add(t.dataset.apubAssetsPick) : sel.delete(t.dataset.apubAssetsPick);
     return repaint();
   }
+  // Prod's « Select all »: every file shown, or none once all are.
+  if (t.matches("[data-apub-assets-pickall]")) {
+    const shown = [...root.querySelectorAll("[data-apub-assets-pick]")].map((x) => x.dataset.apubAssetsPick);
+    const all = shown.every((id) => sel.has(id));
+    sel.clear();
+    if (!all) shown.forEach((id) => sel.add(id));
+    return repaint();
+  }
+  if (t.matches("[data-apub-assets-check]")) {
+    const [k, v] = t.dataset.apubAssetsCheck.split(/:(.*)/s);
+    t.checked ? f[k].add(v) : f[k].delete(v);
+    return repaint();
+  }
+  if (t.matches("[data-apub-assets-infolder]")) {
+    f.inFolder = t.checked;
+    return repaint();
+  }
   if (t.matches("[data-apub-assets-upload]")) {
-    const folderId = here();
-    for (const file of t.files) {
-      add("assets", {
-        name: file.name,
-        kind: file.type.startsWith("video/") ? "video" : "image",
-        folderId,
-        labels: [],
-        createdBy: "u-me",
-        createdAt: Date.now(),
-        deletedAt: null,
-        // In memory only: the prototype keeps the file for this visit.
-        url: URL.createObjectURL(file),
-      });
-    }
+    addFiles(t.files);
     t.value = "";
   }
 }
 
 export function onInput(e) {
   if (!e.target.matches("[data-apub-assets-search]")) return;
+  const [from, to] = [e.target.selectionStart, e.target.selectionEnd];
   f.q = e.target.value;
   repaint();
-  const input = root.querySelector("[data-apub-assets-search]");
-  input.focus();
-  input.setSelectionRange(f.q.length, f.q.length);
+  root.querySelector("[data-apub-assets-search]").setSelectionRange(from, to);
 }
+
+export const onKeydown = (e) => M.menuKeydown(e, root);

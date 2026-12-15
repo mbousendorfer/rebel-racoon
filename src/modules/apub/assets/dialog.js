@@ -4,21 +4,22 @@
 // (styles/screens/apub-assets.css). One open at a time. A delete is the app's
 // confirm-modal, a name the rename-modal: this is only for a form.
 //
-// openDialog({ title, body, confirmLabel, onConfirm(el), onMount?(el) }):
+// openDialog({ title, body, confirmLabel, onConfirm(el), onMount?(el), wide?, cls? }):
 // onConfirm returning false keeps the dialog open (a field to fix).
 
-import { html, raw } from "../../../utils.js?v=3412";
-import { requestOpen, notifyClose, showOverlay } from "../../../modal-coordinator.js?v=3412";
+import { html, raw } from "../../../utils.js?v=3417";
+import { requestOpen, notifyClose, showOverlay } from "../../../modal-coordinator.js?v=3417";
 
 const ID = "apub-dialog";
 let current = null;
 
-export function openDialog({ title, body, confirmLabel = "Save", onConfirm, onMount, wide = false }) {
+export function openDialog({ title, body, confirmLabel = "Save", onConfirm, onMount, wide = false, cls = "" }) {
+  const opener = document.activeElement;
   closeDialog();
   const backdrop = document.createElement("div");
   backdrop.className = "app-modal-backdrop";
   const el = document.createElement("aside");
-  el.className = `ap-dialog apub-dialog${wide ? " apub-dialog--wide" : ""}`;
+  el.className = `ap-dialog apub-dialog${wide ? " apub-dialog--wide" : ""} ${cls}`;
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-modal", "true");
   el.setAttribute("aria-labelledby", "apubDialogTitle");
@@ -44,7 +45,7 @@ export function openDialog({ title, body, confirmLabel = "Save", onConfirm, onMo
   });
   backdrop.addEventListener("click", closeDialog);
   document.addEventListener("keydown", onKey);
-  current = { el, backdrop, onKey };
+  current = { el, backdrop, onKey, opener };
   requestOpen(ID, closeDialog);
   showOverlay(el, backdrop);
   onMount?.(el);
@@ -53,10 +54,14 @@ export function openDialog({ title, body, confirmLabel = "Save", onConfirm, onMo
 
 export function closeDialog() {
   if (!current) return;
-  const { el, backdrop, onKey } = current;
+  const { el, backdrop, onKey, opener } = current;
   current = null;
   document.removeEventListener("keydown", onKey);
   el.remove();
   backdrop.remove();
   notifyClose(ID);
+  // The focus goes back where it was, when that control is still on the page.
+  // An item of a ⋯ menu is hidden by then: its menu's trigger takes it.
+  const back = opener?.closest?.(".apub-menu")?.querySelector("[aria-haspopup=menu]") || opener;
+  if (back?.isConnected) back.focus();
 }
