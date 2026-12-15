@@ -7,10 +7,10 @@
 // folders, assets and queues may grow in P3b, which owns Drafts and Library.
 // In memory; a reload re-seeds. A first-time user starts with none.
 
-import { APUB_ASSETS, APUB_CATEGORIES, APUB_FOLDERS, APUB_NOTES, APUB_QUEUES } from "../../../mocks.js?v=3363";
-import { isNewUser } from "../../../user-mode.js?v=3363";
-import { createNotifier } from "../../../store-utils.js?v=3363";
-import { newId } from "../../../utils.js?v=3363";
+import { APUB_ASSETS, APUB_CATEGORIES, APUB_FOLDERS, APUB_NOTES, APUB_QUEUES } from "../../../mocks.js?v=3364";
+import { isNewUser } from "../../../user-mode.js?v=3364";
+import { createNotifier } from "../../../store-utils.js?v=3364";
+import { newId } from "../../../utils.js?v=3364";
 
 const seed = (list) => (isNewUser() ? [] : list.map((x) => ({ ...x })));
 const data = {

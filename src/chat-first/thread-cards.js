@@ -29,9 +29,9 @@
 // state is the draft (posts-store). What only the view holds (the version being
 // read, the card being signalled) is module state here, never the DOM.
 
-import { html, raw, escapeText, escapeHtml, formatTimeOfDay } from "../utils.js?v=3363";
-import { parseHashParams } from "../url-state.js?v=3363";
-import { iconFor } from "../file-kinds.js?v=3363";
+import { html, raw, escapeText, escapeHtml, formatTimeOfDay } from "../utils.js?v=3364";
+import { parseHashParams } from "../url-state.js?v=3364";
+import { iconFor } from "../file-kinds.js?v=3364";
 import {
   networkIcon,
   networkLabel,
@@ -39,15 +39,15 @@ import {
   networksNamedIn,
   getConnectedProfiles,
   profileForNetwork,
-} from "../social-profiles.js?v=3363";
-import { validatePost, isPostValid } from "../post-validation.js?v=3363";
+} from "../social-profiles.js?v=3364";
+import { validatePost, isPostValid } from "../post-validation.js?v=3364";
 import {
   getPosts,
   addPostDraft,
   updatePostContent,
   attachImageToDraft,
   subscribe as subscribePosts,
-} from "../posts-store.js?v=3363";
+} from "../posts-store.js?v=3364";
 import {
   postDraftResult,
   postUserTurn,
@@ -55,17 +55,17 @@ import {
   reportDraftFailure,
   refreshThread,
   getThread,
-} from "../assistant.js?v=3363";
-import { withPendingChip } from "../draft-flow.js?v=3363";
-import { requireNetworkVoices } from "../network-voice-flow.js?v=3363";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3363";
-import { startDraftImageFlow } from "../draft-image-flow.js?v=3363";
-import * as inlineQuestion from "../inline-question.js?v=3363";
-import { getSources, setSourceUse } from "../sources-stream.js?v=3363";
-import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3363";
-import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3363";
-import { openPostEditor } from "./post-editor.js?v=3363";
-import { proposeScheduling } from "./schedule-turn.js?v=3363";
+} from "../assistant.js?v=3364";
+import { withPendingChip } from "../draft-flow.js?v=3364";
+import { requireNetworkVoices } from "../network-voice-flow.js?v=3364";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3364";
+import { startDraftImageFlow } from "../draft-image-flow.js?v=3364";
+import * as inlineQuestion from "../inline-question.js?v=3364";
+import { getSources, setSourceUse } from "../sources-stream.js?v=3364";
+import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3364";
+import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3364";
+import { openPostEditor } from "./post-editor.js?v=3364";
+import { proposeScheduling } from "./schedule-turn.js?v=3364";
 
 const postsWord = (n) => (n === 1 ? "1 post" : `${n} posts`);
 const dayTime = (ts) =>
@@ -432,9 +432,19 @@ const watched = new Set();
 const seen = new Map(); // sid → { ready, ids } as last looked at
 const queued = new Set();
 
+// Where the chat's drafts stand: the ones still in it (not scheduled, not gone
+// to Publishing), and whether they all pass validatePost.
+function standing(sessionId) {
+  const open = getPosts(sessionId).filter((p) => p.status !== "scheduled" && !publishingOf(p.id));
+  return { open, ready: open.length > 0 && open.every(isPostValid), ids: new Set(open.map((p) => p.id)) };
+}
+
 export function afterTurn(sessionId, _messages) {
   if (!watched.has(sessionId)) {
     watched.add(sessionId);
+    // The first look, taken now, before the change that called it plays out (a
+    // write ask is busy until its drafts land): opening a chat proposes nothing.
+    seen.set(sessionId, standing(sessionId));
     subscribePosts(sessionId, () => queueCheck(sessionId));
     if (watched.size === 1) subscribePanel(() => activeSessionId() && queueCheck(activeSessionId()));
   }
@@ -462,13 +472,13 @@ function checkDone(sessionId) {
     editingIn(document.body) ||
     getPanelView()?.name === "editor";
   if (busy) return; // looked at again once it's over
-  const open = posts.filter((p) => p.status !== "scheduled" && !publishingOf(p.id));
-  const ready = open.length > 0 && open.every(isPostValid);
+  if (thread.at(-1)?.role === "user") return; // looked at again once answered
+  const now = standing(sessionId);
+  const { open, ready } = now;
   const prev = seen.get(sessionId);
-  seen.set(sessionId, { ready, ids: new Set(open.map((p) => p.id)) });
-  if (!prev || !ready) return; // the first look is where the chat stands
-  if (prev.ready && open.every((p) => prev.ids.has(p.id))) return; // nothing new is ready
-  if (thread.at(-1)?.role === "user") return;
+  seen.set(sessionId, now);
+  if (!ready) return;
+  if (prev?.ready && open.every((p) => prev.ids.has(p.id))) return; // nothing new is ready
   const asked = thread.some(
     (m) => m.variant?.startsWith("cfp-schedule") && open.every((p) => m.postIds?.includes(p.id)),
   );
