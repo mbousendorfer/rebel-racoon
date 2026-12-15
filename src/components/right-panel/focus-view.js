@@ -7,19 +7,19 @@
 // Render-only: right-panel.js owns the focus and the delegated clicks
 // (data-rpanel-focus="kind:id", data-rpanel-goto, data-rpanel-show-in-chat).
 
-import { escapeAttr, escapeText, formatClock, plural } from "../../utils.js?v=3345";
-import { getThread } from "../../assistant.js?v=3345";
-import { getSources } from "../../sources-stream.js?v=3345";
-import { getIdeas } from "../../library.js?v=3345";
-import { getPosts } from "../../posts-store.js?v=3345";
-import { isPostValid } from "../../post-validation.js?v=3345";
-import { networkIcon, networkLabel } from "../../social-profiles.js?v=3345";
-import { iconFor } from "../../file-kinds.js?v=3345";
-import { FORMATS } from "../../clip-formats.js?v=3345";
-import { thumbBackground } from "../clip-card.js?v=3345";
-import { lineageOf } from "../../lineage.js?v=3345";
-import { collectAllClips, renderClipsList, renderIdeasList } from "./ideas-view.js?v=3345";
-import { renderAttachMenu, renderLiveConnectors, renderSourceRow } from "./sources-view.js?v=3345";
+import { escapeAttr, escapeText, formatClock, plural } from "../../utils.js?v=3351";
+import { getThread } from "../../assistant.js?v=3351";
+import { getSources } from "../../sources-stream.js?v=3351";
+import { getIdeas } from "../../library.js?v=3351";
+import { getPosts } from "../../posts-store.js?v=3351";
+import { isPostValid } from "../../post-validation.js?v=3351";
+import { networkIcon, networkLabel } from "../../social-profiles.js?v=3351";
+import { iconFor } from "../../file-kinds.js?v=3351";
+import { FORMATS } from "../../clip-formats.js?v=3351";
+import { thumbBackground } from "../clip-card.js?v=3351";
+import { lineageOf } from "../../lineage.js?v=3351";
+import { collectAllClips, renderClipsList, renderIdeasList } from "./ideas-view.js?v=3351";
+import { renderAttachMenu, renderLiveConnectors, renderSourceRow } from "./sources-view.js?v=3351";
 
 export function chatLineage(sid) {
   if (!sid) return lineageOf({});
@@ -30,15 +30,6 @@ export function chatLineage(sid) {
 const andList = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 const networksOf = (posts) => andList([...new Set(posts.map((p) => networkLabel(p.network)))]);
 const capitalize = (s) => (s ? s[0].toUpperCase() + s.slice(1) : "");
-
-// How drafts stand, in words.
-function draftsMeta(posts) {
-  if (!posts.length) return "No drafts yet";
-  const toFix = posts.filter((p) => !isPostValid(p)).length;
-  return toFix
-    ? `${plural(posts.length, "draft")} · ${toFix} ${toFix === 1 ? "needs" : "need"} fixes`
-    : `${plural(posts.length, "draft")} · ready`;
-}
 
 // ── What a thing came from ──────────────────────────────────────────────────
 // One origin per parent: { key, icon, short (the chip), label (the sentence),
@@ -81,7 +72,17 @@ function originsOf(posts, L) {
     const g = p.generationContext?.source;
     const direct = L.directSourceOf(p);
     if (direct) {
-      add({ ...sourceOrigin(direct), clip: !!p.clipRef, direct: true, detail: g?.detail });
+      // A clip names its video; a top post is named as the draft records it
+      // (« Your top LinkedIn post »), its words quoted below.
+      const name = !p.clipRef && g?.label ? g.label : direct.filename;
+      add({
+        ...sourceOrigin(direct),
+        short: name,
+        label: p.clipRef ? name : lowerFirst(name),
+        clip: !!p.clipRef,
+        direct: true,
+        detail: g?.detail,
+      });
       continue;
     }
     if (!g || g.label === "Your ask") add({ ...ASK, detail: g?.detail });
@@ -102,87 +103,99 @@ function originsOf(posts, L) {
   return [...out.values()];
 }
 
-const chip = (o) =>
-  `<span class="ap-tag grey"><i class="${o.icon}" aria-hidden="true"></i><span class="rpanel-cite__text">${escapeText(o.short)}</span></span>`;
-// In a row, several ideas read as one chip (« 3 ideas »), then their sources.
-function cites(origins) {
-  if (!origins.length) return "";
-  const ideas = origins.filter((o) => o.idea);
-  const rest = origins.filter((o) => !o.idea);
-  const lead = ideas.length > 1 ? [{ icon: "ap-icon-sparkles", short: plural(ideas.length, "idea") }] : ideas;
-  return `<span class="rpanel-row__cites"><span>From</span>${[...lead, ...rest].map(chip).join("")}</span>`;
+// The nearest parent, said once in words: « From 3 ideas », « From your ask »,
+// « Cut from founder-keynote.mp4 ». An idea's source is one hop away, in Ideas.
+function originLine(origins) {
+  const parents = origins.filter((o) => o.idea || o.direct || !o.key.startsWith("source:"));
+  if (!parents.length) return "";
+  if (parents.length > 1)
+    return parents.every((o) => o.idea)
+      ? `From ${plural(parents.length, "idea")}`
+      : `From ${lowerFirst(parents[0].short)} and ${parents.length - 1} more`;
+  const [o] = parents;
+  if (o.clip) return `Cut from ${o.label}`;
+  return `From ${o.idea ? (o.focus ? o.label : "an idea") : o.label}`;
 }
 
-// ── Rows ────────────────────────────────────────────────────────────────────
+// The networks a set of drafts goes to: their logos, named for assistive tech.
+const netIcons = (posts) =>
+  [...new Set(posts.map((p) => p.network))]
+    .map(
+      (n) =>
+        `<i class="${networkIcon(n)} rpanel-item__net" role="img" aria-label="${escapeAttr(networkLabel(n))}" title="${escapeAttr(networkLabel(n))}"></i>`,
+    )
+    .join("");
 
-function row({ focus, goto, icon, title, meta, end = "", origins = [] }) {
+const fixStatus = (posts) => {
+  const toFix = posts.filter((p) => !isPostValid(p)).length;
+  return toFix
+    ? `<span class="ap-status orange">${toFix === posts.length && toFix === 1 ? "Needs fixes" : `${toFix} to fix`}</span>`
+    : "";
+};
+
+// ── Rows: one list per section, hairline-separated, no tile, no chevron ─────
+
+function item({ focus, goto, title, meta = "", end = "" }) {
   const target = focus ? `data-rpanel-focus="${escapeAttr(focus)}"` : `data-rpanel-goto="${escapeAttr(goto)}"`;
   return `
-    <button type="button" class="rpanel-row" ${target}>
-      <span class="rpanel-row__icon" aria-hidden="true"><i class="${icon}"></i></span>
-      <span class="rpanel-row__text">
-        <span class="rpanel-row__title">${escapeText(title)}</span>
-        <span class="rpanel-row__meta">${escapeText(meta)}</span>
-        ${cites(origins)}
+    <button type="button" class="rpanel-item" ${target}>
+      <span class="rpanel-item__main">
+        <span class="rpanel-item__title">${escapeText(title)}</span>
+        ${meta ? `<span class="rpanel-item__meta">${meta}</span>` : ""}
       </span>
       ${end}
-      <i class="ap-icon-chevron-right rpanel-row__go" aria-hidden="true"></i>
     </button>`;
 }
 
-function ideaRow(idea, L, { withOrigin = false } = {}) {
-  const drafts = L.draftsOfIdea(idea.id);
-  // Drafted: what its card says (idea.used), even once its drafts are scheduled.
-  const meta = [
-    capitalize(idea.kind),
-    drafts.length ? plural(drafts.length, "draft") : idea.used > 0 ? "drafted" : "not drafted yet",
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  return row({
-    focus: `idea:${idea.id}`,
-    icon: "ap-icon-sparkles",
-    title: idea.title,
-    meta,
-    origins: withOrigin ? L.sourcesOfIdea(idea).map(sourceOrigin) : [],
-  });
-}
+const list = (rows) => `<div class="rpanel-list">${rows.join("")}</div>`;
 
-function draftRow(p) {
-  const ok = isPostValid(p);
-  return row({
-    focus: `post:${p.id}`,
-    icon: networkIcon(p.network),
-    title: (Array.isArray(p.text) ? p.text[0] : p.text) || "Untitled draft",
-    meta: networkLabel(p.network),
-    end: `<span class="ap-status ${ok ? "green" : "orange"}">${ok ? "Ready" : "Needs fixes"}</span>`,
-  });
-}
-
-// A drafts turn: what it is about, how many, where, how they stand, and what it came from.
-function turnRow(msg, posts, L) {
-  return row({
+// A drafts turn: what it is about; below, where it came from and where it goes.
+// Its count only when the section holds several turns (else the head says it).
+function turnItem(msg, posts, L, { withCount }) {
+  const origin = originLine(originsOf(posts, L));
+  const count = withCount ? plural(posts.length, "draft") : "";
+  const words = [count, origin && (count ? lowerFirst(origin) : origin)].filter(Boolean).join(" ");
+  return item({
     focus: `batch:${msg.drafts[0].id}`,
-    icon: "ap-icon-pen",
     title: capitalize(msg.ideaTitle) || plural(posts.length, "draft"),
-    meta: `${draftsMeta(posts)} · ${networksOf(posts)}`,
-    origins: originsOf(posts, L),
+    meta: `<span class="rpanel-item__words">${escapeText(words)}</span>${netIcons(posts)}`,
+    end: fixStatus(posts),
   });
 }
 
-const section = ({ icon, title, metric, body, link = "" }) => `
+function draftItem(p) {
+  return item({
+    focus: `post:${p.id}`,
+    title: (Array.isArray(p.text) ? p.text[0] : p.text) || "Untitled draft",
+    meta: netIcons([p]),
+    end: fixStatus([p]),
+  });
+}
+
+// An idea: its title, and how many drafts it gave (nothing when none).
+function ideaItem(idea, L) {
+  const n = L.draftsOfIdea(idea.id).length;
+  // Drafted: what its card says (idea.used), even once its drafts are scheduled.
+  const tail = n ? plural(n, "draft") : idea.used > 0 ? "Drafted" : "";
+  return item({
+    focus: `idea:${idea.id}`,
+    title: idea.title,
+    end: tail ? `<span class="rpanel-item__aside">${tail}</span>` : "",
+  });
+}
+
+const section = ({ icon, title, count = 0, body, action = "" }) => `
   <section class="rpanel-lineage__section">
     <header class="rpanel-lineage__head">
       <i class="${icon} rpanel-lineage__icon" aria-hidden="true"></i>
       <h3 class="rpanel-lineage__title">${title}</h3>
-      <span class="rpanel-lineage__metric">${metric}</span>
-      ${link}
+      ${count ? `<span class="ap-counter normal grey">${count}</span>` : ""}
+      ${action}
     </header>
     ${body}
   </section>`;
 
-const emptyBox = (text, action = "") =>
-  `<div class="rpanel-lineage__empty-box"><p class="rpanel-lineage__empty">${text}</p>${action}</div>`;
+const emptyLine = (text) => `<p class="rpanel-lineage__empty">${text}</p>`;
 const seeAll = (n, attr) => `<button type="button" class="ap-link rpanel-lineage__link" ${attr}>See all ${n}</button>`;
 
 // ── The head ────────────────────────────────────────────────────────────────
@@ -193,67 +206,64 @@ export function focusPosts(focus, L) {
   return [];
 }
 
+// Under the title, only what the body doesn't already say: the drafts view
+// below carries its counts (All drafts, Needs fixes), so drafts get their networks.
 function titleOf(focus, L, sid) {
   if (!focus) return { title: "In this chat" };
-  if (focus.kind === "all") return { title: "All drafts", sub: `${draftsMeta(L.live)}` };
-  if (focus.kind === "ideas") return { title: "All ideas", sub: plural(getIdeas(sid).length, "idea") };
+  if (focus.kind === "all") return { title: "All drafts", sub: networksOf(L.live) };
+  if (focus.kind === "ideas") return { title: "All ideas" };
   if (focus.kind === "source") {
     const s = L.source(focus.id);
-    return { title: s?.filename || "Source", sub: s ? usedFor(s, L) : "" };
+    return { title: s?.filename || "Source", sub: s?.kind || "" };
   }
   if (focus.kind === "idea") {
     const i = L.idea(focus.id);
+    const src = i ? L.sourcesOfIdea(i)[0] : null;
     return {
       title: i?.title || "Idea",
-      sub: [capitalize(i?.kind), draftsMeta(L.draftsOfIdea(focus.id))].filter(Boolean).join(" · "),
+      sub: [capitalize(i?.kind), src && `from ${src.filename}`].filter(Boolean).join(", "),
     };
   }
   const posts = focusPosts(focus, L);
   const msg = focus.kind === "batch" ? L.batchOf(focus.id) : null;
-  return {
-    title: capitalize(msg?.ideaTitle) || plural(posts.length, "draft"),
-    sub: `${draftsMeta(posts)} · ${networksOf(posts)}`,
-  };
+  return { title: capitalize(msg?.ideaTitle) || plural(posts.length, "draft"), sub: networksOf(posts) };
 }
 
-// Above drafts: what they were made from, said once, and the way back to the turn.
+// Above drafts: what they were made from, in one line, then what it said.
+// Several ideas: each a link, their sources one click away. One parent: its words.
 function madeFrom(focus, L, sid) {
   const posts = focusPosts(focus, L);
   const origins = originsOf(posts, L);
-  if (!origins.length) return "";
-  // The parents: ideas, a clip's video, your ask, your plan, a top post. An
-  // idea's source is cited beside it, not counted as one more parent.
   const parents = origins.filter((o) => o.idea || o.direct || !o.key.startsWith("source:"));
-  const lead = parents[0];
+  if (!parents.length) return "";
   const msg = focus.kind === "batch" ? L.batchOf(focus.id) : null;
-  const label =
+  const link = (o) =>
+    o.focus
+      ? `<button type="button" class="ap-link" data-rpanel-focus="${escapeAttr(o.focus)}">${escapeText(o.idea || o.direct ? o.label : o.short)}</button>`
+      : escapeText(o.label);
+  const lead = parents[0];
+  const words =
     parents.length > 1
-      ? parents.every((o) => o.idea)
-        ? `Written from ${plural(parents.length, "idea")}`
-        : "Written from"
-      : lead.idea
-        ? "Written from an idea"
-        : lead.clip
-          ? `Cut from ${escapeText(lead.label)}`
-          : `Written from ${escapeText(lead.label)}`;
+      ? `From ${andList(parents.map(link))}`
+      : lead.clip
+        ? `Cut from ${link(lead)}`
+        : `From ${lead.idea && !lead.focus ? "an idea" : link(lead)}`;
   // What the draft recorded first; for an ask with no record, the message you sent.
-  const quote = parents.length > 1 ? "" : lead.detail || (lead.key === "ask" && msg ? askBefore(sid, msg.id) : "");
-  const links = origins
-    .filter((o) => o.focus)
-    .map(
-      (o) =>
-        `<button type="button" class="ap-link rpanel-made__link" data-rpanel-focus="${escapeAttr(o.focus)}"><i class="${o.icon}" aria-hidden="true"></i><span>${escapeText(o.idea ? o.label : o.short)}</span></button>`,
-    )
-    .join("");
+  const said =
+    parents.length > 1
+      ? ""
+      : lead.idea && lead.focus
+        ? lead.detail
+        : lead.detail || (lead.key === "ask" && msg ? askBefore(sid, msg.id) : "");
+  // Not when it only repeats the title (a clip's name is the turn's title).
+  const quote = said && said !== msg?.ideaTitle ? said : "";
   return `
     <div class="rpanel-made">
-      <div class="rpanel-made__head">
-        <i class="${lead.icon}" aria-hidden="true"></i>
-        <span class="rpanel-made__label">${label}</span>
+      <p class="rpanel-made__line">
+        <span>${words}</span>
         ${msg ? `<button type="button" class="ap-link rpanel-made__show" data-rpanel-show-in-chat="drafts:${escapeAttr(msg.id)}">Show in chat</button>` : ""}
-      </div>
+      </p>
       ${quote ? `<p class="rpanel-made__quote">${escapeText(quote)}</p>` : ""}
-      ${links ? `<div class="rpanel-made__cites">${links}</div>` : ""}
     </div>`;
 }
 
@@ -289,20 +299,8 @@ export function renderFocusHead(focus, L, sid) {
 
 // ── In this chat: four sections, always there ───────────────────────────────
 
-function usedFor(src, L) {
-  const ideas = L.ideasOf(src.id).length;
-  const clips = Array.isArray(src.clips) ? src.clips.length : 0;
-  const drafts = L.draftsOfSource(src.id).length;
-  const parts = [
-    ideas && plural(ideas, "idea"),
-    clips && plural(clips, "clip"),
-    drafts && plural(drafts, "draft"),
-  ].filter(Boolean);
-  return parts.length ? `Used for ${andList(parts)}` : "Not used yet";
-}
-
 const DRAFTS_SHOWN = 4;
-const IDEAS_SHOWN = 3;
+const IDEAS_SHOWN = 5;
 
 function draftsSection(sid, L) {
   // Newest first: each drafts turn, then drafts written outside one (Regenerate).
@@ -313,32 +311,45 @@ function draftsSection(sid, L) {
     .reverse();
   const inTurn = new Set(turns.flatMap(({ posts }) => posts.map((p) => p.id)));
   const loose = L.live.filter((p) => !inTurn.has(p.id));
-  const rows = [...turns.map(({ m, posts }) => turnRow(m, posts, L)), ...loose.map(draftRow)];
+  const withCount = turns.length + loose.length > 1;
+  const rows = [...turns.map(({ m, posts }) => turnItem(m, posts, L, { withCount })), ...loose.map(draftItem)];
   return section({
     icon: "ap-icon-pen",
     title: "Drafts",
-    metric: L.live.length ? draftsMeta(L.live) : "None yet",
+    count: L.live.length,
     body: rows.length
-      ? rows.slice(0, DRAFTS_SHOWN).join("")
-      : emptyBox("No drafts yet. Ask me for a post, or pick an idea and I’ll write it."),
-    link: rows.length > DRAFTS_SHOWN ? seeAll(L.live.length, 'data-rpanel-goto="drafts"') : "",
+      ? list(rows.slice(0, DRAFTS_SHOWN))
+      : emptyLine("Ask me for a post, or pick an idea and I’ll write it."),
+    action: rows.length > DRAFTS_SHOWN ? seeAll(L.live.length, 'data-rpanel-goto="drafts"') : "",
   });
 }
 
+// Ideas, grouped under the source they came from: the relation said once.
 function ideasSection(sid, L) {
   const ideas = getIdeas(sid);
-  const drafted = ideas.filter((i) => i.used > 0 || L.draftsOfIdea(i.id).length).length;
+  const shown = ideas.slice(0, IDEAS_SHOWN);
+  const groups = new Map();
+  for (const i of shown) {
+    const src = L.sourcesOfIdea(i)[0] || null;
+    const key = src?.id || "";
+    if (!groups.has(key)) groups.set(key, { src, ideas: [] });
+    groups.get(key).ideas.push(i);
+  }
+  const body = [...groups.values()]
+    .map(
+      ({ src, ideas: group }) => `
+      <div class="rpanel-group">
+        <p class="rpanel-group__label"><i class="${src ? srcIcon(src) : "ap-icon-single-chat-bubble"}" aria-hidden="true"></i><span>${escapeText(src ? src.filename : "Not from a source")}</span></p>
+        ${list(group.map((i) => ideaItem(i, L)))}
+      </div>`,
+    )
+    .join("");
   return section({
     icon: "ap-icon-sparkles",
     title: "Ideas",
-    metric: ideas.length ? `${plural(ideas.length, "idea")} · ${drafted} drafted` : "None yet",
-    body: ideas.length
-      ? ideas
-          .slice(0, IDEAS_SHOWN)
-          .map((i) => ideaRow(i, L, { withOrigin: true }))
-          .join("")
-      : emptyBox("No ideas yet. I find them in a source or a Topic: attach one and I’ll read it."),
-    link: ideas.length > IDEAS_SHOWN ? seeAll(ideas.length, 'data-rpanel-focus="ideas:"') : "",
+    count: ideas.length,
+    body: ideas.length ? body : emptyLine("I find ideas in a source or a Topic: attach one and I’ll read it."),
+    action: ideas.length > IDEAS_SHOWN ? seeAll(ideas.length, 'data-rpanel-focus="ideas:"') : "",
   });
 }
 
@@ -356,69 +367,58 @@ function frame(c) {
 function clipsSection(sid) {
   const videos = getSources(sid).filter((s) => Array.isArray(s.clips) && s.clips.length);
   const total = videos.reduce((n, s) => n + s.clips.length, 0);
+  const body = videos
+    .map(
+      (s) => `
+      <div class="rpanel-group">
+        <p class="rpanel-group__label">
+          <i class="${srcIcon(s)}" aria-hidden="true"></i><span>${escapeText(s.filename)}</span>
+          <button type="button" class="ap-link rpanel-lineage__link" data-rpanel-source-clips="${escapeAttr(s.id)}">Open in Clips</button>
+        </p>
+        <div class="rpanel-video__strip">${s.clips.map(frame).join("")}</div>
+      </div>`,
+    )
+    .join("");
   return section({
     icon: "ap-icon-video",
     title: "Clips",
-    metric: total ? plural(total, "clip") : "None yet",
-    body: videos.length
-      ? videos
-          .map(
-            (s) => `
-        <div class="rpanel-video">
-          <div class="rpanel-video__head">
-            <i class="${srcIcon(s)}" aria-hidden="true"></i>
-            <button type="button" class="rpanel-video__name" data-rpanel-focus="source:${escapeAttr(s.id)}">${escapeText(s.filename)}</button>
-            <span class="rpanel-lineage__metric">${plural(s.clips.length, "clip")}</span>
-            <button type="button" class="ap-link rpanel-lineage__link" data-rpanel-source-clips="${escapeAttr(s.id)}">Open in Clips</button>
-          </div>
-          <div class="rpanel-video__strip">${s.clips.map(frame).join("")}</div>
-        </div>`,
-          )
-          .join("")
-      : emptyBox("No clips yet. Drop a video in the chat and I’ll cut short moments you can post."),
+    count: total,
+    body: videos.length ? body : emptyLine("Drop a video in the chat and I’ll cut short moments you can post."),
   });
 }
 
-function sourcesSection(sid, L) {
+// Sources: what each is. What came out of it is in the sections above.
+function sourcesSection(sid) {
   const sources = getSources(sid);
-  // A repurposed top post is a source of its own (top-posts-flow), cited by its drafts.
-  const rows = sources.map((s) =>
-    row({ focus: `source:${s.id}`, icon: srcIcon(s), title: s.filename, meta: usedFor(s, L) }),
-  );
-  const count = sources.length;
   return section({
     icon: "ap-icon-file",
     title: "Sources",
-    metric: count ? plural(count, "source") : "None",
-    body: rows.length
-      ? `${rows.join("")}<div class="rpanel-lineage__actions">${renderAttachMenu("ghost grey", "Attach a source")}</div>`
-      : emptyBox(
-          "No sources. I write from what you ask, and from a source when you give me one.",
-          renderAttachMenu("stroked grey", "Attach a source"),
-        ),
+    count: sources.length,
+    body: sources.length
+      ? list(
+          sources.map((s) =>
+            item({
+              focus: `source:${s.id}`,
+              title: s.filename,
+              meta: `<i class="${srcIcon(s)}" aria-hidden="true"></i><span class="rpanel-item__words">${escapeText(s.kind || "")}</span>`,
+            }),
+          ),
+        )
+      : emptyLine("I write from what you ask, and from a file, a link or a video when you give me one."),
+    action: renderAttachMenu("ghost grey", "Attach"),
   });
 }
 
 export function renderRootView(sid) {
+  // A draft that can't go out says so on its own row (« 2 to fix »): no banner
+  // above repeating it.
   const L = chatLineage(sid);
-  const toFix = L.live.filter((p) => !isPostValid(p)).length;
-  const warning = toFix
-    ? `
-      <div class="ap-infobox warning">
-        <i class="ap-icon-warning_fill" aria-hidden="true"></i>
-        <div class="ap-infobox-content"><div class="ap-infobox-texts">
-          <span class="ap-infobox-message">${plural(toFix, "draft")} ${toFix === 1 ? "needs fixes before it can" : "need fixes before they can"} go out.</span>
-          <button type="button" class="ap-link" data-rpanel-goto="drafts" data-rpanel-goto-filter="needs_fixes">Show ${toFix === 1 ? "it" : "them"}</button>
-        </div></div>
-      </div>`
-    : "";
   return `
     <div class="rpanel-lineage">
-      ${warning}
       ${draftsSection(sid, L)}
       ${ideasSection(sid, L)}
       ${clipsSection(sid)}
-      ${sourcesSection(sid, L)}
+      ${sourcesSection(sid)}
       ${renderLiveConnectors()}
     </div>`;
 }
@@ -440,15 +440,13 @@ export function renderIdeaFocus(sid, ideaId) {
       ${section({
         icon: "ap-icon-pen",
         title: "Drafts from this idea",
-        metric: drafts.length ? draftsMeta(drafts) : "None yet",
-        body: drafts.length
-          ? drafts.map(draftRow).join("")
-          : emptyBox("No drafts yet. Use it in the chat and I’ll write them."),
+        count: drafts.length,
+        body: drafts.length ? list(drafts.map(draftItem)) : emptyLine("Use it in the chat and I’ll write them."),
       })}
     </div>`;
 }
 
-// ── A source: its card, its ideas, its clips, the drafts they gave ─────────
+// ── A source: its card, its ideas, its clips, the drafts it gave directly ──
 
 export function renderSourceFocus(sid, srcId) {
   const L = chatLineage(sid);
@@ -458,24 +456,24 @@ export function renderSourceFocus(sid, srcId) {
   const clips = collectAllClips();
   const directDrafts = L.directDraftsOf(srcId);
   // The source's own card (Reference, Rename, Reanalyze, Remove…), without its
-  // ideas: they are the rows below.
+  // ideas: they are the list below.
   return `
     <div class="rpanel-lineage">
       ${renderSourceRow(src, { withOutputs: false })}
       ${section({
         icon: "ap-icon-sparkles",
-        title: "Ideas from it",
-        metric: ideas.length ? plural(ideas.length, "idea") : "None yet",
-        body: ideas.length ? ideas.map((i) => ideaRow(i, L)).join("") : emptyBox("No ideas from it yet."),
+        title: "Ideas",
+        count: ideas.length,
+        body: ideas.length ? list(ideas.map((i) => ideaItem(i, L))) : emptyLine("No ideas from it yet."),
       })}
       ${
         clips.length
           ? section({
               icon: "ap-icon-video",
               title: "Clips",
-              metric: plural(clips.length, "clip"),
+              count: clips.length,
               body: renderClipsList(clips),
-              link: `<button type="button" class="ap-link rpanel-lineage__link" data-rpanel-source-clips="${escapeAttr(src.id)}">Open in Clips</button>`,
+              action: `<button type="button" class="ap-link rpanel-lineage__link" data-rpanel-source-clips="${escapeAttr(src.id)}">Open in Clips</button>`,
             })
           : ""
       }
@@ -483,9 +481,9 @@ export function renderSourceFocus(sid, srcId) {
         directDrafts.length
           ? section({
               icon: "ap-icon-pen",
-              title: "Drafts from it",
-              metric: draftsMeta(directDrafts),
-              body: directDrafts.map(draftRow).join(""),
+              title: "Drafts",
+              count: directDrafts.length,
+              body: list(directDrafts.map(draftItem)),
             })
           : ""
       }

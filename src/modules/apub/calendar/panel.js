@@ -8,34 +8,34 @@
 // draft lives in `form` and the panel is not rebuilt while it is open, so a
 // repaint (any store change) never eats what is being typed.
 
-import { html, raw, compactNumber, plural } from "../../../utils.js?v=3345";
-import { getPath } from "../../../router.js?v=3345";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3345";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3345";
+import { html, raw, compactNumber, plural } from "../../../utils.js?v=3351";
+import { getPath } from "../../../router.js?v=3351";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3351";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3351";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   networkMeta,
   networkLabel,
-} from "../../../social-profiles.js?v=3345";
-import { validatePost } from "../../../post-validation.js?v=3345";
-import { memberName } from "../../../org.js?v=3345";
-import { getContextById } from "../../../contexts-store.js?v=3345";
-import { agentOf } from "../agents/catalog.js?v=3345";
-import { getProposals } from "../state/proposals.js?v=3345";
-import { isOpen } from "../agents/needs-you.js?v=3345";
-import { agentAvatar, fixBlock, asPost, stripOf } from "../agents/pages.js?v=3345";
-import { renderListCard } from "../../../components/post-preview.js?v=3345";
-import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3345";
+} from "../../../social-profiles.js?v=3351";
+import { validatePost } from "../../../post-validation.js?v=3351";
+import { memberName } from "../../../org.js?v=3351";
+import { getContextById } from "../../../contexts-store.js?v=3351";
+import { agentOf } from "../agents/catalog.js?v=3351";
+import { getProposals } from "../state/proposals.js?v=3351";
+import { isOpen } from "../agents/needs-you.js?v=3351";
+import { agentAvatar, fixBlock, asPost, stripOf } from "../agents/pages.js?v=3351";
+import { renderListCard } from "../../../components/post-preview.js?v=3351";
+import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3351";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../../../modal-coordinator.js?v=3345";
-import * as D from "./dates.js?v=3345";
-import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3345";
+} from "../../../modal-coordinator.js?v=3351";
+import * as D from "./dates.js?v=3351";
+import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3351";
 import {
   avatar,
   tone,
@@ -47,7 +47,7 @@ import {
   check,
   select,
   keepFocus,
-} from "./view.js?v=3345";
+} from "./view.js?v=3351";
 
 let scrim = null;
 let panel = null;

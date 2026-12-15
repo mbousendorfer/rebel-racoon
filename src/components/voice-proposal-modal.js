@@ -22,18 +22,18 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3345";
-import { getContextById } from "../contexts-store.js?v=3345";
-import { networkLabel } from "../social-profiles.js?v=3345";
+} from "../modal-coordinator.js?v=3351";
+import { getContextById } from "../contexts-store.js?v=3351";
+import { networkLabel } from "../social-profiles.js?v=3351";
 import {
   learnPhases,
   LEARN_PHASE_MS,
   proposeNetworkVoice,
   saveNetworkVoice,
   editNetworkVoiceInPlaybook,
-} from "../network-voice-flow.js?v=3345";
-import { learnedVoiceHtml } from "./voice-intro-modal.js?v=3345";
-import { escapeHtml } from "../utils.js?v=3345";
+} from "../network-voice-flow.js?v=3351";
+import { learnedVoiceHtml } from "./voice-intro-modal.js?v=3351";
+import { escapeHtml } from "../utils.js?v=3351";
 
 const MODAL_ID = "voice-proposal";
 
