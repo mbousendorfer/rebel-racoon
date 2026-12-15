@@ -11,9 +11,9 @@
 // the accordion). Collapse (⌘B, the slip, the R9 auto-collapse) minifies column 1
 // only; column 2 stays.
 
-import { isFlagOn } from "../../feature-flags.js?v=3352";
-import { allPending } from "../../modules/agentic-inbox/state.js?v=3352";
-import { needsYouCount } from "../../modules/apub/agents/needs-you.js?v=3352";
+import { isFlagOn } from "../../feature-flags.js?v=3356";
+import { allPending } from "../../modules/agentic-inbox/state.js?v=3356";
+import { needsYouCount } from "../../modules/apub/agents/needs-you.js?v=3356";
 
 // What the Inbox agents wait on you for, across agents (flag agenticInbox).
 export const reviewCount = () => allPending().length;
@@ -27,6 +27,8 @@ const GROUPS = [
     label: "Publishing",
     // Flag aPub: Up next (Needs you counted) · Calendar · Drafts · Library · Agents · Clips.
     children: [
+      // FS chatFirstPosts — its own Publishing (screens/publishing.js); APub's wins.
+      { path: "/publishing", label: "Scheduled", flag: "chatFirstPosts", unless: "aPub" },
       {
         path: "/publishing",
         label: "Up next",

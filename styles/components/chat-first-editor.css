@@ -1,0 +1,20 @@
+/* FS chatFirstPosts — the editor on the right (session P3b): the side panel's
+   hosted view « editor » (.app-right-panel[data-hosted="editor"]).
+   Foundation stub: just enough to read. */
+
+.cfp-editor {
+  padding: var(--ref-spacing-md);
+}
+
+.cfp-editor__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--ref-spacing-sm);
+}
+
+.cfp-editor__title {
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+  font-weight: var(--sys-text-style-h3-weight);
+}

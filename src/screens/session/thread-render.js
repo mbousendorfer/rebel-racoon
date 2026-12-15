@@ -4,7 +4,7 @@
 // prompt) render here. The pure, dependency-free turns stay in thread-turns.js.
 // Moved out of session.js, unchanged.
 
-import { sessionPlaybookId } from "../../active-playbook.js?v=3352";
+import { sessionPlaybookId } from "../../active-playbook.js?v=3356";
 import {
   renderExtractingNotice,
   renderSourceIntakeTurn,
@@ -14,34 +14,36 @@ import {
   renderNotice,
   renderResultCard,
   renderFailedTurn,
-} from "./thread-turns.js?v=3352";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3352";
-import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=3352";
-import { getTopPost } from "../../top-posts-store.js?v=3352";
-import { getTopicById } from "../../topics-store.js?v=3352";
-import { renderTopicsWidget } from "../../components/topic-card.js?v=3352";
+} from "./thread-turns.js?v=3356";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3356";
+import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=3356";
+import { getTopPost } from "../../top-posts-store.js?v=3356";
+import { getTopicById } from "../../topics-store.js?v=3356";
+import { renderTopicsWidget } from "../../components/topic-card.js?v=3356";
 import {
   renderProfileEchoCard,
   networkLabel,
   networkIcon,
   profileForNetwork,
   renderAvatar,
-} from "../../social-profiles.js?v=3352";
-import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=3352";
-import { getIdeas } from "../../library.js?v=3352";
-import { renderRefs, resolveRef } from "../../chat-refs.js?v=3352";
-import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=3352";
-import { getThread, toolName, toolDescription } from "../../assistant.js?v=3352";
-import { getPlans } from "../../post-plan-store.js?v=3352";
-import { getPosts } from "../../posts-store.js?v=3352";
-import { isFlagOn } from "../../feature-flags.js?v=3352";
-import { CURRENT_USER } from "../../org.js?v=3352";
-import { getContextById } from "../../contexts-store.js?v=3352";
-import { needsImageLook } from "../../modules/image-studio/index.js?v=3352";
-import { getFocusKey } from "../../components/right-panel.js?v=3352";
-import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=3352";
-import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=3352";
-import { cardActionsFor } from "../../inline-question.js?v=3352";
+} from "../../social-profiles.js?v=3356";
+import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=3356";
+import { getIdeas } from "../../library.js?v=3356";
+import { renderRefs, resolveRef } from "../../chat-refs.js?v=3356";
+import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=3356";
+import { getThread, toolName, toolDescription } from "../../assistant.js?v=3356";
+import { getPlans } from "../../post-plan-store.js?v=3356";
+import { getPosts } from "../../posts-store.js?v=3356";
+import { isFlagOn } from "../../feature-flags.js?v=3356";
+import { CURRENT_USER } from "../../org.js?v=3356";
+import { getContextById } from "../../contexts-store.js?v=3356";
+import { needsImageLook } from "../../modules/image-studio/index.js?v=3356";
+import { getFocusKey } from "../../components/right-panel.js?v=3356";
+import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=3356";
+import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=3356";
+import { cardActionsFor } from "../../inline-question.js?v=3356";
+import { renderDraftTurn, renderThreadTurn } from "../../chat-first/thread-cards.js?v=3356";
+import { renderScheduleTurn } from "../../chat-first/schedule-turn.js?v=3356";
 
 // Flag contentPanel — every result in the thread is a card that opens the side
 // panel on its own objects (data-content-card="kind:key:ids"), and stays
@@ -218,7 +220,18 @@ function renderTurn(message, sessionId) {
   // look yet carries a line offering to pick one — derived, so it is gone the
   // moment a look exists, from here or from the Playbook.
   if (message.role === "assistant" && message.variant === "draft") {
+    // FS chatFirstPosts: the drafts themselves, one card each (chat-first/thread-cards.js).
+    if (isFlagOn("chatFirstPosts"))
+      return renderDraftTurn(message, sessionId) + renderImageLookNudge(message, sessionId);
     return (contentCards() ? renderDraftsCardTurn(message) : "") + renderImageLookNudge(message, sessionId);
+  }
+
+  // FS chatFirstPosts: its own turns, each to the module that owns it.
+  if (message.variant?.startsWith("cfp-")) {
+    if (!isFlagOn("chatFirstPosts")) return "";
+    return message.variant.startsWith("cfp-schedule")
+      ? renderScheduleTurn(message, sessionId)
+      : renderThreadTurn(message, sessionId);
   }
 
   if (message.role === "assistant" && message.variant === "connect-offer") {

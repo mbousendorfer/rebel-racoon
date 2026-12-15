@@ -6,18 +6,18 @@
 //
 // Subscribers re-render the thread DOM on any change — no global store.
 
-import { escapeHtml } from "./utils.js?v=3352";
-import { newId } from "./utils.js?v=3352";
-import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=3352";
-import { findConnector } from "./connectors-store.js?v=3352";
-import { createSessionNotifier } from "./store-utils.js?v=3352";
-import { addPostDraft } from "./posts-store.js?v=3352";
-import { showToast } from "./components/toast.js?v=3352";
-import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=3352";
-import { getContexts } from "./contexts-store.js?v=3352";
-import { offerMentions } from "./mention-flow.js?v=3352";
-import { offerAccounts } from "./connect-profiles-flow.js?v=3352";
-import { getSources, subscribeSources } from "./sources-stream.js?v=3352";
+import { escapeHtml } from "./utils.js?v=3356";
+import { newId } from "./utils.js?v=3356";
+import { threadsBySession as seedThreadsBySession, connectorDocs } from "./mocks.js?v=3356";
+import { findConnector } from "./connectors-store.js?v=3356";
+import { createSessionNotifier } from "./store-utils.js?v=3356";
+import { addPostDraft } from "./posts-store.js?v=3356";
+import { showToast } from "./components/toast.js?v=3356";
+import { isFlagOn, isNewStartOn } from "./feature-flags.js?v=3356";
+import { getContexts } from "./contexts-store.js?v=3356";
+import { offerMentions } from "./mention-flow.js?v=3356";
+import { offerAccounts } from "./connect-profiles-flow.js?v=3356";
+import { getSources, subscribeSources } from "./sources-stream.js?v=3356";
 
 // How this module reads a session's ideas, injected rather than imported.
 //
@@ -941,6 +941,23 @@ export function resolveTurn(sessionId, id) {
   const msg = getThread(sessionId).find((m) => m.id === id);
   if (!msg) return;
   msg.resolved = true;
+  notify(sessionId);
+}
+
+// FS chatFirstPosts — a turn of chat-first/ (FEATURES « Chat-first posts »):
+// `variant` starts with `cfp-` (`cfp-schedule…` is P3c's, any other P3a's), the
+// fields are the turn's own. thread-render.js hands it to its module. Returns its id.
+export function postChatFirstTurn(sessionId, variant, fields = {}) {
+  const id = newId("m");
+  getThread(sessionId).push({ id, role: "assistant", meta: "Archie", ...fields, variant, createdAt: Date.now() });
+  notify(sessionId);
+  return id;
+}
+
+export function updateChatFirstTurn(sessionId, id, patch) {
+  const msg = getThread(sessionId).find((m) => m.id === id);
+  if (!msg) return;
+  Object.assign(msg, patch);
   notify(sessionId);
 }
 

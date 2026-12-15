@@ -33,10 +33,10 @@
 // `insights-read.css` and `read.js` say they are deletable as a block the day
 // one reading wins; that day is closer than it was.
 
-import { escapeHtml as esc } from "../../utils.js?v=3352";
-import * as cockpit from "./layouts/cockpit.js?v=3352";
-import * as mobIndex from "./layouts/mob_index.js?v=3352";
-import * as mobSide from "./layouts/mob_side.js?v=3352";
+import { escapeHtml as esc } from "../../utils.js?v=3356";
+import * as cockpit from "./layouts/cockpit.js?v=3356";
+import * as mobIndex from "./layouts/mob_index.js?v=3356";
+import * as mobSide from "./layouts/mob_side.js?v=3356";
 
 export const LAYOUTS = [cockpit, mobIndex, mobSide];
 

@@ -195,6 +195,22 @@ export const FLAGS = Object.freeze([
       "month calendar beside the list.",
   },
   {
+    id: "chatFirstPosts",
+    group: "Chat & drafts",
+    tip: "Posts are written, edited and scheduled in the thread: a card per draft, an editor on demand, a small panel of what the chat holds, and Publishing.",
+    label: "Chat-first posts",
+    // OFF: the thread, the side panel and the Schedule modal as they are.
+    // Explored from 2026-12-15 (docs/prompts/chat-first-posts.md, FEATURES « Chat-first posts »).
+    default: false,
+    hides:
+      "When ON, every draft lands in the thread as a card (one draft, one network) and is edited there; " +
+      "Preview opens an editor on the right with the network's faithful preview. The side panel becomes a " +
+      "small one, Outputs and Sources. No idea is created: I propose angles in the thread. When the drafts " +
+      "are done I propose a scheduling turn in the thread, with a best-time heatmap. Scheduled posts land in " +
+      "Publishing (calendar and list), in both navs, unless APub is ON (its Publishing wins). " +
+      "OFF: the « In this chat » panel, the Drafts panel and the Schedule modal.",
+  },
+  {
     id: "draftMentions",
     group: "Chat & drafts",
     tip: "Ask Archie to mention people in a draft (« mention Notion and Jordan Lee in the LinkedIn post »): it opens a search on each draft's network, you tick the accounts, and it offers to when a draft names a brand.",

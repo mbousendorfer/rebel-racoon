@@ -1,0 +1,66 @@
+/* FS chatFirstPosts — the thread's cards and the small panel (session P3a).
+   Foundation stub: just enough to read. Scoped to .cfp-turn, .cfp-card, .cfp-info. */
+
+.cfp-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+}
+
+.cfp-card {
+  border: 1px solid var(--app-border);
+  border-radius: var(--sys-border-radius-md);
+  background: var(--ref-color-white);
+  padding: var(--ref-spacing-sm);
+}
+
+.cfp-card.is-focused {
+  border-color: var(--ref-color-electric-blue-100);
+}
+
+.cfp-card__head,
+.cfp-card__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.cfp-card__state {
+  margin-left: auto;
+}
+
+.cfp-card__foot {
+  justify-content: flex-end;
+}
+
+.cfp-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-md);
+}
+
+.cfp-info__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cfp-info__title {
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+  font-weight: var(--sys-text-style-h3-weight);
+}
+
+.cfp-info__row {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: var(--ref-spacing-xxs) 0;
+}

@@ -1,0 +1,13 @@
+/* FS chatFirstPosts — scheduling in the thread and its heatmap (session P3c).
+   Foundation stub: just enough to read. */
+
+.cfp-schedule {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+}
+
+.cfp-schedule__row {
+  color: var(--ref-color-grey-80);
+}

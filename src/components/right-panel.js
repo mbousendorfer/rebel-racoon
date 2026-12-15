@@ -1,28 +1,29 @@
-import { html, raw, escapeHtml } from "../utils.js?v=3352";
-import { conceptText } from "../concepts.js?v=3352";
-import { subscribe as subscribeThread } from "../assistant.js?v=3352";
-import { subscribe as subscribeContexts } from "../contexts-store.js?v=3352";
-import { subscribe as subscribeProfiles } from "../social-profiles.js?v=3352";
-import { getPath } from "../router.js?v=3352";
-import { parseHashParams } from "../url-state.js?v=3352";
-import { attachImageToDraft, subscribe as subscribePostsStore } from "../posts-store.js?v=3352";
-import { onFeedbackClick } from "./feedback-control.js?v=3352";
+import { html, raw, escapeHtml } from "../utils.js?v=3356";
+import { conceptText } from "../concepts.js?v=3356";
+import { subscribe as subscribeThread } from "../assistant.js?v=3356";
+import { subscribe as subscribeContexts } from "../contexts-store.js?v=3356";
+import { subscribe as subscribeProfiles } from "../social-profiles.js?v=3356";
+import { getPath } from "../router.js?v=3356";
+import { parseHashParams } from "../url-state.js?v=3356";
+import { attachImageToDraft, subscribe as subscribePostsStore } from "../posts-store.js?v=3356";
+import { onFeedbackClick } from "./feedback-control.js?v=3356";
 // Shared compact idea card — same component the standalone Ideas page uses.
-import { isSidebarCollapsed, setSidebarCollapsed, isAutoCollapsed } from "./sidebar.js?v=3352";
+import { isSidebarCollapsed, setSidebarCollapsed, isAutoCollapsed } from "./sidebar.js?v=3356";
 import {
   getSources as getStreamSources,
   subscribeSources,
   updateSourceClips,
   removeSources,
   renameSource,
-} from "../sources-stream.js?v=3352";
-import { open as openAddSourceModal } from "./add-source-modal.js?v=3352";
-import { open as openRenameModal } from "./rename-modal.js?v=3352";
-import { askConnector } from "../connector-ask.js?v=3352";
-import { open as openConnectorsModal } from "./connectors-modal.js?v=3352";
-import { addMention as addComposerMention } from "../composer-mentions.js?v=3352";
-import { getIdeas, removeIdeasForSources, subscribe as subscribeIdeas } from "../library.js?v=3352";
-import { isFlagOn } from "../feature-flags.js?v=3352";
+} from "../sources-stream.js?v=3356";
+import { open as openAddSourceModal } from "./add-source-modal.js?v=3356";
+import { open as openRenameModal } from "./rename-modal.js?v=3356";
+import { askConnector } from "../connector-ask.js?v=3356";
+import { open as openConnectorsModal } from "./connectors-modal.js?v=3356";
+import { addMention as addComposerMention } from "../composer-mentions.js?v=3356";
+import { getIdeas, removeIdeasForSources, subscribe as subscribeIdeas } from "../library.js?v=3356";
+import { isFlagOn } from "../feature-flags.js?v=3356";
+import { editingIn } from "../chat-first/model.js?v=3356";
 
 // The ideas of the chat the panel is looking at.
 //
@@ -37,10 +38,10 @@ export function sessionIdeas() {
   const sid = activeSessionId();
   return sid ? getIdeas(sid) : [];
 }
-import { open as openConfirmModal } from "./confirm-modal.js?v=3352";
-import { showToast } from "./toast.js?v=3352";
-import { isOverlayEscape } from "../modal-coordinator.js?v=3352";
-import { closeAllSourceMenus, renderSourcesView } from "./right-panel/sources-view.js?v=3352";
+import { open as openConfirmModal } from "./confirm-modal.js?v=3356";
+import { showToast } from "./toast.js?v=3356";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3356";
+import { closeAllSourceMenus, renderSourcesView } from "./right-panel/sources-view.js?v=3356";
 import {
   chatLineage,
   focusPosts,
@@ -49,16 +50,16 @@ import {
   renderIdeaFocus,
   renderRootView,
   renderSourceFocus,
-} from "./right-panel/focus-view.js?v=3352";
-import { getPosts } from "../posts-store.js?v=3352";
-import { getThread } from "../assistant.js?v=3352";
+} from "./right-panel/focus-view.js?v=3356";
+import { getPosts } from "../posts-store.js?v=3356";
+import { getThread } from "../assistant.js?v=3356";
 import {
   collectAllClips,
   renderIdeasView,
   toggleClipWhyInPlace,
   toggleIdeaFeedback,
   toggleWhyOpen,
-} from "./right-panel/ideas-view.js?v=3352";
+} from "./right-panel/ideas-view.js?v=3356";
 import {
   cancelEdit,
   commitEdit,
@@ -74,7 +75,7 @@ import {
   setDraftsNetwork,
   setNetworkSelection,
   visibleNetworkPosts,
-} from "./right-panel/drafts-view.js?v=3352";
+} from "./right-panel/drafts-view.js?v=3356";
 
 // Global Right Panel — slides in from the right edge of the viewport, overlays
 // the session workspace, hosts two modes:
@@ -124,7 +125,27 @@ let state = {
   // { kind: "all" | "batch" (a drafts turn, by its first draft's id) | "post" | "idea" | "source", id }.
   // `mode` follows it (MODE_OF), so the stores' repaints and `?panel=` keep working.
   focus: null,
+  // FS chatFirstPosts — mode "hosted": a view another module registers
+  // (registerPanelView) fills the panel. { name, props, sid }.
+  hosted: null,
 };
+
+// FS chatFirstPosts — the panel hosts the views of chat-first/: « info » (the
+// small panel, info-panel.js) and « editor » (post-editor.js). Under the flag
+// every other way into the panel opens « info » (openMode). Not in the URL: a
+// reload closes it, and leaving the chat does too (syncFromUrl).
+//   view = { title, render(props) → html } — the view draws its own head and
+//   close (data-rpanel-close), and wires its own data-* by delegation.
+const VIEWS = new Map();
+export function registerPanelView(name, view) {
+  VIEWS.set(name, view);
+}
+export function openPanelView(name, props = {}) {
+  openMode("hosted", { hosted: { name, props, sid: activeSessionId() }, rebind: false });
+}
+export function getPanelView() {
+  return state.mode === "hosted" ? state.hosted : null;
+}
 
 const MODE_OF = { all: "drafts", batch: "drafts", post: "drafts", ideas: "ideas", idea: "ideas", source: "sources" };
 const focusToString = (f) => (f ? `${f.kind}:${f.id || ""}` : "");
@@ -191,6 +212,11 @@ function syncFromUrl() {
     // off a session (Playbooks, Settings, Dashboard…). skipUrl so we don't
     // rewrite the new route's hash.
     if (state.mode) closePanel({ skipUrl: true });
+    return;
+  }
+  // A hosted view isn't in the URL: it stays while its chat does.
+  if (state.mode === "hosted") {
+    if (state.hosted?.sid !== activeSessionId()) closePanel({ skipUrl: true });
     return;
   }
   const urlMode = readUrlPanel();
@@ -356,11 +382,16 @@ export function openRoot() {
 // current one when none is given), `view` (the Ideas sub-view, set before the
 // sidebar collapses, as before), `rebind` (Drafts and Overview follow the
 // thread; the others leave its subscription as it was).
-function openMode(mode, { activeBatchRef, view, rebind = false, focus = null, replace = false } = {}) {
+function openMode(mode, { activeBatchRef, view, rebind = false, focus = null, replace = false, hosted = null } = {}) {
+  // FS chatFirstPosts: the side panel is the small one; « In this chat » and the
+  // Drafts / Ideas views never open (a stale ?panel= link included). One
+  // exception, Clips being out of its first pass: a source's own view (its clips,
+  // Draft posts from them) still opens, so a chat of clips doesn't break.
+  if (mode !== "hosted" && isFlagOn("chatFirstPosts") && focus?.kind !== "source") return openPanelView("info");
   const prev = state.mode;
   if (prev === null) resetPanelWidthOverride();
   snapshotFocusOnOpen(prev);
-  state = { mode, activeBatchRef: activeBatchRef || state.activeBatchRef, focus };
+  state = { mode, activeBatchRef: activeBatchRef || state.activeBatchRef, focus, hosted };
   if (view) outputsView = view;
   maybeCollapseSidebarOnOpen(prev);
   if (rebind) rebindThread();
@@ -490,7 +521,7 @@ export function openSources() {
 export function closePanel({ skipUrl = false } = {}) {
   focusKey = null;
   const wasUserMode = VALID_URL_MODES.has(state.mode);
-  state = { ...state, mode: null, focus: null };
+  state = { ...state, mode: null, focus: null, hosted: null };
   if (unsubscribeActiveThread) {
     unsubscribeActiveThread();
     unsubscribeActiveThread = null;
@@ -750,7 +781,7 @@ export function init() {
       if (!sid) return;
       const src = getStreamSources(sid).find((s) => s.id === sourceClipsBtn.dataset.rpanelSourceClips);
       if (!src) return;
-      import("../screens/clips/open-in-clips.js?v=3352").then(({ openInClips }) => openInClips(sid, src));
+      import("../screens/clips/open-in-clips.js?v=3356").then(({ openInClips }) => openInClips(sid, src));
       return;
     }
     // Kebab → Reanalyze (prototype stub — confirms via toast).
@@ -858,7 +889,7 @@ export function init() {
         const source = getStreamSources(sid).find((s) => s.id === entry.sourceId);
         // The one editor: the clip opens in the Clips space.
         if (source)
-          import("../screens/clips/open-in-clips.js?v=3352").then(({ openInClips }) => openInClips(sid, source, cid));
+          import("../screens/clips/open-in-clips.js?v=3356").then(({ openInClips }) => openInClips(sid, source, cid));
       }
       return;
     }
@@ -910,7 +941,7 @@ export function init() {
       const sid = activeSessionId();
       if (!sid || !entry) return;
       const { clip, sourceName, sourceId } = entry;
-      import("../screens/session/clip-draft-flow.js?v=3352").then(({ startClipDraftFlow }) => {
+      import("../screens/session/clip-draft-flow.js?v=3356").then(({ startClipDraftFlow }) => {
         startClipDraftFlow(sid, [{ clip, sourceName, sourceId }]);
       });
       return;
@@ -928,7 +959,7 @@ export function init() {
       if (picked.length === 0) return;
       clipSelection = new Set();
       renderPanel();
-      import("../screens/session/clip-draft-flow.js?v=3352").then(({ startClipDraftFlow }) => {
+      import("../screens/session/clip-draft-flow.js?v=3356").then(({ startClipDraftFlow }) => {
         startClipDraftFlow(sid, picked);
       });
       return;
@@ -1149,6 +1180,7 @@ export function init() {
           state.mode === "sources" ||
           state.mode === "ideas" ||
           state.mode === "overview" ||
+          state.mode === "hosted" ||
           (state.mode && isFlagOn("contentPanel"))
         ) {
           const next = collectAllClips().length;
@@ -1254,11 +1286,18 @@ export function renderPanel() {
     titleText = "Overview";
   }
 
-  const isContent = isFlagOn("contentPanel");
+  const hostedView = state.mode === "hosted" ? VIEWS.get(state.hosted.name) : null;
+  const isContent = isFlagOn("contentPanel") && !hostedView;
   el.classList.toggle("is-content", isContent);
+  // The hosted view's name, for its own stylesheet ([data-hosted="editor"]).
+  if (hostedView) el.dataset.hosted = state.hosted.name;
+  else delete el.dataset.hosted;
   let view;
   let head = "";
-  if (isContent) {
+  if (hostedView) {
+    view = hostedView.render(state.hosted.props);
+    titleText = hostedView.title;
+  } else if (isContent) {
     // One object, under the path to it (focus-view.js). One that's gone or
     // emptied sends the panel a level up first.
     const sid = activeSessionId();
@@ -1301,7 +1340,7 @@ export function renderPanel() {
   // rewrite's commit, then its chat card) would read the fresh, unscrolled feed.
   const previousScroll = pendingScroll ?? (previousScroller?.scrollTop || 0);
   // Keyed by what's open, not only the mode: two ideas are two places.
-  const viewKey = `${state.mode}|${focusToString(state.focus)}`;
+  const viewKey = `${state.mode}|${focusToString(state.focus)}|${state.hosted?.name || ""}`;
   const previousView = el.dataset.rpanelLastView;
 
   el.dataset.rpanelLastMode = state.mode;
@@ -1424,7 +1463,14 @@ function rebindPostsStore() {
   lastPostsSubscriptionSessionId = sid;
   if (sid) {
     unsubscribePosts = subscribePostsStore(sid, () => {
-      if (state.mode === "drafts" || state.mode === "overview" || (state.mode && isFlagOn("contentPanel")))
+      // FS chatFirstPosts: not under the caret of the editor (its commit repaints).
+      if (state.mode === "hosted" && editingIn(document.getElementById(PANEL_ID))) return;
+      if (
+        state.mode === "drafts" ||
+        state.mode === "overview" ||
+        state.mode === "hosted" ||
+        (state.mode && isFlagOn("contentPanel"))
+      )
         renderPanel();
     });
     // Under contentPanel the root lists the ideas: it follows them too.
@@ -1441,7 +1487,7 @@ function useIdea(ideaId) {
   if (!idea) return;
   const sid = activeSessionId();
   if (!sid) return;
-  import("../screens/session/draft-questions.js?v=3352").then(({ askAngleQuestion }) => {
+  import("../screens/session/draft-questions.js?v=3356").then(({ askAngleQuestion }) => {
     askAngleQuestion(sid, ideaId);
   });
 }

@@ -18,9 +18,10 @@
 // the stream is handled by re-looking up the target selector each tick
 // — when it disappears the stream stops and the content commits at once.
 
-import { getPosts, updatePostContent } from "./posts-store.js?v=3352";
-import { escapeText, plural } from "./utils.js?v=3352";
-import { DRAFT_TRANSLATIONS, DRAFT_TRANSLATION_FALLBACK } from "./mocks.js?v=3352";
+import { getPosts, updatePostContent } from "./posts-store.js?v=3356";
+import { escapeText, plural } from "./utils.js?v=3356";
+import { DRAFT_TRANSLATIONS, DRAFT_TRANSLATION_FALLBACK } from "./mocks.js?v=3356";
+import { isChatFirst, snapshotVersion } from "./chat-first/model.js?v=3356";
 
 const inFlight = new Map(); // postId → AbortController
 
@@ -94,6 +95,8 @@ export function startRewrite(sessionId, postId, intent = "fresh", { onCommit, la
         regenerateStage: null,
         // The draft keeps what it replaced, so it can show and undo the change.
         revision: { before, intent, at: Date.now() },
+        // FS chatFirstPosts: and a version of its own (« v2 · See v1 »).
+        ...(isChatFirst() && { versions: [...(post.versions || []), snapshotVersion(post, intent)] }),
       });
       inFlight.delete(postId);
       onCommit?.(before, { text: final.text, hashtags: final.hashtags, cta: final.cta, language: final.language });

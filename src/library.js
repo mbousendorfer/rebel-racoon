@@ -9,23 +9,24 @@
 //   appendExtractedIdeas(sessionId, sources)  bulk "extract more" flow
 //   removeIdeasForSources(sessionId, sourceIds)  cleanup after bulk-delete
 
-import { newId } from "./utils.js?v=3352";
-import { ideasBySession as seedIdeasBySession, allSeedSessions as seedRecentSessions } from "./mocks.js?v=3352";
-import { isNewUser } from "./user-mode.js?v=3352";
+import { isFlagOn } from "./feature-flags.js?v=3356";
+import { newId } from "./utils.js?v=3356";
+import { ideasBySession as seedIdeasBySession, allSeedSessions as seedRecentSessions } from "./mocks.js?v=3356";
+import { isNewUser } from "./user-mode.js?v=3356";
 
 // Demo session ids — the recentSessions seed (s-acme-launch / s-riverside /
 // etc.). Only these sessions get the seeded ideas mock; brand-new
 // conversations (created at runtime via "+ New conversation") start empty
 // to match the user's mental model. Anything else looked-up — same path.
 const DEMO_SESSION_IDS = new Set(seedRecentSessions.map((s) => s.id));
-import { postExtractionResult, startPending, finishPending } from "./assistant.js?v=3352";
-import { setIdeasReader } from "./assistant.js?v=3352";
+import { postExtractionResult, startPending, finishPending } from "./assistant.js?v=3356";
+import { setIdeasReader } from "./assistant.js?v=3356";
 
 // Hand the assistant a way to read a session's ideas. The dependency only runs
 // this way — library imports assistant, never the reverse — so the mock replies
 // get per-session ideas without closing an import cycle.
 setIdeasReader((sessionId) => getIdeas(sessionId));
-import { getSources as streamGetSources, subscribeSources } from "./sources-stream.js?v=3352";
+import { getSources as streamGetSources, subscribeSources } from "./sources-stream.js?v=3356";
 
 // --- Module state -------------------------------------------------------
 
@@ -103,6 +104,8 @@ export function clearSession(sessionId) {
 // destructive, always additive.
 export function appendExtractedIdeas(sessionId, sources, onDone) {
   if (!Array.isArray(sources) || sources.length === 0) return;
+  // FS chatFirstPosts: no Idea is created (its sources go through the angles).
+  if (isFlagOn("chatFirstPosts")) return;
   // Make sure ideas are seeded before we prepend to them.
   getIdeas(sessionId);
 
@@ -156,7 +159,7 @@ export function appendExtractedIdeas(sessionId, sources, onDone) {
 // well, because the right panel and the draft flow read mocks.ideas directly
 // instead of this store; they now read the session, so there is one list.
 export function injectIdeasForSource(sessionId, sourceId, ideas) {
-  if (!Array.isArray(ideas) || ideas.length === 0) return [];
+  if (!Array.isArray(ideas) || ideas.length === 0 || isFlagOn("chatFirstPosts")) return [];
   getIdeas(sessionId);
   const created = ideas.map((i) => ({
     id: i.id || newId("idea"),

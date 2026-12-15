@@ -1,22 +1,22 @@
-import { html, newChatPath, raw } from "../utils.js?v=3352";
-import { navigate, getPath } from "../router.js?v=3352";
-import { open as openBugReportModal } from "./bug-report-modal.js?v=3352";
-import { open as openFeedbackModal } from "./feedback-modal.js?v=3352";
-import { open as openSearchModal } from "./search-modal.js?v=3352";
-import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3352";
-import { subscribe as subscribeSessions } from "../sessions-store.js?v=3352";
-import { isFlagOn } from "../feature-flags.js?v=3352";
-import { subscribe as subscribeContexts } from "../contexts-store.js?v=3352";
-import { playbookForNewWork } from "../active-playbook.js?v=3352";
+import { html, newChatPath, raw } from "../utils.js?v=3356";
+import { navigate, getPath } from "../router.js?v=3356";
+import { open as openBugReportModal } from "./bug-report-modal.js?v=3356";
+import { open as openFeedbackModal } from "./feedback-modal.js?v=3356";
+import { open as openSearchModal } from "./search-modal.js?v=3356";
+import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3356";
+import { subscribe as subscribeSessions } from "../sessions-store.js?v=3356";
+import { isFlagOn } from "../feature-flags.js?v=3356";
+import { subscribe as subscribeContexts } from "../contexts-store.js?v=3356";
+import { playbookForNewWork } from "../active-playbook.js?v=3356";
 // A Playbook nobody shared with me must not surface here either — the store
 // still holds it (see playbook-access.js), the sidebar just doesn't name it.
-import { visibleContexts } from "../playbook-access.js?v=3352";
-import { voicesToFinish } from "../voice-parts.js?v=3352";
-import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3352";
-import { countToReview, subscribe as subscribeTopics } from "../topics-store.js?v=3352";
-import { getConnectedConnectors, subscribe as subscribeConnectors } from "../connectors-store.js?v=3352";
-import { getVideos } from "../videos-store.js?v=3352";
-import { closePanel as closeRightPanel } from "./right-panel.js?v=3352";
+import { visibleContexts } from "../playbook-access.js?v=3356";
+import { voicesToFinish } from "../voice-parts.js?v=3356";
+import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3356";
+import { countToReview, subscribe as subscribeTopics } from "../topics-store.js?v=3356";
+import { getConnectedConnectors, subscribe as subscribeConnectors } from "../connectors-store.js?v=3356";
+import { getVideos } from "../videos-store.js?v=3356";
+import { closePanel as closeRightPanel } from "./right-panel.js?v=3356";
 import {
   deleteSidebarSession,
   matchSessionId,
@@ -24,8 +24,8 @@ import {
   renderRecentLists,
   startRenameSidebar,
   togglePinSidebar,
-} from "./sidebar/recent-chats.js?v=3352";
-import { secondColumn, renderNewNav, toggleNavGroup } from "./sidebar/new-nav.js?v=3352";
+} from "./sidebar/recent-chats.js?v=3356";
+import { secondColumn, renderNewNav, toggleNavGroup } from "./sidebar/new-nav.js?v=3356";
 
 // Global app sidebar — Brand / + New conversation / Recent chats / User footer.
 // Rendered once at boot into #sidebar; re-rendered on every route change so the
@@ -629,6 +629,16 @@ const NAV = [
     countLabel: (n) => `${n} video${n === 1 ? "" : "s"}`,
     match: (p) => p === "/clips" || p.startsWith("/clips/"),
     count: () => getVideos(playbookForNewWork()?.id).length,
+  },
+  // FS chatFirstPosts — the posts that left a chat: calendar and list (screens/publishing.js).
+  // The old sidebar never shows with aPub (it forces newNav), so no `unless` here.
+  {
+    path: "/publishing",
+    icon: "ap-icon-feature-publishing",
+    label: "Publishing",
+    hint: "See the posts you scheduled",
+    flag: "chatFirstPosts",
+    match: (p) => p === "/publishing",
   },
   {
     path: "/topics",

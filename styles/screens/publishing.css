@@ -1,0 +1,21 @@
+/* FS chatFirstPosts — Publishing, the minimal one (session P3d), /publishing
+   with aPub OFF. Foundation stub: just enough to read. */
+
+.publishing {
+  padding: var(--ref-spacing-md);
+}
+
+.publishing__list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--ref-spacing-md);
+}
+
+.publishing__row {
+  display: grid;
+  grid-template-columns: 120px 200px 1fr auto;
+  align-items: center;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-xs) 0;
+  border-bottom: 1px solid var(--app-border);
+}

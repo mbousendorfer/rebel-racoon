@@ -5,9 +5,9 @@
 //   planSlots(posts, strategy, prevSlots?) → [{ post, when, pinned }]
 //   defaultStrategy(playbookId)           → the Playbook's saved rhythm, from tomorrow
 
-import { getQueue, dayKey } from "./schedule-store.js?v=3352";
-import { normalizeNetwork } from "./social-profiles.js?v=3352";
-import { getPreset } from "./schedule-presets-store.js?v=3352";
+import { getQueue, dayKey } from "./schedule-store.js?v=3356";
+import { normalizeNetwork } from "./social-profiles.js?v=3356";
+import { getPreset } from "./schedule-presets-store.js?v=3356";
 
 // Per-network suggested publishing windows. Each entry lists
 // { dow: [0..6 sunday-first], hours: [24h]} — mirrors the kind of static
@@ -182,6 +182,51 @@ function planSeries(posts, strategy, prevSlots) {
   return posts.map((post) =>
     byPost.get(post.id)?.pinned ? byPost.get(post.id) : { post, when: when.get(post.id), pinned: false },
   );
+}
+
+// FS chatFirstPosts — the best time, in prod's shape. Prod's publishing API
+// (platform: composer-best-time-to-publish.service.ts) answers per account and
+// per date with up to 3 slots `{ time: "HH:MM:SS", interactions }`, the
+// interactions being those of past posts at that time. Mocked from
+// PER_NETWORK_OPTIMAL: a day's slots are its network's hours, so every hour
+// planSlots picks is a slot of its day; a best day of the network weighs more.
+// Pure and args-only: the same network and day always give the same slots.
+export function bestTimeSlots(network, dayTs) {
+  const map = PER_NETWORK_OPTIMAL[(network || "").toLowerCase()] || FALLBACK_OPTIMAL;
+  const best = map.dow.includes(new Date(dayTs).getDay());
+  const key = `${network}${dayKey(dayTs)}`;
+  let seed = 0;
+  for (const ch of key) seed = (seed * 31 + ch.charCodeAt(0)) % 9973;
+  return map.hours.slice(0, 3).map((hour, i) => ({
+    time: `${String(hour).padStart(2, "0")}:00:00`,
+    // ±10 % from one day to the next, so a week doesn't read as one flat row.
+    interactions: Math.round((best ? 200 : 110) * (1 - 0.12 * i) * (0.9 + ((seed >> i) % 21) / 100)),
+  }));
+}
+
+const ALL_HOURS = Array.from({ length: 24 }, (_, h) => h);
+
+// The day × hour grid of the heatmap: one row per day of `days` (timestamps,
+// the caller's; nothing here reads the clock or the queue), one cell per hour
+// of `hours`. A slot's hour carries the API's figure (`bestTime: true`); the
+// other hours are interpolated for the demo, fading away from the nearest slot.
+//   → [{ day: "YYYY-MM-DD", dow, slots, cells: [{ hour, interactions, bestTime }] }]
+export function bestTimeGrid(network, days, hours = ALL_HOURS) {
+  return days.map((ts) => {
+    const slots = bestTimeSlots(network, ts);
+    const at = slots.map((s) => ({ hour: parseInt(s.time, 10), interactions: s.interactions }));
+    return {
+      day: dayKey(ts),
+      dow: new Date(ts).getDay(),
+      slots,
+      cells: hours.map((hour) => {
+        const slot = at.find((s) => s.hour === hour);
+        if (slot) return { hour, interactions: slot.interactions, bestTime: true };
+        const near = Math.max(...at.map((s) => s.interactions * 0.7 ** Math.abs(s.hour - hour)));
+        return { hour, interactions: Math.round(near * 0.8), bestTime: false };
+      }),
+    };
+  });
 }
 
 // The queue entries a confirmed plan adds to the calendar (schedule-store).

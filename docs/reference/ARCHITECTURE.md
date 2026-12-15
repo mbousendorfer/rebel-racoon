@@ -72,6 +72,9 @@ src/
                           export, visual…) · services/ (storage: localStorage + IndexedDB, prompt,
                           mock generation) · ui/ · views/ (studio, style-creator, frame,
                           playbook-images, playbook-styles, edit/) · styles/imst-*.css
+  chat-first/           — FS chatFirstPosts (FEATURES §23): model.js (shared, read-only) ·
+                          thread-cards.js + info-panel.js (P3a) · post-editor.js (P3b) ·
+                          schedule-turn.js (P3c); screens/publishing.js is P3d's
   file-kinds.js         — source kind → DS icon class
   figma-capture.js      — ?openModal= / ?openPanel= deep links for the Figma screen capture
   archie-loader.js      — swaps every spinner in the app for the animated Archie mark

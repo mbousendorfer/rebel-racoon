@@ -25,15 +25,25 @@
 // draft, a rejected, a published or a failed post, nor a post of a paused queue.
 // Their signatures don't move.
 
-import { scheduledQueue as SEED, APUB_POSTS } from "./mocks.js?v=3352";
-import { createNotifier } from "./store-utils.js?v=3352";
-import { isFlagOn } from "./feature-flags.js?v=3352";
-import { isNewUser } from "./user-mode.js?v=3352";
-import { newId } from "./utils.js?v=3352";
-import { get as getCollection } from "./modules/apub/state/collections.js?v=3352";
+import { scheduledQueue as SEED, APUB_POSTS, CHAT_FIRST_POSTS } from "./mocks.js?v=3356";
+import { createNotifier } from "./store-utils.js?v=3356";
+import { isFlagOn } from "./feature-flags.js?v=3356";
+import { isNewUser } from "./user-mode.js?v=3356";
+import { newId } from "./utils.js?v=3356";
+import { get as getCollection } from "./modules/apub/state/collections.js?v=3356";
 
 const clone = (p) => ({ ...p, history: [...(p.history || [])] });
-let posts = isFlagOn("aPub") ? (isNewUser() ? [] : APUB_POSTS.map(clone)) : SEED.slice();
+// FS chatFirstPosts (APub OFF): the same ten entries, as full scheduled posts
+// (toPost), so its Publishing reads them like the posts a chat sends, plus the
+// posts that already left a seeded chat (mocks/chat-first.js; none for a
+// first-time user).
+let posts = isFlagOn("aPub")
+  ? isNewUser()
+    ? []
+    : APUB_POSTS.map(clone)
+  : isFlagOn("chatFirstPosts")
+    ? [...SEED.map(toPost), ...(isNewUser() ? [] : CHAT_FIRST_POSTS.map(clone))]
+    : SEED.slice();
 const notifier = createNotifier("schedule-store");
 
 export const subscribe = notifier.subscribe;
