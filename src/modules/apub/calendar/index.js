@@ -13,8 +13,8 @@
 // The proposals are read only here: a click on an agentic slot goes to the
 // agents (screen.js → agents.onHook), never to this file.
 
-import { newId, plural } from "../../../utils.js?v=3329";
-import { getPath } from "../../../router.js?v=3329";
+import { newId, plural } from "../../../utils.js?v=3330";
+import { getPath } from "../../../router.js?v=3330";
 import {
   getPost,
   getPosts,
@@ -25,20 +25,20 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3329";
-import { getConnectedProfileById, getAccountById } from "../../../social-profiles.js?v=3329";
-import { CURRENT_USER } from "../../../org.js?v=3329";
-import { showToast } from "../../../components/toast.js?v=3329";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3329";
-import { open as askName } from "../../../components/rename-modal.js?v=3329";
-import { isOverlayEscape } from "../../../modal-coordinator.js?v=3329";
+} from "../../../schedule-store.js?v=3330";
+import { getConnectedProfileById, getAccountById } from "../../../social-profiles.js?v=3330";
+import { CURRENT_USER } from "../../../org.js?v=3330";
+import { showToast } from "../../../components/toast.js?v=3330";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3330";
+import { open as askName } from "../../../components/rename-modal.js?v=3330";
+import { isOverlayEscape } from "../../../modal-coordinator.js?v=3330";
 import {
   add as addItem,
   update as updateItem,
   remove as removeItem,
   get as getItem,
-} from "../state/collections.js?v=3329";
-import * as D from "./dates.js?v=3329";
+} from "../state/collections.js?v=3330";
+import * as D from "./dates.js?v=3330";
 import {
   ui,
   readQuery,
@@ -49,9 +49,9 @@ import {
   FILTERS,
   STATUS_LABEL,
   statusKey,
-} from "./model.js?v=3329";
-import { renderPage, keepFocus, BULK_MAX } from "./view.js?v=3329";
-import * as P from "./panel.js?v=3329";
+} from "./model.js?v=3330";
+import { renderPage, keepFocus, BULK_MAX } from "./view.js?v=3330";
+import * as P from "./panel.js?v=3330";
 
 let target = null;
 let lastCtx = null;

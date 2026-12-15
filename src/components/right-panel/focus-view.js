@@ -6,17 +6,17 @@
 // Render-only: right-panel.js owns the focus and the delegated clicks
 // (data-rpanel-focus="kind:id", data-rpanel-goto, data-rpanel-close).
 
-import { escapeAttr, escapeText, plural } from "../../utils.js?v=3329";
-import { getThread } from "../../assistant.js?v=3329";
-import { getSources } from "../../sources-stream.js?v=3329";
-import { getIdeas } from "../../library.js?v=3329";
-import { getPosts } from "../../posts-store.js?v=3329";
-import { isPostValid } from "../../post-validation.js?v=3329";
-import { networkIcon, networkLabel } from "../../social-profiles.js?v=3329";
-import { iconFor } from "../../file-kinds.js?v=3329";
-import { lineageOf } from "../../lineage.js?v=3329";
-import { collectAllClips, renderClipsList, renderIdeasList } from "./ideas-view.js?v=3329";
-import { renderLiveConnectors } from "./sources-view.js?v=3329";
+import { escapeAttr, escapeText, plural } from "../../utils.js?v=3330";
+import { getThread } from "../../assistant.js?v=3330";
+import { getSources } from "../../sources-stream.js?v=3330";
+import { getIdeas } from "../../library.js?v=3330";
+import { getPosts } from "../../posts-store.js?v=3330";
+import { isPostValid } from "../../post-validation.js?v=3330";
+import { networkIcon, networkLabel } from "../../social-profiles.js?v=3330";
+import { iconFor } from "../../file-kinds.js?v=3330";
+import { lineageOf } from "../../lineage.js?v=3330";
+import { collectAllClips, renderClipsList, renderIdeasList } from "./ideas-view.js?v=3330";
+import { renderLiveConnectors, renderSourceRow } from "./sources-view.js?v=3330";
 
 export function chatLineage(sid) {
   if (!sid) return lineageOf({});
@@ -115,7 +115,7 @@ function pathTo(focus, L) {
 
 export function focusPosts(focus, L) {
   if (focus?.kind === "batch") return L.postsOfBatch(L.batchOf(focus.id)?.id); // named by its first draft
-  if (focus?.kind === "post") return L.live.filter((p) => p.id === focus.id);
+  if (focus?.kind === "post") return L.live.filter((p) => focus.id.split(",").includes(p.id));
   return [];
 }
 
@@ -253,16 +253,11 @@ export function renderSourceFocus(sid, srcId) {
   const ideas = L.ideasOf(srcId);
   const clips = collectAllClips();
   const clipDrafts = L.clipDraftsOf(srcId);
-  const facts = [src.kind, src.addedAt && `added ${src.addedAt}`].filter(Boolean).join(" · ");
+  // The source's own card (Reference, Rename, Reanalyze, Remove…), without its
+  // ideas: they are the rows below.
   return `
     <div class="rpanel-lineage">
-      <div class="rpanel-object">
-        <span class="rpanel-row__icon" aria-hidden="true"><i class="${iconFor(src.kind)}"></i></span>
-        <div class="rpanel-row__text">
-          <h3 class="rpanel-object__title">${escapeText(src.filename)}</h3>
-          ${facts ? `<span class="rpanel-row__meta">${escapeText(facts)}</span>` : ""}
-        </div>
-      </div>
+      ${renderSourceRow(src, { withOutputs: false })}
       ${section(`Ideas from it`, ideas.length ? plural(ideas.length, "idea") : "", ideas.length ? ideas.map((i) => ideaRow(i, L)).join("") : `<p class="rpanel-lineage__empty">No ideas from it yet.</p>`)}
       ${
         clips.length

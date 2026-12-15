@@ -1,28 +1,28 @@
-import { html, raw, escapeHtml } from "../utils.js?v=3329";
-import { conceptText } from "../concepts.js?v=3329";
-import { subscribe as subscribeThread } from "../assistant.js?v=3329";
-import { subscribe as subscribeContexts } from "../contexts-store.js?v=3329";
-import { subscribe as subscribeProfiles } from "../social-profiles.js?v=3329";
-import { getPath } from "../router.js?v=3329";
-import { parseHashParams } from "../url-state.js?v=3329";
-import { attachImageToDraft, subscribe as subscribePostsStore } from "../posts-store.js?v=3329";
-import { onFeedbackClick } from "./feedback-control.js?v=3329";
+import { html, raw, escapeHtml } from "../utils.js?v=3330";
+import { conceptText } from "../concepts.js?v=3330";
+import { subscribe as subscribeThread } from "../assistant.js?v=3330";
+import { subscribe as subscribeContexts } from "../contexts-store.js?v=3330";
+import { subscribe as subscribeProfiles } from "../social-profiles.js?v=3330";
+import { getPath } from "../router.js?v=3330";
+import { parseHashParams } from "../url-state.js?v=3330";
+import { attachImageToDraft, subscribe as subscribePostsStore } from "../posts-store.js?v=3330";
+import { onFeedbackClick } from "./feedback-control.js?v=3330";
 // Shared compact idea card — same component the standalone Ideas page uses.
-import { isSidebarCollapsed, setSidebarCollapsed, isAutoCollapsed } from "./sidebar.js?v=3329";
+import { isSidebarCollapsed, setSidebarCollapsed, isAutoCollapsed } from "./sidebar.js?v=3330";
 import {
   getSources as getStreamSources,
   subscribeSources,
   updateSourceClips,
   removeSources,
   renameSource,
-} from "../sources-stream.js?v=3329";
-import { open as openAddSourceModal } from "./add-source-modal.js?v=3329";
-import { open as openRenameModal } from "./rename-modal.js?v=3329";
-import { askConnector } from "../connector-ask.js?v=3329";
-import { open as openConnectorsModal } from "./connectors-modal.js?v=3329";
-import { addMention as addComposerMention } from "../composer-mentions.js?v=3329";
-import { getIdeas, removeIdeasForSources } from "../library.js?v=3329";
-import { isFlagOn } from "../feature-flags.js?v=3329";
+} from "../sources-stream.js?v=3330";
+import { open as openAddSourceModal } from "./add-source-modal.js?v=3330";
+import { open as openRenameModal } from "./rename-modal.js?v=3330";
+import { askConnector } from "../connector-ask.js?v=3330";
+import { open as openConnectorsModal } from "./connectors-modal.js?v=3330";
+import { addMention as addComposerMention } from "../composer-mentions.js?v=3330";
+import { getIdeas, removeIdeasForSources } from "../library.js?v=3330";
+import { isFlagOn } from "../feature-flags.js?v=3330";
 
 // The ideas of the chat the panel is looking at.
 //
@@ -37,10 +37,10 @@ export function sessionIdeas() {
   const sid = activeSessionId();
   return sid ? getIdeas(sid) : [];
 }
-import { open as openConfirmModal } from "./confirm-modal.js?v=3329";
-import { showToast } from "./toast.js?v=3329";
-import { isOverlayEscape } from "../modal-coordinator.js?v=3329";
-import { closeAllSourceMenus, renderSourcesView } from "./right-panel/sources-view.js?v=3329";
+import { open as openConfirmModal } from "./confirm-modal.js?v=3330";
+import { showToast } from "./toast.js?v=3330";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3330";
+import { closeAllSourceMenus, renderSourcesView } from "./right-panel/sources-view.js?v=3330";
 import {
   chatLineage,
   focusPosts,
@@ -48,16 +48,16 @@ import {
   renderIdeaFocus,
   renderRootView,
   renderSourceFocus,
-} from "./right-panel/focus-view.js?v=3329";
-import { getPosts } from "../posts-store.js?v=3329";
-import { getThread } from "../assistant.js?v=3329";
+} from "./right-panel/focus-view.js?v=3330";
+import { getPosts } from "../posts-store.js?v=3330";
+import { getThread } from "../assistant.js?v=3330";
 import {
   collectAllClips,
   renderIdeasView,
   toggleClipWhyInPlace,
   toggleIdeaFeedback,
   toggleWhyOpen,
-} from "./right-panel/ideas-view.js?v=3329";
+} from "./right-panel/ideas-view.js?v=3330";
 import {
   cancelEdit,
   commitEdit,
@@ -67,12 +67,13 @@ import {
   onSectionSave,
   onSectionSchedule,
   renderDraftsView,
+  resetDraftsView,
   selectedDraftIds,
   setDraftsFilter,
   setDraftsNetwork,
   setNetworkSelection,
   visibleNetworkPosts,
-} from "./right-panel/drafts-view.js?v=3329";
+} from "./right-panel/drafts-view.js?v=3330";
 
 // Global Right Panel — slides in from the right edge of the viewport, overlays
 // the session workspace, hosts two modes:
@@ -156,7 +157,7 @@ const VALID_URL_MODES = new Set(["overview", "drafts", "ideas", "sources"]);
 // the whole session screen, which rebuilt the thread and lost its scroll on
 // every tab switch. pushState fires no hashchange, and Back still walks the
 // panel's history (the hashchange it fires goes through syncFromUrl).
-function writeUrlPanel(mode) {
+function writeUrlPanel(mode, { replace = false } = {}) {
   const params = parseHashParams();
   if (mode && VALID_URL_MODES.has(mode)) {
     params.set("panel", mode);
@@ -168,7 +169,9 @@ function writeUrlPanel(mode) {
   else params.delete("focus");
   const qs = params.toString();
   const next = `#${getPath()}${qs ? `?${qs}` : ""}`;
-  if (window.location.hash !== next) history.pushState(history.state, "", next);
+  // A correction (a gone object moved up, a link without its focus) replaces the
+  // entry: pushing it would trap Back on the stale URL.
+  if (window.location.hash !== next) history[replace ? "replaceState" : "pushState"](history.state, "", next);
 }
 
 function readUrlPanel() {
@@ -195,7 +198,7 @@ function syncFromUrl() {
     if (!urlMode) {
       if (state.mode) closePanel();
     } else if (urlMode !== state.mode || focusToString(urlFocus) !== focusToString(state.focus)) {
-      openFocus(urlFocus);
+      openFocus(urlFocus, { replace: true });
     }
     return;
   }
@@ -329,8 +332,13 @@ export function openDrafts(activeBatchRef) {
 }
 
 // Open the panel on one object (flag contentPanel); null = « In this chat ».
-function openFocus(focus) {
-  openMode(MODE_OF[focus?.kind] || "overview", { focus, rebind: true });
+function openFocus(focus, { replace = false } = {}) {
+  // Each object is its own place: the drafts filters and the selections don't follow.
+  if (focusToString(focus) !== focusToString(state.focus) || !state.mode) {
+    resetDraftsView();
+    clipSelection = new Set();
+  }
+  openMode(MODE_OF[focus?.kind] || "overview", { focus, rebind: true, replace });
 }
 
 // The topbar's « In this chat ».
@@ -343,7 +351,7 @@ export function openRoot() {
 // current one when none is given), `view` (the Ideas sub-view, set before the
 // sidebar collapses, as before), `rebind` (Drafts and Overview follow the
 // thread; the others leave its subscription as it was).
-function openMode(mode, { activeBatchRef, view, rebind = false, focus = null } = {}) {
+function openMode(mode, { activeBatchRef, view, rebind = false, focus = null, replace = false } = {}) {
   const prev = state.mode;
   if (prev === null) resetPanelWidthOverride();
   snapshotFocusOnOpen(prev);
@@ -353,7 +361,7 @@ function openMode(mode, { activeBatchRef, view, rebind = false, focus = null } =
   if (rebind) rebindThread();
   renderPanel();
   notify();
-  writeUrlPanel(state.mode); // renderPanel may have moved a gone focus up
+  writeUrlPanel(state.mode, { replace }); // renderPanel may have moved a gone focus up
 }
 
 export function openIdeas() {
@@ -427,7 +435,9 @@ function focusFor(kind, ids) {
   }
   if (kind === "post") {
     const batch = L.batchOf(id);
-    return batch && L.postsOfBatch(batch.id).length ? { kind: "batch", id: batch.drafts[0].id } : { kind: "post", id };
+    if (batch && L.postsOfBatch(batch.id).length && ids.every((i) => L.batchOf(i) === batch))
+      return { kind: "batch", id: batch.drafts[0].id };
+    return { kind: "post", id: ids.join(",") }; // drafts written outside a turn (Regenerate)
   }
   if (kind === "clip") {
     const src = getStreamSources(sid).find((s) => (s.clips || []).some((c) => c.id === id));
@@ -444,7 +454,7 @@ function resolveFocus(sid, L) {
   if (f.kind === "source") return L.source(f.id) ? f : null;
   if (f.kind === "idea") return L.idea(f.id) ? f : null;
   if (focusPosts(f, L).length) return f;
-  const ids = f.kind === "batch" ? (L.batchOf(f.id)?.drafts || []).map((d) => d.id) : [f.id];
+  const ids = f.kind === "batch" ? (L.batchOf(f.id)?.drafts || []).map((d) => d.id) : f.id.split(",");
   const post = getPosts(sid).find((p) => ids.includes(p.id));
   const ideaId = post?.ideaIds?.find((i) => L.idea(i));
   if (ideaId) return { kind: "idea", id: ideaId };
@@ -611,8 +621,11 @@ export function init() {
     // Header tabs + Overview links (flag contentPanel).
     const goto = event.target.closest("[data-rpanel-goto]");
     if (goto) {
-      if (goto.dataset.rpanelGotoFilter) setDraftsFilter(goto.dataset.rpanelGotoFilter);
       openTab(goto.dataset.rpanelGoto);
+      if (goto.dataset.rpanelGotoFilter) {
+        setDraftsFilter(goto.dataset.rpanelGotoFilter);
+        renderPanel();
+      }
       return;
     }
     const focus = event.target.closest("[data-rpanel-focus]");
@@ -731,7 +744,7 @@ export function init() {
       if (!sid) return;
       const src = getStreamSources(sid).find((s) => s.id === sourceClipsBtn.dataset.rpanelSourceClips);
       if (!src) return;
-      import("../screens/clips/open-in-clips.js?v=3329").then(({ openInClips }) => openInClips(sid, src));
+      import("../screens/clips/open-in-clips.js?v=3330").then(({ openInClips }) => openInClips(sid, src));
       return;
     }
     // Kebab → Reanalyze (prototype stub — confirms via toast).
@@ -839,7 +852,7 @@ export function init() {
         const source = getStreamSources(sid).find((s) => s.id === entry.sourceId);
         // The one editor: the clip opens in the Clips space.
         if (source)
-          import("../screens/clips/open-in-clips.js?v=3329").then(({ openInClips }) => openInClips(sid, source, cid));
+          import("../screens/clips/open-in-clips.js?v=3330").then(({ openInClips }) => openInClips(sid, source, cid));
       }
       return;
     }
@@ -891,7 +904,7 @@ export function init() {
       const sid = activeSessionId();
       if (!sid || !entry) return;
       const { clip, sourceName, sourceId } = entry;
-      import("../screens/session/clip-draft-flow.js?v=3329").then(({ startClipDraftFlow }) => {
+      import("../screens/session/clip-draft-flow.js?v=3330").then(({ startClipDraftFlow }) => {
         startClipDraftFlow(sid, [{ clip, sourceName, sourceId }]);
       });
       return;
@@ -909,7 +922,7 @@ export function init() {
       if (picked.length === 0) return;
       clipSelection = new Set();
       renderPanel();
-      import("../screens/session/clip-draft-flow.js?v=3329").then(({ startClipDraftFlow }) => {
+      import("../screens/session/clip-draft-flow.js?v=3330").then(({ startClipDraftFlow }) => {
         startClipDraftFlow(sid, picked);
       });
       return;
@@ -1246,7 +1259,7 @@ export function renderPanel() {
     const resolved = resolveFocus(sid, L);
     if (focusToString(resolved) !== focusToString(state.focus)) {
       state = { ...state, focus: resolved, mode: MODE_OF[resolved?.kind] || "overview" };
-      writeUrlPanel(state.mode);
+      writeUrlPanel(state.mode, { replace: true });
     }
     const f = state.focus;
     head = renderFocusHead(f, L);
@@ -1413,7 +1426,7 @@ function useIdea(ideaId) {
   if (!idea) return;
   const sid = activeSessionId();
   if (!sid) return;
-  import("../screens/session/draft-questions.js?v=3329").then(({ askAngleQuestion }) => {
+  import("../screens/session/draft-questions.js?v=3330").then(({ askAngleQuestion }) => {
     askAngleQuestion(sid, ideaId);
   });
 }

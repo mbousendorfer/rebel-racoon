@@ -1304,26 +1304,6 @@ body.ui-idea-card .rpanel-ideas__card:hover .rpanel-ideas__use:not(:disabled) {
   color: var(--ref-color-grey-60);
 }
 
-/* The object in focus (a source): what it is, on white. */
-.rpanel-object {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-md);
-  background: var(--ref-color-white);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--sys-border-radius-lg);
-}
-
-.rpanel-object__title {
-  margin: 0;
-  overflow-wrap: anywhere;
-  font-size: var(--sys-text-style-h3-size);
-  line-height: var(--sys-text-style-h3-line-height);
-  font-weight: var(--sys-text-style-h3-weight);
-  color: var(--ref-color-grey-100);
-}
-
 .app-right-panel__body.is-entering {
   animation: rpanel-enter var(--ref-animation-normal) var(--app-ease-out);
 }
