@@ -4,10 +4,10 @@
 // Moved out of session.js, unchanged; askAngleQuestion is also the right
 // panel's entry point (it imports this module, not the whole screen).
 
-import { getSessionById } from "../../sessions-store.js?v=3357";
-import { getContextById } from "../../contexts-store.js?v=3357";
-import { playbookForNewWork } from "../../active-playbook.js?v=3357";
-import { isFlagOn } from "../../feature-flags.js?v=3357";
+import { getSessionById } from "../../sessions-store.js?v=3358";
+import { getContextById } from "../../contexts-store.js?v=3358";
+import { playbookForNewWork } from "../../active-playbook.js?v=3358";
+import { isFlagOn } from "../../feature-flags.js?v=3358";
 import {
   postAssistantMessage,
   postSelectionEcho,
@@ -18,26 +18,26 @@ import {
   postActivity,
   postExtractionResult,
   postClipExtractionTurn,
-} from "../../assistant.js?v=3357";
-import * as inlineQuestion from "../../inline-question.js?v=3357";
-import { getIdeas, extractVideoIdeas, appendExtractedIdeas } from "../../library.js?v=3357";
+} from "../../assistant.js?v=3358";
+import * as inlineQuestion from "../../inline-question.js?v=3358";
+import { getIdeas, extractVideoIdeas, appendExtractedIdeas } from "../../library.js?v=3358";
 import {
   getSources as getStreamSources,
   setSourceIdeaCount,
   setSourceUse,
   extractClipsForSource,
-} from "../../sources-stream.js?v=3357";
+} from "../../sources-stream.js?v=3358";
 import {
   draftDestinations,
   buildConnectedProfileItems,
   PROFILE_SEARCH_THRESHOLD,
   getConnectedProfileById,
   normalizeNetwork,
-} from "../../social-profiles.js?v=3357";
-import { requireConnectedProfiles } from "../../connect-profiles-flow.js?v=3357";
-import { executeDraftBatch, startDraftFlow, getAnglesForIdea } from "../../draft-flow.js?v=3357";
-import * as topPostsFlow from "../../top-posts-flow.js?v=3357";
-import { askAngles } from "../../chat-first/thread-cards.js?v=3357";
+} from "../../social-profiles.js?v=3358";
+import { requireConnectedProfiles } from "../../connect-profiles-flow.js?v=3358";
+import { executeDraftBatch, startDraftFlow, getAnglesForIdea } from "../../draft-flow.js?v=3358";
+import * as topPostsFlow from "../../top-posts-flow.js?v=3358";
+import { askAngles } from "../../chat-first/thread-cards.js?v=3358";
 
 // Build + show the "Which profile?" question, reached from every Draft Post
 // entry point. The chosen profile's platform becomes the draft's network so

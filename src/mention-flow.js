@@ -12,13 +12,13 @@
 // draft changes at once. Your pick echoes as a chip; I answer in one sentence,
 // no « what changed » card.
 
-import { postAssistantMessage, postUserTurn, postActivity, postUserProfilesTurn } from "./assistant.js?v=3357";
-import * as inlineQuestion from "./inline-question.js?v=3357";
-import { getPosts, updatePostContent } from "./posts-store.js?v=3357";
-import { isFlagOn } from "./feature-flags.js?v=3357";
-import { networkLabel, networkIcon, normalizeNetwork } from "./social-profiles.js?v=3357";
-import { focusInPanel } from "./components/right-panel.js?v=3357";
-import { escapeHtml } from "./utils.js?v=3357";
+import { postAssistantMessage, postUserTurn, postActivity, postUserProfilesTurn } from "./assistant.js?v=3358";
+import * as inlineQuestion from "./inline-question.js?v=3358";
+import { getPosts, updatePostContent } from "./posts-store.js?v=3358";
+import { isFlagOn } from "./feature-flags.js?v=3358";
+import { networkLabel, networkIcon, normalizeNetwork } from "./social-profiles.js?v=3358";
+import { focusInPanel } from "./components/right-panel.js?v=3358";
+import { escapeHtml } from "./utils.js?v=3358";
 import {
   HANDLE_RE,
   joinList,
@@ -33,9 +33,9 @@ import {
   removeMentions,
   mentionsNamedIn,
   nameForHandle,
-} from "./mentions.js?v=3357";
+} from "./mentions.js?v=3358";
 
-export { MENTION_ASK, UNMENTION_ASK, mentionNamesIn } from "./mentions.js?v=3357";
+export { MENTION_ASK, UNMENTION_ASK, mentionNamesIn } from "./mentions.js?v=3358";
 
 const initials = (name) =>
   name

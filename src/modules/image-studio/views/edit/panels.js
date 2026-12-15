@@ -12,9 +12,9 @@
 //           layers with nothing (or a text) selected. The text and the logo are
 //           never redrawn: that is what having layers buys.
 
-import { html } from "../../lib/html.js?v=3357";
-import { IMAGE_PRESETS } from "../../config/edit.js?v=3357";
-import { LAYER_ICONS, isBase, layerName } from "../../state/edit-doc.js?v=3357";
+import { html } from "../../lib/html.js?v=3358";
+import { IMAGE_PRESETS } from "../../config/edit.js?v=3358";
+import { LAYER_ICONS, isBase, layerName } from "../../state/edit-doc.js?v=3358";
 
 // ── Tool palette (left) ─────────────────────────────────────────────────────
 

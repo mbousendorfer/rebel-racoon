@@ -14,19 +14,19 @@
 // URL (hash query, kept on reload): view = calendar (default) · list,
 // month = YYYY-MM (calendar, never before this month), network, playbook.
 
-import { html, raw, escapeHtml } from "../utils.js?v=3357";
-import { navigate } from "../router.js?v=3357";
-import { parseHashParams, setHashQuery } from "../url-state.js?v=3357";
-import { setTopbarActions } from "../components/topbar.js?v=3357";
-import { renderEmptyState } from "../components/empty-state.js?v=3357";
-import { getPosts, subscribe } from "../schedule-store.js?v=3357";
-import { firstLine } from "../schedule-engine.js?v=3357";
-import { networkLabel, networkIcon, normalizeNetwork, NETWORKS } from "../social-profiles.js?v=3357";
-import { getContextById } from "../contexts-store.js?v=3357";
-import { canView } from "../playbook-access.js?v=3357";
-import { cardLink } from "../chat-first/model.js?v=3357";
-import { dsSelect, bindSelectDismiss } from "./clips/shared.js?v=3357";
-import * as D from "../modules/apub/calendar/dates.js?v=3357";
+import { html, raw, escapeHtml } from "../utils.js?v=3358";
+import { navigate } from "../router.js?v=3358";
+import { parseHashParams, setHashQuery } from "../url-state.js?v=3358";
+import { setTopbarActions } from "../components/topbar.js?v=3358";
+import { renderEmptyState } from "../components/empty-state.js?v=3358";
+import { getPosts, subscribe } from "../schedule-store.js?v=3358";
+import { firstLine } from "../schedule-engine.js?v=3358";
+import { networkLabel, networkIcon, normalizeNetwork, NETWORKS } from "../social-profiles.js?v=3358";
+import { getContextById } from "../contexts-store.js?v=3358";
+import { canView } from "../playbook-access.js?v=3358";
+import { cardLink } from "../chat-first/model.js?v=3358";
+import { dsSelect, bindSelectDismiss } from "./clips/shared.js?v=3358";
+import * as D from "../modules/apub/calendar/dates.js?v=3358";
 
 const PATH = "/publishing";
 
@@ -80,7 +80,11 @@ const matches = (q) => (p) =>
 const chatOf = (p) => (p.origin?.kind === "chat" ? cardLink(p.origin.sessionId, p.origin.postId) : null);
 
 function netIcon(p) {
-  return html`<i class="${networkIcon(p.network)} publishing__net" aria-hidden="true"></i>`;
+  return html`<i
+    class="${networkIcon(p.network)} publishing__net"
+    role="img"
+    aria-label="${networkLabel(p.network)}"
+  ></i>`;
 }
 
 // ── Filters: the DS select with its inline label; options are the networks and
@@ -108,6 +112,7 @@ function filters(q, all) {
     ],
     attr: "data-publishing-network",
     current: q.network,
+    extraClass: "publishing__select",
   });
   const playbook = dsSelect({
     label: "Playbook",
@@ -115,6 +120,7 @@ function filters(q, all) {
     options: [{ id: "", label: "All Playbooks" }, ...pbs.map((c) => ({ id: c.id, label: c.name }))],
     attr: "data-publishing-playbook",
     current: q.playbook,
+    extraClass: "publishing__select",
   });
   const clear =
     q.network || q.playbook
@@ -163,7 +169,7 @@ function row(p) {
     </div>
     ${raw(
       chat
-        ? html`<button type="button" class="ap-button stroked grey" data-publishing-open="${chat}">
+        ? html`<button type="button" class="ap-button stroked grey publishing__open" data-publishing-open="${chat}">
             Open in chat
           </button>`
         : "",
@@ -188,7 +194,7 @@ function chip(p) {
       >
         ${raw(body)}
       </button>`
-    : html`<div class="publishing__chip" aria-label="${name}">${raw(body)}</div>`;
+    : html`<div class="publishing__chip">${raw(body)}</div>`;
 }
 
 function calendar(q, posts) {
@@ -218,8 +224,8 @@ function calendar(q, posts) {
     <h2 class="publishing__month-label">${D.monthLabel(`${q.month}-01`)}</h2>
   </div>`;
   return html`${raw(head)}
-    <div class="publishing__grid" role="grid" aria-label="${D.monthLabel(`${q.month}-01`)}">
-      ${days.slice(0, 7).map((k) => html`<div class="publishing__dow" role="columnheader">${D.dayName(k)}</div>`)}
+    <div class="publishing__grid">
+      ${days.slice(0, 7).map((k) => html`<div class="publishing__dow">${D.dayName(k)}</div>`)}
       ${days.map((k) => {
         const out = k.slice(0, 7) !== q.month;
         const past = k < today;
@@ -228,8 +234,6 @@ function calendar(q, posts) {
           class="publishing__day${raw(out ? " is-out" : "")}${raw(past ? " is-past" : "")}${raw(
             k === today ? " is-today" : "",
           )}"
-          role="gridcell"
-          aria-label="${D.dayLong(k)}${list.length ? `, ${list.length} post${list.length > 1 ? "s" : ""}` : ""}"
         >
           <span class="publishing__day-num">${D.dayNum(k)}</span>
           ${list.map(chip)}

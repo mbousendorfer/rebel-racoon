@@ -81,8 +81,9 @@ function seedChatFirstPosts() {
     post("cfp-pub-bjj-2", {
       network: "facebook",
       playbookId: "ctx-alliance-bjj",
-      status: "scheduled",
+      status: "unapproved",
       when: at(10, 18),
+      assigneeIds: ["u-lea"],
       text: "Parents ask us if jiu jitsu makes kids aggressive. Saturday is the best answer we have: come and watch an open mat.",
       origin: { kind: "chat", sessionId: "s-alliance-open-mat", postId: "post-bjj-2" },
     }),

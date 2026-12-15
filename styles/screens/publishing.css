@@ -29,7 +29,7 @@
 }
 
 /* `.ap-select` is display:block: size it, the DS owns its display. */
-.publishing__filters .ap-select {
+.publishing__select {
   flex: none;
   width: auto;
   min-width: 200px;
@@ -232,7 +232,7 @@ button.publishing__chip:focus-visible {
   row-gap: var(--ref-spacing-xs);
 }
 
-.publishing__aside .publishing__row .ap-button {
+.publishing__aside .publishing__open {
   grid-column: 2;
   justify-self: start;
 }
