@@ -6,11 +6,11 @@
 // Kept out of screens/clips/ so the session screen can import it statically
 // (the attach must land before the chat's intake starts watching).
 
-import { navigate } from "./router.js?v=3343";
-import { setHandoff, consumeHandoff } from "./handoff.js?v=3343";
-import { newChatPath } from "./utils.js?v=3343";
-import { getVideo, chatClipOf } from "./videos-store.js?v=3343";
-import { addReadySource } from "./sources-stream.js?v=3343";
+import { navigate } from "./router.js?v=3344";
+import { setHandoff, consumeHandoff } from "./handoff.js?v=3344";
+import { newChatPath } from "./utils.js?v=3344";
+import { getVideo, chatClipOf } from "./videos-store.js?v=3344";
+import { addReadySource } from "./sources-stream.js?v=3344";
 
 const CLIPS_CHAT_HANDOFF = "clipsToChat";
 

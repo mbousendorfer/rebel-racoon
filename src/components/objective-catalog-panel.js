@@ -18,11 +18,11 @@
 // modal EMBEDS (the panel is a view of that dialog, the design's own "the panel
 // slides"); `open()` wraps the same flow in a standalone body-level dialog.
 
-import { escapeHtml as esc, newId } from "../utils.js?v=3343";
-import { getConnectedProfileById } from "../social-profiles.js?v=3343";
-import { requestOpen, notifyClose } from "../modal-coordinator.js?v=3343";
-import { getContextById } from "../contexts-store.js?v=3343";
-import { catalogEntries } from "../objective-measures.js?v=3343";
+import { escapeHtml as esc, newId } from "../utils.js?v=3344";
+import { getConnectedProfileById } from "../social-profiles.js?v=3344";
+import { requestOpen, notifyClose } from "../modal-coordinator.js?v=3344";
+import { getContextById } from "../contexts-store.js?v=3344";
+import { catalogEntries } from "../objective-measures.js?v=3344";
 
 // ── The shared flow ──────────────────────────────────────────────────────────
 // One view. All interactions are click-driven except the search input (the host

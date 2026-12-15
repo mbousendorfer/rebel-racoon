@@ -473,13 +473,16 @@ posts.push(
 const draft = (id, playbookId, profileId, categoryId, text, fields = {}) =>
   post(id, null, profileId, playbookId, { status: "draft", categoryId, text, metrics: null, ...fields });
 posts.push(
-  draft("adraft-1", "ctx-acme", "li", "cat-evergreen", "The three questions we ask before any launch."),
+  draft("adraft-1", "ctx-acme", "li", "cat-evergreen", "The three questions we ask before any launch.", {
+    labels: ["Evergreen"],
+  }),
   draft("adraft-2", "ctx-acme", "x", "cat-evergreen", "A launch is a promise with a date on it."),
   draft("adraft-3", "ctx-acme", "li", "cat-launch", "What we learned shipping Q2 without a launch video.", {
     origin: { kind: "chat", sessionId: "s-acme-launch", postId: "post-acme-3" },
   }),
   draft("adraft-4", "ctx-acme", "ig", "cat-launch", "Desk tour, part two: the wall after launch day.", {
     media: media("asset-desk-wall"),
+    labels: ["Launch"],
   }),
   draft("adraft-5", "ctx-acme", "x", "cat-launch", "Three launches, one page each, revisited.", {
     origin: { kind: "agent", agent: "recycler", proposalId: "prop-h-republish-stopped" },
@@ -489,6 +492,7 @@ posts.push(
     ],
   }),
   draft("adraft-6", "ctx-customer", "li", "cat-customers", "Riverside, six months on: the number that moved.", {
+    labels: ["Customer story"],
     origin: { kind: "chat", sessionId: "s-riverside", postId: "post-riv-3" },
   }),
   draft("adraft-7", "ctx-customer", "fb-page", "cat-customers", "Meet the team that answers in under ten minutes."),

@@ -1,147 +1,343 @@
 /* APub (flag aPub) — Drafts (src/modules/apub/drafts/). Owned by P3b.
-   The dialog, the menus and the empty state it shares with the Library are in
+   Transcribed from prod's drafts.component.scss + drafts-filter-bar.component.scss,
+   its values as DS tokens; borders grey-20 and ink grey-80 minimum (house rules,
+   where prod has grey-10 and grey-60). The dialog, the menus and .apub-sr are in
    apub-assets.css. */
 .apub-drafts {
   box-sizing: border-box;
   width: 100%;
-  max-width: calc(1200px + 2 * var(--ref-spacing-lg));
-  margin: 0 auto;
   padding: var(--ref-spacing-md) var(--ref-spacing-lg) var(--ref-spacing-xxl);
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-md);
+  gap: var(--ref-spacing-xs);
   color: var(--ref-color-grey-100);
 }
 
-.apub-drafts__head {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-sm);
-  min-height: 40px;
-}
-
+/* ── The filter bar: Creator, Labels, Filters, Reset │ the search, Create draft ── */
+.apub-drafts__bar,
 .apub-drafts__filters,
-.apub-drafts__bulk {
+.apub-drafts__filterrow,
+.apub-drafts__actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--ref-spacing-xs);
-  flex: 1;
-  min-width: 0;
+  gap: var(--ref-spacing-xxs);
 }
-
-.apub-drafts__bulk > span:first-child {
-  font-weight: var(--ref-font-weight-bold);
-  margin-right: var(--ref-spacing-xs);
-}
-
-.apub-drafts__search {
-  /* The search gives way first, so the filters hold one row down to 1280. */
-  flex: 1 1 140px;
-  max-width: 220px;
+.apub-drafts__bar {
+  padding-bottom: var(--ref-spacing-xs);
+  border-bottom: 1px solid var(--ref-color-grey-20);
 }
 .apub-drafts__filters {
-  gap: var(--ref-spacing-xxs);
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.apub-drafts__filters .ap-select,
+.apub-drafts__filterrow .ap-select,
+.apub-assets__filters .ap-select {
+  /* The DS select stretches to its container; in a filter bar it hugs its value. */
+  width: auto;
+  flex: 0 0 auto;
+}
+.apub-drafts__search {
+  /* Prod's default input width (240px); it gives way first, so the bar holds one row at 1280. */
+  flex: 0 1 240px;
+  min-width: 160px;
+}
+.apub-drafts__create {
+  flex: none;
+}
+.apub-drafts__create .apub-menu__list,
+.apub-drafts__group .apub-menu__list {
+  z-index: 3;
+}
+.apub-drafts__filterrow {
+  flex-wrap: wrap;
+  padding-bottom: var(--ref-spacing-xs);
+  border-bottom: 1px solid var(--ref-color-grey-20);
 }
 
-.apub-drafts__create {
+/* ── The actions bar: select all, the count, the bulk icon buttons ── */
+.apub-drafts__actions {
+  min-height: 36px;
+  padding-left: var(--ref-spacing-xxs);
+  font-size: var(--ref-font-size-sm);
+}
+.apub-drafts__total {
+  margin-right: var(--ref-spacing-xxs);
+}
+
+/* ── A category: prod's expansion panel. The groups sit 60px in, so the row's
+   checkbox and the header's toggle share the gutter. ── */
+.apub-drafts__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+  margin-left: 60px;
+}
+.apub-drafts__group-head {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xxs);
-  margin-left: auto;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: var(--ref-spacing-xxxs) var(--ref-spacing-xs);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  /* Prod fills it grey-10; grey-05 keeps « New draft » (the DS link blue) at 4.5:1. */
+  background: var(--ref-color-grey-05);
 }
-
-.apub-drafts__cat .ap-accordion-header .ap-button {
-  margin-left: auto;
+.apub-drafts__toggle {
+  position: absolute;
+  left: -45px;
 }
-
-.apub-drafts__count {
-  margin-left: var(--ref-spacing-xxs);
+.apub-drafts__toggle > i {
+  transform: rotate(180deg);
+  transition: transform var(--ref-animation-short);
+}
+.apub-drafts__group.is-closed .apub-drafts__toggle > i {
+  transform: none;
+}
+.apub-drafts__group-title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ref-font-size-sm);
+  font-weight: var(--ref-font-weight-bold);
+  line-height: var(--ref-font-line-height-sm);
+}
+.apub-drafts__new {
+  white-space: nowrap;
+}
+.apub-drafts__spacer {
+  flex: 1;
+}
+/* « No category » and the search's results: no fill, no frame, a rule beneath. */
+.apub-drafts__group.is-loose .apub-drafts__group-head,
+.apub-drafts__group.is-search .apub-drafts__group-head {
+  padding-left: 0;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+}
+.apub-drafts__group.is-loose .apub-drafts__group-title {
   font-weight: var(--ref-font-weight-regular);
   color: var(--ref-color-grey-80);
 }
-
-.apub-drafts__table {
-  width: 100%;
+.apub-drafts__empty-group {
+  margin: 0;
+  padding: var(--ref-spacing-xs) 0 var(--ref-spacing-xxs) var(--ref-spacing-xxxs);
 }
 
+/* ── The drafts: prod's grid, the checkbox in the gutter, each draft a card. ── */
+.apub-drafts__grid {
+  display: grid;
+  /* Prod's tracks, with Post type and Creation date fixed (prod: min-content) so the
+     columns line up from one category to the next. */
+  grid-template-columns: 60px 46% 88px 112px 12% auto 70px;
+  row-gap: var(--ref-spacing-xxs);
+  margin: var(--ref-spacing-xxs) 0 0 -60px;
+  font-size: var(--ref-font-size-xs);
+  line-height: var(--ref-font-line-height-xs);
+}
+.apub-drafts__grid.is-search {
+  grid-template-columns: 60px 32% 15% 88px 112px 13% auto 70px;
+}
+.apub-drafts__head-row,
+.apub-drafts__row {
+  display: contents;
+}
+.apub-drafts__head-row > span {
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xxxs);
+  white-space: nowrap;
+}
+.apub-drafts__head-row > span:nth-child(2) {
+  padding-left: var(--ref-spacing-xxs);
+}
 .apub-drafts__pick {
-  width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ref-spacing-xxs) 0 var(--ref-spacing-xxs) var(--ref-spacing-xxs);
+  opacity: 0;
+  transition: opacity var(--ref-animation-short);
 }
-
+.apub-drafts__card {
+  position: relative;
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+}
+/* The whole card opens the draft; what's interactive inside sits above it. */
+.apub-drafts__open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+.apub-drafts__open:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 1px;
+}
+.apub-drafts__origin,
+.apub-drafts__type,
+.apub-drafts__avatar,
 .apub-drafts__menu {
-  width: 40px;
-  text-align: right;
+  position: relative;
+  z-index: 1;
 }
-
+.apub-drafts__row:hover .apub-drafts__card,
+.apub-drafts__row.is-open .apub-drafts__card,
+.apub-drafts__card:focus-within {
+  border-color: var(--ref-color-electric-blue-40);
+  background: var(--ref-color-electric-blue-05);
+}
+.apub-drafts__row.is-picked .apub-drafts__card {
+  border-color: var(--ref-color-electric-blue-100);
+  background: var(--ref-color-electric-blue-10);
+}
+.apub-drafts__row:hover .apub-drafts__pick,
+.apub-drafts__row:focus-within .apub-drafts__pick,
+.apub-drafts__row.is-picked .apub-drafts__pick {
+  opacity: 1;
+}
+.apub-drafts__cell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xxxs);
+}
+.apub-drafts__cell.is-center {
+  justify-content: center;
+  padding-inline: var(--ref-spacing-xs);
+}
 .apub-drafts__content {
-  max-width: 360px;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xxs);
+  padding-left: var(--ref-spacing-xxs);
 }
-
+.apub-drafts__thumb {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-sm);
+}
+.apub-drafts__thumb > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.apub-drafts__thumb.is-empty {
+  background: var(--ref-color-grey-05);
+  color: var(--ref-color-grey-80);
+  font-size: 20px;
+}
+.apub-drafts__msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
 .apub-drafts__text {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  word-break: break-word;
 }
-
+.apub-drafts__none,
+.apub-drafts__empty-group {
+  color: var(--ref-color-grey-80);
+  font-style: italic;
+}
 .apub-drafts__origin {
   display: inline-flex;
   align-items: center;
   gap: var(--ref-spacing-xxxs);
   margin-top: var(--ref-spacing-xxxs);
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
   color: var(--ref-color-grey-80);
 }
-
 a.apub-drafts__origin {
-  color: var(--ref-color-electric-blue-100);
+  /* The DS link colour (4.9:1), and a 24px target above the card's open button. */
+  min-height: 24px;
+  margin-top: 0;
+  color: var(--ref-color-electric-blue-150);
 }
-
-.apub-drafts__num {
+a.apub-drafts__origin:hover {
+  text-decoration: underline;
+}
+.apub-drafts__cat-name {
+  font-weight: var(--ref-font-weight-bold);
+}
+/* Prod's ap-post-type-symbol, md: a 24px tile, the type's glyph. */
+.apub-drafts__type {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-grey-05);
+  color: var(--ref-color-grey-80);
+  font-size: 16px;
+}
+.apub-drafts__date {
+  font-weight: var(--ref-font-weight-bold);
   white-space: nowrap;
 }
-
-.apub-drafts__table td .ap-tag + .ap-tag {
-  margin-left: var(--ref-spacing-xxxs);
+.apub-drafts__avatar {
+  display: inline-flex;
+}
+.apub-drafts__labels {
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxxs);
+}
+.apub-drafts__menu {
+  justify-content: flex-end;
+  padding-right: var(--ref-spacing-xs);
 }
 
-.apub-drafts__table tr.is-picked td {
-  background: var(--ref-color-electric-blue-05);
+/* ── Prod's empty view: the illustration, the title, the line, one action. ── */
+.apub-drafts__emptyview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ref-spacing-lg);
+  padding: var(--ref-spacing-xxl) var(--ref-spacing-lg);
+  margin-left: -60px;
 }
-
-.apub-drafts__none {
+.apub-drafts__emptyview > img {
+  max-width: 100%;
+  height: auto;
+}
+.apub-drafts__emptymsg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  text-align: center;
+}
+.apub-drafts__emptymsg h2 {
+  margin: 0;
+  font-size: var(--ref-font-size-lg);
+  font-weight: var(--ref-font-weight-bold);
+  line-height: var(--ref-font-line-height-lg);
+}
+.apub-drafts__emptymsg p {
   margin: 0;
   color: var(--ref-color-grey-80);
-}
-
-/* The DS select stretches to its container; in a filter bar it hugs its value. */
-.apub-drafts__filters .ap-select,
-.apub-assets__filters .ap-select {
-  width: auto;
-  flex: 0 0 auto;
-}
-
-/* One table per category: the same column widths in each. */
-.apub-drafts__table {
-  table-layout: fixed;
-}
-.apub-drafts__table .is-cat {
-  width: 14%;
-}
-.apub-drafts__table .is-type {
-  width: 10%;
-}
-.apub-drafts__table .is-date {
-  width: 13%;
-}
-.apub-drafts__table .is-nets {
-  width: 22%;
-}
-.apub-drafts__table .is-labels {
-  width: 14%;
-}
-.apub-drafts__table .is-menu {
-  width: 48px;
 }

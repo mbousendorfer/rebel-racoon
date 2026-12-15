@@ -23,8 +23,8 @@
 // Pure render: no store reads. The one listener is delegated on document: a
 // read-more opens its own post ([data-pp-more]).
 
-import { escapeHtml } from "../utils.js?v=3343";
-import { renderAvatar } from "../social-profiles.js?v=3343";
+import { escapeHtml } from "../utils.js?v=3344";
+import { renderAvatar } from "../social-profiles.js?v=3344";
 
 // Each network's palette and frame (prod's gallery border, PREVIEW-INSTRUCTIONS
 // literal values). ink = text, meta = secondary, link = hashtags and links.
@@ -381,7 +381,9 @@ const mosaicX = (ms) =>
 export function renderPostPreview(post, opts = {}) {
   const n = netOf(post.network);
   const render = NETWORK[n];
-  if (!render) return `<article class="pp pp--unknown">${text("linkedin", post, opts)}</article>`;
+  // No network yet (a draft just created): no network's frame to borrow, its text or « No text ».
+  if (!render)
+    return `<article class="pp pp--unknown">${text("linkedin", post, opts) || `<p class="pp-none">No text</p>`}</article>`;
   const frame = opts.frame || "publishing";
   const border =
     frame === "none"
