@@ -25,7 +25,6 @@
 //                                   there (text, pictures): what the card and the
 //                                   locked editor show
 //   cardLink(sessionId, postId)     the path that reopens a chat on a card (?card=)
-//   checkLine(post)                 what keeps it from going out, one light line
 //   qualityOf(post)                 prod's QualityScores for a draft: its own, the
 //                                   seed of its first version, else stand-in scores
 //                                   fixed per version (scoreBand: prod's bands)
@@ -34,13 +33,13 @@
 //                                   a store-driven repaint waits (right-panel.js: the editor's
 //                                   fields; thread-cards.js: « done » waits for it)
 
-import { isFlagOn } from "../feature-flags.js?v=3412";
-import { formatTimeOfDay, escapeHtml } from "../utils.js?v=3412";
-import { networkIcon, networkLabel } from "../social-profiles.js?v=3412";
-import { getPosts, updatePostContent, removePost } from "../posts-store.js?v=3412";
-import { getPosts as getPublishing } from "../schedule-store.js?v=3412";
-import { isPostValid, validatePost } from "../post-validation.js?v=3412";
-import { QUALITY_SEEDS, QUALITY_FEEDBACK } from "../mocks.js?v=3412";
+import { isFlagOn } from "../feature-flags.js?v=3416";
+import { formatTimeOfDay, escapeHtml } from "../utils.js?v=3416";
+import { networkIcon, networkLabel } from "../social-profiles.js?v=3416";
+import { getPosts, updatePostContent, removePost } from "../posts-store.js?v=3416";
+import { getPosts as getPublishing } from "../schedule-store.js?v=3416";
+import { isPostValid } from "../post-validation.js?v=3416";
+import { QUALITY_SEEDS, QUALITY_FEEDBACK } from "../mocks.js?v=3416";
 
 export const isChatFirst = () => isFlagOn("chatFirstPosts");
 
@@ -115,19 +114,6 @@ export function postChip({ network, text, meta = "", tag = "span", attrs = "" })
     <i class="${networkIcon(network)} cfp-chip__network" role="img" aria-label="${escapeHtml(networkLabel(network))}"></i>
     <span class="cfp-chip__text">${escapeHtml(words)}</span>${meta ? `<span class="cfp-chip__meta">${escapeHtml(meta)}</span>` : ""}
   </${tag}>`;
-}
-
-// What keeps a draft from going out, as one light line: the card's stat line
-// and the editor's Preview (in place of post-card's infobox, under this FS only).
-export function checkLine(post) {
-  const { errors, warnings } = validatePost(post);
-  const first = errors[0] || warnings[0];
-  if (!first) return "";
-  // Only the media missing is a next step: the warning, not the error.
-  const blocking = errors.some((e) => e.field !== "media");
-  return `<span class="cfp-card__check${blocking ? " is-error" : ""}"><i class="${
-    blocking ? "ap-icon-error_fill" : "ap-icon-warning"
-  }" aria-hidden="true"></i><span>${escapeHtml(first.message)}</span></span>`;
 }
 
 // A post deleted in Publishing takes its draft out of its chat (Matt,

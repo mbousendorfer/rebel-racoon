@@ -2,10 +2,10 @@
 // counter and Up next's Needs you. No DOM and no UI import, so new-nav.js can read
 // it without a cycle. Owned by the agents (P3c), who sort it by urgency.
 
-import { getProposals } from "../state/proposals.js?v=3412";
-import { getPost } from "../../../schedule-store.js?v=3412";
-import { actionOf, GUARDRAILS } from "./catalog.js?v=3412";
-import { isLetGo, holdReason } from "./state.js?v=3412";
+import { getProposals } from "../state/proposals.js?v=3416";
+import { getPost } from "../../../schedule-store.js?v=3416";
+import { actionOf, GUARDRAILS } from "./catalog.js?v=3416";
+import { isLetGo, holdReason } from "./state.js?v=3416";
 
 // Open = pending, or snoozed past its time.
 export const isOpen = (p, now = Date.now()) =>
