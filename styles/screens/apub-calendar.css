@@ -744,6 +744,12 @@
 .apub-cal-thumb.is-empty {
   visibility: hidden;
 }
+.apub-cal-thumb > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
 .apub-cal-thumb.is-lg {
   width: 54px;
   height: 54px;

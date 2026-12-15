@@ -18,23 +18,23 @@
 // Beside them, not a hook: « On hold » on a post that won't go out at its time,
 // and the brakes (Pause all, the critical alert) said once above the view.
 
-import { html, raw, plural } from "../../../utils.js?v=3330";
+import { html, raw, plural } from "../../../utils.js?v=3331";
 import {
   getConnectedProfiles,
   getAccountById,
   renderAvatar,
   networkLabel,
   NETWORK_ICON_BY_PLATFORM,
-} from "../../../social-profiles.js?v=3330";
-import { memberName } from "../../../org.js?v=3330";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3330";
-import { notesBetween } from "../state/collections.js?v=3330";
-import { agentOf } from "../agents/catalog.js?v=3330";
-import { HOOKS } from "../hooks.js?v=3330";
-import { STOP_REASONS } from "../agents/actions.js?v=3330";
-import { brakes, agentAvatar, asPost, stripOf } from "../agents/pages.js?v=3330";
-import { renderListCard } from "../../../components/post-preview.js?v=3330";
-import * as D from "./dates.js?v=3330";
+} from "../../../social-profiles.js?v=3331";
+import { memberName } from "../../../org.js?v=3331";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3331";
+import { notesBetween } from "../state/collections.js?v=3331";
+import { agentOf } from "../agents/catalog.js?v=3331";
+import { HOOKS } from "../hooks.js?v=3331";
+import { STOP_REASONS } from "../agents/actions.js?v=3331";
+import { brakes, agentAvatar, asPost, stripOf } from "../agents/pages.js?v=3331";
+import { renderListCard } from "../../../components/post-preview.js?v=3331";
+import * as D from "./dates.js?v=3331";
 import {
   ui,
   VIEWS,
@@ -56,7 +56,7 @@ import {
   hasFilters,
   profileOn,
   assignedToMe,
-} from "./model.js?v=3330";
+} from "./model.js?v=3331";
 
 export const NOTE_COLORS = ["yellow", "purple", "pink", "red", "blue", "green", "orange", "mint", "cyan", "grey"];
 // One status tone per post, prod's (list-status.tones.ts): it colours the card's
@@ -114,11 +114,13 @@ export function mediaChip(media) {
     ><i class="${mediaIcon(media)}" aria-hidden="true"></i><span>${name}</span></span
   >`;
 }
-// The seed's media carry no picture: prod's fallback tile, the media's glyph on grey-05.
+// The media's picture; without one (attached from the form), prod's fallback tile: the media's glyph on grey-05.
 const thumb = (media, cls = "") =>
-  media?.length
-    ? html`<span class="apub-cal-thumb ${cls}" aria-hidden="true"><i class="${mediaIcon(media)}"></i></span>`
-    : html`<span class="apub-cal-thumb is-empty ${cls}" aria-hidden="true"></span>`;
+  media?.[0]?.src
+    ? html`<span class="apub-cal-thumb ${cls}" aria-hidden="true"><img src="${media[0].src}" alt="" /></span>`
+    : media?.length
+      ? html`<span class="apub-cal-thumb ${cls}" aria-hidden="true"><i class="${mediaIcon(media)}"></i></span>`
+      : html`<span class="apub-cal-thumb is-empty ${cls}" aria-hidden="true"></span>`;
 
 // The labels, and « Boosted » on paid content (prod's card tag).
 const labels = (p) =>
