@@ -36,9 +36,9 @@
 // the dates from the start to the last slot (7 at least), a weekday header
 // toggles `skip[dow]` — the same field as Adjust's checkboxes.
 
-import { html, raw, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3356";
-import { navigate } from "../router.js?v=3356";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3356";
+import { html, raw, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3361";
+import { navigate } from "../router.js?v=3361";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3361";
 import {
   planSlots,
   defaultStrategy,
@@ -47,28 +47,28 @@ import {
   networkOf,
   firstLine,
   CADENCES,
-} from "../schedule-engine.js?v=3356";
-import { getPreset, savePreset } from "../schedule-presets-store.js?v=3356";
-import { getContextById } from "../contexts-store.js?v=3356";
-import { canEdit } from "../playbook-access.js?v=3356";
-import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3356";
-import { sessionPlaybookId } from "../active-playbook.js?v=3356";
-import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3356";
-import { isPostValid } from "../post-validation.js?v=3356";
-import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3356";
-import { requireAccountFor } from "../components/connect-account-modal.js?v=3356";
-import { open as openAssign } from "../components/assign-modal.js?v=3356";
-import { open as openConfirm } from "../components/confirm-modal.js?v=3356";
+} from "../schedule-engine.js?v=3361";
+import { getPreset, savePreset } from "../schedule-presets-store.js?v=3361";
+import { getContextById } from "../contexts-store.js?v=3361";
+import { canEdit } from "../playbook-access.js?v=3361";
+import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3361";
+import { sessionPlaybookId } from "../active-playbook.js?v=3361";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3361";
+import { isPostValid } from "../post-validation.js?v=3361";
+import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3361";
+import { requireAccountFor } from "../components/connect-account-modal.js?v=3361";
+import { open as openAssign } from "../components/assign-modal.js?v=3361";
+import { open as openConfirm } from "../components/confirm-modal.js?v=3361";
 import {
   getThread,
   postChatFirstTurn,
   updateChatFirstTurn,
   postUserTurn,
   postAssistantMessage,
-} from "../assistant.js?v=3356";
-import { activeSessionId } from "../components/right-panel.js?v=3356";
-import { closePostEditor } from "./post-editor.js?v=3356";
-import { publishingOf } from "./model.js?v=3356";
+} from "../assistant.js?v=3361";
+import { activeSessionId } from "../components/right-panel.js?v=3361";
+import { closePostEditor } from "./post-editor.js?v=3361";
+import { publishingOf } from "./model.js?v=3361";
 
 // The schedule modal's choices (schedule-modal.js keeps its own copy: it is the
 // flag-OFF surface and doesn't export them).

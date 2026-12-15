@@ -1399,7 +1399,15 @@ _À remplir par P3a._
 
 ### L'édition (P3b)
 
-_À remplir par P3b._
+[`chat-first/post-editor.js`](../../src/chat-first/post-editor.js), la vue hébergée `editor`, ouverte par `openPostEditor(sid, postId)` (le « Preview » d'une card) ; elle édite **le même draft** que la card, dans `posts-store` : la card la suit par les abonnements du store, jamais par le DOM du fil.
+
+- **La preview fidèle** est `renderPostCard(post, { railActions: [] })` (donc `renderNetworkLayout`, l'en-tête et le pied du réseau, le média, les infobox de `validatePost`) ; l'outillage autour de la carte (sélection, rail, feedback, « Why this draft ») est masqué par la feuille de l'éditeur.
+- **L'image** : les contrôles du média de `post-card.js` (Generate an image, Image Studio, Add / Replace, Remove), que l'écouteur du panneau route déjà vers `drafts-view.js` (`handleDraftsClick`) : rien n'est câblé deux fois. Un draft sans image retrouve son emplacement vide ; Generate passe par `draft-image-flow.js`, comme partout.
+- **Le texte** : un champ, sérialisé comme publié (paragraphes, hashtags, CTA replié dans le texte comme dans le panneau Drafts). Chaque frappe va au store (`updatePostContent`, `revision: null`) : une édition à la main **ne fait pas de version**. Le champ est dans `[data-cfp-editing]` : le panneau ne se repeint pas sous le curseur, l'éditeur repatche lui-même sa preview ; le fil, lui, se repeint et la card suit à la frappe.
+- **Les mentions** (`mentions.js`, comme dans le chat ; pas gardées par le flag `draftMentions`) : recherche sur LinkedIn, Facebook et X, nom d'utilisateur tapé sur Instagram et TikTok (`HANDLE_RE`), aucune sur YouTube. Ajouter = `applyMention`, retirer = `removeMention`, sans version.
+- **« Also post to »** : une copie du draft (texte, hashtags, CTA, image ou carrousel, clip) pour un réseau où le chat peut écrire (`draftDestinations`) et qui n'a pas déjà ce texte (ce draft et ses copies) ; YouTube seulement avec une vidéo. Passe par `requireConnectedProfiles`, puis `addPostDraft` et `postDraftResult` : la copie est un tour de drafts à elle, donc une card. Les mentions ne suivent pas (leur texte est celui du réseau d'origine). Section absente quand il ne reste aucun réseau.
+- **Verrouillé** : un draft `scheduled` se lit sans s'éditer (le stock garde sa copie) : texte, image et mentions fermés, une infobox dit quand il part. Le champ est aussi fermé pendant une réécriture d'Archie (`isRegenerating`).
+- Les gestes de l'éditeur sont délégués sur `document`, sur ses `data-cfp-editor-*` ; la vue se ferme par le close du panneau, Esc, ou en quittant le chat.
 
 ### Programmer (P3c)
 
@@ -1415,7 +1423,14 @@ Le tour de scheduling ([`chat-first/schedule-turn.js`](../../src/chat-first/sche
 
 ### Publishing (P3d)
 
-_À remplir par P3d._
+[`screens/publishing.js`](../../src/screens/publishing.js), sur `/publishing` quand `aPub` est OFF (`app.js` choisit ; `aPub` ON, la route reste Up next et rien de ce FS ne s'affiche ; sans aucun des deux, → `/`). Pas d'agents, pas de queues, pas de Library, pas de détail de post.
+
+- **Ce qu'il lit** : `schedule-store` seul, repeint à chaque changement. Le daté à partir d'aujourd'hui (minuit local), tout statut sauf `published` ; et à côté, « No date » : les `draft` et `unapproved` sans `when`. Le statut se dit en mots (Draft, Scheduled, Queued, In review, Rejected, Publishing, Failed).
+- **Deux vues** : Calendar (le mois en semaines entières, lundi d'abord ; le mois courant commence à la semaine d'aujourd'hui, un jour passé ou hors du mois est inerte, on ne remonte pas avant le mois courant) et List (par jour, « Today », « Tomorrow », puis la date). « No date » est dans les deux.
+- **Filtres** : Network et Playbook, des selects DS (`dsSelect` de `clips/shared.js`). Les options sont ce que le stock contient (X compté une fois, `twitter` et `x` normalisés), un Playbook seulement si `canView` (`playbook-access.js`) ; un filtre sans rien à choisir ne s'affiche pas. Un post sans Playbook (les dix du seed d'avant) ne se voit que sous « All ». Filtres vides : « No posts match these filters. », « Clear filters » dans la barre.
+- **L'URL** (hash, survit au reload) : `view=list` (Calendar par défaut), `month=YYYY-MM`, `network`, `playbook` (jamais `pb`, réservé à `active-playbook.js`).
+- **Rouvrir un chat** : un post `origin.kind === "chat"` porte « Open in chat » (la ligne) ou est un bouton (la case du calendrier) → `cardLink(sessionId, postId)` ; le chat défile jusqu'à sa card et la signale, rien ne s'ouvre à droite. Un autre post n'a nulle part où s'ouvrir.
+- **Ses seeds** ([`mocks/chat-first.js`](../../src/mocks/chat-first.js)), en plus des quatre de la fondation, chacun citant un draft seedé dont l'état s'accorde : le LinkedIn programmé de Founder voice (`post-sos-2`, « Thu · 9:00 »), un Instagram de Pawtrack et un Facebook d'Alliance BJJ en relecture, datés (leur draft reste `ready` dans le chat), un LinkedIn d'Acme gardé en draft sans date. Un first-time user garde les dix posts du seed d'avant (choix de `schedule-store`) : l'état vide (« Nothing scheduled yet ») ne se voit qu'avec un stock vide.
 
 ## Voir aussi
 

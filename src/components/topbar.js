@@ -1,8 +1,8 @@
-import { html, raw, escapeHtml, escapeAttr } from "../utils.js?v=3356";
-import { conceptHint, conceptText } from "../concepts.js?v=3356";
-import { getPath, navigate } from "../router.js?v=3356";
-import { parseHashParams } from "../url-state.js?v=3356";
-import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3356";
+import { html, raw, escapeHtml, escapeAttr } from "../utils.js?v=3361";
+import { conceptHint, conceptText } from "../concepts.js?v=3361";
+import { getPath, navigate } from "../router.js?v=3361";
+import { parseHashParams } from "../url-state.js?v=3361";
+import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3361";
 // Lot 19 — topbar no longer carries its own sidebar-toggle button. The
 // sidebar head exposes the toggle in both expanded (chevron-left) and
 // collapsed (view-list) states, so the duplicate in the topbar was just
@@ -17,32 +17,32 @@ import {
   getMode as getRightPanelMode,
   getActiveBatchRef as getActiveDraftsBatchRef,
   subscribe as subscribeRightPanel,
-} from "./right-panel.js?v=3356";
-import { getSources as getSessionSources, subscribeSources } from "../sources-stream.js?v=3356";
-import { getThread, subscribe as subscribeThread } from "../assistant.js?v=3356";
-import { getIdeas, subscribe as subscribeLibrary } from "../library.js?v=3356";
-import { getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3356";
+} from "./right-panel.js?v=3361";
+import { getSources as getSessionSources, subscribeSources } from "../sources-stream.js?v=3361";
+import { getThread, subscribe as subscribeThread } from "../assistant.js?v=3361";
+import { getIdeas, subscribe as subscribeLibrary } from "../library.js?v=3361";
+import { getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3361";
 import {
   isEnabled as isStatusCardEnabled,
   toggle as toggleStatusCard,
   subscribeVisibility as subscribeStatusCardVisibility,
-} from "./conversation-status-card.js?v=3356";
-import { getSessionById, updateSession, subscribe as subscribeSessions } from "../sessions-store.js?v=3356";
-import { open as openRenameModal } from "./rename-modal.js?v=3356";
+} from "./conversation-status-card.js?v=3361";
+import { getSessionById, updateSession, subscribe as subscribeSessions } from "../sessions-store.js?v=3361";
+import { open as openRenameModal } from "./rename-modal.js?v=3361";
 import {
   subscribe as subscribeContexts,
   getContextById,
   getDefaultContext,
   getContexts,
-} from "../contexts-store.js?v=3356";
-import { isFlagOn } from "../feature-flags.js?v=3356";
-import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3356";
-import { findCadence } from "../topics-catalog.js?v=3356";
+} from "../contexts-store.js?v=3361";
+import { isFlagOn } from "../feature-flags.js?v=3361";
+import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3361";
+import { findCadence } from "../topics-catalog.js?v=3361";
 // The Insights view switch. Imported from views.js, NOT from the screen's
 // shell: the shell imports this module, so taking it from there would close a
 // cycle. views.js imports neither.
-import { readLayoutId, viewSwitch } from "../screens/insights/views.js?v=3356";
-import { renderInfoButton } from "../chat-first/info-panel.js?v=3356";
+import { readLayoutId, viewSwitch } from "../screens/insights/views.js?v=3361";
+import { renderInfoButton } from "../chat-first/info-panel.js?v=3361";
 
 // Persistent top bar.
 //
