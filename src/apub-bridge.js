@@ -11,14 +11,14 @@
 // FS chatFirstPosts writes here too (its Publishing reads the same stock, and
 // reopens a post's chat by its origin), APub ON or not.
 
-import { addToQueue, deletePosts, getPosts, dayKey } from "./schedule-store.js?v=3405";
-import { showToast } from "./components/toast.js?v=3405";
-import { navigate } from "./router.js?v=3405";
-import { queueEntries } from "./schedule-engine.js?v=3405";
-import { isFlagOn } from "./feature-flags.js?v=3405";
-import { profileForNetwork, normalizeNetwork } from "./social-profiles.js?v=3405";
-import { list as listCollection, add as addToCollection } from "./modules/apub/state/collections.js?v=3405";
-import { newId } from "./utils.js?v=3405";
+import { addToQueue, deletePosts, getPosts, dayKey } from "./schedule-store.js?v=3407";
+import { showToast } from "./components/toast.js?v=3407";
+import { navigate } from "./router.js?v=3407";
+import { queueEntries } from "./schedule-engine.js?v=3407";
+import { isFlagOn } from "./feature-flags.js?v=3407";
+import { profileForNetwork, normalizeNetwork } from "./social-profiles.js?v=3407";
+import { list as listCollection, add as addToCollection } from "./modules/apub/state/collections.js?v=3407";
+import { newId } from "./utils.js?v=3407";
 
 // The text as it will go out: paragraphs, then hashtags, then the CTA — what
 // post-validation counts (usedCharacters), so a draft valid in the chat stays valid.
@@ -29,13 +29,20 @@ function textOf(p) {
 }
 
 // APub media are { id, kind, name, src? } (the Library's shape); a chat's media are
-// not Library assets, so their ids are the draft's, and `src` carries the picture
-// the chat shows (the Calendar's thumb and the panel's preview read it).
+// not Library assets, so their ids are the draft's. FS chatFirstPosts: `src`
+// carries the picture the chat shows (the Calendar's thumb and the panel's
+// preview read it). ponytail: aPub alone still drops it, its call.
 function mediaOf(p) {
+  const pic = (src) => (isFlagOn("chatFirstPosts") ? { src } : {});
   if (p.clipRef) return [{ id: `${p.id}-clip`, kind: "video", name: p.clipRef.sourceName || "Video clip" }];
   if (p.carousel?.length)
-    return p.carousel.map((src, i) => ({ id: `${p.id}-slide-${i + 1}`, kind: "image", name: `Slide ${i + 1}`, src }));
-  if (p.imageUrl) return [{ id: `${p.id}-image`, kind: "image", name: "Image", src: p.imageUrl }];
+    return p.carousel.map((src, i) => ({
+      id: `${p.id}-slide-${i + 1}`,
+      kind: "image",
+      name: `Slide ${i + 1}`,
+      ...pic(src),
+    }));
+  if (p.imageUrl) return [{ id: `${p.id}-image`, kind: "image", name: "Image", ...pic(p.imageUrl) }];
   return [];
 }
 

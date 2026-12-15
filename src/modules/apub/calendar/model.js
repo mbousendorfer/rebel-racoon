@@ -15,16 +15,16 @@
 // no « Moved by », no send window, no « On hold »), nor do the brakes and the
 // Guardian's fix in the post panel.
 
-import { getPath } from "../../../router.js?v=3405";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3405";
-import { fold } from "../../../utils.js?v=3405";
-import { getPosts, getPost } from "../../../schedule-store.js?v=3405";
-import { getConnectedProfiles } from "../../../social-profiles.js?v=3405";
-import { MEMBERS, CURRENT_USER } from "../../../org.js?v=3405";
-import { getProposals } from "../state/proposals.js?v=3405";
-import { stillMoved, sendWindow } from "../agents/needs-you.js?v=3405";
-import { holdReason as agentHold } from "../agents/state.js?v=3405";
-import * as D from "./dates.js?v=3405";
+import { getPath } from "../../../router.js?v=3407";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3407";
+import { fold } from "../../../utils.js?v=3407";
+import { getPosts, getPost } from "../../../schedule-store.js?v=3407";
+import { getConnectedProfiles } from "../../../social-profiles.js?v=3407";
+import { MEMBERS, CURRENT_USER } from "../../../org.js?v=3407";
+import { getProposals } from "../state/proposals.js?v=3407";
+import { stillMoved, sendWindow } from "../agents/needs-you.js?v=3407";
+import { holdReason as agentHold } from "../agents/state.js?v=3407";
+import * as D from "./dates.js?v=3407";
 
 export const ui = {
   agents: true,

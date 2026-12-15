@@ -508,9 +508,10 @@
 
 /* Large: the post component of the thread (FS chatFirstPosts, a draft's card):
    the same anatomy, the width of the thread, no bubble corner, a bigger thumb
-   and three lines of words. Three classes so it wins over .e-turn .top-post-echo
-   (chat.css) whatever the load order. */
-.ap-card.top-post-echo.top-post-echo--large {
+   and three lines of words. No .ap-* in the selector (ds-patches.css owns
+   those): two classes win over .ap-card, and over .e-turn .top-post-echo
+   because this file loads after chat.css (index.html). */
+.top-post-echo.top-post-echo--large {
   align-self: stretch;
   max-width: none;
   gap: var(--ref-spacing-sm);
