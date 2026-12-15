@@ -1,0 +1,136 @@
+# Chat-first posts — écrire, éditer et programmer dans le fil (FS `chatFirstPosts`) — prompts d'agents
+
+Sept prompts, chacun dans **sa propre session**, dans cet ordre. Colle le **Contexte commun** en tête de chaque prompt.
+
+```
+P1 Directions ─▶ Matt choisit ─▶ P2 Fondation (seule) ─┬▶ P3a Le fil et le petit panneau ─┐
+                                                       ├▶ P3b Le panneau d'édition ──────┤
+                                                       ├▶ P3c Programmer dans le fil ────┼▶ P4 Polish, audit, docs
+                                                       └▶ P3d Publishing ────────────────┘
+```
+
+P3a à P3d tournent **en parallèle, chacune dans son propre worktree** (un checkout partagé tombe dans le piège du bump partiel de `?v=`), sur des fichiers disjoints : P2 pose tous les points de couture. Chacune merge vers `main` (jamais de rebase ; un conflit de `?v=` se règle par `node scripts/cache-version.mjs set <max+1>`, jamais `npm run bump`, qui repart à 1).
+
+Rédigé le 2026-12-15. Les chemins datent de ce jour : vérifie-les.
+
+## Contexte commun (à coller en tête de chaque prompt)
+
+Repo `rebel-racoon` (prototype vanilla JS, pas de build). Lis `CLAUDE.md`, puis `docs/reference/CONCEPTS.md` (§2, §3, §4, §6), `FEATURES.md` §1 (Chat), §4 (Drafts), §5 (Scheduling), §12 (nav), §13 (panneau de droite, flag `contentPanel`), §14 (flags), §22 (APub, pour `schedule-store` et le pont), `DECISIONS.md` (« Connecting an account », « One voice per network », flag forcing), `ROUTES.md`, `STORES.md`.
+
+**Ce qu'on explore.** Une refonte complète de la génération de posts dans Archie, derrière un nouveau FS **`chatFirstPosts`** (label « Chat-first posts », groupe « Chat & drafts », OFF par défaut). Le travail se fait **dans la conversation** :
+
+- On nourrit le chat comme aujourd'hui : **le composer actuel est réutilisé tel quel** (sources, images, PDF, top posts, Topics, connecteurs). Rien ne change en amont du fil.
+- Les posts naissent **dans le fil**, sous forme de **cards enrichies** : pas des previews fidèles au réseau, des cards de travail (le texte, les réseaux, le média, ce qu'il faut savoir pour décider).
+- À tout moment on édite une card ; l'édition peut ouvrir un **panneau d'édition à droite** : la preview fidèle au réseau vit là, avec les actions et options en plus (ajouter une image, etc.).
+- Un **petit panneau d'info** à droite, à la Claude / Codex (voir la capture de Matt : « Sorties » + « Sources », des lignes simples, « Tout afficher »), dit ce qui est rattaché au chat. Il **remplace** le panneau « In this chat » de `contentPanel` sous le flag.
+- Quand la conversation établit que les posts sont finis, **Archie propose de les programmer**, avec une **interface de scheduling dans le fil**.
+- Les posts programmés atterrissent dans une nouvelle section de nav, **Publishing** : un calendrier / une liste des posts à venir.
+
+**Les arbitrages de Matt (fermés le 2026-12-15) :**
+
+- **Publishing minimal, à ce FS.** Pas le Publishing d'`aPub` : une section neuve et légère (calendrier + liste des posts prévus, à partir d'aujourd'hui). Le stock reste **un seul** : `schedule-store.js`, celui qu'`aPub` partage déjà avec les chats (statuts, `groupId`, `origin`). **Avec `aPub` ON aussi**, c'est le Publishing d'`aPub` qui s'affiche (il lit le même stock) et l'entrée de ce FS s'efface.
+- **Le panneau `contentPanel` est remplacé** sous le flag par le petit panneau d'info, et par le panneau d'édition à la demande. Flag OFF : `contentPanel` inchangé.
+- **Plus d'objet Idea dans ce flow.** Les angles deviennent **un tour de conversation** : Archie en propose dans le fil, on choisit, il écrit. Aucune Idea n'est créée sous le flag.
+- **La card de post est libre à l'exploration** : un post avec ses variantes par réseau (le `groupId` du stock) ou une card par réseau, les directions de P1 tranchent.
+- **« Fini » : Archie propose, l'utilisateur confirme.** Quand plus rien ne bouge (posts valides, plus de demande d'édition), Archie propose de programmer ; l'utilisateur peut aussi le dire (« on programme »).
+- **Le scheduling dans le fil couvre tout** : programmer avec une **heatmap du best time** et toutes les options de la modale Schedule actuelle (rythme, départ, moment de la journée, jours exclus, date par post, rythme du Playbook), **Save as draft**, **Assign for review**, **Publish now**. Sous forme de contrôles dans le fil ou d'actions suggérées par la conversation.
+- **Pas de Figma** pour cette exploration : proto + artifacts.
+- **Hors premier passage : les Clips.** Un chat de clips ne doit pas casser sous le flag (ses drafts restent visibles), mais on ne le repense pas.
+
+**« Ne te base pas sur l'existant »** vaut pour les flows et le visuel : n'imite ni les cards du panneau Drafts, ni la modale Schedule, ni le panneau « In this chat ». Ce qui tient toujours, non négociable :
+
+- Les frontières d'objets de `CONCEPTS.md` (le contenu appartient au chat ; un post programmé reste un draft ; « content » pour parler de tout) et les trois arbitrages de `CLAUDE.md` (pas de settings global, le Playbook n'est pas un contenant, jamais inventer un composant / token / icône que le DS a).
+- **Flag OFF = identique au pixel.**
+- `requireConnectedProfiles()` reste sur tout chemin qui produit un draft ; un picker ne s'affiche jamais vide.
+- Un changement de voix ne réécrit jamais un draft ; ce qu'Archie apprend se propose (« Add to Voice profile »), rien ne s'écrit en silence dans le Playbook.
+- **Réutiliser, pas réécrire** : `schedule-engine.js` (`planSlots`, le best time), `schedule-presets-store.js` (le rythme par Playbook), `schedule-store.js` et `apub-bridge.js` (la forme d'un post qui quitte un chat), `post-card.js` (`renderNetworkLayout`, la preview fidèle des six réseaux), `post-validation.js` (`validatePost`), `assign-modal.js` (`openAssignForPosts`, la logique de relecteurs de `org.js`).
+- **Heatmap** : `PER_NETWORK_OPTIMAL` n'a qu'un ensemble de jours et d'heures par réseau, pas une grille jour × heure. Regarde la forme des données de best time dans `~/code/platform` (lecture seule) avant d'inventer ; la grille se dérive dans `schedule-engine.js` en fonction pure.
+- Les règles de conversation de Matt (`~/.claude/CLAUDE.md`) : une question à choix = Quickpicker inline ou carte de question dans le fil, **jamais des chips en bulle** ; vrais contrôles DS (radio DS) ; sélectionner un objet produit un écho visuel ; CTA auto-width ; fades vers le fond de la conversation, jamais vers du blanc. **Aucune étape ni question ajoutée au flow sans demande.**
+- Archie parle à la 1re personne (« I », « Let's »). Copy via `/stop-slop`, pas de tirets cadratins. Une métrique est toujours nommée en texte.
+- DS Agorapulse via `/design-guidelines` (mode `html-prototype`), jamais le MCP `ds-css` ; `npm run check:ds` avant de committer.
+- `?v=` : `npm run bump` pour tout changement js/css ; `check:versions` doit passer. Vérifie un **effet JS visible** dans le navigateur (`preview_start {name: "archie"}`, ⇧D pour le flag), pas seulement le CSS.
+- Docs : le flag dans `FEATURES.md` §14 et une section dédiée, l'état dans `STORES.md`, les routes dans `ROUTES.md`. **Aucune décision visuelle dans `docs/`.** Ne touche pas `CLAUDE.md` sans demander à Matt.
+
+---
+
+## Prompt 1 — Directions (design, aucun code dans le repo)
+
+> _[Contexte commun]_
+>
+> **Ta mission :** proposer **3 directions** pour le flow complet, chacune bâtie sur un modèle distinct de la place du travail dans le fil :
+>
+> - **A. Le fil est le document** : les cards vivent dans le fil et y sont éditées sur place ; le panneau d'édition est l'exception (preview fidèle, média).
+> - **B. Le fil pilote, le panneau édite** : le fil garde des cards compactes, toute édition ouvre le panneau, la conversation commente ce qui s'y passe.
+> - **C. Libre** : ta meilleure idée (ex. un « lot » de posts qui évolue de version en version dans le fil, comme un artifact de Claude).
+>
+> Commence par lancer le proto (`preview_start {name: "archie"}`), parcours un chat avec sources, la génération de drafts, la modale Schedule, le panneau « In this chat ». Regarde comment Claude (artifacts, panneau de droite de Claude Desktop / Code), ChatGPT Canvas et Codex font vivre un objet dans une conversation (Mobbin si utile). Puis oublie l'existant.
+>
+> Pour chaque direction, donne :
+>
+> - **la card de post** : un post à variantes par réseau ou une card par réseau, et pourquoi ; ce qu'elle montre (texte, réseaux, média, validation) ; comment on l'édite (sur place, par la conversation, par le panneau) ; comment une nouvelle version d'une card se lit dans le fil sans le noyer ;
+> - **le tour des angles** (remplace les Ideas) : comment Archie les propose et comment on en choisit, avec les règles de conversation de Matt ;
+> - **le petit panneau d'info** : ses sections (que contient « Sorties » ?), ce qui y apparaît, où mène un clic ;
+> - **le panneau d'édition** : preview fidèle, actions (image, média, réseaux, mentions…), son lien avec la card du fil ;
+> - **le moment « fini »** et **le scheduling dans le fil** : la heatmap du best time, chaque option de la modale actuelle (rythme, départ, moment, jours exclus, date par post, rythme du Playbook), Save as draft, Assign for review, Publish now ; ce qui est un contrôle et ce qui est une action suggérée par Archie ;
+> - **Publishing** : calendrier / liste, ce qu'on y fait, comment un post y rouvre son chat ;
+> - les **4 parcours** suivants comptés en clics et en messages :
+>   1. chat avec 2 sources → choisir 2 angles → 3 posts (LinkedIn, X, Instagram) → raccourcir le post X → ajouter une image au post Instagram → programmer les 3 au best time ;
+>   2. un top post repris → une variante → « Publish now » ;
+>   3. 4 posts finis → Archie propose de programmer → exclure le week-end, épingler un post jeudi 18:00 → programmer → les retrouver dans Publishing → en rouvrir un dans son chat ;
+>   4. un post envoyé en relecture à un membre, un autre gardé en draft ;
+> - ce que chaque direction prend ou refuse de Claude / Canvas / Codex.
+>
+> Livre-les en **un artifact publié** (maquettes HTML avec le vrai DS via CDN, les 3 côte à côte, les parcours annotés, la capture de Matt en référence pour le petit panneau), et termine par ta recommandation. Ne touche à aucun fichier du repo ; aucun commit.
+
+## Direction retenue
+
+_À remplir après le choix de Matt : la direction, l'artifact, ce qui est décidé._
+
+## Prompt 2 — Fondation (seule, avant tout le reste)
+
+> _[Contexte commun]_ + **Direction retenue : _[coller la section ci-dessus]_**
+>
+> **Ta mission :** poser tout ce que les quatre sessions suivantes partagent, pour qu'elles travaillent sur des fichiers disjoints. Pas d'UI finie : des squelettes branchés sur les vraies données.
+>
+> 1. **Le flag** `chatFirstPosts` dans `src/ff-catalog.js` (`tip`, `hides`). Sous le flag : `contentPanel` ne s'affiche pas (lis `hasOverview()` et le bouton « In this chat » de `topbar.js`) ; l'extraction d'Ideas ne tourne pas ; l'entrée Publishing de ce FS apparaît dans les deux navs (l'ancienne `sidebar.js` et `newNav`), sauf si `aPub` est ON.
+> 2. **Le modèle** : la card de post de la direction retenue, posée sur `posts-store` (par session) sans casser ses lecteurs ; sa version (si la direction versionne) ; l'état « fini » ; le lien vers `schedule-store` quand il part (la forme d'`apub-bridge.js`, `origin.sessionId`).
+> 3. **Les coutures**, un module par session suivante, chacun avec une API stub qui marche :
+>    - le renderer de card dans le fil et ses `data-*` (P3a) ;
+>    - `openPostEditor(sessionId, postId)` / `closePostEditor()` et l'hôte du panneau dans la grille du shell (P3b) ;
+>    - le tour de scheduling dans le fil : comment Archie le pose, `scheduleFromThread(sessionId, postIds, plan)` qui écrit le stock (P3c) ;
+>    - la grille de best time, fonction pure dans `schedule-engine.js` (P3c la rend) ;
+>    - la route `/publishing` de ce FS et son écran squelette qui lit `schedule-store` (P3d) ; avec `aPub` ON, la route reste celle d'`aPub`.
+> 4. **Les seeds** sous `src/mocks/` si la direction en demande (relatifs à aujourd'hui), ré-exportés par `src/mocks.js`.
+> 5. **Docs** : `FEATURES.md` une section « Chat-first posts » avec une sous-section vide par session (Le fil, L'édition, Programmer, Publishing) ; §14 pour le flag ; `ROUTES`, `STORES`.
+>
+> Vérifie : flag OFF, un chat, ses drafts, la modale Schedule et `contentPanel` marchent comme avant ; flag ON, un chat produit une card squelette, l'éditeur s'ouvre, le tour de scheduling écrit un post que `/publishing` liste. Tous les `check:*` passent. Un commit, mergé sur `main`.
+
+## Prompt 3a — Le fil et le petit panneau (parallèle)
+
+> _[Contexte commun]_ + **Direction retenue : _[idem]_** + _« La fondation est sur `main` (commit _[sha]_) : lis la section Chat-first posts de FEATURES avant tout. »_
+>
+> **Ta mission :** dans les fichiers que la fondation t'a donnés seulement (le renderer de card, le petit panneau, leur CSS) : les cards de post dans le fil (création, versions, validation, actions de la card, édition par la conversation), le tour des angles, le moment où Archie propose de programmer, et le petit panneau d'info. Un clic qui édite appelle `openPostEditor` ; un clic qui programme pose le tour de P3c par son API. Ne touche ni l'hôte du panneau d'édition, ni le tour de scheduling, ni Publishing. Un commit, seulement la sous-section Le fil.
+
+## Prompt 3b — Le panneau d'édition (parallèle)
+
+> _[Contexte commun]_ + **Direction retenue : _[idem]_** + _[sha de la fondation]_
+>
+> **Ta mission :** le panneau d'édition derrière `openPostEditor`, dans ses fichiers seulement : édition du texte par réseau, **preview fidèle** (`post-card.js` `renderNetworkLayout`), média (ajouter, générer en place, Image Studio, retirer), réseaux, validation (`validatePost`), et le retour vers la card du fil (une édition dans le panneau se voit dans le fil). Ne touche ni le renderer de card, ni le scheduling, ni Publishing. Un commit, seulement la sous-section L'édition.
+
+## Prompt 3c — Programmer dans le fil (parallèle)
+
+> _[Contexte commun]_ + **Direction retenue : _[idem]_** + _[sha de la fondation]_
+>
+> **Ta mission :** le tour de scheduling dans le fil, dans ses fichiers seulement : la **heatmap** du best time (la grille de la fondation, nommée en texte, accessible au clavier), le plan proposé par `planSlots`, chaque option de la modale actuelle (rythme, départ, moment de la journée, jours exclus, date épinglée par post, rythme du Playbook et ses trois états), **Save as draft**, **Assign for review** (la logique de relecteurs d'`org.js`), **Publish now**, chacun avec son Undo. Ce qui part écrit `schedule-store` par `scheduleFromThread`. Les actions suggérées par Archie et les contrôles disent la même chose. Ne touche ni les cards, ni le panneau d'édition, ni Publishing. Un commit, seulement la sous-section Programmer.
+
+## Prompt 3d — Publishing (parallèle)
+
+> _[Contexte commun]_ + **Direction retenue : _[idem]_** + _[sha de la fondation]_
+>
+> **Ta mission :** l'écran `/publishing` de ce FS, dans ses fichiers seulement : calendrier et liste des posts à venir à partir d'aujourd'hui (et ceux sans date : drafts, en relecture), lus dans `schedule-store`, filtrables par réseau et par Playbook ; un post s'ouvre et **rouvre son chat** (`origin.sessionId`, focus sur sa card). Pas d'agents, pas de queues, pas de Library : c'est la version minimale. Avec `aPub` ON, rien de ce FS ne s'affiche. Un commit, seulement la sous-section Publishing.
+
+## Prompt 4 — Polish, audit, docs (après 3a à 3d)
+
+> _[Contexte commun]_
+>
+> **Ta mission :** passe qualité sur tout le FS. Parcours les 4 journeys du Prompt 1 dans le proto et compte clics et messages contre la direction retenue. `/design-guidelines` (audit) puis `/impeccable` pour choisir quoi corriger ; `npm run check:ds` et tous les `check:*`. Vérifie flag OFF au pixel (chat, drafts, modale Schedule, « In this chat ») et `aPub` + `chatFirstPosts` ON ensemble. Publie l'**artifact avant / après** (flag OFF vs ON, les 4 parcours). Mets les docs à jour (rien de visuel). Un commit.
