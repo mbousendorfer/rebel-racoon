@@ -432,9 +432,19 @@ const watched = new Set();
 const seen = new Map(); // sid → { ready, ids } as last looked at
 const queued = new Set();
 
+// Where the chat's drafts stand: the ones still in it (not scheduled, not gone
+// to Publishing), and whether they all pass validatePost.
+function standing(sessionId) {
+  const open = getPosts(sessionId).filter((p) => p.status !== "scheduled" && !publishingOf(p.id));
+  return { open, ready: open.length > 0 && open.every(isPostValid), ids: new Set(open.map((p) => p.id)) };
+}
+
 export function afterTurn(sessionId, _messages) {
   if (!watched.has(sessionId)) {
     watched.add(sessionId);
+    // The first look, taken now, before the change that called it plays out (a
+    // write ask is busy until its drafts land): opening a chat proposes nothing.
+    seen.set(sessionId, standing(sessionId));
     subscribePosts(sessionId, () => queueCheck(sessionId));
     if (watched.size === 1) subscribePanel(() => activeSessionId() && queueCheck(activeSessionId()));
   }
@@ -462,13 +472,13 @@ function checkDone(sessionId) {
     editingIn(document.body) ||
     getPanelView()?.name === "editor";
   if (busy) return; // looked at again once it's over
-  const open = posts.filter((p) => p.status !== "scheduled" && !publishingOf(p.id));
-  const ready = open.length > 0 && open.every(isPostValid);
+  if (thread.at(-1)?.role === "user") return; // looked at again once answered
+  const now = standing(sessionId);
+  const { open, ready } = now;
   const prev = seen.get(sessionId);
-  seen.set(sessionId, { ready, ids: new Set(open.map((p) => p.id)) });
-  if (!prev || !ready) return; // the first look is where the chat stands
-  if (prev.ready && open.every((p) => prev.ids.has(p.id))) return; // nothing new is ready
-  if (thread.at(-1)?.role === "user") return;
+  seen.set(sessionId, now);
+  if (!ready) return;
+  if (prev?.ready && open.every((p) => prev.ids.has(p.id))) return; // nothing new is ready
   const asked = thread.some(
     (m) => m.variant?.startsWith("cfp-schedule") && open.every((p) => m.postIds?.includes(p.id)),
   );
