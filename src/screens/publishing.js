@@ -10,13 +10,13 @@
 // (drafts, in review). A post written in a chat reopens it on its card
 // (origin.sessionId / postId → cardLink, model.js). Repaints on every store change.
 
-import { html, raw } from "../utils.js?v=3356";
-import { navigate } from "../router.js?v=3356";
-import { setTopbarActions } from "../components/topbar.js?v=3356";
-import { getPosts, subscribe } from "../schedule-store.js?v=3356";
-import { startOfDay, firstLine } from "../schedule-engine.js?v=3356";
-import { networkLabel } from "../social-profiles.js?v=3356";
-import { cardLink } from "../chat-first/model.js?v=3356";
+import { html, raw } from "../utils.js?v=3357";
+import { navigate } from "../router.js?v=3357";
+import { setTopbarActions } from "../components/topbar.js?v=3357";
+import { getPosts, subscribe } from "../schedule-store.js?v=3357";
+import { startOfDay, firstLine } from "../schedule-engine.js?v=3357";
+import { networkLabel } from "../social-profiles.js?v=3357";
+import { cardLink } from "../chat-first/model.js?v=3357";
 
 const when = (ts) =>
   new Date(ts).toLocaleString("en-US", {

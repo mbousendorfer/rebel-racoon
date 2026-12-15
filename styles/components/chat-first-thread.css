@@ -1,5 +1,7 @@
-/* FS chatFirstPosts — the thread's cards and the small panel (session P3a).
-   Foundation stub: just enough to read. Scoped to .cfp-turn, .cfp-card, .cfp-info. */
+/* FS chatFirstPosts — the thread's post cards and the small panel (session P3a).
+   Scoped to .cfp-turn, .cfp-card, .cfp-info. */
+
+/* ── The turn: a line, then its cards ─────────────────────────────────── */
 
 .cfp-turn {
   display: flex;
@@ -7,40 +9,215 @@
   gap: var(--ref-spacing-xs);
 }
 
-.cfp-card {
-  border: 1px solid var(--app-border);
-  border-radius: var(--sys-border-radius-md);
-  background: var(--ref-color-white);
-  padding: var(--ref-spacing-sm);
-}
-
-.cfp-card.is-focused {
-  border-color: var(--ref-color-electric-blue-100);
-}
-
-.cfp-card__head,
-.cfp-card__foot {
+.cfp-turn__head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--ref-spacing-xs);
+  min-height: 32px;
+}
+
+.cfp-turn__line {
+  margin: 0;
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
   line-height: var(--sys-text-style-caption-line-height);
 }
 
+/* ── A card: one draft, one network ───────────────────────────────────── */
+
+.cfp-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--sys-border-radius-md);
+  background: var(--ref-color-white);
+  padding: var(--ref-spacing-sm);
+  transition: border-color 0.15s ease;
+}
+
+.cfp-card:hover,
+.cfp-card:focus-within {
+  border-color: var(--ref-color-electric-blue-100);
+}
+
+/* Brought into view (?card=, an Outputs row, a post named in a reply). */
+.cfp-card.is-signalled {
+  animation: cfp-card-signal 2s ease-out;
+}
+
+@keyframes cfp-card-signal {
+  0%,
+  60% {
+    border-color: var(--ref-color-electric-blue-100);
+    box-shadow: 0 0 0 3px var(--ref-color-electric-blue-10);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfp-card,
+  .cfp-card.is-signalled {
+    animation: none;
+    transition: none;
+  }
+}
+
+.cfp-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  min-width: 0;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+.cfp-card__account {
+  color: var(--ref-color-grey-100);
+  font-weight: var(--sys-text-style-caption-bold-weight);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .cfp-card__state {
   margin-left: auto;
+  flex-shrink: 0;
+}
+
+.cfp-card__text {
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: var(--sys-border-radius-sm);
+  outline: none;
+}
+
+.cfp-card__text p {
+  margin: 0;
+}
+
+.cfp-card__text p + p {
+  margin-top: var(--ref-spacing-xs);
+}
+
+.cfp-card__text[contenteditable] {
+  cursor: text;
+  margin: calc(-1 * var(--ref-spacing-xxs));
+  padding: var(--ref-spacing-xxs);
+}
+
+.cfp-card__text[contenteditable]:hover {
+  background: var(--ref-color-grey-05);
+}
+
+.cfp-card__text[contenteditable]:focus {
+  background: var(--ref-color-white);
+  box-shadow: 0 0 0 1px var(--ref-color-electric-blue-100);
+}
+
+/* An earlier version, read-only. */
+.cfp-card__text.is-peek {
+  color: var(--ref-color-grey-80);
+}
+
+.cfp-card__text.is-busy p:not(.cfp-card__note) {
+  color: var(--ref-color-grey-80);
+}
+
+.cfp-card__note {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.cfp-card__tags {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+}
+
+/* The image slot: the image, or where it goes. */
+.cfp-card__slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm);
+  border: 1px dashed var(--ref-color-grey-20);
+  border-radius: var(--sys-border-radius-md);
+}
+
+.cfp-card__image {
+  margin: 0;
+}
+
+.cfp-card__image img {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  border-radius: var(--sys-border-radius-md);
+  object-fit: cover;
+}
+
+.cfp-card__image figcaption,
+.cfp-card__media-note {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  margin: var(--ref-spacing-xxs) 0 0;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
 }
 
 .cfp-card__foot {
+  display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: var(--ref-spacing-xs);
 }
+
+.cfp-card__version {
+  margin-right: auto;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.cfp-card__peek {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ── The small panel: Outputs, Sources ────────────────────────────────── */
 
 .cfp-info {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xxs);
-  padding: var(--ref-spacing-md);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md) var(--ref-spacing-md);
+}
+
+.cfp-info__close {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cfp-info__section + .cfp-info__section {
+  margin-top: var(--ref-spacing-sm);
+  padding-top: var(--ref-spacing-sm);
+  border-top: 1px solid var(--ref-color-grey-20);
 }
 
 .cfp-info__head {
@@ -50,17 +227,54 @@
 }
 
 .cfp-info__title {
-  font-size: var(--sys-text-style-h3-size);
-  line-height: var(--sys-text-style-h3-line-height);
-  font-weight: var(--sys-text-style-h3-weight);
+  margin: 0;
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
+  font-weight: var(--sys-text-style-body-bold-weight);
 }
 
 .cfp-info__row {
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xs);
-  text-align: left;
-  background: none;
+  box-sizing: border-box;
+  width: calc(100% + 2 * var(--ref-spacing-xs));
+  min-height: 32px;
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  margin: 0 calc(-1 * var(--ref-spacing-xs));
   border: 0;
-  padding: var(--ref-spacing-xxs) 0;
+  border-radius: var(--sys-border-radius-sm);
+  background: none;
+  color: var(--ref-color-grey-100);
+  font: inherit;
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cfp-info__row:hover {
+  background: var(--ref-color-grey-05);
+}
+
+.cfp-info__row:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: -2px;
+}
+
+.cfp-info__row.is-muted {
+  color: var(--ref-color-grey-80);
+}
+
+.cfp-info__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfp-info__state {
+  flex-shrink: 0;
 }

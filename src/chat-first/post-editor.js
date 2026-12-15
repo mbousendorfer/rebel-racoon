@@ -10,11 +10,11 @@
 // the same draft as the card in the thread (posts-store), so an edit here shows
 // there. The faithful preview is post-card.js (renderPostCard → renderNetworkLayout).
 
-import { html, raw } from "../utils.js?v=3356";
-import { getPosts } from "../posts-store.js?v=3356";
-import { networkLabel } from "../social-profiles.js?v=3356";
-import { renderPostCard } from "../components/post-card.js?v=3356";
-import { registerPanelView, openPanelView, getPanelView, closePanel } from "../components/right-panel.js?v=3356";
+import { html, raw } from "../utils.js?v=3357";
+import { getPosts } from "../posts-store.js?v=3357";
+import { networkLabel } from "../social-profiles.js?v=3357";
+import { renderPostCard } from "../components/post-card.js?v=3357";
+import { registerPanelView, openPanelView, getPanelView, closePanel } from "../components/right-panel.js?v=3357";
 
 registerPanelView("editor", {
   title: "Edit post",
