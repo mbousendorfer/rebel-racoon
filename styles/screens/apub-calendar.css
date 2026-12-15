@@ -1196,44 +1196,6 @@ button.apub-cal-list__text:hover {
   gap: var(--ref-spacing-sm);
   padding: var(--ref-spacing-sm);
 }
-.apub-cal-card__foot {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  min-height: 48px;
-  box-sizing: border-box;
-  padding: var(--ref-spacing-xs);
-  border-top: 1px solid var(--ref-color-grey-20);
-  background: var(--ref-color-grey-05);
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-}
-.apub-cal-preview {
-  /* The post as it goes out, on the network. */
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-sm);
-}
-.apub-cal-preview p {
-  margin: 0;
-  white-space: pre-wrap;
-}
-.apub-cal-preview__who > span {
-  display: flex;
-  flex-direction: column;
-}
-.apub-cal-preview__who > span > span {
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-}
-.apub-cal-preview__who,
-.apub-cal-preview__media {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xs);
-}
 .apub-cal-metrics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1365,6 +1327,32 @@ button.apub-cal-list__text:hover {
 
 /* The day panel: the day's notes and posts as on the Week, on the panel's grey. */
 .apub-cal-daypanel > .apub-cal-post,
-.apub-cal-daypanel > .apub-cal-ghost {
+.apub-cal-daypanel > .apub-cal-ghost,
+.apub-cal-daypanel > .apub-cal-daypost {
   flex-shrink: 0;
+}
+/* The day panel's post: prod's List card, the whole card opens it (the button
+   over it), its marks stay clickable on top. */
+.apub-cal-daypost {
+  position: relative;
+}
+.apub-cal-daypost .pp-list {
+  width: 100%;
+}
+.apub-cal-daypost > .apub-cal-post__open {
+  z-index: 1;
+  border-radius: var(--sys-border-radius-md);
+}
+.apub-cal-daypost[draggable="true"] > .apub-cal-post__open {
+  cursor: grab;
+}
+.apub-cal-daypost .apub-cal-mark {
+  z-index: 2;
+}
+.apub-cal-daypost:hover .pp-list {
+  border-color: var(--ref-color-electric-blue-100);
+}
+/* The post panel's preview: prod's List card, centred like its other cards. */
+.apub-cal-panel__body > .pp-list {
+  margin-inline: auto;
 }
