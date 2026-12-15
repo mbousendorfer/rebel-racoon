@@ -8,35 +8,35 @@
 // draft lives in `form` and the panel is not rebuilt while it is open, so a
 // repaint (any store change) never eats what is being typed.
 
-import { html, raw, compactNumber, plural } from "../../../utils.js?v=3407";
-import { getPath } from "../../../router.js?v=3407";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3407";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3407";
+import { html, raw, compactNumber, plural } from "../../../utils.js?v=3408";
+import { getPath } from "../../../router.js?v=3408";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3408";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3408";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   networkMeta,
   networkLabel,
-} from "../../../social-profiles.js?v=3407";
-import { validatePost } from "../../../post-validation.js?v=3407";
-import { memberName } from "../../../org.js?v=3407";
-import { getContextById } from "../../../contexts-store.js?v=3407";
-import { agentOf } from "../agents/catalog.js?v=3407";
-import { isChatFirst, cardLink } from "../../../chat-first/model.js?v=3407";
-import { getProposals } from "../state/proposals.js?v=3407";
-import { isOpen } from "../agents/needs-you.js?v=3407";
-import { agentAvatar, fixBlock, asPost, stripOf } from "../agents/pages.js?v=3407";
-import { renderListCard } from "../../../components/post-preview.js?v=3407";
-import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3407";
+} from "../../../social-profiles.js?v=3408";
+import { validatePost } from "../../../post-validation.js?v=3408";
+import { memberName } from "../../../org.js?v=3408";
+import { getContextById } from "../../../contexts-store.js?v=3408";
+import { agentOf } from "../agents/catalog.js?v=3408";
+import { isChatFirst, cardLink } from "../../../chat-first/model.js?v=3408";
+import { getProposals } from "../state/proposals.js?v=3408";
+import { isOpen } from "../agents/needs-you.js?v=3408";
+import { agentAvatar, fixBlock, asPost, stripOf } from "../agents/pages.js?v=3408";
+import { renderListCard } from "../../../components/post-preview.js?v=3408";
+import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3408";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../../../modal-coordinator.js?v=3407";
-import * as D from "./dates.js?v=3407";
-import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3407";
+} from "../../../modal-coordinator.js?v=3408";
+import * as D from "./dates.js?v=3408";
+import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3408";
 import {
   avatar,
   tone,
@@ -48,7 +48,7 @@ import {
   check,
   select,
   keepFocus,
-} from "./view.js?v=3407";
+} from "./view.js?v=3408";
 
 let scrim = null;
 let panel = null;
@@ -177,6 +177,14 @@ const ORIGIN = (p) =>
       ? `Proposed by ${agentOf(p.origin.agent)?.name}`
       : "Created by hand";
 // FS chatFirstPosts: the chat opens scrolled to the post's card (?card=).
+// Approved without a date, a post is a draft: APub's Drafts, or under FS
+// chatFirstPosts (no Drafts page) its chat.
+const undatedApproval = (p) =>
+  ui.agents
+    ? "Once approved, it waits in Drafts for a date."
+    : p.origin?.kind === "chat"
+      ? html`Once approved, it waits in <a class="ap-link" href="#${chatLink(p)}">its chat</a> for a date.`
+      : "Once approved, it waits for a date.";
 const chatLink = (p) =>
   isChatFirst() && p.origin.postId ? cardLink(p.origin.sessionId, p.origin.postId) : `/session/${p.origin.sessionId}`;
 const who = (id) => agentOf(id)?.name || (id === "system" ? "Agorapulse" : memberName(id));
@@ -222,10 +230,7 @@ function postPanel(id) {
               >
             </div>
           </div>
-          <p>
-            ${rejected?.note ||
-            (p.when == null ? "Once approved, it waits in Drafts for a date." : "It goes out once it's approved.")}
-          </p>
+          <p>${rejected?.note || (p.when == null ? raw(undatedApproval(p)) : "It goes out once it's approved.")}</p>
           <span class="apub-cal-panel__acts">
             <button type="button" class="ap-button stroked grey" data-apub-cal-approve="${p.id}">Approve</button>
             ${group.length > 1

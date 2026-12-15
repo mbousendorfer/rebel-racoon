@@ -95,14 +95,6 @@ function seedChatFirstPosts() {
       text: "Week 12 reach split: Tuesday morning 2.3× Thursday afternoon. Same length, same author, same hashtags.",
       origin: { kind: "chat", sessionId: "s-weekly-recap", postId: "post-weekly-1" },
     }),
-    post("cfp-pub-noba-draft", {
-      network: "instagram",
-      playbookId: "ctx-noba",
-      status: "draft",
-      when: null,
-      text: "Three ways to wear the sand overshirt before the spring drop lands.",
-      origin: { kind: "manual" },
-    }),
   ];
 }
 

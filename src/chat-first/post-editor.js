@@ -23,10 +23,10 @@
 //     network's layout, renderNetworkLayout), the app's tooling hidden.
 // A draft that left the chat (scheduled, or in Publishing) reads in Preview only.
 
-import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3407";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3407";
-import { networkLabel, networkIcon, normalizeNetwork, renderAvatar } from "../social-profiles.js?v=3407";
-import { renderPostCard } from "../components/post-card.js?v=3407";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3408";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3408";
+import { networkLabel, networkIcon, normalizeNetwork, renderAvatar } from "../social-profiles.js?v=3408";
+import { renderPostCard } from "../components/post-card.js?v=3408";
 import {
   mentionMode,
   searchMentions,
@@ -37,7 +37,7 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3407";
+} from "../mentions.js?v=3408";
 import {
   registerPanelView,
   openPanelView,
@@ -45,10 +45,10 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3407";
-import { versionOf, publishingOf, formatDayTime, checkLine, asSent } from "./model.js?v=3407";
-import { isFlagOn } from "../feature-flags.js?v=3407";
-import { isOverlayEscape } from "../modal-coordinator.js?v=3407";
+} from "../components/right-panel.js?v=3408";
+import { versionOf, publishingOf, formatDayTime, checkLine, asSent } from "./model.js?v=3408";
+import { isFlagOn } from "../feature-flags.js?v=3408";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3408";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 
@@ -153,15 +153,21 @@ function renderLocked(post) {
   const at = left?.when ?? post.scheduledFor;
   const when = at ? dayLabel(at) : post.scheduledForLabel || "";
   // Publishing holds it now, and edits it: the notice opens its panel there.
-  const there = (label) => (left ? `<a class="ap-link" href="#${publishingLink(left)}">${label}</a>` : "");
+  // Undated, it is a draft that Publishing doesn't show (FS without APub): no link.
+  const shown = left && (left.when || isFlagOn("aPub"));
+  const there = (label) => (shown ? `<a class="ap-link" href="#${publishingLink(left)}">${label}</a>` : "");
   const where =
     post.status === "scheduled" || left?.status === "scheduled"
-      ? `Scheduled${when ? ` for ${escapeText(when)}` : ""}. ${left ? `${there("Edit it in Publishing")}.` : "It goes out as it is."}`
+      ? `Scheduled${when ? ` for ${escapeText(when)}` : ""}. ${shown ? `${there("Edit it in Publishing")}.` : "It goes out as it is."}`
       : left?.status === "published"
-        ? `Published. ${there("See it in Publishing")}.`
+        ? `Published.${shown ? ` ${there("See it in Publishing")}.` : ""}`
         : left?.status === "unapproved"
-          ? `In review in Publishing. The reviewer sees it as it was sent. ${there("Open it there")}.`
-          : `Saved as a draft in Publishing. ${there("Edit it there")}, or Undo in this chat to bring it back.`;
+          ? shown
+            ? `In review in Publishing. The reviewer sees it as it was sent. ${there("Open it there")}.`
+            : "In review. The reviewer sees it as it was sent."
+          : shown
+            ? `Saved as a draft in Publishing. ${there("Edit it there")}, or Undo in this chat to bring it back.`
+            : "Saved as a draft. Undo in this chat to bring it back.";
   return `<div class="ap-infobox info" role="status">
     <i class="ap-icon-info_fill" aria-hidden="true"></i>
     <div class="ap-infobox-content"><div class="ap-infobox-texts">

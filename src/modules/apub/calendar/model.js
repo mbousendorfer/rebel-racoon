@@ -15,16 +15,16 @@
 // no « Moved by », no send window, no « On hold »), nor do the brakes and the
 // Guardian's fix in the post panel.
 
-import { getPath } from "../../../router.js?v=3407";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3407";
-import { fold } from "../../../utils.js?v=3407";
-import { getPosts, getPost } from "../../../schedule-store.js?v=3407";
-import { getConnectedProfiles } from "../../../social-profiles.js?v=3407";
-import { MEMBERS, CURRENT_USER } from "../../../org.js?v=3407";
-import { getProposals } from "../state/proposals.js?v=3407";
-import { stillMoved, sendWindow } from "../agents/needs-you.js?v=3407";
-import { holdReason as agentHold } from "../agents/state.js?v=3407";
-import * as D from "./dates.js?v=3407";
+import { getPath } from "../../../router.js?v=3408";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3408";
+import { fold } from "../../../utils.js?v=3408";
+import { getPosts, getPost } from "../../../schedule-store.js?v=3408";
+import { getConnectedProfiles } from "../../../social-profiles.js?v=3408";
+import { MEMBERS, CURRENT_USER } from "../../../org.js?v=3408";
+import { getProposals } from "../state/proposals.js?v=3408";
+import { stillMoved, sendWindow } from "../agents/needs-you.js?v=3408";
+import { holdReason as agentHold } from "../agents/state.js?v=3408";
+import * as D from "./dates.js?v=3408";
 
 export const ui = {
   agents: true,
@@ -191,12 +191,13 @@ const matches = (q, p) => {
 
 // The posts a view shows. The List adds the undated posts of the picked statuses
 // (drafts, and a post sent for review from a chat, To approve without a date).
-// Without the agents (FS chatFirstPosts) there is no Drafts page: the List
-// always holds them, under « No date ».
+// Without the agents (FS chatFirstPosts), a post without a date is a draft and
+// stays in its chat (Matt, 2026-12-15: « no date, c'est des drafts », « pas de
+// Drafts »): the Calendar shows only dated posts.
 export function postsFor(q, days) {
   const [from, to] = bounds(days);
   const dated = getPosts({ from, to }).filter((p) => matches(q, p));
-  if (q.view !== "list" || (ui.agents && !q.filters.status.length)) return dated;
+  if (!ui.agents || q.view !== "list" || !q.filters.status.length) return dated;
   return dated.concat(getPosts().filter((p) => p.when == null && matches(q, p)));
 }
 

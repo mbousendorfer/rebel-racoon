@@ -4,19 +4,19 @@
 // session.js, unchanged; the mention picker stays there, since bindSession
 // writes its highlight state.
 
-import { isFlagOn } from "../../feature-flags.js?v=3407";
-import { getConnectedConnectors, findConnector } from "../../connectors-store.js?v=3407";
-import { escapeHtml, html, raw, escapeAttr as escapeHtmlAttr } from "../../utils.js?v=3407";
-import { renderConnectorLogo } from "../../connectors-view.js?v=3407";
-import { getSources, getIdeas } from "../../library.js?v=3407";
-import { getThread } from "../../assistant.js?v=3407";
-import { getActivePlan, getPlans } from "../../post-plan-store.js?v=3407";
-import { revokedContextFor } from "../../playbook-access.js?v=3407";
-import { getSessionById } from "../../sessions-store.js?v=3407";
-import { getActiveConnector } from "../../composer-connector.js?v=3407";
-import { COMPOSER_DEFAULT_PLACEHOLDER } from "../session.js?v=3407";
-import { renderTopicPickerRow } from "./empty-hero.js?v=3407";
-import { ATTACH_ACCEPT } from "../../composer-attachments.js?v=3407";
+import { isFlagOn } from "../../feature-flags.js?v=3408";
+import { getConnectedConnectors, findConnector } from "../../connectors-store.js?v=3408";
+import { escapeHtml, html, raw, escapeAttr as escapeHtmlAttr } from "../../utils.js?v=3408";
+import { renderConnectorLogo } from "../../connectors-view.js?v=3408";
+import { getSources, getIdeas } from "../../library.js?v=3408";
+import { getThread } from "../../assistant.js?v=3408";
+import { getActivePlan, getPlans } from "../../post-plan-store.js?v=3408";
+import { revokedContextFor } from "../../playbook-access.js?v=3408";
+import { getSessionById } from "../../sessions-store.js?v=3408";
+import { getActiveConnector } from "../../composer-connector.js?v=3408";
+import { COMPOSER_DEFAULT_PLACEHOLDER } from "../session.js?v=3408";
+import { renderTopicPickerRow } from "./empty-hero.js?v=3408";
+import { ATTACH_ACCEPT } from "../../composer-attachments.js?v=3408";
 
 function renderConnectorsSubmenu() {
   // Connectors are gated behind a feature flag (default OFF) — when off, the

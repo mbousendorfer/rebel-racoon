@@ -36,10 +36,10 @@
 // the dates from the start to the last slot (7 at least), a weekday header
 // toggles `skip[dow]` — the same field as Adjust's checkboxes.
 
-import { html, raw, fold, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3407";
-import { isFlagOn } from "../feature-flags.js?v=3407";
-import { navigate } from "../router.js?v=3407";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3407";
+import { html, raw, fold, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3408";
+import { isFlagOn } from "../feature-flags.js?v=3408";
+import { navigate } from "../router.js?v=3408";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3408";
 import {
   planSlots,
   defaultStrategy,
@@ -48,28 +48,28 @@ import {
   networkOf,
   firstLine,
   CADENCES,
-} from "../schedule-engine.js?v=3407";
-import { getPreset, savePreset } from "../schedule-presets-store.js?v=3407";
-import { getContextById } from "../contexts-store.js?v=3407";
-import { canEdit } from "../playbook-access.js?v=3407";
-import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3407";
-import { sessionPlaybookId } from "../active-playbook.js?v=3407";
-import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3407";
-import { isPostValid } from "../post-validation.js?v=3407";
-import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3407";
-import { requireAccountFor } from "../components/connect-account-modal.js?v=3407";
-import { open as openAssign } from "../components/assign-modal.js?v=3407";
-import { open as openConfirm } from "../components/confirm-modal.js?v=3407";
+} from "../schedule-engine.js?v=3408";
+import { getPreset, savePreset } from "../schedule-presets-store.js?v=3408";
+import { getContextById } from "../contexts-store.js?v=3408";
+import { canEdit } from "../playbook-access.js?v=3408";
+import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3408";
+import { sessionPlaybookId } from "../active-playbook.js?v=3408";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3408";
+import { isPostValid } from "../post-validation.js?v=3408";
+import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3408";
+import { requireAccountFor } from "../components/connect-account-modal.js?v=3408";
+import { open as openAssign } from "../components/assign-modal.js?v=3408";
+import { open as openConfirm } from "../components/confirm-modal.js?v=3408";
 import {
   getThread,
   postChatFirstTurn,
   updateChatFirstTurn,
   postUserTurn,
   postAssistantMessage,
-} from "../assistant.js?v=3407";
-import { activeSessionId } from "../components/right-panel.js?v=3407";
-import { closePostEditor } from "./post-editor.js?v=3407";
-import { publishingOf, formatDayTime, postChip } from "./model.js?v=3407";
+} from "../assistant.js?v=3408";
+import { activeSessionId } from "../components/right-panel.js?v=3408";
+import { closePostEditor } from "./post-editor.js?v=3408";
+import { publishingOf, formatDayTime, postChip } from "./model.js?v=3408";
 
 // The schedule modal's choices (schedule-modal.js keeps its own copy: it is the
 // flag-OFF surface and doesn't export them).
@@ -771,22 +771,25 @@ function renderResult(message, sid) {
       <div class="cfp-echo">${raw(chips)}</div>
       <p class="cfp-turn__links">
         ${raw(
-          // A published post isn't in Publishing's upcoming views: no link to a page without it.
-          message.action === "publish"
-            ? ""
-            : html`<button
-                type="button"
-                class="ap-link"
-                data-cfp-schedule-view="${landed ? new Date(mondayOf(landed)).toLocaleDateString("en-CA") : ""}"
-              >
-                View in Publishing
-              </button>`,
-        )}
-        ${raw(
-          // A real publish can't be taken back: the confirmation was the last word (Matt, 2026-12-15).
-          message.action === "publish"
-            ? ""
-            : ` · <button type="button" class="ap-link" data-cfp-schedule-undo="${message.id}">Undo</button>`,
+          [
+            // No link to a page without the posts: a published post is in no upcoming
+            // view, and without APub an undated one is a draft that stays here.
+            message.action === "publish" || (!landed && !isFlagOn("aPub"))
+              ? ""
+              : html`<button
+                  type="button"
+                  class="ap-link"
+                  data-cfp-schedule-view="${landed ? new Date(mondayOf(landed)).toLocaleDateString("en-CA") : ""}"
+                >
+                  View in Publishing
+                </button>`,
+            // A real publish can't be taken back: the confirmation was the last word (Matt, 2026-12-15).
+            message.action === "publish"
+              ? ""
+              : `<button type="button" class="ap-link" data-cfp-schedule-undo="${message.id}">Undo</button>`,
+          ]
+            .filter(Boolean)
+            .join(" · "),
         )}
       </p>
     </div>
@@ -949,12 +952,11 @@ document.addEventListener("click", (event) => {
   const view = t.closest("[data-cfp-schedule-view]");
   // Publishing opens on the week the first post went to: where it was placed.
   // Publishing is the Calendar (APub's, or without the agents under this FS).
-  // Undated (saved as draft, in review): APub's Drafts, else the Calendar's List,
-  // which holds them under « No date ».
+  // Undated (saved as draft, in review): APub's Drafts; without APub there is
+  // no link (the post stays in this chat).
   if (view) {
     const week = view.dataset.cfpScheduleView;
-    if (week) return navigate(`/calendar?view=week&date=${week}`);
-    return navigate(isFlagOn("aPub") ? "/drafts" : "/calendar?view=list");
+    return navigate(week ? `/calendar?view=week&date=${week}` : "/drafts");
   }
   const undo = t.closest("[data-cfp-schedule-undo]");
   if (undo) {
