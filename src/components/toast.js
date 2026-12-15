@@ -11,7 +11,7 @@
  *   showToast("2 drafts scheduled", { action: [undo, { label: "View in Calendar", onClick }] });
  */
 
-import { escapeHtml } from "../utils.js?v=3364";
+import { escapeHtml } from "../utils.js?v=3366";
 
 const REGION_ID = "toastRegion";
 const MAX_VISIBLE = 3;

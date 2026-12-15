@@ -28,14 +28,14 @@
 //     write for, as a new drafts turn in the thread (so it gets its card).
 // A scheduled draft is read-only here: the stock holds its snapshot.
 
-import { html, raw, escapeText, escapeAttr, formatTimeOfDay } from "../utils.js?v=3364";
+import { html, raw, escapeText, escapeAttr, formatTimeOfDay } from "../utils.js?v=3366";
 import {
   getPosts,
   addPostDraft,
   attachImageToDraft,
   attachCarouselToDraft,
   updatePostContent,
-} from "../posts-store.js?v=3364";
+} from "../posts-store.js?v=3366";
 import {
   networkLabel,
   networkIcon,
@@ -43,8 +43,8 @@ import {
   normalizeNetwork,
   draftDestinations,
   renderAvatar,
-} from "../social-profiles.js?v=3364";
-import { renderPostCard } from "../components/post-card.js?v=3364";
+} from "../social-profiles.js?v=3366";
+import { renderPostCard } from "../components/post-card.js?v=3366";
 import {
   mentionMode,
   searchMentions,
@@ -55,9 +55,9 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3364";
-import { postDraftResult, getThread } from "../assistant.js?v=3364";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3364";
+} from "../mentions.js?v=3366";
+import { postDraftResult, getThread } from "../assistant.js?v=3366";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3366";
 import {
   registerPanelView,
   openPanelView,
@@ -65,8 +65,8 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3364";
-import { versionOf, publishingOf } from "./model.js?v=3364";
+} from "../components/right-panel.js?v=3366";
+import { versionOf, publishingOf } from "./model.js?v=3366";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 const firstLine = (post) => (post.text?.[0] || "").trim();
