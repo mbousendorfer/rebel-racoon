@@ -36,10 +36,10 @@
 // the dates from the start to the last slot (7 at least), a weekday header
 // toggles `skip[dow]` — the same field as Adjust's checkboxes.
 
-import { html, raw, fold, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3409";
-import { isFlagOn } from "../feature-flags.js?v=3409";
-import { navigate } from "../router.js?v=3409";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3409";
+import { html, raw, fold, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3412";
+import { isFlagOn } from "../feature-flags.js?v=3412";
+import { navigate } from "../router.js?v=3412";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3412";
 import {
   planSlots,
   defaultStrategy,
@@ -48,28 +48,28 @@ import {
   networkOf,
   firstLine,
   CADENCES,
-} from "../schedule-engine.js?v=3409";
-import { getPreset, savePreset } from "../schedule-presets-store.js?v=3409";
-import { getContextById } from "../contexts-store.js?v=3409";
-import { canEdit } from "../playbook-access.js?v=3409";
-import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3409";
-import { sessionPlaybookId } from "../active-playbook.js?v=3409";
-import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3409";
-import { isPostValid } from "../post-validation.js?v=3409";
-import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3409";
-import { requireAccountFor } from "../components/connect-account-modal.js?v=3409";
-import { open as openAssign } from "../components/assign-modal.js?v=3409";
-import { open as openConfirm } from "../components/confirm-modal.js?v=3409";
+} from "../schedule-engine.js?v=3412";
+import { getPreset, savePreset } from "../schedule-presets-store.js?v=3412";
+import { getContextById } from "../contexts-store.js?v=3412";
+import { canEdit } from "../playbook-access.js?v=3412";
+import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3412";
+import { sessionPlaybookId } from "../active-playbook.js?v=3412";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3412";
+import { isPostValid } from "../post-validation.js?v=3412";
+import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3412";
+import { requireAccountFor } from "../components/connect-account-modal.js?v=3412";
+import { open as openAssign } from "../components/assign-modal.js?v=3412";
+import { open as openConfirm } from "../components/confirm-modal.js?v=3412";
 import {
   getThread,
   postChatFirstTurn,
   updateChatFirstTurn,
   postUserTurn,
   postAssistantMessage,
-} from "../assistant.js?v=3409";
-import { activeSessionId } from "../components/right-panel.js?v=3409";
-import { closePostEditor } from "./post-editor.js?v=3409";
-import { publishingOf, formatDayTime, postChip } from "./model.js?v=3409";
+} from "../assistant.js?v=3412";
+import { activeSessionId } from "../components/right-panel.js?v=3412";
+import { closePostEditor } from "./post-editor.js?v=3412";
+import { publishingOf, formatDayTime, postChip } from "./model.js?v=3412";
 
 // The schedule modal's choices (schedule-modal.js keeps its own copy: it is the
 // flag-OFF surface and doesn't export them).
@@ -185,7 +185,9 @@ export function scheduleFromThread(sessionId, postIds, plan) {
   const fields = {
     schedule: (p) => ({ status: "scheduled", when: whenOf.get(p.id) }),
     draft: () => ({ status: "draft" }),
-    assign: () => ({ status: "unapproved", assigneeIds: [plan.reviewerId] }),
+    // Sent for review at its planned slot (Matt, 2026-12-15): the Calendar shows it
+    // there, In review, where it is approved.
+    assign: (p) => ({ status: "unapproved", assigneeIds: [plan.reviewerId], when: whenOf.get(p.id) ?? null }),
     publish: () => ({ status: "published", when: Date.now() }),
   }[plan.action];
   const ids = writeFromChat(posts, { sessionId, playbookId: sessionPlaybookId(sessionId) || null }, fields);
@@ -732,7 +734,7 @@ function renderResult(message, sid) {
   const said = {
     schedule: `Scheduled ${postsWord(n)}${first ? `, ${n === 1 ? "for" : "the first on"} ${at(first)}` : ""}.`,
     draft: `Saved ${postsWord(n)} as ${n === 1 ? "a draft" : "drafts"} in Publishing.`,
-    assign: `Sent ${postsWord(n)} to ${reviewer?.name || "a reviewer"} for review.`,
+    assign: `Sent ${postsWord(n)} to ${reviewer?.name || "a reviewer"} for review${first ? `, ${n === 1 ? "for" : "the first on"} ${at(first)}` : ""}.`,
     publish: `Published ${postsWord(n)} on ${nets}.`,
   }[message.action];
   if (message.status === "undone")
@@ -751,7 +753,7 @@ function renderResult(message, sid) {
     ({
       schedule: formatDayTime(whenOf.get(p.id)),
       draft: "Draft",
-      assign: `In review${reviewer ? ` · ${reviewer.name}` : ""}`,
+      assign: whenOf.get(p.id) ? `In review · ${formatDayTime(whenOf.get(p.id))}` : "In review",
       publish: "Published",
     })[message.action];
   const chips = posts
@@ -908,9 +910,28 @@ function readAsk(sid, message, text) {
   return null;
 }
 
+// « schedule them » with no turn open: the turn, for the chat's ready drafts
+// (never new drafts: the write asks would take it otherwise).
+const COLD_SCHEDULE = new RegExp(`^(let's |please |can you )?schedule ${THEM}( now)?[.!?]*$`);
+
+function coldSchedule(sessionId, text) {
+  if (!COLD_SCHEDULE.test(text.trim().toLowerCase())) return false;
+  const open = getPosts(sessionId).filter((p) => p.status !== "scheduled" && !publishingOf(p.id));
+  if (!open.length) return false;
+  postUserTurn(sessionId, text);
+  const ready = open.filter(isPostValid);
+  if (ready.length)
+    proposeScheduling(
+      sessionId,
+      ready.map((p) => p.id),
+    );
+  else postAssistantMessage(sessionId, "None of these posts can go out yet. Open one to see what it needs.");
+  return true;
+}
+
 export function routeScheduleAsk(sessionId, text) {
   const message = openTurn(sessionId);
-  if (!message || !openPosts(sessionId, message).length) return false;
+  if (!message || !openPosts(sessionId, message).length) return coldSchedule(sessionId, text);
   const ask = readAsk(sessionId, message, text);
   if (!ask) return false;
   postUserTurn(sessionId, text);

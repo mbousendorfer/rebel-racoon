@@ -34,68 +34,44 @@
 // state is the draft (posts-store). What only the view holds (the card being
 // signalled) is module state here, never the DOM.
 
-import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3409";
-import { parseHashParams } from "../url-state.js?v=3409";
+import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3412";
+import { parseHashParams } from "../url-state.js?v=3412";
 import {
   networkLabel,
   networkMeta,
   networksNamedIn,
   getConnectedProfiles,
   profileForNetwork,
-} from "../social-profiles.js?v=3409";
-import { validatePost, isPostValid } from "../post-validation.js?v=3409";
-import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3409";
+} from "../social-profiles.js?v=3412";
+import { isPostValid, validatePost } from "../post-validation.js?v=3412";
+import { startDraftImageFlow } from "../draft-image-flow.js?v=3412";
+import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3412";
 import {
   postDraftResult,
   postUserTurn,
   postAssistantMessage,
   reportDraftFailure,
   getThread,
-} from "../assistant.js?v=3409";
-import { withPendingChip } from "../draft-flow.js?v=3409";
-import { requireNetworkVoices } from "../network-voice-flow.js?v=3409";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3409";
-import * as inlineQuestion from "../inline-question.js?v=3409";
-import { getSources, setSourceUse } from "../sources-stream.js?v=3409";
-import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3409";
-import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn, asSent } from "./model.js?v=3409";
-import { openPostEditor } from "./post-editor.js?v=3409";
-import { proposeScheduling } from "./schedule-turn.js?v=3409";
-import { formatDayTime, postChip, checkLine } from "./model.js?v=3409";
-import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3409";
-import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3409";
-import { renderPostEchoRow } from "../components/top-post-card.js?v=3409";
+} from "../assistant.js?v=3412";
+import { withPendingChip } from "../draft-flow.js?v=3412";
+import { requireNetworkVoices } from "../network-voice-flow.js?v=3412";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3412";
+import * as inlineQuestion from "../inline-question.js?v=3412";
+import { getSources, setSourceUse } from "../sources-stream.js?v=3412";
+import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3412";
+import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn, asSent } from "./model.js?v=3412";
+import { openPostEditor } from "./post-editor.js?v=3412";
+import { proposeScheduling } from "./schedule-turn.js?v=3412";
+import { postChip } from "./model.js?v=3412";
+import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3412";
+import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3412";
+import { renderPostEchoRow } from "../components/top-post-card.js?v=3412";
 
 const postsWord = (n) => (n === 1 ? "1 post" : `${n} posts`);
-const dayTime = formatDayTime;
 const listWords = (words) =>
   words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
 
 // ── The card ─────────────────────────────────────────────────────────────
-
-// Where a draft stands: in the chat (Ready / Needs a fix), or gone to Publishing
-// (scheduled here, or one of the other exits, read from schedule-store).
-function cardState(post) {
-  if (post.status === "scheduled")
-    return {
-      tone: "blue",
-      // The stock first: Publishing can move it (the Calendar's drag, its panel's Edit).
-      label: `Scheduled · ${dayTime(publishingOf(post.id)?.when ?? post.scheduledFor) || post.scheduledForLabel || ""}`,
-    };
-  const left = publishingOf(post.id);
-  if (left?.status === "scheduled") return { tone: "blue", label: `Scheduled · ${dayTime(left.when)}` };
-  if (left?.status === "unapproved") return { tone: "orange", label: "In review" };
-  if (left?.status === "published") return { tone: "green", label: "Published" };
-  if (left) return { tone: "grey", label: "Saved as draft" };
-  if (isPostValid(post)) return { tone: "green", label: "Ready" };
-  // Only the media is missing: a next step, not an error.
-  return validatePost(post).errors.every((e) => e.field === "media")
-    ? { tone: "orange", label: needsMedia(post) }
-    : { tone: "red", label: "Needs a fix" };
-}
-
-const needsMedia = (post) =>
-  networkMeta(post.network)?.requiresMedia === "video" ? "Needs a video" : "Needs an image";
 
 // What the view holds, not the store: the card just signalled.
 let signal = { id: null, until: 0 };
@@ -110,16 +86,6 @@ const excerptOf = (post) =>
     .filter(Boolean)
     .join(" ");
 
-// The Outputs row's stat line: what keeps it from going out, or where it went.
-// Ready says nothing (protopulse's rule). The thread's card says none of it
-// (Matt, 2026-12-15: « j'ai pas besoin de ces indications »): the editor does.
-function statLine(post) {
-  const state = cardState(post);
-  const left = post.status === "scheduled" || !!publishingOf(post.id);
-  if (!left && !isPostValid(post)) return checkLine(post);
-  return state.label === "Ready" ? "" : escapeText(state.label);
-}
-
 // The post component (Matt, 2026-12-15: « reprendre la card des top posts en
 // agrandie »): renderPostEchoRow, the row a picked top post is quoted with, in
 // its large variant in the thread and its default size in Outputs. Its host keeps
@@ -133,8 +99,9 @@ export function renderPostRow(draft, { large = false } = {}) {
     excerpt: post.isRegenerating ? "Rewriting…" : excerptOf(post),
     mediaType,
     image,
-    // The thread's card is bare: picture, account, words (Matt, 2026-12-15).
-    statsHtml: large ? "" : statLine(post),
+    // Bare, in the thread and in Outputs: picture, account, words (Matt,
+    // 2026-12-15); the editor says what blocks it.
+    statsHtml: "",
     className: large ? `top-post-echo--large${mediaType === "text" ? " is-text" : ""}` : "",
   });
 }
@@ -219,6 +186,7 @@ export function renderDraftTurn(message, sessionId) {
       ${raw(action)}
     </div>
     <div class="cfp-turn__cards">${posts.map(renderCard)}</div>
+    ${raw(imageLine(posts))}
   </div>`;
 }
 
@@ -386,7 +354,42 @@ const WRITE_ASK = /\b(write|draft|create)\b[^.?!]*\bposts?\b/i;
 const NOT_A_NEW_BATCH =
   /\b(shorter|shorten|longer|rewrite|rephrase|reword|translat\w*|warmer|formal|punchier|emojis?|cta|call to action|image|visual|picture|first comment|schedule|delete|remove|review|mention)\b/i;
 
+// Nothing on the card says a post needs an image (Matt, 2026-12-15): I say it
+// after the writing, and « generate one » makes it. The line goes once it has one.
+const needsImage = (p) =>
+  p.status !== "scheduled" &&
+  !publishingOf(p.id) &&
+  !p.isGeneratingImage &&
+  networkMeta(p.network)?.requiresMedia !== "video" &&
+  validatePost(p).errors.some((e) => e.field === "media");
+
+function imageLine(posts) {
+  const need = posts.filter(needsImage);
+  if (!need.length) return "";
+  const nets = listWords([...new Set(need.map((p) => networkLabel(p.network)))]);
+  const one = need.length === 1;
+  return html`<p class="cfp-turn__say">
+    The ${nets} ${one ? "post needs" : "posts need"} an image. Say “generate ${one ? "one" : "them"}” and I'll make
+    ${one ? "it" : "them"}.
+  </p>`;
+}
+
+const GENERATE_ASK =
+  /^(please |can you |go ahead and )?(generate|make|create) (one|them|it|an image|images|the images?)[.!?]*$/i;
+
 export function routeThreadAsk(sessionId, text) {
+  const need = GENERATE_ASK.test(text.trim()) ? getPosts(sessionId).filter(needsImage) : [];
+  if (need.length) {
+    postUserTurn(sessionId, text);
+    // My answer, at once: a message left unanswered holds « done » back.
+    const nets = listWords([...new Set(need.map((p) => networkLabel(p.network)))]);
+    postAssistantMessage(
+      sessionId,
+      need.length === 1 ? `I'm making an image for the ${nets} post.` : `I'm making images for the ${nets} posts.`,
+    );
+    for (const p of need) startDraftImageFlow(sessionId, p.id, { repaint: () => {} });
+    return true;
+  }
   const sources = getSources(sessionId).filter((s) => s.status !== "Processing");
   if (!sources.length || !WRITE_ASK.test(text) || NOT_A_NEW_BATCH.test(text)) return false;
   postUserTurn(sessionId, text);

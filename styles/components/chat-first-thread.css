@@ -326,3 +326,8 @@ button.cfp-chip:focus-visible {
 .cfp-info__post .top-post-echo__thumb {
   width: 48px;
 }
+
+/* An Outputs row is bare too: no stat line, and no gap left for it. */
+.cfp-info__post .top-post-echo__stats:empty {
+  display: none;
+}

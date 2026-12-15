@@ -17,15 +17,15 @@ import {
   toggleNetwork,
   applyNetworks,
   networksSummary,
-} from "../admin-menu.js?v=3409";
-import { getFlagsShareUrl } from "../feature-flags.js?v=3409";
-import { NETWORKS, isNetworkConnected } from "../social-profiles.js?v=3409";
-import { showToast } from "./toast.js?v=3409";
+} from "../admin-menu.js?v=3412";
+import { getFlagsShareUrl } from "../feature-flags.js?v=3412";
+import { NETWORKS, isNetworkConnected } from "../social-profiles.js?v=3412";
+import { showToast } from "./toast.js?v=3412";
 import {
   renderChatGalleryPanel,
   runChatGalleryItem,
   filterChatGallery,
-} from "../screens/session/chat-gallery.js?v=3409";
+} from "../screens/session/chat-gallery.js?v=3412";
 
 let root = null;
 

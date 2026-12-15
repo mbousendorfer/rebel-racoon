@@ -23,10 +23,10 @@
 //     network's layout, renderNetworkLayout), the app's tooling hidden.
 // A draft that left the chat (scheduled, or in Publishing) reads in Preview only.
 
-import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3409";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3409";
-import { networkLabel, networkIcon, normalizeNetwork, renderAvatar } from "../social-profiles.js?v=3409";
-import { renderPostCard } from "../components/post-card.js?v=3409";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3412";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3412";
+import { networkLabel, networkIcon, normalizeNetwork, renderAvatar } from "../social-profiles.js?v=3412";
+import { renderPostCard } from "../components/post-card.js?v=3412";
 import {
   mentionMode,
   searchMentions,
@@ -37,7 +37,7 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3409";
+} from "../mentions.js?v=3412";
 import {
   registerPanelView,
   openPanelView,
@@ -45,13 +45,13 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3409";
-import { versionOf, publishingOf, formatDayTime, checkLine, asSent, qualityOf, scoreBand } from "./model.js?v=3409";
-import { sessionPlaybookId } from "../active-playbook.js?v=3409";
-import { getContextById } from "../contexts-store.js?v=3409";
-import { networkVoice } from "../voice-parts.js?v=3409";
-import { isFlagOn } from "../feature-flags.js?v=3409";
-import { isOverlayEscape } from "../modal-coordinator.js?v=3409";
+} from "../components/right-panel.js?v=3412";
+import { versionOf, publishingOf, formatDayTime, checkLine, asSent, qualityOf, scoreBand } from "./model.js?v=3412";
+import { sessionPlaybookId } from "../active-playbook.js?v=3412";
+import { getContextById } from "../contexts-store.js?v=3412";
+import { networkVoice } from "../voice-parts.js?v=3412";
+import { isFlagOn } from "../feature-flags.js?v=3412";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3412";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 
@@ -316,8 +316,14 @@ function renderQuality(post, sessionId) {
     q.sourceFidelityScoringSkipped ? "" : row("Accuracy", q.sourceFidelityScore, q.sourceFidelityFeedback),
   ].join("");
   if (!rows.trim()) return "";
+  // Scores are the generated version's (prod): after a hand edit, the section says which.
+  const v = versionOf(post);
+  const edited = post.editedOn === v;
   return html`<section class="cfp-editor__section" aria-labelledby="cfpEditorQuality">
-    <h3 class="cfp-editor__label" id="cfpEditorQuality">Quality</h3>
+    <div class="cfp-editor__label-row">
+      <h3 class="cfp-editor__label" id="cfpEditorQuality">Quality</h3>
+      ${edited ? raw(html`<span class="cfp-editor__muted">Scored on v${v}, before your edits</span>`) : ""}
+    </div>
     <ul class="cfp-editor__scores">
       ${raw(rows)}
     </ul>
@@ -410,7 +416,9 @@ function flush() {
   if (!pending) return;
   const { sid, postId, value } = pending;
   pending = null;
-  updatePostContent(sid, postId, { ...parse(value), revision: null });
+  // `editedOn`: the version a hand edit changed; its scores stay (prod), and say so.
+  const post = findPost(sid, postId);
+  updatePostContent(sid, postId, { ...parse(value), revision: null, editedOn: post ? versionOf(post) : null });
 }
 
 function save(sid, post, partial) {

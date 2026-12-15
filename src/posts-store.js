@@ -11,10 +11,10 @@
 //     Archie's last rewrite; called again, it redoes it
 //   subscribe(sessionId, fn)    → unsubscribe fn
 
-import { newId } from "./utils.js?v=3409";
-import { postsBySession as seedPostsBySession, allSeedSessions as seedRecentSessions } from "./mocks.js?v=3409";
-import { isNewUser } from "./user-mode.js?v=3409";
-import { createSessionNotifier } from "./store-utils.js?v=3409";
+import { newId } from "./utils.js?v=3412";
+import { postsBySession as seedPostsBySession, allSeedSessions as seedRecentSessions } from "./mocks.js?v=3412";
+import { isNewUser } from "./user-mode.js?v=3412";
+import { createSessionNotifier } from "./store-utils.js?v=3412";
 
 // Demo session ids — only these get the seeded posts mock. Brand-new
 // conversations start empty (cf. library.js for the same rationale).
@@ -179,6 +179,8 @@ export function updatePostContent(sessionId, postId, partial) {
   // FS chatFirstPosts: the versions before this one, oldest first
   // [{ text, hashtags, cta, imageUrl, intent, at }] (chat-first/model.js).
   if (partial.versions !== undefined) post.versions = partial.versions;
+  // FS chatFirstPosts: the version a hand edit changed (its quality scores stay).
+  if (partial.editedOn !== undefined) post.editedOn = partial.editedOn;
   // Scheduled from a host that keeps its drafts listed (the Clips space).
   if (partial.status !== undefined) post.status = partial.status;
   if (partial.scheduledFor !== undefined) post.scheduledFor = partial.scheduledFor;
