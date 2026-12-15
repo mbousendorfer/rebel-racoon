@@ -20,9 +20,9 @@
 // The verbs stay in the head, never in the column: a 300px column grows
 // full-width buttons, and a button is never full-width here.
 
-import { playbookTitle, objectiveTitle, objectiveActions, esc } from "../pieces.js?v=3351";
-import { mountCharts } from "../charts.js?v=3351";
-import { readLede, readNotice, readMeasures, readPosts, readFacts } from "../read.js?v=3351";
+import { playbookTitle, objectiveTitle, objectiveActions, esc } from "../pieces.js?v=3352";
+import { mountCharts } from "../charts.js?v=3352";
+import { readLede, readNotice, readMeasures, readPosts, readFacts } from "../read.js?v=3352";
 
 export const id = "mob_side";
 export const label = "Mob · Side";

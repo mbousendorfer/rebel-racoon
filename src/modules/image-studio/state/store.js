@@ -3,11 +3,11 @@
 // brands, and the brand's own styles, are the Playbooks', read through the
 // adapter and re-exported here so views have one import.
 
-import { storageService as storage } from "../services/index.js?v=3351";
-import { STYLE_PRESETS } from "../config/style-presets.js?v=3351";
-import { findPlaybookStyle, getPlaybookStyles, subscribeBrands } from "./playbook-brand.js?v=3351";
+import { storageService as storage } from "../services/index.js?v=3352";
+import { STYLE_PRESETS } from "../config/style-presets.js?v=3352";
+import { findPlaybookStyle, getPlaybookStyles, subscribeBrands } from "./playbook-brand.js?v=3352";
 
-export { getActiveBrandId, getBrand, canEditBrand } from "./playbook-brand.js?v=3351";
+export { getActiveBrandId, getBrand, canEditBrand } from "./playbook-brand.js?v=3352";
 
 /** One subscription for everything a view shows: module storage + Playbooks. */
 export function subscribe(fn) {

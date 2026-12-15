@@ -5,21 +5,21 @@
 // chat with no source is as complete as one with sources, its drafts cite your
 // ask. Opening a thing shows it alone, under a head with a way back.
 // Render-only: right-panel.js owns the focus and the delegated clicks
-// (data-rpanel-focus="kind:id", data-rpanel-goto, data-rpanel-show-in-chat).
+// (data-rpanel-focus="kind:id", data-rpanel-goto).
 
-import { escapeAttr, escapeText, formatClock, plural } from "../../utils.js?v=3351";
-import { getThread } from "../../assistant.js?v=3351";
-import { getSources } from "../../sources-stream.js?v=3351";
-import { getIdeas } from "../../library.js?v=3351";
-import { getPosts } from "../../posts-store.js?v=3351";
-import { isPostValid } from "../../post-validation.js?v=3351";
-import { networkIcon, networkLabel } from "../../social-profiles.js?v=3351";
-import { iconFor } from "../../file-kinds.js?v=3351";
-import { FORMATS } from "../../clip-formats.js?v=3351";
-import { thumbBackground } from "../clip-card.js?v=3351";
-import { lineageOf } from "../../lineage.js?v=3351";
-import { collectAllClips, renderClipsList, renderIdeasList } from "./ideas-view.js?v=3351";
-import { renderAttachMenu, renderLiveConnectors, renderSourceRow } from "./sources-view.js?v=3351";
+import { escapeAttr, escapeText, formatClock, plural } from "../../utils.js?v=3352";
+import { getThread } from "../../assistant.js?v=3352";
+import { getSources } from "../../sources-stream.js?v=3352";
+import { getIdeas } from "../../library.js?v=3352";
+import { getPosts } from "../../posts-store.js?v=3352";
+import { isPostValid } from "../../post-validation.js?v=3352";
+import { networkIcon, networkLabel } from "../../social-profiles.js?v=3352";
+import { iconFor } from "../../file-kinds.js?v=3352";
+import { FORMATS } from "../../clip-formats.js?v=3352";
+import { thumbBackground } from "../clip-card.js?v=3352";
+import { lineageOf } from "../../lineage.js?v=3352";
+import { collectAllClips, renderClipsList, renderIdeasList } from "./ideas-view.js?v=3352";
+import { renderAttachMenu, renderLiveConnectors, renderSourceRow } from "./sources-view.js?v=3352";
 
 export function chatLineage(sid) {
   if (!sid) return lineageOf({});
@@ -229,58 +229,11 @@ function titleOf(focus, L, sid) {
   return { title: capitalize(msg?.ideaTitle) || plural(posts.length, "draft"), sub: networksOf(posts) };
 }
 
-// Above drafts: what they were made from, in one line, then what it said.
-// Several ideas: each a link, their sources one click away. One parent: its words.
-function madeFrom(focus, L, sid) {
-  const posts = focusPosts(focus, L);
-  const origins = originsOf(posts, L);
-  const parents = origins.filter((o) => o.idea || o.direct || !o.key.startsWith("source:"));
-  if (!parents.length) return "";
-  const msg = focus.kind === "batch" ? L.batchOf(focus.id) : null;
-  const link = (o) =>
-    o.focus
-      ? `<button type="button" class="ap-link" data-rpanel-focus="${escapeAttr(o.focus)}">${escapeText(o.idea || o.direct ? o.label : o.short)}</button>`
-      : escapeText(o.label);
-  const lead = parents[0];
-  const words =
-    parents.length > 1
-      ? `From ${andList(parents.map(link))}`
-      : lead.clip
-        ? `Cut from ${link(lead)}`
-        : `From ${lead.idea && !lead.focus ? "an idea" : link(lead)}`;
-  // What the draft recorded first; for an ask with no record, the message you sent.
-  const said =
-    parents.length > 1
-      ? ""
-      : lead.idea && lead.focus
-        ? lead.detail
-        : lead.detail || (lead.key === "ask" && msg ? askBefore(sid, msg.id) : "");
-  // Not when it only repeats the title (a clip's name is the turn's title).
-  const quote = said && said !== msg?.ideaTitle ? said : "";
-  return `
-    <div class="rpanel-made">
-      <p class="rpanel-made__line">
-        <span>${words}</span>
-        ${msg ? `<button type="button" class="ap-link rpanel-made__show" data-rpanel-show-in-chat="drafts:${escapeAttr(msg.id)}">Show in chat</button>` : ""}
-      </p>
-      ${quote ? `<p class="rpanel-made__quote">${escapeText(quote)}</p>` : ""}
-    </div>`;
-}
-
-// The message you sent right before a drafts turn: what « your ask » said.
-function askBefore(sid, msgId) {
-  const thread = getThread(sid);
-  const at = thread.findIndex((m) => m.id === msgId);
-  for (let i = at - 1; i >= 0; i -= 1) if (thread[i].role === "user" && thread[i].text) return thread[i].text;
-  return "";
-}
-
 export function renderFocusHead(focus, L, sid) {
   const { title, sub } = titleOf(focus, L, sid);
   const back = focus
     ? `<button type="button" class="ap-icon-button" data-rpanel-focus="root:" aria-label="Back to In this chat" title="In this chat"><i class="ap-icon-chevron-left" aria-hidden="true"></i></button>`
     : "";
-  const made = focus?.kind === "batch" || focus?.kind === "post" ? madeFrom(focus, L, sid) : "";
   return `
     <div class="rpanel-head">
       <div class="rpanel-head__row">
@@ -293,7 +246,6 @@ export function renderFocusHead(focus, L, sid) {
           <i class="ap-icon-close" aria-hidden="true"></i>
         </button>
       </div>
-      ${made}
     </div>`;
 }
 
