@@ -98,23 +98,6 @@
   outline-offset: 1px;
 }
 
-/* The stat line: what keeps it from going out, its icon in the state's colour. */
-.cfp-card__check {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  color: var(--ref-color-grey-80);
-}
-
-.cfp-card__check > i {
-  flex-shrink: 0;
-  color: var(--sys-color-warning-text);
-}
-
-.cfp-card__check.is-error > i {
-  color: var(--sys-color-error-text);
-}
-
 /* ── The schedule turn's surface (chat-first-schedule.css), shared look ──── */
 
 .cfp-turn__body {

@@ -1,33 +1,121 @@
-/* FS chatFirstPosts — the editor on the right (session P3b): the side panel's
-   hosted view « editor » (.app-right-panel[data-hosted="editor"]). Scoped to
-   .cfp-editor. */
+/* FS chatFirstPosts — the editor on the right: the side panel's hosted view
+   « editor » (.app-right-panel[data-hosted="editor"]). Scoped to .cfp-editor.
+
+   Two levels (design-guidelines page-patterns S2: a panel stacks its sections
+   with hairlines, never cards): the post first, its words and its media as one
+   block, then what is about it (Mentions, Quality), each under a grey-20 rule. */
 
 .cfp-editor {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-md);
-  padding: var(--ref-spacing-md);
+  min-height: 100%;
 }
 
+/* Who publishes it, and Close. */
 .cfp-editor__head {
   display: flex;
   align-items: center;
   gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+}
+
+.cfp-editor__who {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  min-width: 0;
+}
+
+.cfp-editor__title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
+  font-weight: var(--sys-text-style-body-bold-weight);
+  color: var(--ref-color-grey-100);
+}
+
+.cfp-editor__title:focus {
+  outline: none;
+}
+
+.cfp-editor__caption,
+.cfp-editor__muted,
+.cfp-editor__hint {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
 }
 
 .cfp-editor__close {
   margin-left: auto;
+  flex: none;
 }
 
-/* Edit │ Preview, beside the title. */
+/* Edit │ Preview: its own row, its rule closes the head. */
 .cfp-editor__tabs {
-  margin-left: var(--ref-spacing-xs);
+  padding: 0 var(--ref-spacing-md);
+}
+
+/* The page: the post, its words then its media. It takes the height. */
+.cfp-editor__canvas {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-md);
+}
+
+.cfp-editor__field textarea {
+  field-sizing: content;
+  min-height: 40vh;
+}
+
+.cfp-editor__note {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+}
+
+.cfp-editor__old {
+  min-height: 40vh;
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--sys-border-radius-md);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+}
+
+.cfp-editor__old p {
+  margin: 0;
+}
+
+.cfp-editor__old p + p {
+  margin-top: var(--ref-spacing-xs);
+}
+
+.cfp-editor__media {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ref-spacing-sm);
+}
+
+.cfp-editor__need {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
 }
 
 .cfp-editor__thumb {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 120px;
+  width: 96px;
   aspect-ratio: 1 / 1;
   border-radius: var(--ref-border-radius-md);
   background: var(--ref-color-grey-05);
@@ -41,40 +129,94 @@
   object-fit: cover;
 }
 
-.cfp-editor__title {
-  margin: 0;
-  white-space: nowrap;
-  font-size: var(--sys-text-style-h3-size);
-  line-height: var(--sys-text-style-h3-line-height);
-  font-weight: var(--sys-text-style-h3-weight);
-  color: var(--ref-color-grey-100);
+/* The toolbar under the page, and the versions at its end. */
+.cfp-editor__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
 }
 
-.cfp-editor__muted,
-.cfp-editor__hint {
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
+.cfp-editor__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
 }
 
+/* Mentions, opened from the toolbar, under it. */
 .cfp-editor__section {
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
 }
 
 .cfp-editor__label {
+  margin: 0;
   font-size: var(--sys-text-style-body-bold-size);
   line-height: var(--sys-text-style-body-bold-line-height);
   font-weight: var(--sys-text-style-body-bold-weight);
   color: var(--ref-color-grey-100);
 }
 
-/* Preview is the post the network will show, alone (what keeps it from going
-   out is the card's light line above it, chat-first/model.js checkLine, in place
-   of post-card's red and orange infoboxes): the app's tooling around
-   post-card (select, action rail, feedback, generation context) and its media
-   controls stay out (the image is edited in Edit). */
+/* Quality: one line at the foot, its feedback folded. */
+.cfp-editor__quality {
+  padding: var(--ref-spacing-xs) var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.cfp-editor__quality-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+}
+
+.cfp-editor__quality-label {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.cfp-editor__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs);
+}
+
+.cfp-editor__details {
+  margin-left: auto;
+}
+
+.cfp-editor__quality-more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  padding-top: var(--ref-spacing-xs);
+}
+
+.cfp-editor__feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.cfp-editor__feedback strong {
+  color: var(--ref-color-grey-100);
+}
+
+/* Preview is the post the network will show, alone: the app's tooling around
+   post-card (select, action rail, feedback, generation context), its media
+   controls and its issue boxes stay out (the post's issues are said in Edit). */
 .cfp-editor__preview .posts__row {
   display: block;
 }
@@ -97,6 +239,7 @@
   display: none;
 }
 
+/* Mentions (under draftMentions). */
 .cfp-editor__mentions {
   display: flex;
   flex-direction: column;
@@ -147,55 +290,7 @@
   padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
 }
 
-.cfp-editor__copies {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xs);
-}
-
-/* The versions, on the text's label row; an earlier one reads in place of the field. */
-.cfp-editor__label-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--ref-spacing-xs);
-}
-
-.cfp-editor__old {
-  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--sys-border-radius-md);
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-body-size);
-  line-height: var(--sys-text-style-body-line-height);
-}
-
-.cfp-editor__old p {
-  margin: 0;
-}
-
-.cfp-editor__old p + p {
-  margin-top: var(--ref-spacing-xs);
-}
-
-/* Quality: one row per score, its tag then its feedback. */
-.cfp-editor__scores {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-sm);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.cfp-editor__score-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-}
-.cfp-editor__score-text {
-  margin: var(--ref-spacing-xxs) 0 0;
-  color: var(--ref-color-grey-100);
-  font-size: var(--sys-text-style-body-size);
-  line-height: var(--sys-text-style-body-line-height);
+/* Locked (it left the chat): no tabs, so the head carries the rule. */
+.cfp-editor.is-locked .cfp-editor__head {
+  border-bottom: 1px solid var(--ref-color-grey-20);
 }
