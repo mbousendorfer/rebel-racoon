@@ -5,7 +5,7 @@
 //
 // Pure: it takes the chat's data and reads relations, so the check
 // (scripts/check-lineage.mjs) runs it on the seeds. The links themselves live
-// on the objects: idea.sourceIds, post.ideaIds, post.clipRef.sourceId.
+// on the objects: idea.sourceIds, post.ideaIds, post.clipRef.sourceId, post.sourceIds.
 // Scheduled drafts left the chat's workspace: they count nowhere here.
 
 export function lineageOf({ sources = [], ideas = [], posts = [], thread = [] }) {
@@ -15,18 +15,17 @@ export function lineageOf({ sources = [], ideas = [], posts = [], thread = [] })
 
   const ideasOfPost = (p) => (p.ideaIds || []).map((id) => ideaById.get(id)).filter(Boolean);
   const sourcesOfIdea = (idea) => (idea.sourceIds || []).map((id) => sourceById.get(id)).filter(Boolean);
-  // A clip draft's source; a draft from an idea goes through the idea.
-  const clipSourceOf = (p) => sourceById.get(p.clipRef?.sourceId) || null;
+  // A draft made straight from a source: a clip's video, a repurposed top post
+  // (post.sourceIds). A draft from an idea goes through the idea.
+  const directSourceOf = (p) => sourceById.get(p.clipRef?.sourceId) || sourceById.get(p.sourceIds?.[0]) || null;
+  const fromSource = (p, srcId) => !ideasOfPost(p).length && directSourceOf(p)?.id === srcId;
 
   const ideasOf = (srcId) => ideas.filter((i) => (i.sourceIds || []).includes(srcId));
   const draftsOfIdea = (ideaId) => live.filter((p) => (p.ideaIds || []).includes(ideaId));
-  const clipDraftsOf = (srcId) => live.filter((p) => !ideasOfPost(p).length && p.clipRef?.sourceId === srcId);
+  const directDraftsOf = (srcId) => live.filter((p) => fromSource(p, srcId));
   const draftsOfSource = (srcId) => {
     const ideaIds = new Set(ideasOf(srcId).map((i) => i.id));
-    return live.filter(
-      (p) =>
-        (p.ideaIds || []).some((id) => ideaIds.has(id)) || (!ideasOfPost(p).length && p.clipRef?.sourceId === srcId),
-    );
+    return live.filter((p) => (p.ideaIds || []).some((id) => ideaIds.has(id)) || fromSource(p, srcId));
   };
 
   // The drafts turn that wrote a post, if one did (a regenerated sibling has none).
@@ -37,33 +36,18 @@ export function lineageOf({ sources = [], ideas = [], posts = [], thread = [] })
     return live.filter((p) => ids.has(p.id));
   };
 
-  // The first parent of each object: the breadcrumb's path. Every parent, for
-  // the « Written from » line, comes from ideasOfPost / sourcesOfIdea.
-  const parentOfIdea = (idea) => sourcesOfIdea(idea)[0] || null;
-  const parentOfPost = (p) => {
-    const idea = ideasOfPost(p)[0];
-    if (idea) return { kind: "idea", obj: idea };
-    const src = clipSourceOf(p);
-    return src ? { kind: "source", obj: src } : null;
-  };
-
   return {
     live,
     source: (id) => sourceById.get(id) || null,
     idea: (id) => ideaById.get(id) || null,
     ideasOf,
     draftsOfIdea,
-    clipDraftsOf,
+    directDraftsOf,
     draftsOfSource,
     ideasOfPost,
     sourcesOfIdea,
-    clipSourceOf,
+    directSourceOf,
     batchOf,
     postsOfBatch,
-    parentOfIdea,
-    parentOfPost,
-    // Not from any source: ideas from a Topic or a top post, drafts from a message.
-    looseIdeas: ideas.filter((i) => !sourcesOfIdea(i).length),
-    looseDrafts: live.filter((p) => !parentOfPost(p)),
   };
 }

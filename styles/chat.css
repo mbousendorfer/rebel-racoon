@@ -993,6 +993,12 @@ span.chat-bubble-choice-chip {
   background: var(--ref-color-electric-blue-05);
 }
 
+/* « Show in chat » from the side panel: the card of that drafts turn pulses. */
+.drafts-card.is-focused {
+  animation: app-focus-pulse 1.6s ease;
+  border-color: var(--ref-color-electric-blue-100);
+}
+
 /* Non-interactive result-card states (folded in from the old
    .clip-extraction-card family). Pending = shared dot-grid loader in the
    tile; unavailable = muted file-icon tile. Neither is a <button>, so

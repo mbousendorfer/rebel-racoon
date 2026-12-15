@@ -1208,36 +1208,21 @@ body.ui-idea-card .rpanel-ideas__card:hover .rpanel-ideas__use:not(:disabled) {
   gap: var(--ref-spacing-xxs);
 }
 
-/* A citation: what a thing came from. A span in a row, a button in the head. */
-.rpanel-cite {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  max-width: 100%;
-  min-width: 0;
-  padding: 0 var(--ref-spacing-xs);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--sys-border-radius-sm);
-  background: var(--ref-color-white);
-  font: inherit;
-  font-size: var(--sys-text-style-caption-size);
-  line-height: 20px;
-  color: var(--ref-color-grey-80);
-}
-
-.rpanel-cite span {
+/* A citation: what a thing came from. A DS tag in a row (its words cut to
+   one line), a DS link in the head above drafts. */
+.rpanel-cite__text {
+  max-width: 200px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.rpanel-cite.is-link {
-  cursor: pointer;
-}
-
-.rpanel-cite.is-link:hover {
-  border-color: var(--ref-color-electric-blue-100);
-  color: var(--ref-color-grey-100);
+.rpanel-made__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  max-width: 100%;
+  text-align: left;
 }
 
 .rpanel-row__cites {

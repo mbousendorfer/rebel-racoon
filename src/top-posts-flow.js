@@ -29,10 +29,10 @@ import {
   postUserTurn,
   postUserProfilesTurn,
   reportDraftFailure,
-} from "./assistant.js?v=3339";
-import { getTopPosts, getTopPost } from "./top-posts-store.js?v=3339";
-import { addPostDraft } from "./posts-store.js?v=3339";
-import { addReadySource } from "./sources-stream.js?v=3339";
+} from "./assistant.js?v=3343";
+import { getTopPosts, getTopPost } from "./top-posts-store.js?v=3343";
+import { addPostDraft } from "./posts-store.js?v=3343";
+import { addReadySource } from "./sources-stream.js?v=3343";
 import {
   getConnectedProfiles,
   BRAND_INITIALS,
@@ -42,13 +42,13 @@ import {
   networkMeta,
   normalizeNetwork,
   getConnectedProfileById,
-} from "./social-profiles.js?v=3339";
-import { requireConnectedProfiles } from "./connect-profiles-flow.js?v=3339";
-import { requireNetworkVoices } from "./network-voice-flow.js?v=3339";
-import { withPendingChip } from "./draft-flow.js?v=3339";
-import { SORTS, PERIODS } from "./components/top-post-card.js?v=3339";
-import * as inlineQuestion from "./inline-question.js?v=3339";
-import { playbookForNewWork } from "./active-playbook.js?v=3339";
+} from "./social-profiles.js?v=3343";
+import { requireConnectedProfiles } from "./connect-profiles-flow.js?v=3343";
+import { requireNetworkVoices } from "./network-voice-flow.js?v=3343";
+import { withPendingChip } from "./draft-flow.js?v=3343";
+import { SORTS, PERIODS } from "./components/top-post-card.js?v=3343";
+import * as inlineQuestion from "./inline-question.js?v=3343";
+import { playbookForNewWork } from "./active-playbook.js?v=3343";
 
 // Cap on drafts produced in one run — post × angle × channel can multiply fast
 // (e.g. 3 posts × 4 angles × 3 channels = 36). Keep the result turn scannable;
@@ -453,6 +453,7 @@ function writeRepurpose(sessionId, posts, pickedTargets, contextId) {
               hashtags: adaptHashtags(post.hashtags, network),
             });
             draft.generationContext = repurposeContext(post);
+            draft.sourceIds = [`src-toppost-${post.id}`]; // the source it was made from (side panel)
             draft.contextId = contextId;
             drafts.push(draft);
           }

@@ -51,6 +51,17 @@ const seedIdeaGen = (angle, ideaTitle) => ({
   source: { icon: "ap-icon-sparkles", label: "1 source idea", detail: ideaTitle },
 });
 
+// A draft asked for in the chat, with no source: its card cites your ask.
+const seedAskGen = (angle, ask) => ({
+  kind: "idea",
+  headline: { icon: "ap-icon-target", text: `Angle · ${angle}` },
+  source: { icon: "ap-icon-single-chat-bubble", label: "Your ask", detail: ask },
+});
+
+const ASK_S_NOBA_DROP = "Three posts for the spring drop — two on Instagram, one on Facebook. Keep it short.";
+const ASK_S_PAWTRACK_WALKS = "Two posts about night walks, now that the evenings are darker.";
+const ASK_S_ALLIANCE_OPEN_MAT = "Two posts to get people to Saturday's open mat — one for parents.";
+
 export const postsBySession = {
   // Written while the Playbook was still shared. They survive the loss of
   // access: everything on these cards that SAVES or SCHEDULES keeps working,
@@ -333,7 +344,7 @@ export const postsBySession = {
       cta: "",
       stats: { likes: 0, comments: 0, reposts: 0 },
       hasImage: false,
-      generationContext: seedIdeaGen("The launch tease", "The spring drop, five pieces"),
+      generationContext: seedAskGen("The launch tease", ASK_S_NOBA_DROP),
     },
     {
       id: "post-noba-2",
@@ -346,7 +357,7 @@ export const postsBySession = {
       cta: "",
       stats: { likes: 0, comments: 0, reposts: 0 },
       hasImage: false,
-      generationContext: seedIdeaGen("The hero piece", "The sand overshirt"),
+      generationContext: seedAskGen("The hero piece", ASK_S_NOBA_DROP),
     },
     {
       id: "post-noba-3",
@@ -359,7 +370,7 @@ export const postsBySession = {
       cta: "",
       stats: { likes: 0, comments: 0, reposts: 0 },
       hasImage: false,
-      generationContext: seedIdeaGen("The members' early access", "Early access for members"),
+      generationContext: seedAskGen("The members' early access", ASK_S_NOBA_DROP),
     },
   ],
   "s-pawtrack-walks": [
@@ -377,7 +388,7 @@ export const postsBySession = {
       cta: "",
       stats: { likes: 0, comments: 0, reposts: 0 },
       hasImage: false,
-      generationContext: seedIdeaGen("The 2am moment", "Night walks, off the lead"),
+      generationContext: seedAskGen("The 2am moment", ASK_S_PAWTRACK_WALKS),
     },
     {
       id: "post-paw-2",
@@ -390,7 +401,7 @@ export const postsBySession = {
       cta: "",
       stats: { likes: 0, comments: 0, reposts: 0 },
       hasImage: false,
-      generationContext: seedIdeaGen("The feature tip", "Night mode on the collar"),
+      generationContext: seedAskGen("The feature tip", ASK_S_PAWTRACK_WALKS),
     },
   ],
   "s-alliance-open-mat": [
@@ -406,7 +417,7 @@ export const postsBySession = {
       stats: { likes: 0, comments: 0, reposts: 0 },
       hasImage: true,
       imageUrl: "https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=1080&h=1080&q=80",
-      generationContext: seedIdeaGen("The invitation", "Saturday open mat"),
+      generationContext: seedAskGen("The invitation", ASK_S_ALLIANCE_OPEN_MAT),
     },
     {
       id: "post-bjj-2",
@@ -421,7 +432,7 @@ export const postsBySession = {
       cta: "",
       stats: { likes: 0, comments: 0, reposts: 0 },
       hasImage: false,
-      generationContext: seedIdeaGen("The parent's worry", "Saturday open mat for parents"),
+      generationContext: seedAskGen("The parent's worry", ASK_S_ALLIANCE_OPEN_MAT),
     },
   ],
 };

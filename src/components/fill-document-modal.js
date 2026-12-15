@@ -19,9 +19,9 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3339";
-import { dropzoneHTML, bindDropzone } from "./dropzone.js?v=3339";
-import { detectUrlService } from "../url-services.js?v=3339";
+} from "../modal-coordinator.js?v=3343";
+import { dropzoneHTML, bindDropzone } from "./dropzone.js?v=3343";
+import { detectUrlService } from "../url-services.js?v=3343";
 
 const MODAL_ID = "fill-document";
 const ACCEPT = ".pdf,.doc,.docx,.txt,.md,.rtf,.pptx,.csv";

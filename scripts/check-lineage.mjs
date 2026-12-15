@@ -26,28 +26,40 @@ for (const sid of Object.keys(postsBySession)) {
     // A seeded draft came out of a drafts turn, so the panel can open its batch.
     assert.ok(L.batchOf(p.id), `${sid}: ${p.id} is in no drafts turn`);
   }
-  // Each live draft once: under a source, under a sourceless idea, or loose.
-  const counted =
-    (sourcesBySession[sid] || []).reduce((n, s) => n + L.draftsOfSource(s.id).length, 0) +
-    L.looseIdeas.reduce((n, i) => n + L.draftsOfIdea(i.id).length, 0) +
-    L.looseDrafts.length;
-  assert.equal(counted, L.live.length, `${sid}: ${counted} drafts placed for ${L.live.length}`);
+  // A seed that cites an idea cites one this chat holds; a draft asked for in
+  // the chat cites your ask, not an idea (the panel and the card agree).
+  for (const p of postsBySession[sid]) {
+    const g = p.generationContext?.source;
+    if (g?.label === "1 source idea")
+      assert.ok(
+        (ideasBySession[sid] || []).some((i) => i.title === g.detail),
+        `${sid}: ${p.id} cites an idea the chat doesn't hold`,
+      );
+  }
+  // An idea is Drafted on its card (used) exactly when a draft cites it.
+  for (const i of ideasBySession[sid] || []) {
+    const cited = postsBySession[sid].some((p) => (p.ideaIds || []).includes(i.id));
+    assert.equal(i.used > 0, cited, `${sid}: ${i.id} used=${i.used}, cited by a draft: ${cited}`);
+  }
+  // A drafts turn written from one idea is titled by it.
+  for (const m of (threadsBySession[sid] || []).filter((m) => m.variant === "draft")) {
+    const posts = postsBySession[sid].filter((p) => m.drafts.some((d) => d.id === p.id));
+    const ideaIds = [...new Set(posts.flatMap((p) => p.ideaIds || []))];
+    if (ideaIds.length === 1) assert.equal(m.ideaTitle, L.idea(ideaIds[0]).title, `${sid}: turn titled ${m.ideaTitle}`);
+  }
 }
 
-// A chat built here: two sources share an idea, a clip gives a draft, a
-// message gives one, one is scheduled.
+// A chat built here: two sources share an idea, a clip gives a draft, a top
+// post gives one, a message gives one, one is scheduled.
 const L = lineageOf({
-  sources: [{ id: "s1" }, { id: "s2" }, { id: "v1", clips: [{ id: "c1" }] }],
-  ideas: [
-    { id: "i1", sourceIds: ["s1", "s2"] },
-    { id: "i2", sourceIds: [] },
-  ],
+  sources: [{ id: "s1" }, { id: "s2" }, { id: "v1", clips: [{ id: "c1" }] }, { id: "t1" }],
+  ideas: [{ id: "i1", sourceIds: ["s1", "s2"] }],
   posts: [
     { id: "p1", ideaIds: ["i1"] },
     { id: "p2", clipRef: { sourceId: "v1", clipId: "c1" } },
     { id: "p3" },
     { id: "p4", ideaIds: ["i1"], status: "scheduled" },
-    { id: "p5", ideaIds: ["i2"] },
+    { id: "p5", sourceIds: ["t1"] },
   ],
   thread: [{ id: "m1", variant: "draft", drafts: [{ id: "p1" }, { id: "p4" }] }],
 });
@@ -59,20 +71,16 @@ assert.deepEqual(
   L.sourcesOfIdea(L.idea("i1")).map((s) => s.id),
   ["s1", "s2"],
 );
-assert.equal(L.parentOfIdea(L.idea("i1")).id, "s1");
-assert.deepEqual(L.parentOfPost(L.live[0]), { kind: "idea", obj: L.idea("i1") });
-assert.deepEqual(L.parentOfPost(L.live[1]), { kind: "source", obj: L.source("v1") });
 assert.deepEqual(
-  L.draftsOfSource("v1").map((p) => p.id),
-  ["p2"],
+  L.draftsOfSource("s2").map((p) => p.id),
+  ["p1"],
 );
+assert.equal(L.directSourceOf(L.live[1]).id, "v1");
+assert.equal(L.directSourceOf(L.live[3]).id, "t1");
+assert.equal(L.directSourceOf(L.live[2]), null);
 assert.deepEqual(
-  L.looseDrafts.map((p) => p.id),
-  ["p3"],
-);
-assert.deepEqual(
-  L.looseIdeas.map((i) => i.id),
-  ["i2"],
+  L.directDraftsOf("t1").map((p) => p.id),
+  ["p5"],
 );
 assert.deepEqual(
   L.postsOfBatch("m1").map((p) => p.id),

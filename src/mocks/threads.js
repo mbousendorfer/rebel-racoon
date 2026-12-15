@@ -118,7 +118,7 @@ export const threadsBySession = {
       role: "assistant",
       meta: "Archie",
       text: [
-        'I drafted 4 posts grounded in [[idea:idea-acme-1]], each sized for its network and following the "Acme · Q2 marketing" Playbook:',
+        'I drafted 4 posts from three ideas, [[idea:idea-acme-1]], [[idea:idea-acme-2]] and [[idea:idea-acme-3]], each sized for its network and following the "Acme · Q2 marketing" Playbook:',
         "- [[post:post-acme-1]], ready",
         "- [[post:post-acme-3]], ready",
         "- [[post:post-acme-2]], needs an image before Instagram will publish it",
@@ -129,7 +129,7 @@ export const threadsBySession = {
       role: "assistant",
       variant: "draft",
       meta: "Archie",
-      ideaTitle: "The three constraints that killed our first launch",
+      ideaTitle: "The strongest ideas from the offsite and the keynote",
       drafts: [
         {
           id: "post-acme-1",
