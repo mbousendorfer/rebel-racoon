@@ -21,15 +21,15 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3358";
-import { escapeHtml as esc } from "../utils.js?v=3358";
+} from "../modal-coordinator.js?v=3360";
+import { escapeHtml as esc } from "../utils.js?v=3360";
 import {
   getConnectedProfiles,
   NETWORK_ICON_BY_PLATFORM,
   NETWORK_LABEL,
   BRAND_INITIALS,
   PROFILE_SEARCH_THRESHOLD,
-} from "../social-profiles.js?v=3358";
+} from "../social-profiles.js?v=3360";
 
 const MODAL_ID = "analyze-profiles";
 

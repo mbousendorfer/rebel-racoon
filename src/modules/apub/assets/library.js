@@ -7,18 +7,18 @@
 // schedule-store whose media carry the file.
 // Folder and bin live in the URL (Back works); the rest is this page's state.
 
-import { html, raw, fold, plural, formatDayLabel } from "../../../utils.js?v=3358";
-import { getPosts } from "../../../schedule-store.js?v=3358";
-import { list, get, add, update, remove } from "../state/collections.js?v=3358";
-import { memberName } from "../../../org.js?v=3358";
-import { setHashQuery } from "../../../url-state.js?v=3358";
-import { navigate } from "../../../router.js?v=3358";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3358";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3358";
-import { open as askName } from "../../../components/rename-modal.js?v=3358";
-import { dsSelect } from "../../../screens/clips/shared.js?v=3358";
-import { labelsDialog } from "../drafts/index.js?v=3358";
-import { openDialog } from "./dialog.js?v=3358";
+import { html, raw, fold, plural, formatDayLabel } from "../../../utils.js?v=3360";
+import { getPosts } from "../../../schedule-store.js?v=3360";
+import { list, get, add, update, remove } from "../state/collections.js?v=3360";
+import { memberName } from "../../../org.js?v=3360";
+import { setHashQuery } from "../../../url-state.js?v=3360";
+import { navigate } from "../../../router.js?v=3360";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3360";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3360";
+import { open as askName } from "../../../components/rename-modal.js?v=3360";
+import { dsSelect } from "../../../screens/clips/shared.js?v=3360";
+import { labelsDialog } from "../drafts/index.js?v=3360";
+import { openDialog } from "./dialog.js?v=3360";
 
 const MAX_DEPTH = 4;
 const BIN_DAYS = 30;

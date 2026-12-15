@@ -14,19 +14,19 @@
 // URL (hash query, kept on reload): view = calendar (default) · list,
 // month = YYYY-MM (calendar, never before this month), network, playbook.
 
-import { html, raw, escapeHtml } from "../utils.js?v=3358";
-import { navigate } from "../router.js?v=3358";
-import { parseHashParams, setHashQuery } from "../url-state.js?v=3358";
-import { setTopbarActions } from "../components/topbar.js?v=3358";
-import { renderEmptyState } from "../components/empty-state.js?v=3358";
-import { getPosts, subscribe } from "../schedule-store.js?v=3358";
-import { firstLine } from "../schedule-engine.js?v=3358";
-import { networkLabel, networkIcon, normalizeNetwork, NETWORKS } from "../social-profiles.js?v=3358";
-import { getContextById } from "../contexts-store.js?v=3358";
-import { canView } from "../playbook-access.js?v=3358";
-import { cardLink } from "../chat-first/model.js?v=3358";
-import { dsSelect, bindSelectDismiss } from "./clips/shared.js?v=3358";
-import * as D from "../modules/apub/calendar/dates.js?v=3358";
+import { html, raw, escapeHtml } from "../utils.js?v=3360";
+import { navigate } from "../router.js?v=3360";
+import { parseHashParams, setHashQuery } from "../url-state.js?v=3360";
+import { setTopbarActions } from "../components/topbar.js?v=3360";
+import { renderEmptyState } from "../components/empty-state.js?v=3360";
+import { getPosts, subscribe } from "../schedule-store.js?v=3360";
+import { firstLine } from "../schedule-engine.js?v=3360";
+import { networkLabel, networkIcon, normalizeNetwork, NETWORKS } from "../social-profiles.js?v=3360";
+import { getContextById } from "../contexts-store.js?v=3360";
+import { canView } from "../playbook-access.js?v=3360";
+import { cardLink } from "../chat-first/model.js?v=3360";
+import { dsSelect, bindSelectDismiss } from "./clips/shared.js?v=3360";
+import * as D from "../modules/apub/calendar/dates.js?v=3360";
 
 const PATH = "/publishing";
 

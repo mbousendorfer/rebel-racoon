@@ -24,19 +24,19 @@
 // the card reads where the post went with publishingOf (model.js). The best-time
 // grid for the heatmap is schedule-engine.js bestTimeGrid (pure).
 
-import { html } from "../utils.js?v=3358";
-import { navigate } from "../router.js?v=3358";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3358";
-import { planSlots, defaultStrategy } from "../schedule-engine.js?v=3358";
-import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3358";
-import { sessionPlaybookId } from "../active-playbook.js?v=3358";
-import { networkLabel } from "../social-profiles.js?v=3358";
-import { isPostValid } from "../post-validation.js?v=3358";
-import { requireAccountFor } from "../components/connect-account-modal.js?v=3358";
-import { getThread, postChatFirstTurn, updateChatFirstTurn } from "../assistant.js?v=3358";
-import { activeSessionId } from "../components/right-panel.js?v=3358";
-import { closePostEditor } from "./post-editor.js?v=3358";
-import { publishingOf } from "./model.js?v=3358";
+import { html } from "../utils.js?v=3360";
+import { navigate } from "../router.js?v=3360";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3360";
+import { planSlots, defaultStrategy } from "../schedule-engine.js?v=3360";
+import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3360";
+import { sessionPlaybookId } from "../active-playbook.js?v=3360";
+import { networkLabel } from "../social-profiles.js?v=3360";
+import { isPostValid } from "../post-validation.js?v=3360";
+import { requireAccountFor } from "../components/connect-account-modal.js?v=3360";
+import { getThread, postChatFirstTurn, updateChatFirstTurn } from "../assistant.js?v=3360";
+import { activeSessionId } from "../components/right-panel.js?v=3360";
+import { closePostEditor } from "./post-editor.js?v=3360";
+import { publishingOf } from "./model.js?v=3360";
 
 const postsOf = (sid, ids) => ids.map((id) => getPosts(sid).find((p) => p.id === id)).filter(Boolean);
 const when = (ts) =>

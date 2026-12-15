@@ -1399,7 +1399,15 @@ _À remplir par P3a._
 
 ### L'édition (P3b)
 
-_À remplir par P3b._
+[`chat-first/post-editor.js`](../../src/chat-first/post-editor.js), la vue hébergée `editor`, ouverte par `openPostEditor(sid, postId)` (le « Preview » d'une card) ; elle édite **le même draft** que la card, dans `posts-store` : la card la suit par les abonnements du store, jamais par le DOM du fil.
+
+- **La preview fidèle** est `renderPostCard(post, { railActions: [] })` (donc `renderNetworkLayout`, l'en-tête et le pied du réseau, le média, les infobox de `validatePost`) ; l'outillage autour de la carte (sélection, rail, feedback, « Why this draft ») est masqué par la feuille de l'éditeur.
+- **L'image** : les contrôles du média de `post-card.js` (Generate an image, Image Studio, Add / Replace, Remove), que l'écouteur du panneau route déjà vers `drafts-view.js` (`handleDraftsClick`) : rien n'est câblé deux fois. Un draft sans image retrouve son emplacement vide ; Generate passe par `draft-image-flow.js`, comme partout.
+- **Le texte** : un champ, sérialisé comme publié (paragraphes, hashtags, CTA replié dans le texte comme dans le panneau Drafts). Chaque frappe va au store (`updatePostContent`, `revision: null`) : une édition à la main **ne fait pas de version**. Le champ est dans `[data-cfp-editing]` : le panneau ne se repeint pas sous le curseur, l'éditeur repatche lui-même sa preview ; le fil, lui, se repeint et la card suit à la frappe.
+- **Les mentions** (`mentions.js`, comme dans le chat ; pas gardées par le flag `draftMentions`) : recherche sur LinkedIn, Facebook et X, nom d'utilisateur tapé sur Instagram et TikTok (`HANDLE_RE`), aucune sur YouTube. Ajouter = `applyMention`, retirer = `removeMention`, sans version.
+- **« Also post to »** : une copie du draft (texte, hashtags, CTA, image ou carrousel, clip) pour un réseau où le chat peut écrire (`draftDestinations`) et qui n'a pas déjà ce texte (ce draft et ses copies) ; YouTube seulement avec une vidéo. Passe par `requireConnectedProfiles`, puis `addPostDraft` et `postDraftResult` : la copie est un tour de drafts à elle, donc une card. Les mentions ne suivent pas (leur texte est celui du réseau d'origine). Section absente quand il ne reste aucun réseau.
+- **Verrouillé** : un draft `scheduled` se lit sans s'éditer (le stock garde sa copie) : texte, image et mentions fermés, une infobox dit quand il part. Le champ est aussi fermé pendant une réécriture d'Archie (`isRegenerating`).
+- Les gestes de l'éditeur sont délégués sur `document`, sur ses `data-cfp-editor-*` ; la vue se ferme par le close du panneau, Esc, ou en quittant le chat.
 
 ### Programmer (P3c)
 

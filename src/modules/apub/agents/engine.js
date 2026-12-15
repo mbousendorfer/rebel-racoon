@@ -19,8 +19,8 @@
 // cited again: it is how an agent that acted alone keeps its Topics without
 // touching them (markUsed is the human's, in actions.js).
 
-import { actionOf, GUARDRAILS } from "./catalog.js?v=3358";
-import { compactNumber } from "../../../utils.js?v=3358";
+import { actionOf, GUARDRAILS } from "./catalog.js?v=3360";
+import { compactNumber } from "../../../utils.js?v=3360";
 
 const H = 3600000;
 const DAY = 24 * H;

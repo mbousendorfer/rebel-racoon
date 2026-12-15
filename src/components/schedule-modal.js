@@ -1,21 +1,21 @@
-import { html, raw, escapeText, escapeAttr, formatTimeOfDay, formatClock, formatDayLabel } from "../utils.js?v=3358";
-import { isFlagOn } from "../feature-flags.js?v=3358";
-import { getQueueOn, dayKey, subscribe as subscribeQueue } from "../schedule-store.js?v=3358";
-import { scheduleFromChat, scheduledToast } from "../apub-bridge.js?v=3358";
-import { getProposals } from "../modules/apub/state/proposals.js?v=3358";
-import { agentOf } from "../modules/apub/agents/catalog.js?v=3358";
-import { STATUS_LABEL, statusKey, ghostText, ghostNetwork } from "../modules/apub/calendar/model.js?v=3358";
-import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3358";
+import { html, raw, escapeText, escapeAttr, formatTimeOfDay, formatClock, formatDayLabel } from "../utils.js?v=3360";
+import { isFlagOn } from "../feature-flags.js?v=3360";
+import { getQueueOn, dayKey, subscribe as subscribeQueue } from "../schedule-store.js?v=3360";
+import { scheduleFromChat, scheduledToast } from "../apub-bridge.js?v=3360";
+import { getProposals } from "../modules/apub/state/proposals.js?v=3360";
+import { agentOf } from "../modules/apub/agents/catalog.js?v=3360";
+import { STATUS_LABEL, statusKey, ghostText, ghostNetwork } from "../modules/apub/calendar/model.js?v=3360";
+import { requestOpen, notifyClose, bindOverlayDismissal } from "../modal-coordinator.js?v=3360";
 import {
   renderProfileTag,
   profileForNetwork,
   NETWORK_LABEL,
   NETWORK_ICON_BY_PLATFORM,
   normalizeNetwork,
-} from "../social-profiles.js?v=3358";
-import { getContextById } from "../contexts-store.js?v=3358";
-import { canEdit } from "../playbook-access.js?v=3358";
-import { getPreset, savePreset } from "../schedule-presets-store.js?v=3358";
+} from "../social-profiles.js?v=3360";
+import { getContextById } from "../contexts-store.js?v=3360";
+import { canEdit } from "../playbook-access.js?v=3360";
+import { getPreset, savePreset } from "../schedule-presets-store.js?v=3360";
 import {
   CADENCES,
   startOfDay,
@@ -24,7 +24,7 @@ import {
   networkOf,
   planSlots,
   firstLine as extractFirstLine,
-} from "../schedule-engine.js?v=3358";
+} from "../schedule-engine.js?v=3360";
 
 // Schedule modal — one column, result first.
 //   • Header   — "Schedule N drafts" + one line saying I already picked.

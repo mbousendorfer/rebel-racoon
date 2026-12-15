@@ -7,31 +7,31 @@
 // CTA, and one draft per clip × account, written here and scheduled from here.
 // Tabs: Clips · Drafts (?tab=drafts).
 
-import { navigate } from "../../router.js?v=3358";
-import { parseHashParams, setHashQuery } from "../../url-state.js?v=3358";
-import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3358";
-import { showToast } from "../../components/toast.js?v=3358";
-import { open as openConfirm } from "../../components/confirm-modal.js?v=3358";
-import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3358";
-import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3358";
-import { startRewrite } from "../../draft-rewrite.js?v=3358";
-import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3358";
-import { renderPostCard } from "../../components/post-card.js?v=3358";
-import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3358";
-import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3358";
-import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3358";
-import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3358";
-import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3358";
-import { open as openRename } from "../../components/rename-modal.js?v=3358";
-import { writePostsInChat } from "../../clips-chat.js?v=3358";
+import { navigate } from "../../router.js?v=3360";
+import { parseHashParams, setHashQuery } from "../../url-state.js?v=3360";
+import { renderTopbar, setTopbarActions, renderIconBack } from "../../components/topbar.js?v=3360";
+import { showToast } from "../../components/toast.js?v=3360";
+import { open as openConfirm } from "../../components/confirm-modal.js?v=3360";
+import { open as openTrim, openAdd } from "../../components/clip-trim-modal.js?v=3360";
+import { requireNetworkVoicesInDialog } from "../../components/network-voice-modal.js?v=3360";
+import { startRewrite } from "../../draft-rewrite.js?v=3360";
+import { draftVoice, voiceChangedAt } from "../../voice-parts.js?v=3360";
+import { renderPostCard } from "../../components/post-card.js?v=3360";
+import { open as openScheduleModal } from "../../components/schedule-modal.js?v=3360";
+import { open as openConnectAccountModal, requireAccountFor } from "../../components/connect-account-modal.js?v=3360";
+import { connectableNetworkCards, accountIdsForNetwork } from "../../connect-profiles-flow.js?v=3360";
+import { draftDestinations, renderProfileTag, NETWORK_LABEL } from "../../social-profiles.js?v=3360";
+import { getContextById, subscribe as subscribeContexts } from "../../contexts-store.js?v=3360";
+import { open as openRename } from "../../components/rename-modal.js?v=3360";
+import { writePostsInChat } from "../../clips-chat.js?v=3360";
 import {
   getPosts,
   addPostDraft,
   removePost,
   updatePostContent,
   subscribe as subscribePosts,
-} from "../../posts-store.js?v=3358";
-import { escapeHtml, plural } from "../../utils.js?v=3358";
+} from "../../posts-store.js?v=3360";
+import { escapeHtml, plural } from "../../utils.js?v=3360";
 import {
   getVideo,
   draftKey,
@@ -50,8 +50,8 @@ import {
   askForClips,
   trimClip,
   updateClip,
-} from "../../videos-store.js?v=3358";
-import { isFlagOn } from "../../feature-flags.js?v=3358";
+} from "../../videos-store.js?v=3360";
+import { isFlagOn } from "../../feature-flags.js?v=3360";
 import {
   fmtMs,
   netMs,
@@ -72,7 +72,7 @@ import {
   chip,
   fact,
   veil,
-} from "./shared.js?v=3358";
+} from "./shared.js?v=3360";
 
 let target = null;
 let videoId = null;
