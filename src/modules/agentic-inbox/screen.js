@@ -5,14 +5,14 @@
 // inside a transformed host would be positioned against it), so the page root
 // alone wouldn't see their clicks. Teardown removes all of it.
 
-import { navigate, getPath } from "../../router.js?v=3423";
-import { isFlagOn } from "../../feature-flags.js?v=3423";
-import { setTopbarActions } from "../../components/topbar.js?v=3423";
-import { renderSidebar } from "../../components/sidebar.js?v=3423";
-import { reviewCount } from "../../components/sidebar/new-nav.js?v=3423";
-import { showToast } from "../../components/toast.js?v=3423";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3423";
-import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3423";
+import { navigate, getPath } from "../../router.js?v=3424";
+import { isFlagOn } from "../../feature-flags.js?v=3424";
+import { setTopbarActions } from "../../components/topbar.js?v=3424";
+import { renderSidebar } from "../../components/sidebar.js?v=3424";
+import { reviewCount } from "../../components/sidebar/new-nav.js?v=3424";
+import { showToast } from "../../components/toast.js?v=3424";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3424";
+import { INBOX_ESCALATION_CASES as ECASE } from "../../mocks.js?v=3424";
 import {
   AG,
   S,
@@ -27,8 +27,8 @@ import {
   queue,
   resetView,
   subscribe,
-} from "./state.js?v=3423";
-import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3423";
+} from "./state.js?v=3424";
+import { DONE, MODES, NETN, panel, whyPopover } from "./ui.js?v=3424";
 import {
   actDetail,
   actionsById,
@@ -41,7 +41,7 @@ import {
   filterSet,
   overview,
   permsPage,
-} from "./pages.js?v=3423";
+} from "./pages.js?v=3424";
 
 let target = null;
 let pageKey = "";

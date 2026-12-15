@@ -22,18 +22,18 @@
 // versions in History. No « Also post to » (Matt, 2026-12-15: « ceci est inutile »).
 // A draft that left the chat (scheduled, or in Publishing) reads only.
 
-import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3423";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3423";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3424";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3424";
 import {
   networkLabel,
   networkIcon,
   normalizeNetwork,
   renderAvatar,
   profileForNetwork,
-} from "../social-profiles.js?v=3423";
-import { validatePost } from "../post-validation.js?v=3423";
-import { renderPostCard } from "../components/post-card.js?v=3423";
-import { status as stateTag } from "../modules/apub/calendar/view.js?v=3423";
+} from "../social-profiles.js?v=3424";
+import { validatePost } from "../post-validation.js?v=3424";
+import { renderPostCard } from "../components/post-card.js?v=3424";
+import { status as stateTag } from "../modules/apub/calendar/view.js?v=3424";
 import {
   mentionMode,
   searchMentions,
@@ -44,7 +44,7 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3423";
+} from "../mentions.js?v=3424";
 import {
   registerPanelView,
   openPanelView,
@@ -52,13 +52,13 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3423";
-import { versionOf, publishingOf, formatDayTime, asSent, qualityOf, scoreBand } from "./model.js?v=3423";
-import { sessionPlaybookId } from "../active-playbook.js?v=3423";
-import { getContextById } from "../contexts-store.js?v=3423";
-import { networkVoice } from "../voice-parts.js?v=3423";
-import { isFlagOn } from "../feature-flags.js?v=3423";
-import { isOverlayEscape } from "../modal-coordinator.js?v=3423";
+} from "../components/right-panel.js?v=3424";
+import { versionOf, publishingOf, formatDayTime, asSent, qualityOf, scoreBand } from "./model.js?v=3424";
+import { sessionPlaybookId } from "../active-playbook.js?v=3424";
+import { getContextById } from "../contexts-store.js?v=3424";
+import { networkVoice } from "../voice-parts.js?v=3424";
+import { isFlagOn } from "../feature-flags.js?v=3424";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3424";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 
@@ -405,7 +405,7 @@ function mentionsFact(post, locked, tool) {
 
 function renderFacts(post, { locked, tool, scores, sessionId }) {
   const facts = [imageFact(post, locked), qualityFact(post, scores), mentionsFact(post, locked, tool)].filter(Boolean);
-  return `<div class="post-sheet__facts-wrap"><dl class="post-sheet__facts">${facts
+  return `<div class="post-sheet__facts-wrap"><dl class="post-sheet__facts is-hug">${facts
     .map(([dt, dd]) => `<div><dt>${dt}</dt>${dd}</div>`)
     .join("")}</dl></div>${scores && scoresOf(post).length ? renderFeedback(post, sessionId) : ""}${
     tool === "mentions" && !locked ? renderMentions(post) : ""

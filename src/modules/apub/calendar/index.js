@@ -13,8 +13,8 @@
 // The proposals are read only here: a click on an agentic slot goes to the
 // agents (screen.js → agents.onHook), never to this file.
 
-import { newId, plural } from "../../../utils.js?v=3423";
-import { getPath } from "../../../router.js?v=3423";
+import { newId, plural } from "../../../utils.js?v=3424";
+import { getPath } from "../../../router.js?v=3424";
 import {
   getPost,
   getPosts,
@@ -25,20 +25,20 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3423";
-import { getConnectedProfileById, getAccountById } from "../../../social-profiles.js?v=3423";
-import { CURRENT_USER } from "../../../org.js?v=3423";
-import { showToast } from "../../../components/toast.js?v=3423";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3423";
-import { open as askName } from "../../../components/rename-modal.js?v=3423";
-import { isOverlayEscape } from "../../../modal-coordinator.js?v=3423";
+} from "../../../schedule-store.js?v=3424";
+import { getConnectedProfileById, getAccountById } from "../../../social-profiles.js?v=3424";
+import { CURRENT_USER } from "../../../org.js?v=3424";
+import { showToast } from "../../../components/toast.js?v=3424";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3424";
+import { open as askName } from "../../../components/rename-modal.js?v=3424";
+import { isOverlayEscape } from "../../../modal-coordinator.js?v=3424";
 import {
   add as addItem,
   update as updateItem,
   remove as removeItem,
   get as getItem,
-} from "../state/collections.js?v=3423";
-import * as D from "./dates.js?v=3423";
+} from "../state/collections.js?v=3424";
+import * as D from "./dates.js?v=3424";
 import {
   ui,
   readQuery,
@@ -49,10 +49,10 @@ import {
   FILTERS,
   STATUS_LABEL,
   statusKey,
-} from "./model.js?v=3423";
-import { renderPage, keepFocus, BULK_MAX } from "./view.js?v=3423";
-import { dropChatDrafts } from "../../../chat-first/model.js?v=3423";
-import * as P from "./panel.js?v=3423";
+} from "./model.js?v=3424";
+import { renderPage, keepFocus, BULK_MAX } from "./view.js?v=3424";
+import { dropChatDrafts } from "../../../chat-first/model.js?v=3424";
+import * as P from "./panel.js?v=3424";
 
 let target = null;
 let lastCtx = null;
