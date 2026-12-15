@@ -36,9 +36,9 @@
 // the dates from the start to the last slot (7 at least), a weekday header
 // toggles `skip[dow]` — the same field as Adjust's checkboxes.
 
-import { html, raw, fold, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3378";
-import { navigate } from "../router.js?v=3378";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3378";
+import { html, raw, fold, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3380";
+import { navigate } from "../router.js?v=3380";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3380";
 import {
   planSlots,
   defaultStrategy,
@@ -47,28 +47,28 @@ import {
   networkOf,
   firstLine,
   CADENCES,
-} from "../schedule-engine.js?v=3378";
-import { getPreset, savePreset } from "../schedule-presets-store.js?v=3378";
-import { getContextById } from "../contexts-store.js?v=3378";
-import { canEdit } from "../playbook-access.js?v=3378";
-import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3378";
-import { sessionPlaybookId } from "../active-playbook.js?v=3378";
-import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3378";
-import { isPostValid } from "../post-validation.js?v=3378";
-import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3378";
-import { requireAccountFor } from "../components/connect-account-modal.js?v=3378";
-import { open as openAssign } from "../components/assign-modal.js?v=3378";
-import { open as openConfirm } from "../components/confirm-modal.js?v=3378";
+} from "../schedule-engine.js?v=3380";
+import { getPreset, savePreset } from "../schedule-presets-store.js?v=3380";
+import { getContextById } from "../contexts-store.js?v=3380";
+import { canEdit } from "../playbook-access.js?v=3380";
+import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3380";
+import { sessionPlaybookId } from "../active-playbook.js?v=3380";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3380";
+import { isPostValid } from "../post-validation.js?v=3380";
+import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3380";
+import { requireAccountFor } from "../components/connect-account-modal.js?v=3380";
+import { open as openAssign } from "../components/assign-modal.js?v=3380";
+import { open as openConfirm } from "../components/confirm-modal.js?v=3380";
 import {
   getThread,
   postChatFirstTurn,
   updateChatFirstTurn,
   postUserTurn,
   postAssistantMessage,
-} from "../assistant.js?v=3378";
-import { activeSessionId } from "../components/right-panel.js?v=3378";
-import { closePostEditor } from "./post-editor.js?v=3378";
-import { publishingOf, formatDayTime, postChip } from "./model.js?v=3378";
+} from "../assistant.js?v=3380";
+import { activeSessionId } from "../components/right-panel.js?v=3380";
+import { closePostEditor } from "./post-editor.js?v=3380";
+import { publishingOf, formatDayTime, postChip } from "./model.js?v=3380";
 
 // The schedule modal's choices (schedule-modal.js keeps its own copy: it is the
 // flag-OFF surface and doesn't export them).
@@ -768,8 +768,12 @@ function renderResult(message, sid) {
         >
           View in Publishing
         </button>
-        ·
-        <button type="button" class="ap-link" data-cfp-schedule-undo="${message.id}">Undo</button>
+        ${raw(
+          // A real publish can't be taken back: the confirmation was the last word (Matt, 2026-12-15).
+          message.action === "publish"
+            ? ""
+            : `· <button type="button" class="ap-link" data-cfp-schedule-undo="${message.id}">Undo</button>`,
+        )}
       </p>
     </div>
   </div>`;
@@ -936,7 +940,7 @@ document.addEventListener("click", (event) => {
   if (undo) {
     const sid = activeSessionId();
     const message = turnOf(sid, undo.dataset.cfpScheduleUndo);
-    if (!message || message.status !== "done") return;
+    if (!message || message.status !== "done" || message.action === "publish") return;
     undoScheduleFromThread(sid, message.result);
     updateChatFirstTurn(sid, message.id, { status: "undone" });
     return;

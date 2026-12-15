@@ -16,19 +16,19 @@
 // (never before this month), network, playbook. The week is the scheduling
 // turn's geometry (days as columns, Monday first): a post lands where it was placed.
 
-import { html, raw, escapeHtml } from "../utils.js?v=3378";
-import { navigate } from "../router.js?v=3378";
-import { parseHashParams, setHashQuery } from "../url-state.js?v=3378";
-import { setTopbarActions } from "../components/topbar.js?v=3378";
-import { renderEmptyState } from "../components/empty-state.js?v=3378";
-import { getPosts, subscribe } from "../schedule-store.js?v=3378";
-import { firstLine } from "../schedule-engine.js?v=3378";
-import { networkLabel, networkIcon, normalizeNetwork, NETWORKS } from "../social-profiles.js?v=3378";
-import { getContextById } from "../contexts-store.js?v=3378";
-import { canView } from "../playbook-access.js?v=3378";
-import { cardLink } from "../chat-first/model.js?v=3378";
-import { dsSelect, bindSelectDismiss } from "./clips/shared.js?v=3378";
-import * as D from "../modules/apub/calendar/dates.js?v=3378";
+import { html, raw, escapeHtml } from "../utils.js?v=3380";
+import { navigate } from "../router.js?v=3380";
+import { parseHashParams, setHashQuery } from "../url-state.js?v=3380";
+import { setTopbarActions } from "../components/topbar.js?v=3380";
+import { renderEmptyState } from "../components/empty-state.js?v=3380";
+import { getPosts, subscribe } from "../schedule-store.js?v=3380";
+import { firstLine } from "../schedule-engine.js?v=3380";
+import { networkLabel, networkIcon, normalizeNetwork, NETWORKS } from "../social-profiles.js?v=3380";
+import { getContextById } from "../contexts-store.js?v=3380";
+import { canView } from "../playbook-access.js?v=3380";
+import { cardLink } from "../chat-first/model.js?v=3380";
+import { dsSelect, bindSelectDismiss } from "./clips/shared.js?v=3380";
+import * as D from "../modules/apub/calendar/dates.js?v=3380";
 
 const PATH = "/publishing";
 
@@ -363,6 +363,11 @@ export function renderPublishing(_params, target) {
     const { dated, undated } = stock();
     const keep = matches(q);
     const shown = dated.filter(keep);
+    // Nothing in the stock at all (a first-time user): the empty state, in every view.
+    if (!dated.length && !undated.length) {
+      target.innerHTML = html`<div class="publishing" data-publishing>${raw(list([], false))}</div>`;
+      return;
+    }
     target.innerHTML = html`<div class="publishing" data-publishing>
       ${raw(tabs(q))}
       <div class="publishing__bar">${raw(filters(q, [...dated, ...undated]))}</div>

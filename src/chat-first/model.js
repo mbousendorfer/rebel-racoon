@@ -25,12 +25,12 @@
 //   editingIn(root)                 the focus is inside a `[data-cfp-editing]` of root:
 //                                   a store-driven repaint waits (session.js, right-panel.js)
 
-import { isFlagOn } from "../feature-flags.js?v=3378";
-import { formatTimeOfDay, escapeHtml } from "../utils.js?v=3378";
-import { networkIcon, networkLabel } from "../social-profiles.js?v=3378";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3378";
-import { getPosts as getPublishing } from "../schedule-store.js?v=3378";
-import { isPostValid } from "../post-validation.js?v=3378";
+import { isFlagOn } from "../feature-flags.js?v=3380";
+import { formatTimeOfDay, escapeHtml } from "../utils.js?v=3380";
+import { networkIcon, networkLabel } from "../social-profiles.js?v=3380";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3380";
+import { getPosts as getPublishing } from "../schedule-store.js?v=3380";
+import { isPostValid } from "../post-validation.js?v=3380";
 
 export const isChatFirst = () => isFlagOn("chatFirstPosts");
 
