@@ -6,17 +6,17 @@
 // Render-only: right-panel.js owns the focus and the delegated clicks
 // (data-rpanel-focus="kind:id", data-rpanel-goto, data-rpanel-close).
 
-import { escapeAttr, escapeText, plural } from "../../utils.js?v=3331";
-import { getThread } from "../../assistant.js?v=3331";
-import { getSources } from "../../sources-stream.js?v=3331";
-import { getIdeas } from "../../library.js?v=3331";
-import { getPosts } from "../../posts-store.js?v=3331";
-import { isPostValid } from "../../post-validation.js?v=3331";
-import { networkIcon, networkLabel } from "../../social-profiles.js?v=3331";
-import { iconFor } from "../../file-kinds.js?v=3331";
-import { lineageOf } from "../../lineage.js?v=3331";
-import { collectAllClips, renderClipsList, renderIdeasList } from "./ideas-view.js?v=3331";
-import { renderLiveConnectors, renderSourceRow } from "./sources-view.js?v=3331";
+import { escapeAttr, escapeText, plural } from "../../utils.js?v=3332";
+import { getThread } from "../../assistant.js?v=3332";
+import { getSources } from "../../sources-stream.js?v=3332";
+import { getIdeas } from "../../library.js?v=3332";
+import { getPosts } from "../../posts-store.js?v=3332";
+import { isPostValid } from "../../post-validation.js?v=3332";
+import { networkIcon, networkLabel } from "../../social-profiles.js?v=3332";
+import { iconFor } from "../../file-kinds.js?v=3332";
+import { lineageOf } from "../../lineage.js?v=3332";
+import { collectAllClips, renderClipsList, renderIdeasList } from "./ideas-view.js?v=3332";
+import { renderLiveConnectors, renderSourceRow } from "./sources-view.js?v=3332";
 
 export function chatLineage(sid) {
   if (!sid) return lineageOf({});

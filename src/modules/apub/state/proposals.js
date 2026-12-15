@@ -33,10 +33,10 @@
 // Activity) is the agents' module's job: approve() here does not publish anything.
 // In memory; a reload re-seeds. A first-time user starts with none.
 
-import { APUB_PROPOSALS } from "../../../mocks.js?v=3331";
-import { isNewUser } from "../../../user-mode.js?v=3331";
-import { createNotifier } from "../../../store-utils.js?v=3331";
-import { newId } from "../../../utils.js?v=3331";
+import { APUB_PROPOSALS } from "../../../mocks.js?v=3332";
+import { isNewUser } from "../../../user-mode.js?v=3332";
+import { createNotifier } from "../../../store-utils.js?v=3332";
+import { newId } from "../../../utils.js?v=3332";
 
 let proposals = isNewUser() ? [] : APUB_PROPOSALS.map((p) => ({ ...p, history: [...p.history] }));
 const notifier = createNotifier("apub-proposals");
