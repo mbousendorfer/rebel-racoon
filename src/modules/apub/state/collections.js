@@ -7,10 +7,10 @@
 // folders, assets and queues may grow in P3b, which owns Drafts and Library.
 // In memory; a reload re-seeds. A first-time user starts with none.
 
-import { APUB_ASSETS, APUB_CATEGORIES, APUB_FOLDERS, APUB_NOTES, APUB_QUEUES } from "../../../mocks.js?v=3422";
-import { isNewUser } from "../../../user-mode.js?v=3422";
-import { createNotifier } from "../../../store-utils.js?v=3422";
-import { newId } from "../../../utils.js?v=3422";
+import { APUB_ASSETS, APUB_CATEGORIES, APUB_FOLDERS, APUB_NOTES, APUB_QUEUES } from "../../../mocks.js?v=3423";
+import { isNewUser } from "../../../user-mode.js?v=3423";
+import { createNotifier } from "../../../store-utils.js?v=3423";
+import { newId } from "../../../utils.js?v=3423";
 
 const seed = (list) => (isNewUser() ? [] : list.map((x) => ({ ...x })));
 const data = {
@@ -29,9 +29,11 @@ export const subscribe = notifier.subscribe;
 //   category { id, name }
 //   folder   { id, name, parentId } — four levels at most
 //   asset    { id, name, kind: image|video, folderId, labels, createdBy, createdAt,
-//              deletedAt (the Recycle bin), durationSec? }
-//   queue    { id, name, color, profileIds, slots [{ dow (Monday = 0), time }],
-//              paused, position, skipIfPublishedDays }
+//              deletedAt (the Recycle bin), durationSec?, thumb? (a still, a video's
+//              poster) + w, h, url? (an upload's object URL) }
+//   queue    { id, name, color (a hex: one of prod's eight, or a custom one),
+//              profileIds, slots [{ dow (Monday = 0), time }], paused,
+//              position (top|bottom), skipIfPublishedDays (1–7, 14 or 31) }
 export const list = (kind) => data[kind].slice();
 export const get = (kind, id) => data[kind].find((x) => x.id === id) || null;
 

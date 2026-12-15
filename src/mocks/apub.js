@@ -97,7 +97,7 @@ export const APUB_ASSETS = [
   A("asset-old-banner", "old-banner.jpg", "image", "fold-brand", [], "u-tom", 70, { deletedAt: NOW - 3 * DAY }),
 ];
 // What a post's preview shows of each media: a still and its real size (a
-// video is its poster). Not on the assets themselves: Library reads its own.
+// video is its poster). The assets carry it too, as `thumb` (below).
 const U = "https://images.unsplash.com/";
 const STILL = {
   "asset-brand-grid": ["photo-1561070791-2526d30994b5", 1080, 1080],
@@ -137,6 +137,12 @@ const media = (...ids) =>
     const a = APUB_ASSETS.find((x) => x.id === id);
     return { id, kind: a.kind, name: a.name, ...still(id) };
   });
+// The Library's tiles show the same still (`thumb`, a video's poster); `url`
+// stays the file itself, which only an upload has (an object URL).
+for (const a of APUB_ASSETS) {
+  const s = still(a.id);
+  if (s.src) Object.assign(a, { thumb: s.src, w: s.w, h: s.h });
+}
 
 // ── Drafts categories ──────────────────────────────────────────────────────
 export const APUB_CATEGORIES = [
@@ -148,12 +154,13 @@ export const APUB_CATEGORIES = [
 // ── Queues ─────────────────────────────────────────────────────────────────
 // Slots are a weekday (Monday = 0) and an hour; a queued post goes out at the
 // next free slot of its queue. `skipIfPublishedDays`: prod's « Skip an item if
-// it has already been published in the last N days ».
+// it has already been published in the » last N days (1–7, 14 or 31). `color`:
+// one of prod's queue colours, a hex.
 export const APUB_QUEUES = [
   {
     id: "queue-evergreen",
     name: "Evergreen",
-    color: "green",
+    color: "#45B854",
     profileIds: ["x"],
     slots: [
       { dow: 1, time: "11:00" },
@@ -161,17 +168,17 @@ export const APUB_QUEUES = [
     ],
     paused: false,
     position: "bottom",
-    skipIfPublishedDays: 30,
+    skipIfPublishedDays: 31,
   },
   {
     id: "queue-customers",
     name: "Customer wins",
-    color: "blue",
+    color: "#61A4E4",
     profileIds: ["li"],
     slots: [{ dow: 2, time: "15:00" }],
     paused: true,
     position: "bottom",
-    skipIfPublishedDays: 60,
+    skipIfPublishedDays: 14,
   },
 ];
 

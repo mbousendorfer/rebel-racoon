@@ -13,8 +13,8 @@
 // The proposals are read only here: a click on an agentic slot goes to the
 // agents (screen.js → agents.onHook), never to this file.
 
-import { newId, plural } from "../../../utils.js?v=3422";
-import { getPath } from "../../../router.js?v=3422";
+import { newId, plural } from "../../../utils.js?v=3423";
+import { getPath } from "../../../router.js?v=3423";
 import {
   getPost,
   getPosts,
@@ -25,20 +25,20 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3422";
-import { getConnectedProfileById, getAccountById } from "../../../social-profiles.js?v=3422";
-import { CURRENT_USER } from "../../../org.js?v=3422";
-import { showToast } from "../../../components/toast.js?v=3422";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3422";
-import { open as askName } from "../../../components/rename-modal.js?v=3422";
-import { isOverlayEscape } from "../../../modal-coordinator.js?v=3422";
+} from "../../../schedule-store.js?v=3423";
+import { getConnectedProfileById, getAccountById } from "../../../social-profiles.js?v=3423";
+import { CURRENT_USER } from "../../../org.js?v=3423";
+import { showToast } from "../../../components/toast.js?v=3423";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3423";
+import { open as askName } from "../../../components/rename-modal.js?v=3423";
+import { isOverlayEscape } from "../../../modal-coordinator.js?v=3423";
 import {
   add as addItem,
   update as updateItem,
   remove as removeItem,
   get as getItem,
-} from "../state/collections.js?v=3422";
-import * as D from "./dates.js?v=3422";
+} from "../state/collections.js?v=3423";
+import * as D from "./dates.js?v=3423";
 import {
   ui,
   readQuery,
@@ -49,10 +49,10 @@ import {
   FILTERS,
   STATUS_LABEL,
   statusKey,
-} from "./model.js?v=3422";
-import { renderPage, keepFocus, BULK_MAX } from "./view.js?v=3422";
-import { dropChatDrafts } from "../../../chat-first/model.js?v=3422";
-import * as P from "./panel.js?v=3422";
+} from "./model.js?v=3423";
+import { renderPage, keepFocus, BULK_MAX } from "./view.js?v=3423";
+import { dropChatDrafts } from "../../../chat-first/model.js?v=3423";
+import * as P from "./panel.js?v=3423";
 
 let target = null;
 let lastCtx = null;
@@ -282,9 +282,7 @@ export function onChange(e) {
   }
   if (t.matches("[data-apub-cal-form-media]")) {
     const a = getItem("assets", t.value);
-    P.form.media = t.checked
-      ? [...P.form.media, { id: a.id, kind: a.kind, name: a.name }]
-      : P.form.media.filter((m) => m.id !== t.value);
+    P.form.media = t.checked ? [...P.form.media, P.asMedia(a)] : P.form.media.filter((m) => m.id !== t.value);
     return refresh();
   }
   if (t.matches("[data-apub-cal-form-label]")) {

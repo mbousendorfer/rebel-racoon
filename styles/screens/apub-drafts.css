@@ -39,8 +39,7 @@
   flex-wrap: wrap;
 }
 .apub-drafts__filters .ap-select,
-.apub-drafts__filterrow .ap-select,
-.apub-assets__filters .ap-select {
+.apub-drafts__filterrow .ap-select {
   /* The DS select stretches to its container; in a filter bar it hugs its value. */
   width: auto;
   flex: 0 0 auto;

@@ -14,7 +14,7 @@
 // (`?post=<id>`, P3a); a draft written in a chat links back to its chat.
 // Filters, selection and folded categories are this page's state, in memory.
 
-import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3422";
+import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3423";
 import {
   getPosts,
   getPost,
@@ -23,22 +23,23 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3422";
-import { list, add, update, remove } from "../state/collections.js?v=3422";
-import { agentOf } from "../agents/catalog.js?v=3422";
-import { memberName } from "../../../org.js?v=3422";
+} from "../../../schedule-store.js?v=3423";
+import { list, add, update, remove } from "../state/collections.js?v=3423";
+import { agentOf } from "../agents/catalog.js?v=3423";
+import { memberName } from "../../../org.js?v=3423";
 import {
   NETWORK_LABEL,
   getAccountById,
   profileForNetwork,
   normalizeNetwork,
   renderAvatar,
-} from "../../../social-profiles.js?v=3422";
-import { setHashQuery } from "../../../url-state.js?v=3422";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3422";
-import { open as askName } from "../../../components/rename-modal.js?v=3422";
-import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3422";
-import { openDialog, closeDialog } from "../assets/dialog.js?v=3422";
+} from "../../../social-profiles.js?v=3423";
+import { setHashQuery } from "../../../url-state.js?v=3423";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3423";
+import { open as askName } from "../../../components/rename-modal.js?v=3423";
+import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3423";
+import { openDialog, closeDialog } from "../assets/dialog.js?v=3423";
+import * as M from "../menu.js?v=3423";
 
 const NONE = "none"; // the "No category" group
 const f = { q: "", profile: "", type: "", creator: "", label: "" };
@@ -89,35 +90,8 @@ const filtering = () => Object.values(f).some(Boolean);
 const moreFilters = () => [f.profile, f.type].filter(Boolean).length;
 
 // ── Pieces ──────────────────────────────────────────────────────────────────
-const menuList = (items, cls = "") =>
-  html`<div class="ap-action-dropdown apub-menu__list ${cls}" role="menu" hidden>
-    ${items.map(
-      ([act, text, icon]) =>
-        html`<button type="button" role="menuitem" class="ap-action-dropdown-item" data-apub-drafts-act="${act}">
-          ${icon ? raw(`<i class="${icon}" aria-hidden="true"></i>`) : ""}
-          <span class="ap-action-dropdown-item-text"
-            ><span class="ap-action-dropdown-item-label-container"
-              ><span class="ap-action-dropdown-item-label">${text}</span></span
-            ></span
-          >
-        </button>`,
-    )}
-  </div>`;
-
-const menu = (id, label, items) =>
-  html`<span class="apub-menu">
-    <button
-      type="button"
-      class="ap-icon-button transparent grey"
-      data-apub-drafts-menu="${id}"
-      aria-label="${label}"
-      aria-haspopup="menu"
-      aria-expanded="false"
-    >
-      <i class="ap-icon-more" aria-hidden="true"></i>
-    </button>
-    ${raw(menuList(items))}
-  </span>`;
+const menuList = (items, cls) => M.menuList("drafts", items, cls);
+const menu = (id, label, items) => M.menu("drafts", id, label, items);
 
 const box = (attr, on, label, cls = "") =>
   raw(
@@ -483,14 +457,8 @@ export function unmount() {
   root = null;
 }
 
-// A repaint replaces the page: the focused control gets its focus back, found by its data-* hook.
-function repaint() {
-  if (!root?.isConnected) return;
-  const el = document.activeElement;
-  const hook = root.contains(el) && [...el.attributes].find((a) => a.name.startsWith("data-apub-drafts-"));
-  render(root, ctx);
-  if (hook) root.querySelector(`[${hook.name}="${CSS.escape(hook.value)}"]`)?.focus();
-}
+// A repaint replaces the page: the focused control gets its focus back.
+const repaint = () => root?.isConnected && M.keepFocus(root, "drafts", () => render(root, ctx));
 
 // ── Gestures ────────────────────────────────────────────────────────────────
 function openPost(id) {
@@ -663,30 +631,10 @@ const act = {
   bulkdelete: () => deleteDrafts([...sel]),
 };
 
-// A menu is its trigger and its list inside one .apub-menu (the split button's chevron included).
-const triggerOf = (list) => list.closest(".apub-menu")?.querySelector("[data-apub-drafts-menu]");
-function closeMenus(except) {
-  root?.querySelectorAll(".apub-menu__list:not([hidden])").forEach((m) => {
-    if (m === except) return;
-    m.hidden = true;
-    triggerOf(m)?.setAttribute("aria-expanded", "false");
-    triggerOf(m)?.classList.remove("open");
-  });
-}
-
 export function onClick(e, c) {
   if (c.surface !== "drafts" || !root) return;
   const t = e.target;
-  const trigger = t.closest("[data-apub-drafts-menu]");
-  if (trigger) {
-    const list = trigger.closest(".apub-menu").querySelector(".apub-menu__list");
-    closeMenus(list);
-    list.hidden = !list.hidden;
-    trigger.setAttribute("aria-expanded", String(!list.hidden));
-    trigger.classList.toggle("open", !list.hidden);
-    return;
-  }
-  closeMenus();
+  if (M.menuClick(e, root, "drafts")) return;
   const a = t.closest("[data-apub-drafts-act]");
   if (a) {
     const [name, arg] = a.dataset.apubDraftsAct.split(/:(.*)/s);
@@ -729,22 +677,9 @@ export function onChange(e, c) {
   }
 }
 
-// A menu: Escape closes it and gives the focus back to its trigger; the arrows, Home and
-// End move through its items.
+// The menus: Escape, the arrows, Home and End.
 export function onKeydown(e, c) {
-  if (c.surface !== "drafts" || !root) return;
-  const list = e.target.closest?.(".apub-menu")?.querySelector(".apub-menu__list:not([hidden])");
-  if (e.key === "Escape") {
-    const trigger = list && triggerOf(list);
-    closeMenus();
-    return trigger?.focus();
-  }
-  if (!list || !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
-  e.preventDefault();
-  const items = [...list.querySelectorAll("[role=menuitem]")];
-  const i = items.indexOf(e.target);
-  const next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
-  items[(next + items.length) % items.length]?.focus();
+  if (c.surface === "drafts") M.menuKeydown(e, root);
 }
 
 export function onInput(e, c) {

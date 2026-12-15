@@ -18,23 +18,23 @@
 // Beside them, not a hook: « On hold » on a post that won't go out at its time,
 // and the brakes (Pause all, the critical alert) said once above the view.
 
-import { html, raw, plural } from "../../../utils.js?v=3422";
+import { html, raw, plural } from "../../../utils.js?v=3423";
 import {
   getConnectedProfiles,
   getAccountById,
   renderAvatar,
   networkLabel,
   NETWORK_ICON_BY_PLATFORM,
-} from "../../../social-profiles.js?v=3422";
-import { memberName } from "../../../org.js?v=3422";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3422";
-import { notesBetween } from "../state/collections.js?v=3422";
-import { agentOf } from "../agents/catalog.js?v=3422";
-import { HOOKS } from "../hooks.js?v=3422";
-import { STOP_REASONS } from "../agents/actions.js?v=3422";
-import { brakes, agentAvatar, asPost, stripOf } from "../agents/pages.js?v=3422";
-import { renderListCard } from "../../../components/post-preview.js?v=3422";
-import * as D from "./dates.js?v=3422";
+} from "../../../social-profiles.js?v=3423";
+import { memberName } from "../../../org.js?v=3423";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3423";
+import { notesBetween } from "../state/collections.js?v=3423";
+import { agentOf } from "../agents/catalog.js?v=3423";
+import { HOOKS } from "../hooks.js?v=3423";
+import { STOP_REASONS } from "../agents/actions.js?v=3423";
+import { brakes, agentAvatar, asPost, stripOf } from "../agents/pages.js?v=3423";
+import { renderListCard } from "../../../components/post-preview.js?v=3423";
+import * as D from "./dates.js?v=3423";
 import {
   ui,
   VIEWS,
@@ -56,7 +56,7 @@ import {
   hasFilters,
   profileOn,
   assignedToMe,
-} from "./model.js?v=3422";
+} from "./model.js?v=3423";
 
 export const NOTE_COLORS = ["yellow", "purple", "pink", "red", "blue", "green", "orange", "mint", "cyan", "grey"];
 // One status tone per post, prod's (list-status.tones.ts): it colours the card's

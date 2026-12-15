@@ -8,35 +8,35 @@
 // draft lives in `form` and the panel is not rebuilt while it is open, so a
 // repaint (any store change) never eats what is being typed.
 
-import { html, raw, compactNumber, plural } from "../../../utils.js?v=3422";
-import { getPath } from "../../../router.js?v=3422";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3422";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3422";
+import { html, raw, compactNumber, plural } from "../../../utils.js?v=3423";
+import { getPath } from "../../../router.js?v=3423";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3423";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3423";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   networkMeta,
   networkLabel,
-} from "../../../social-profiles.js?v=3422";
-import { validatePost } from "../../../post-validation.js?v=3422";
-import { memberName } from "../../../org.js?v=3422";
-import { getContextById } from "../../../contexts-store.js?v=3422";
-import { agentOf } from "../agents/catalog.js?v=3422";
-import { isChatFirst, cardLink } from "../../../chat-first/model.js?v=3422";
-import { getProposals } from "../state/proposals.js?v=3422";
-import { isOpen } from "../agents/needs-you.js?v=3422";
-import { agentAvatar, fixBlock, asPost, stripOf } from "../agents/pages.js?v=3422";
-import { renderListCard } from "../../../components/post-preview.js?v=3422";
-import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3422";
+} from "../../../social-profiles.js?v=3423";
+import { validatePost } from "../../../post-validation.js?v=3423";
+import { memberName } from "../../../org.js?v=3423";
+import { getContextById } from "../../../contexts-store.js?v=3423";
+import { agentOf } from "../agents/catalog.js?v=3423";
+import { isChatFirst, cardLink } from "../../../chat-first/model.js?v=3423";
+import { getProposals } from "../state/proposals.js?v=3423";
+import { isOpen } from "../agents/needs-you.js?v=3423";
+import { agentAvatar, fixBlock, asPost, stripOf } from "../agents/pages.js?v=3423";
+import { renderListCard } from "../../../components/post-preview.js?v=3423";
+import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3423";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../../../modal-coordinator.js?v=3422";
-import * as D from "./dates.js?v=3422";
-import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3422";
+} from "../../../modal-coordinator.js?v=3423";
+import * as D from "./dates.js?v=3423";
+import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3423";
 import {
   avatar,
   tone,
@@ -48,7 +48,7 @@ import {
   check,
   select,
   keepFocus,
-} from "./view.js?v=3422";
+} from "./view.js?v=3423";
 
 let scrim = null;
 let panel = null;
@@ -405,6 +405,17 @@ function postPanel(id) {
 }
 
 // ── The post form ─────────────────────────────────────────────────────────
+// A Library file as a post's media: its still (a video's poster) or, for an
+// uploaded image, the file itself, so the preview shows it.
+export const asMedia = (a) => ({
+  id: a.id,
+  kind: a.kind,
+  name: a.name,
+  src: a.thumb || (a.kind === "image" ? a.url : undefined),
+  w: a.w,
+  h: a.h,
+});
+
 function newForm() {
   const q = parseHashParams();
   const profiles = getConnectedProfiles();
@@ -421,7 +432,7 @@ function newForm() {
     date,
     time: date === D.todayKey() ? D.timeOf(Date.now() + 3600000).replace(/:\d\d$/, ":00") : "09:00",
     labels: [],
-    media: assets.map((a) => ({ id: a.id, kind: a.kind, name: a.name })),
+    media: assets.map(asMedia),
   };
 }
 

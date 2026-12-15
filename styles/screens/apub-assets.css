@@ -1,358 +1,901 @@
 /* APub (flag aPub) — Library and Queues (src/modules/apub/assets/). Owned by
    P3b. Also the pieces Drafts shares: the form dialog (assets/dialog.js), the
-   row menus, the empty state, the screen-reader-only label. */
+   ⋯ menus (menu.js), the screen-reader-only label.
+   Transcribed from prod (content/library/frontend/libs/library/{assets,queues}),
+   its values as DS tokens; borders grey-20 and ink grey-80 minimum (house rules,
+   where prod has #dfe3e9 / grey-10 and grey-60). */
 .apub-assets {
   box-sizing: border-box;
-  width: 100%;
-  max-width: calc(1200px + 2 * var(--ref-spacing-lg));
-  margin: 0 auto;
-  padding: var(--ref-spacing-md) var(--ref-spacing-lg) var(--ref-spacing-xxl);
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-md);
+  min-height: 100%;
   color: var(--ref-color-grey-100);
 }
-
-[data-apub-assets-page] {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-md);
-}
-
-/* The Library's own page: its tools (Recycle bin, view, Create folder, Upload)
-   share the row of the Assets · Queues tabs. */
-.apub-assets:has(> [data-apub-assets-page] > .apub-assets__tools) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 0;
-}
-.apub-assets:has(> [data-apub-assets-page] > .apub-assets__tools) > [data-apub-assets-page] {
-  display: contents;
-}
-.apub-assets:has(> [data-apub-assets-page] > .apub-assets__tools) > .apub-assets__tabs {
-  grid-row: 1;
-  grid-column: 1;
-}
-[data-apub-assets-page] > .apub-assets__tools {
-  grid-row: 1;
-  grid-column: 2;
-  align-self: stretch;
+/* Prod's Library nav (Asset library, Deleted files, Queues), as tabs under the page title. */
+.apub-assets__tabs {
+  flex: none;
+  padding: 0 var(--ref-spacing-md);
+  background: var(--ref-color-white);
   border-bottom: 1px solid var(--ref-color-grey-20);
 }
-.apub-assets:has(> [data-apub-assets-page] > .apub-assets__tools)
-  > [data-apub-assets-page]
-  > :not(.apub-assets__tools) {
-  grid-column: 1 / -1;
+/* The bar under the tabs draws the rule: the DS tabs' own is dropped (Library, a queue's views). */
+.apub-assets__tabs > .ap-tabs-nav,
+.apub-q__views > .ap-tabs-nav {
+  border-bottom: 0;
 }
-
-.apub-assets__head:empty {
-  display: none;
-}
-
-.apub-assets__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ref-spacing-sm);
-  min-height: 40px;
-}
-
-.apub-assets__filters,
-.apub-assets__bulk {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
+[data-apub-assets-page] {
   flex: 1;
-  min-width: 0;
-}
-
-.apub-assets__bulk > span:first-child {
-  font-weight: var(--ref-font-weight-bold);
-  margin-right: var(--ref-spacing-xs);
-}
-
-.apub-assets__search {
-  /* The search gives way first, so the filters hold one row down to 1280. */
-  flex: 1 1 160px;
-  max-width: 240px;
-}
-.apub-assets__filters {
-  gap: var(--ref-spacing-xxs);
-}
-
-.apub-assets__tools {
   display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  margin-left: auto;
+  flex-direction: column;
+  min-height: 0;
 }
 
-.apub-assets__layout {
-  display: inline-flex;
-}
-
-.apub-assets__hint {
-  margin: 0;
-  color: var(--ref-color-grey-80);
-}
-
-.apub-assets__crumbs {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  color: var(--ref-color-grey-80);
-}
-
-.apub-assets__crumbs a {
-  color: var(--ref-color-electric-blue-100);
-  text-decoration: none;
-}
-
-.apub-assets__crumbs [aria-current] {
-  color: var(--ref-color-grey-100);
-  font-weight: var(--ref-font-weight-bold);
-}
-
-/* The grid: folders, then files. */
-.apub-assets__grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* ── Assets: the list, then prod's 210px filter rail on the right ── */
+.apub-lib {
+  flex: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-  gap: var(--ref-spacing-sm);
+  grid-template-columns: minmax(0, 1fr) 210px;
 }
-
-.apub-assets__tile {
+.apub-lib__main {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xxxs);
-  padding: var(--ref-spacing-xs);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--ref-border-radius-md);
-  background: var(--ref-color-white);
-  cursor: pointer;
   min-width: 0;
 }
-
-.apub-assets__tile:hover,
-.apub-assets__tile.is-picked {
-  border-color: var(--ref-color-electric-blue-100);
+/* The top bar: the breadcrumb on the left, the sort, Grid / List, Create New on the right. */
+.apub-lib__bar,
+.apub-lib__bulk {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-md);
+  background: var(--ref-color-white);
+  border-bottom: 1px solid var(--ref-color-grey-20);
 }
-
-.apub-assets__tile .apub-assets__pick {
-  position: absolute;
-  top: var(--ref-spacing-sm);
-  left: var(--ref-spacing-sm);
-  z-index: 1;
+.apub-lib__crumbs,
+.apub-lib__searching {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  min-width: 0;
+  margin-right: auto;
 }
-
-.apub-assets__thumb {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 112px;
-  border-radius: var(--ref-border-radius-sm);
-  background: var(--ref-color-grey-05);
-  color: var(--ref-color-grey-80);
-  overflow: hidden;
+.apub-lib__crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  min-width: 0;
+  max-width: 300px;
+  color: var(--ref-color-grey-100);
+  text-decoration: none;
 }
-
-.apub-assets__thumb img,
-.apub-assets__thumb video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.apub-assets__thumb--small {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-}
-
-.apub-assets__dur {
-  position: absolute;
-  right: var(--ref-spacing-xxs);
-  bottom: var(--ref-spacing-xxs);
-  padding: 0 var(--ref-spacing-xxs);
-  border-radius: var(--ref-border-radius-sm);
-  background: var(--ref-color-grey-100);
-  color: var(--ref-color-white);
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
-}
-
-.apub-assets__name {
+.apub-lib__crumb b {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: var(--ref-font-weight-bold);
 }
-
-.apub-assets__meta {
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
+.apub-lib__crumb i {
+  color: var(--ref-color-electric-blue-100);
+}
+.apub-lib__crumb.is-root i {
   color: var(--ref-color-grey-80);
 }
-
-.apub-assets__labels {
+a.apub-lib__crumb:hover,
+a.apub-lib__crumb:hover i {
+  color: var(--ref-color-electric-blue-100);
+}
+.apub-lib__crumb-sep {
+  font-size: 12px;
+  color: var(--ref-color-grey-80);
+}
+.apub-lib__sort {
+  flex: none;
+  width: auto;
+}
+.apub-lib__views {
+  display: inline-flex;
+  gap: var(--ref-spacing-xxxs);
+  margin-right: var(--ref-spacing-xs);
+}
+.apub-lib__create {
+  flex: none;
+}
+.apub-lib__create .apub-menu__list {
+  z-index: 3;
+}
+/* The bulk bar: Select all, the count, the icon buttons, Publish. */
+.apub-lib__count {
+  margin-right: var(--ref-spacing-xs);
+  color: var(--ref-color-grey-80);
+}
+.apub-lib__publish {
+  margin-left: auto;
+}
+.apub-lib__note,
+.apub-lib__results {
+  box-sizing: border-box;
+  width: auto;
+  margin: var(--ref-spacing-sm) var(--ref-spacing-md) 0;
+}
+.apub-lib__results {
+  color: var(--ref-color-grey-100);
+}
+.apub-lib__content {
+  flex: 1;
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md) var(--ref-spacing-xxl);
+}
+.apub-lib__content > .ap-h4 {
+  margin: var(--ref-spacing-sm) 0 var(--ref-spacing-xs);
+}
+/* Prod's three tile sizes, above the grid on the right. */
+.apub-lib__sizes {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--ref-spacing-xxxs);
 }
-
-.apub-assets__tile--folder {
-  cursor: default;
-}
-
-.apub-assets__grid.is-folders {
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-}
-
-/* A folder is a row: its icon, then its name over its count; the actions on the right. */
-.apub-assets__folder {
+.apub-lib__grid {
+  --tile: 122px;
+  --thumb-h: 87px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--ref-spacing-xs);
+  grid-template-columns: repeat(auto-fill, var(--tile));
+  gap: var(--ref-spacing-xxs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.apub-lib__grid.is-medium {
+  --tile: 142px;
+  --thumb-h: 101px;
+}
+.apub-lib__grid.is-large {
+  --tile: 162px;
+  --thumb-h: 115px;
+}
+
+/* An asset: the thumbnail and its overlay, the name. */
+.apub-lib__asset {
+  box-sizing: border-box;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-white);
+  cursor: pointer;
+  overflow: hidden;
+}
+.apub-lib__asset:hover,
+.apub-lib__asset.is-picked {
+  border-color: var(--ref-color-electric-blue-100);
+}
+.apub-lib__thumb {
+  position: relative;
+  display: flex;
   align-items: center;
-  padding-right: 72px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.apub-assets__folder > i {
-  grid-row: span 2;
+  justify-content: center;
+  height: var(--thumb-h);
+  background: var(--ref-color-grey-05);
   color: var(--ref-color-grey-80);
+  font-size: 24px;
 }
-
-.apub-assets__tile--folder .apub-assets__tile-actions {
-  top: 50%;
-  transform: translateY(-50%);
+.apub-lib__thumb > img,
+.apub-lib__thumb > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.apub-lib__play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ref-color-white);
+  font-size: 16px;
+  pointer-events: none;
+}
+/* Prod's overlay: white at 90%, on hover, focus and selection. */
+.apub-lib__over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(255 255 255 / 90%);
   opacity: 0;
+  transition: opacity var(--ref-animation-short);
 }
-/* Rename and Delete show on the folder you point at or tab into. */
-.apub-assets__tile--folder:hover .apub-assets__tile-actions,
-.apub-assets__tile--folder:focus-within .apub-assets__tile-actions {
+.apub-lib__asset:hover .apub-lib__over,
+.apub-lib__asset:focus-within .apub-lib__over,
+.apub-lib__asset.is-picked .apub-lib__over {
   opacity: 1;
 }
-@media (hover: none) {
-  .apub-assets__tile--folder .apub-assets__tile-actions {
-    opacity: 1;
-  }
+.apub-lib__over-mid {
+  padding: 0 var(--ref-spacing-xs);
+  font-size: var(--ref-font-size-xs);
+  text-align: center;
+  color: var(--ref-color-grey-100);
+}
+.apub-lib__over-tl,
+.apub-lib__over-br,
+.apub-lib__over-bl {
+  position: absolute;
+}
+.apub-lib__over-tl {
+  top: var(--ref-spacing-xxxs);
+  left: var(--ref-spacing-xxxs);
+}
+.apub-lib__over-br {
+  right: var(--ref-spacing-xxxs);
+  bottom: var(--ref-spacing-xxxs);
+}
+.apub-lib__over-bl {
+  left: var(--ref-spacing-xs);
+  bottom: var(--ref-spacing-xs);
+  font-size: 16px;
+  color: var(--ref-color-grey-80);
+}
+.apub-lib__check {
+  position: absolute;
+  top: var(--ref-spacing-xxxs);
+  right: var(--ref-spacing-xxxs);
+  opacity: 0;
+}
+.apub-lib__asset:hover .apub-lib__check,
+.apub-lib__asset:focus-within .apub-lib__check,
+.apub-lib__asset.is-picked .apub-lib__check {
+  opacity: 1;
+}
+.apub-lib__path {
+  display: block;
+  margin-top: calc(-1 * var(--ref-spacing-xxs));
+  padding: 0 var(--ref-spacing-xxs) var(--ref-spacing-xxs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ref-font-size-xs);
+  color: var(--ref-color-grey-80);
+}
+.apub-lib__name {
+  display: block;
+  padding: var(--ref-spacing-xxs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ref-font-size-sm);
 }
 
-.apub-assets__tile-actions {
+/* A folder: prod's tile, the delete and rename buttons on hover or focus. */
+.apub-lib__folder {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(var(--thumb-h) + 8px);
+  padding: var(--ref-spacing-xxs);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-white);
+}
+.apub-lib__folder:hover,
+.apub-lib__folder:focus-within {
+  border-color: var(--ref-color-electric-blue-100);
+}
+.apub-lib__folder-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+  color: var(--ref-color-grey-100);
+  text-decoration: none;
+}
+.apub-lib__folder-open::after {
+  content: "";
   position: absolute;
-  top: var(--ref-spacing-xxs);
-  right: var(--ref-spacing-xxs);
+  inset: 0;
+}
+.apub-lib__folder-open > i {
+  color: var(--ref-color-electric-blue-100);
+}
+.apub-lib__folder-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--ref-font-size-sm);
+  line-height: 17px;
+}
+.apub-lib__folder-count {
+  font-size: var(--ref-font-size-xs);
+  color: var(--ref-color-grey-80);
+}
+.apub-lib__folder-del,
+.apub-lib__folder-ren {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  opacity: 0;
+}
+.apub-lib__folder-del {
+  top: 0;
+}
+.apub-lib__folder-ren {
+  bottom: 0;
+}
+.apub-lib__folder:hover :is(.apub-lib__folder-del, .apub-lib__folder-ren),
+.apub-lib__folder:focus-within :is(.apub-lib__folder-del, .apub-lib__folder-ren) {
+  opacity: 1;
+}
+
+/* The list: a DS table (design-guidelines E1), folders then files. */
+.apub-lib__table {
+  width: 100%;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+}
+.apub-lib__table :is(th, td) {
+  padding: 0 var(--ref-spacing-xs);
+  height: 52px;
+}
+.apub-lib__col-pick {
+  width: 36px;
+}
+.apub-lib__row.is-picked td {
+  background: var(--ref-color-electric-blue-05);
+}
+.apub-lib__rowname {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  color: var(--ref-color-grey-100);
+  text-decoration: none;
+}
+a.apub-lib__rowname:hover {
+  color: var(--ref-color-electric-blue-100);
+}
+.apub-lib__rowfolder {
+  color: var(--ref-color-electric-blue-100);
+}
+.apub-lib__rowcount {
+  font-weight: var(--ref-font-weight-regular);
+  color: var(--ref-color-grey-80);
+}
+.apub-lib__rowthumb {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-grey-05);
+}
+.apub-lib__rowthumb > :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.apub-lib__who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+}
+.apub-lib__rowacts {
+  white-space: nowrap;
+  text-align: right;
+}
+/* The row's actions show on hover or focus (prod); the cell keeps its hairline. */
+.apub-lib__rowacts > * {
+  opacity: 0;
+}
+.apub-lib__row:hover .apub-lib__rowacts > *,
+.apub-lib__row:focus-within .apub-lib__rowacts > * {
+  opacity: 1;
+}
+
+/* The empty states: prod's illustrations. */
+.apub-lib__empty,
+.apub-q__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  max-width: 420px;
+  margin: 0 auto;
+  padding: var(--ref-spacing-xxl) var(--ref-spacing-md);
+  text-align: center;
+}
+.apub-lib__empty > :is(h2, p),
+.apub-q__empty > :is(h2, p) {
+  margin: 0;
+}
+.apub-lib__empty > img,
+.apub-q__empty > img {
+  max-width: 100%;
+  height: auto;
+  margin-bottom: var(--ref-spacing-sm);
+}
+
+/* Prod's drop zone: files dragged over the page. */
+.apub-lib__drop {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ref-spacing-sm);
+  background: rgb(52 69 99 / 70%);
+  color: var(--ref-color-white);
+  text-align: center;
+  pointer-events: none;
+}
+.apub-lib__drop > i {
+  font-size: 80px;
+}
+.apub-lib__drop > p {
+  margin: 0;
+  color: var(--ref-color-white);
+}
+.apub-lib__main.is-dragging > .apub-lib__drop {
   display: flex;
 }
 
-/* The list. */
-.apub-assets__table {
-  width: 100%;
+/* The filter rail: prod's 210px column. */
+.apub-lib__rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+  box-sizing: border-box;
+  padding: var(--ref-spacing-sm);
+  background: var(--ref-color-white);
+  border-left: 1px solid var(--ref-color-grey-20);
 }
-
-.apub-assets__table tr.is-picked td {
-  background: var(--ref-color-electric-blue-05);
+.apub-lib__rail > .ap-h4 {
+  margin: 0;
 }
-
-.apub-assets__table td .ap-tag + .ap-tag {
-  margin-left: var(--ref-spacing-xxxs);
+.apub-lib__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
 }
-
-.apub-assets__pickcol {
-  width: 32px;
+.apub-lib__group > legend {
+  padding: 0;
+  margin-bottom: var(--ref-spacing-xxs);
+  font-weight: var(--ref-font-weight-bold);
 }
-
-.apub-assets__rowname {
+.apub-lib__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+}
+.apub-lib__options > label,
+.apub-lib__rail > label {
+  min-height: 24px;
+}
+.apub-lib__options.is-scroll {
+  max-height: 200px;
+  overflow: auto;
+}
+.apub-lib__option {
   display: inline-flex;
   align-items: center;
+  gap: var(--ref-spacing-xxxs);
+  min-width: 0;
+}
+.apub-lib__option > span:last-child {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Queues ── */
+.apub-q {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* The top bar: Content | Timeslots, the queue shown, the actions. */
+.apub-q__bar {
+  display: flex;
+  align-items: center;
   gap: var(--ref-spacing-xs);
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 0 var(--ref-spacing-md);
+  background: var(--ref-color-white);
+  border-bottom: 1px solid var(--ref-color-grey-20);
 }
-
-.apub-assets__num {
+.apub-q__views {
+  align-self: stretch;
+}
+.apub-q__bar .ap-select {
+  width: auto;
+  flex: none;
+}
+.apub-q__tools {
+  display: inline-flex;
+  gap: var(--ref-spacing-xxs);
+  margin-left: auto;
+}
+.apub-q__content {
+  flex: 1;
+  min-width: 0;
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md) var(--ref-spacing-xxl);
+}
+/* Content: one 362px column per queue, side by side. */
+.apub-q__cols {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-md);
+  overflow-x: auto;
+  padding-bottom: var(--ref-spacing-xs);
+}
+.apub-q__col {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xxs);
+  width: 362px;
+}
+/* The header in the queue's colour at 10%, grey-20 while paused (prod). */
+.apub-q__head {
+  align-self: stretch;
+  padding: var(--ref-spacing-sm);
+  border-radius: var(--ref-border-radius-md);
+  background: color-mix(in srgb, var(--q) 10%, var(--ref-color-white));
+}
+.apub-q__head.is-paused {
+  background: var(--ref-color-grey-20);
+}
+.apub-q__title {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+}
+.apub-q__pill {
+  max-width: 151px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.apub-assets__rowactions {
-  text-align: right;
-  white-space: nowrap;
-}
-
-/* Queues. */
-.apub-queue__dot {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: var(--ref-spacing-xxs);
-  border-radius: 50%;
-  vertical-align: middle;
-}
-
-.apub-queue__dot--blue {
-  background: var(--ref-color-electric-blue-100);
-}
-.apub-queue__dot--green {
-  background: var(--ref-color-green-100);
-}
-.apub-queue__dot--orange {
-  background: var(--ref-color-orange-100);
-}
-.apub-queue__dot--purple {
-  background: var(--ref-color-purple-100);
-}
-.apub-queue__dot--red {
-  background: var(--ref-color-red-100);
-}
-.apub-queue__dot--yellow {
-  background: var(--ref-color-yellow-100);
-}
-.apub-queue__dot--grey {
-  background: var(--ref-color-grey-60);
-}
-
-.apub-queue__name {
+  padding: var(--ref-spacing-xxxs) var(--ref-spacing-xxs);
+  border-radius: var(--ref-border-radius-sm);
+  background: color-mix(in srgb, var(--q) 35%, var(--ref-color-white));
   color: var(--ref-color-grey-100);
   font-weight: var(--ref-font-weight-bold);
   text-decoration: none;
 }
-
-.apub-queue__title {
-  margin: 0;
-  font-size: var(--sys-text-style-subtitle-size);
-  line-height: var(--sys-text-style-subtitle-line-height);
-  font-weight: var(--sys-text-style-subtitle-weight);
+.apub-q__pill:hover {
+  text-decoration: underline;
 }
-
-.apub-queue__profiles {
+.apub-q__count {
   display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xs);
+  align-items: center;
+  justify-content: center;
+  min-width: 25px;
+  height: 25px;
+  box-sizing: border-box;
+  padding: 0 var(--ref-spacing-xxxs);
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-white);
+  color: var(--ref-color-grey-100);
+  font-weight: var(--ref-font-weight-bold);
 }
-
-.apub-queue__text {
-  display: block;
-  max-width: 420px;
+.apub-q__paused {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-xxxs) var(--ref-spacing-xxs);
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-white);
 }
-
-.apub-queue__by {
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
+.apub-q__paused > i {
   color: var(--ref-color-grey-80);
 }
-
-.apub-queue__slots td,
-.apub-queue__slots th {
-  text-align: center;
+.apub-q__title > .apub-menu {
+  margin-left: auto;
 }
-
-.apub-queue__slots th[scope="row"],
-.apub-queue__slots th:first-child {
-  text-align: left;
+.apub-q__head .apub-menu__list,
+.apub-q__entry .apub-menu__list {
+  z-index: 3;
+}
+.apub-q__accounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  margin: var(--ref-spacing-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.apub-q__account {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  font-weight: var(--ref-font-weight-bold);
+}
+.apub-q__noprofile {
+  margin: var(--ref-spacing-sm) 0 0;
+  color: var(--ref-color-grey-80);
+}
+/* No timeslot yet: prod's card, a grey-20 edge instead of its shadow (no nested elevation). */
+.apub-q__noslot {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+}
+.apub-q__noslot > p {
+  margin: 0;
+}
+/* A queued post: prod's card, the compact view of its post. */
+.apub-q__posts {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.apub-q__entry {
+  position: relative;
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-white);
+}
+.apub-q__entry:hover,
+.apub-q__entry:focus-within {
+  border-color: var(--ref-color-electric-blue-100);
+}
+.apub-q__open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+.apub-q__open:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 1px;
+}
+.apub-q__entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ref-color-grey-80);
+}
+.apub-q__entry-head > .apub-menu {
+  position: relative;
+  z-index: 1;
+}
+.apub-q__entry .pp-compact__content {
+  padding: 0;
+}
+.apub-q__by,
+.apub-q__also {
+  margin: var(--ref-spacing-xxs) 0 0;
+  font-size: var(--ref-font-size-xs);
+  color: var(--ref-color-grey-80);
+}
+.apub-q__also {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  padding-top: var(--ref-spacing-xxs);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+.apub-q__also > span {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+}
+/* Timeslots: prod's week, a 57px half-hour row, a slot drawn as 15 minutes. */
+.apub-q__week {
+  --row: 57px;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+  overflow: hidden;
+}
+.apub-q__weekhead,
+.apub-q__weekbody {
+  display: grid;
+  grid-template-columns: 58px repeat(7, minmax(0, 1fr));
+}
+.apub-q__weekhead {
+  border-bottom: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-grey-05);
+}
+.apub-q__weekhead > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--row);
+  font-weight: var(--ref-font-weight-bold);
+}
+.apub-q__clock {
+  border-right: 1px solid var(--ref-color-grey-20);
+  color: var(--ref-color-grey-80);
+}
+.apub-q__weekbody {
+  max-height: calc(100vh - 260px);
+  overflow-y: auto;
+}
+.apub-q__hours {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-grey-05);
+}
+.apub-q__hours > span {
+  flex: none;
+  height: var(--row);
+  font-size: var(--ref-font-size-xs);
+  color: var(--ref-color-grey-80);
+  text-align: center;
+  transform: translateY(-6px);
+}
+.apub-q__day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--ref-color-grey-20);
+}
+.apub-q__day:last-child {
+  border-right: 0;
+}
+.apub-q__cell {
+  flex: none;
+  height: var(--row);
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--ref-color-grey-20);
+  background: none;
+  color: transparent;
+  cursor: pointer;
+}
+.apub-q__cell:hover {
+  background: var(--ref-color-electric-blue-10);
+  color: var(--ref-color-electric-blue-100);
+}
+.apub-q__slot {
+  --n: 1;
+  --k: 0;
+  position: absolute;
+  left: calc(var(--ref-spacing-xxxs) + var(--k) * (100% - 2 * var(--ref-spacing-xxxs)) / var(--n));
+  width: calc((100% - 2 * var(--ref-spacing-xxxs)) / var(--n) - 2px);
+  height: calc(var(--row) / 2 - 2px);
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ref-spacing-xxxs);
+  padding: 0 var(--ref-spacing-xxxs);
+  border: 0;
+  border-radius: var(--ref-border-radius-sm);
+  background: color-mix(in srgb, var(--q) 10%, var(--ref-color-white));
+  color: var(--ref-color-grey-100);
+  font-size: var(--ref-font-size-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+.apub-q__slot > b {
+  min-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.apub-q__slot:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+}
+/* A queue named in a dialog: its pill. */
+.apub-q__chip {
+  display: inline-block;
+  padding: 0 var(--ref-spacing-xxs);
+  border-radius: var(--ref-border-radius-sm);
+  background: color-mix(in srgb, var(--q) 35%, var(--ref-color-white));
+  color: var(--ref-color-grey-100);
+  font-weight: var(--ref-font-weight-bold);
+}
+/* The queue modal: prod's colour chips and its two option cards. */
+.apub-q__colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+}
+.apub-q__color {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ref-spacing-xxs);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  cursor: pointer;
+}
+.apub-q__color::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--q);
+}
+.apub-q__color:hover {
+  border-color: var(--ref-color-electric-blue-100);
+}
+/* Picked: the blue of a selection (house rule), the colour's own tint inside. */
+.apub-q__color:has(input:checked) {
+  border-color: var(--ref-color-electric-blue-100);
+  box-shadow: 0 0 0 1px var(--ref-color-electric-blue-100);
+  background: color-mix(in srgb, var(--q) 15%, var(--ref-color-white));
+}
+.apub-q__color:has(input:focus-visible) {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+}
+.apub-q__color > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.apub-q__color.is-custom::before {
+  border: 1px solid var(--ref-color-grey-20);
+}
+.apub-q__color.is-custom > i {
+  position: absolute;
+  font-size: 12px;
+  color: var(--ref-color-grey-80);
+}
+.apub-q__colorsep {
+  width: 1px;
+  height: 32px;
+  margin: 0 var(--ref-spacing-xxs);
+  background: var(--ref-color-grey-20);
+}
+.apub-q__colors > input[type="color"] {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+.apub-q__option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  cursor: pointer;
+}
+.apub-q__option:has(input:checked) {
+  border-color: var(--ref-color-electric-blue-60);
+  background: var(--ref-color-electric-blue-05);
+}
+.apub-q__option > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.apub-q__option > span:last-child > span {
+  color: var(--ref-color-grey-80);
 }
 
 /* ── Shared with Drafts ────────────────────────────────────────────────── */
@@ -363,25 +906,6 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-
-.apub-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-xxl) var(--ref-spacing-md);
-  text-align: center;
-  color: var(--ref-color-grey-100);
-}
-
-.apub-empty .session__empty-icon {
-  color: var(--ref-color-grey-60);
-}
-
-.apub-empty p {
-  margin: 0;
-  color: var(--ref-color-grey-80);
 }
 
 .apub-menu {
@@ -407,6 +931,19 @@
   width: min(calc(100% - 32px), 480px);
   max-height: calc(100vh - 48px);
   box-shadow: var(--app-shadow-popover-lg);
+}
+
+.apub-dialog--md {
+  width: min(calc(100% - 32px), 550px);
+}
+
+.apub-dialog__w256 {
+  width: 256px;
+  max-width: 100%;
+}
+
+.apub-dialog__start {
+  align-self: flex-start;
 }
 
 .apub-dialog--wide {
@@ -458,10 +995,6 @@
   overflow-y: auto;
 }
 
-.apub-dialog__num {
-  width: 140px;
-}
-
 .apub-dialog__hint {
   margin: 0;
   color: var(--ref-color-grey-80);
@@ -472,6 +1005,10 @@
 }
 
 /* A field's name: the DS form-field label (.ap-form-field > label), also on a legend. */
+legend.apub-dialog__label {
+  margin-bottom: var(--ref-spacing-xxs);
+}
+
 .apub-dialog__label {
   padding: 0;
   font-family: var(--sys-text-style-body-font-family);
@@ -479,18 +1016,4 @@
   font-weight: var(--sys-text-style-body-weight);
   line-height: var(--sys-text-style-body-line-height);
   color: var(--ref-color-grey-100);
-}
-
-.apub-assets__path {
-  margin-right: var(--ref-spacing-xs);
-}
-
-.apub-assets__actions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxxs);
-}
-
-.apub-assets__head > .ap-button:last-child {
-  margin-left: auto;
 }

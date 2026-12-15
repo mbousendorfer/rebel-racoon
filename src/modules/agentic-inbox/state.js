@@ -17,8 +17,8 @@ import {
   INBOX_ITEMS,
   INBOX_RESOLVED,
   INBOX_SENT,
-} from "../../mocks.js?v=3422";
-import { createNotifier } from "../../store-utils.js?v=3422";
+} from "../../mocks.js?v=3423";
+import { createNotifier } from "../../store-utils.js?v=3423";
 
 export const AG = INBOX_AGENTS;
 export const MIN = 60000;
