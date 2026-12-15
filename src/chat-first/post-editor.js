@@ -23,10 +23,10 @@
 //     network's layout, renderNetworkLayout), the app's tooling hidden.
 // A draft that left the chat (scheduled, or in Publishing) reads in Preview only.
 
-import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3400";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3400";
-import { networkLabel, networkIcon, normalizeNetwork, renderAvatar } from "../social-profiles.js?v=3400";
-import { renderPostCard } from "../components/post-card.js?v=3400";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3401";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3401";
+import { networkLabel, networkIcon, normalizeNetwork, renderAvatar } from "../social-profiles.js?v=3401";
+import { renderPostCard } from "../components/post-card.js?v=3401";
 import {
   mentionMode,
   searchMentions,
@@ -37,7 +37,7 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3400";
+} from "../mentions.js?v=3401";
 import {
   registerPanelView,
   openPanelView,
@@ -45,9 +45,9 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3400";
-import { versionOf, publishingOf, formatDayTime } from "./model.js?v=3400";
-import { isFlagOn } from "../feature-flags.js?v=3400";
+} from "../components/right-panel.js?v=3401";
+import { versionOf, publishingOf, formatDayTime, checkLine } from "./model.js?v=3401";
+import { isFlagOn } from "../feature-flags.js?v=3401";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 
@@ -253,7 +253,7 @@ registerPanelView("editor", {
       </header>
       ${raw(
         shown === "preview"
-          ? html`${raw(locked ? renderLocked(post) : "")}
+          ? html`${raw(locked ? renderLocked(post) : checkLine(post))}
               <div class="cfp-editor__preview" data-cfp-editor-preview>${raw(preview(post))}</div>`
           : html`${raw(renderText(post, peek))} ${raw(renderImage(post))} ${raw(renderMentions(post))}`,
       )}

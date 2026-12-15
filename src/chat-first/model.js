@@ -22,16 +22,18 @@
 //   publishingOf(postId)            the schedule-store post a draft became, if any
 //                                   (apub-bridge writes origin.postId)
 //   cardLink(sessionId, postId)     the path that reopens a chat on a card (?card=)
+//   checkLine(post)                 what keeps it from going out, one light line
+//   dropChatDrafts(stockPosts)      a post deleted in Publishing leaves its chat too
 //   editingIn(root)                 the focus is inside a `[data-cfp-editing]` of root:
 //                                   a store-driven repaint waits (right-panel.js: the editor's
 //                                   fields; thread-cards.js: « done » waits for it)
 
-import { isFlagOn } from "../feature-flags.js?v=3400";
-import { formatTimeOfDay, escapeHtml } from "../utils.js?v=3400";
-import { networkIcon, networkLabel } from "../social-profiles.js?v=3400";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3400";
-import { getPosts as getPublishing } from "../schedule-store.js?v=3400";
-import { isPostValid } from "../post-validation.js?v=3400";
+import { isFlagOn } from "../feature-flags.js?v=3401";
+import { formatTimeOfDay, escapeHtml } from "../utils.js?v=3401";
+import { networkIcon, networkLabel } from "../social-profiles.js?v=3401";
+import { getPosts, updatePostContent, removePost } from "../posts-store.js?v=3401";
+import { getPosts as getPublishing } from "../schedule-store.js?v=3401";
+import { isPostValid, validatePost } from "../post-validation.js?v=3401";
 
 export const isChatFirst = () => isFlagOn("chatFirstPosts");
 
@@ -89,6 +91,28 @@ export function postChip({ network, text, meta = "", tag = "span", attrs = "" })
     <i class="${networkIcon(network)} cfp-chip__network" role="img" aria-label="${escapeHtml(networkLabel(network))}"></i>
     <span class="cfp-chip__text">${escapeHtml(words)}</span>${meta ? `<span class="cfp-chip__meta">${escapeHtml(meta)}</span>` : ""}
   </${tag}>`;
+}
+
+// What keeps a draft from going out, as one light line: the card's stat line
+// and the editor's Preview (in place of post-card's infobox, under this FS only).
+export function checkLine(post) {
+  const { errors, warnings } = validatePost(post);
+  const first = errors[0] || warnings[0];
+  if (!first) return "";
+  // Only the media missing is a next step: the warning, not the error.
+  const blocking = errors.some((e) => e.field !== "media");
+  return `<span class="cfp-card__check${blocking ? " is-error" : ""}"><i class="${
+    blocking ? "ap-icon-error_fill" : "ap-icon-warning"
+  }" aria-hidden="true"></i><span>${escapeHtml(first.message)}</span></span>`;
+}
+
+// A post deleted in Publishing takes its draft out of its chat (Matt,
+// 2026-12-15: « Supprimé aussi »): the card goes, and a turn left with no draft
+// renders nothing. Called by the Calendar before it deletes (there is no Undo).
+export function dropChatDrafts(stockPosts) {
+  if (!isChatFirst()) return;
+  for (const p of stockPosts)
+    if (p?.origin?.kind === "chat" && p.origin.postId) removePost(p.origin.sessionId, p.origin.postId);
 }
 
 export const cardLink = (sessionId, postId) => `/session/${sessionId}?card=${encodeURIComponent(postId)}`;

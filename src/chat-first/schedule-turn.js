@@ -36,10 +36,10 @@
 // the dates from the start to the last slot (7 at least), a weekday header
 // toggles `skip[dow]` — the same field as Adjust's checkboxes.
 
-import { html, raw, fold, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3400";
-import { isFlagOn } from "../feature-flags.js?v=3400";
-import { navigate } from "../router.js?v=3400";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3400";
+import { html, raw, fold, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3401";
+import { isFlagOn } from "../feature-flags.js?v=3401";
+import { navigate } from "../router.js?v=3401";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3401";
 import {
   planSlots,
   defaultStrategy,
@@ -48,28 +48,28 @@ import {
   networkOf,
   firstLine,
   CADENCES,
-} from "../schedule-engine.js?v=3400";
-import { getPreset, savePreset } from "../schedule-presets-store.js?v=3400";
-import { getContextById } from "../contexts-store.js?v=3400";
-import { canEdit } from "../playbook-access.js?v=3400";
-import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3400";
-import { sessionPlaybookId } from "../active-playbook.js?v=3400";
-import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3400";
-import { isPostValid } from "../post-validation.js?v=3400";
-import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3400";
-import { requireAccountFor } from "../components/connect-account-modal.js?v=3400";
-import { open as openAssign } from "../components/assign-modal.js?v=3400";
-import { open as openConfirm } from "../components/confirm-modal.js?v=3400";
+} from "../schedule-engine.js?v=3401";
+import { getPreset, savePreset } from "../schedule-presets-store.js?v=3401";
+import { getContextById } from "../contexts-store.js?v=3401";
+import { canEdit } from "../playbook-access.js?v=3401";
+import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3401";
+import { sessionPlaybookId } from "../active-playbook.js?v=3401";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3401";
+import { isPostValid } from "../post-validation.js?v=3401";
+import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3401";
+import { requireAccountFor } from "../components/connect-account-modal.js?v=3401";
+import { open as openAssign } from "../components/assign-modal.js?v=3401";
+import { open as openConfirm } from "../components/confirm-modal.js?v=3401";
 import {
   getThread,
   postChatFirstTurn,
   updateChatFirstTurn,
   postUserTurn,
   postAssistantMessage,
-} from "../assistant.js?v=3400";
-import { activeSessionId } from "../components/right-panel.js?v=3400";
-import { closePostEditor } from "./post-editor.js?v=3400";
-import { publishingOf, formatDayTime, postChip } from "./model.js?v=3400";
+} from "../assistant.js?v=3401";
+import { activeSessionId } from "../components/right-panel.js?v=3401";
+import { closePostEditor } from "./post-editor.js?v=3401";
+import { publishingOf, formatDayTime, postChip } from "./model.js?v=3401";
 
 // The schedule modal's choices (schedule-modal.js keeps its own copy: it is the
 // flag-OFF surface and doesn't export them).
@@ -724,6 +724,8 @@ function renderRhythm(sid, s) {
 function renderResult(message, sid) {
   const n = message.postIds.length;
   const posts = postsOf(sid, message.postIds);
+  // Their drafts deleted (from Publishing): no line about posts that are gone.
+  if (!posts.length) return "";
   const nets = listWords([...new Set(posts.map((p) => networkLabel(networkOf(p))))]);
   const reviewer = message.reviewerId ? getReviewer(message.reviewerId) : null;
   const first = message.slots?.length ? Math.min(...message.slots.map((s) => s.when)) : null;

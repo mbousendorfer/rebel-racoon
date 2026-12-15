@@ -13,8 +13,8 @@
 // The proposals are read only here: a click on an agentic slot goes to the
 // agents (screen.js → agents.onHook), never to this file.
 
-import { newId, plural } from "../../../utils.js?v=3400";
-import { getPath } from "../../../router.js?v=3400";
+import { newId, plural } from "../../../utils.js?v=3401";
+import { getPath } from "../../../router.js?v=3401";
 import {
   getPost,
   getPosts,
@@ -25,20 +25,20 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3400";
-import { getConnectedProfileById, getAccountById } from "../../../social-profiles.js?v=3400";
-import { CURRENT_USER } from "../../../org.js?v=3400";
-import { showToast } from "../../../components/toast.js?v=3400";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3400";
-import { open as askName } from "../../../components/rename-modal.js?v=3400";
-import { isOverlayEscape } from "../../../modal-coordinator.js?v=3400";
+} from "../../../schedule-store.js?v=3401";
+import { getConnectedProfileById, getAccountById } from "../../../social-profiles.js?v=3401";
+import { CURRENT_USER } from "../../../org.js?v=3401";
+import { showToast } from "../../../components/toast.js?v=3401";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3401";
+import { open as askName } from "../../../components/rename-modal.js?v=3401";
+import { isOverlayEscape } from "../../../modal-coordinator.js?v=3401";
 import {
   add as addItem,
   update as updateItem,
   remove as removeItem,
   get as getItem,
-} from "../state/collections.js?v=3400";
-import * as D from "./dates.js?v=3400";
+} from "../state/collections.js?v=3401";
+import * as D from "./dates.js?v=3401";
 import {
   ui,
   readQuery,
@@ -49,9 +49,10 @@ import {
   FILTERS,
   STATUS_LABEL,
   statusKey,
-} from "./model.js?v=3400";
-import { renderPage, keepFocus, BULK_MAX } from "./view.js?v=3400";
-import * as P from "./panel.js?v=3400";
+} from "./model.js?v=3401";
+import { renderPage, keepFocus, BULK_MAX } from "./view.js?v=3401";
+import { dropChatDrafts } from "../../../chat-first/model.js?v=3401";
+import * as P from "./panel.js?v=3401";
 
 let target = null;
 let lastCtx = null;
@@ -426,6 +427,7 @@ function act(kind, id) {
     confirmLabel: "Delete",
     danger: true,
     onConfirm: () => {
+      dropChatDrafts(ids.map(getPost));
       deletePosts(ids);
       for (const x of ids) ui.selected.delete(x);
       if (new URLSearchParams(location.hash.split("?")[1] || "").get("post") === id) P.close();
@@ -462,6 +464,7 @@ function runBulk(kind) {
     confirmLabel: "Delete",
     danger: true,
     onConfirm: () => {
+      dropChatDrafts(del.map(getPost));
       deletePosts(del);
       ui.selected.clear();
       refresh();

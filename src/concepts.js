@@ -7,7 +7,7 @@
 // a definition can never say two different things on two screens.
 // docs/copy/copy-principles.md § Concepts.
 
-import { escapeAttr } from "./utils.js?v=3400";
+import { escapeAttr } from "./utils.js?v=3401";
 
 export const CONCEPTS = {
   playbook: {

@@ -4,7 +4,7 @@
 // prompt) render here. The pure, dependency-free turns stay in thread-turns.js.
 // Moved out of session.js, unchanged.
 
-import { sessionPlaybookId } from "../../active-playbook.js?v=3400";
+import { sessionPlaybookId } from "../../active-playbook.js?v=3401";
 import {
   renderExtractingNotice,
   renderSourceIntakeTurn,
@@ -14,36 +14,36 @@ import {
   renderNotice,
   renderResultCard,
   renderFailedTurn,
-} from "./thread-turns.js?v=3400";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3400";
-import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=3400";
-import { getTopPost } from "../../top-posts-store.js?v=3400";
-import { getTopicById } from "../../topics-store.js?v=3400";
-import { renderTopicsWidget } from "../../components/topic-card.js?v=3400";
+} from "./thread-turns.js?v=3401";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3401";
+import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=3401";
+import { getTopPost } from "../../top-posts-store.js?v=3401";
+import { getTopicById } from "../../topics-store.js?v=3401";
+import { renderTopicsWidget } from "../../components/topic-card.js?v=3401";
 import {
   renderProfileEchoCard,
   networkLabel,
   networkIcon,
   profileForNetwork,
   renderAvatar,
-} from "../../social-profiles.js?v=3400";
-import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=3400";
-import { getIdeas } from "../../library.js?v=3400";
-import { renderRefs, resolveRef } from "../../chat-refs.js?v=3400";
-import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=3400";
-import { getThread, toolName, toolDescription } from "../../assistant.js?v=3400";
-import { getPlans } from "../../post-plan-store.js?v=3400";
-import { getPosts } from "../../posts-store.js?v=3400";
-import { isFlagOn } from "../../feature-flags.js?v=3400";
-import { CURRENT_USER } from "../../org.js?v=3400";
-import { getContextById } from "../../contexts-store.js?v=3400";
-import { needsImageLook } from "../../modules/image-studio/index.js?v=3400";
-import { getFocusKey } from "../../components/right-panel.js?v=3400";
-import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=3400";
-import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=3400";
-import { cardActionsFor } from "../../inline-question.js?v=3400";
-import { renderDraftTurn, renderThreadTurn, renderRevisionEcho } from "../../chat-first/thread-cards.js?v=3400";
-import { renderScheduleTurn } from "../../chat-first/schedule-turn.js?v=3400";
+} from "../../social-profiles.js?v=3401";
+import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=3401";
+import { getIdeas } from "../../library.js?v=3401";
+import { renderRefs, resolveRef } from "../../chat-refs.js?v=3401";
+import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=3401";
+import { getThread, toolName, toolDescription } from "../../assistant.js?v=3401";
+import { getPlans } from "../../post-plan-store.js?v=3401";
+import { getPosts } from "../../posts-store.js?v=3401";
+import { isFlagOn } from "../../feature-flags.js?v=3401";
+import { CURRENT_USER } from "../../org.js?v=3401";
+import { getContextById } from "../../contexts-store.js?v=3401";
+import { needsImageLook } from "../../modules/image-studio/index.js?v=3401";
+import { getFocusKey } from "../../components/right-panel.js?v=3401";
+import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=3401";
+import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=3401";
+import { cardActionsFor } from "../../inline-question.js?v=3401";
+import { renderDraftTurn, renderThreadTurn, renderRevisionEcho } from "../../chat-first/thread-cards.js?v=3401";
+import { renderScheduleTurn } from "../../chat-first/schedule-turn.js?v=3401";
 
 // Flag contentPanel — every result in the thread is a card that opens the side
 // panel on its own objects (data-content-card="kind:key:ids"), and stays

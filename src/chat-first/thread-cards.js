@@ -34,38 +34,38 @@
 // state is the draft (posts-store). What only the view holds (the card being
 // signalled) is module state here, never the DOM.
 
-import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3400";
-import { parseHashParams } from "../url-state.js?v=3400";
+import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3401";
+import { parseHashParams } from "../url-state.js?v=3401";
 import {
   networkLabel,
   networkMeta,
   networksNamedIn,
   getConnectedProfiles,
   profileForNetwork,
-} from "../social-profiles.js?v=3400";
-import { validatePost, isPostValid } from "../post-validation.js?v=3400";
-import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3400";
+} from "../social-profiles.js?v=3401";
+import { validatePost, isPostValid } from "../post-validation.js?v=3401";
+import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3401";
 import {
   postDraftResult,
   postUserTurn,
   postAssistantMessage,
   reportDraftFailure,
   getThread,
-} from "../assistant.js?v=3400";
-import { withPendingChip } from "../draft-flow.js?v=3400";
-import { requireNetworkVoices } from "../network-voice-flow.js?v=3400";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3400";
-import { startDraftImageFlow } from "../draft-image-flow.js?v=3400";
-import * as inlineQuestion from "../inline-question.js?v=3400";
-import { getSources, setSourceUse } from "../sources-stream.js?v=3400";
-import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3400";
-import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3400";
-import { openPostEditor } from "./post-editor.js?v=3400";
-import { proposeScheduling } from "./schedule-turn.js?v=3400";
-import { formatDayTime, postChip } from "./model.js?v=3400";
-import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3400";
-import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3400";
-import { renderPostEchoRow } from "../components/top-post-card.js?v=3400";
+} from "../assistant.js?v=3401";
+import { withPendingChip } from "../draft-flow.js?v=3401";
+import { requireNetworkVoices } from "../network-voice-flow.js?v=3401";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3401";
+import { startDraftImageFlow } from "../draft-image-flow.js?v=3401";
+import * as inlineQuestion from "../inline-question.js?v=3401";
+import { getSources, setSourceUse } from "../sources-stream.js?v=3401";
+import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3401";
+import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3401";
+import { openPostEditor } from "./post-editor.js?v=3401";
+import { proposeScheduling } from "./schedule-turn.js?v=3401";
+import { formatDayTime, postChip, checkLine } from "./model.js?v=3401";
+import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3401";
+import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3401";
+import { renderPostEchoRow } from "../components/top-post-card.js?v=3401";
 
 const postsWord = (n) => (n === 1 ? "1 post" : `${n} posts`);
 const dayTime = formatDayTime;
@@ -122,16 +122,11 @@ function stateOf(post) {
   const { errors, warnings } = locked ? { errors: [], warnings: [] } : validatePost(post);
   const first = left ? null : errors[0] || warnings[0];
   if (!first) return { state, line: state.label === "Ready" ? "" : escapeText(state.label), action: "" };
-  // Only the media missing is a next step: the warning, not the error.
-  const blocking = errors.some((e) => e.field !== "media");
   const media =
     first.field === "media" && !post.isGeneratingImage && networkMeta(post.network)?.requiresMedia !== "video";
   return {
     state,
-    line: html`<span class="cfp-card__check${blocking ? " is-error" : ""}"
-      ><i class="${blocking ? "ap-icon-error_fill" : "ap-icon-warning"}" aria-hidden="true"></i
-      ><span>${first.message}</span></span
-    >`,
+    line: checkLine(post),
     action: media
       ? html`<button type="button" class="ap-button mermaid cfp-card__generate" data-cfp-image-generate="${post.id}">
           <i class="ap-icon-sparkles-mermaid" aria-hidden="true"></i><span>Generate an image</span>

@@ -70,7 +70,9 @@
   color: var(--ref-color-grey-100);
 }
 
-/* Preview is the post the network will show, alone: the app's tooling around
+/* Preview is the post the network will show, alone (what keeps it from going
+   out is the card's light line above it, chat-first/model.js checkLine, in place
+   of post-card's red and orange infoboxes): the app's tooling around
    post-card (select, action rail, feedback, generation context) and its media
    controls stay out (the image is edited in Edit). */
 .cfp-editor__preview .posts__row {
@@ -87,6 +89,8 @@
 .cfp-editor__preview .posts__gencontext-panel,
 .cfp-editor__preview .posts__gencontext-check,
 .cfp-editor__preview .fb--strip,
+.cfp-editor__preview .posts__card-issue.error,
+.cfp-editor__preview .posts__card-issue.warning,
 .cfp-editor__preview .posts__card-image-controls,
 .cfp-editor__preview .posts__card-media-empty,
 .cfp-editor__preview [data-post-first-comment-remove] {
