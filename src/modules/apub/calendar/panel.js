@@ -8,35 +8,35 @@
 // draft lives in `form` and the panel is not rebuilt while it is open, so a
 // repaint (any store change) never eats what is being typed.
 
-import { html, raw, compactNumber, plural } from "../../../utils.js?v=3424";
-import { getPath } from "../../../router.js?v=3424";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3424";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3424";
+import { html, raw, compactNumber, plural } from "../../../utils.js?v=3425";
+import { getPath } from "../../../router.js?v=3425";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3425";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3425";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   networkMeta,
   networkLabel,
-} from "../../../social-profiles.js?v=3424";
-import { validatePost } from "../../../post-validation.js?v=3424";
-import { memberName } from "../../../org.js?v=3424";
-import { getContextById } from "../../../contexts-store.js?v=3424";
-import { agentOf } from "../agents/catalog.js?v=3424";
-import { isChatFirst, cardLink } from "../../../chat-first/model.js?v=3424";
-import { getProposals } from "../state/proposals.js?v=3424";
-import { isOpen } from "../agents/needs-you.js?v=3424";
-import { agentAvatar, fixBlock, asPost, stripOf } from "../agents/pages.js?v=3424";
-import { renderListCard } from "../../../components/post-preview.js?v=3424";
-import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3424";
+} from "../../../social-profiles.js?v=3425";
+import { validatePost } from "../../../post-validation.js?v=3425";
+import { memberName } from "../../../org.js?v=3425";
+import { getContextById } from "../../../contexts-store.js?v=3425";
+import { agentOf } from "../agents/catalog.js?v=3425";
+import { isChatFirst, cardLink } from "../../../chat-first/model.js?v=3425";
+import { getProposals } from "../state/proposals.js?v=3425";
+import { isOpen } from "../agents/needs-you.js?v=3425";
+import { agentAvatar, fixBlock, asPost, stripOf } from "../agents/pages.js?v=3425";
+import { renderListCard } from "../../../components/post-preview.js?v=3425";
+import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3425";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../../../modal-coordinator.js?v=3424";
-import * as D from "./dates.js?v=3424";
-import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3424";
+} from "../../../modal-coordinator.js?v=3425";
+import * as D from "./dates.js?v=3425";
+import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3425";
 import {
   avatar,
   tone,
@@ -48,7 +48,7 @@ import {
   check,
   select,
   keepFocus,
-} from "./view.js?v=3424";
+} from "./view.js?v=3425";
 
 let scrim = null;
 let panel = null;
@@ -140,10 +140,14 @@ export function unmountPanels() {
   noteEl = noteBackdrop = null;
 }
 
-// Prod's list panel head: the title, its subtitle, the state, Close.
-const head = (title, sub = "", side = "") =>
-  html`<header class="apub-cal-panel__head">
-    <div>${raw(title)}${sub ? raw(html`<span class="apub-cal-panel__sub">${raw(sub)}</span>`) : ""}</div>
+// The head, the post sheet's (styles/components/post-sheet.css): a mark, the
+// title with its meta line under it, the state, Close.
+const head = (title, sub = "", side = "", mark = "") =>
+  html`<header class="post-sheet__head">
+    ${raw(mark)}
+    <div class="post-sheet__who">
+      ${raw(title)}${sub ? raw(html`<span class="post-sheet__meta">${raw(sub)}</span>`) : ""}
+    </div>
     ${raw(side)}
     <button type="button" class="ap-icon-button" aria-label="Close" data-apub-cal-close>
       <i class="ap-icon-close"></i>
@@ -203,7 +207,7 @@ function postPanel(id) {
   const p = getPost(id);
   if (!p)
     return (
-      head(`<h2 class="apub-cal-panel__title">Post not found</h2>`) +
+      head(`<h2 class="post-sheet__title">Post not found</h2>`) +
       `<div class="apub-cal-panel__body"><p>It was deleted.</p></div>`
     );
   const group = getPosts({ groupId: p.groupId });
@@ -296,67 +300,92 @@ function postPanel(id) {
   const others = group.filter((g) => g.id !== p.id);
   return html`${raw(
       head(
-        html`<h2 class="apub-cal-panel__title">${profileName(p.profileId, p.network)}</h2>`,
+        html`<h2 class="post-sheet__title">${profileName(p.profileId, p.network)}</h2>`,
         p.when == null ? "No date" : `${D.dayLong(D.keyOf(p.when))}, ${D.clock(p.when)}`,
-        html`<span class="apub-cal-panel__state">${raw(status(p))}</span>`,
+        html`<span class="post-sheet__state">${raw(status(p))}</span>`,
+        avatar(p.profileId, p.network, 32),
       ),
     )}
     ${raw(approval)}
-    <div class="apub-cal-panel__body">
-      ${errors.length
+    <div class="apub-cal-panel__body is-sheet">
+      ${errors.length || fixSection
         ? raw(
-            infobox("warning", "ap-icon-warning", "It can't publish as it is", errors.map((e) => e.message).join(" ")),
+            html`<div class="post-sheet__zone">
+              ${errors.length
+                ? raw(
+                    infobox(
+                      "warning",
+                      "ap-icon-warning",
+                      "It can't publish as it is",
+                      errors.map((e) => e.message).join(" "),
+                    ),
+                  )
+                : ""}
+              ${raw(fixSection)}
+            </div>`,
           )
         : ""}
-      ${raw(postPreview(p, others))} ${raw(fixSection)}
-      ${p.metrics
-        ? raw(
-            html`<dl class="apub-cal-metrics apub-cal-card">
-              ${[
-                ["Impressions", p.metrics.impressions],
-                ["Engagement", p.metrics.engagement],
-                ["Clicks", p.metrics.clicks],
-              ].map(
+      <section class="post-sheet__post" aria-labelledby="apubCalPost">
+        <div class="post-sheet__stage">
+          <h3 class="post-sheet__zone-title" id="apubCalPost">The post</h3>
+          ${raw(postPreview(p, others))}
+        </div>
+        <div class="post-sheet__below">
+          <div class="post-sheet__facts-wrap">
+            <dl class="post-sheet__facts">
+              ${rows.map(
                 ([k, v]) =>
                   html`<div>
                     <dt>${k}</dt>
-                    <dd>${compactNumber(v)}</dd>
+                    <dd>${v}</dd>
                   </div>`,
               )}
-            </dl>`,
+            </dl>
+          </div>
+        </div>
+      </section>
+      ${p.metrics
+        ? raw(
+            html`<section class="post-sheet__zone" aria-labelledby="apubCalResults">
+              <h3 class="post-sheet__zone-title" id="apubCalResults">Results</h3>
+              <dl class="apub-cal-metrics">
+                ${[
+                  ["Impressions", p.metrics.impressions],
+                  ["Engagement", p.metrics.engagement],
+                  ["Clicks", p.metrics.clicks],
+                ].map(
+                  ([k, v]) =>
+                    html`<div>
+                      <dt>${k}</dt>
+                      <dd>${compactNumber(v)}</dd>
+                    </div>`,
+                )}
+              </dl>
+            </section>`,
           )
         : ""}
-      <section class="apub-cal-card apub-cal-panel__section" aria-label="Details">
-        <dl class="apub-cal-facts">
-          ${rows.map(
-            ([k, v]) =>
-              html`<div>
-                <dt>${k}</dt>
-                <dd>${v}</dd>
-              </div>`,
-          )}
-        </dl>
-        ${p.history?.length
-          ? raw(
-              html`<section class="apub-cal-history">
-                <h3>History</h3>
-                <ol>
-                  ${[...p.history]
-                    .reverse()
-                    .map(
-                      (h) =>
-                        html`<li>
-                          <span>${(HISTORY[h.kind] || (() => h.kind))(h)}</span
-                          ><span class="apub-cal-history__by"
-                            >${who(h.by)} · ${D.dayShort(D.keyOf(h.at))}, ${D.clock(h.at)}</span
-                          >
-                        </li>`,
-                    )}
-                </ol>
-              </section>`,
-            )
-          : ""}
-      </section>
+      ${p.history?.length
+        ? raw(
+            html`<details class="post-sheet__history">
+              <summary>
+                <i class="ap-icon-chevron-right" aria-hidden="true"></i>History · ${plural(p.history.length, "change")}
+              </summary>
+              <ol>
+                ${[...p.history]
+                  .reverse()
+                  .map(
+                    (h) =>
+                      html`<li>
+                        <span>${(HISTORY[h.kind] || (() => h.kind))(h)}</span
+                        ><span class="post-sheet__faint"
+                          >${who(h.by)} · ${D.dayShort(D.keyOf(h.at))}, ${D.clock(h.at)}</span
+                        >
+                      </li>`,
+                  )}
+              </ol>
+            </details>`,
+          )
+        : ""}
     </div>
     <footer class="apub-cal-panel__foot">
       <button type="button" class="ap-button ghost red apub-cal-panel__delete" data-apub-cal-delete="${p.id}">
@@ -533,7 +562,7 @@ function formPops() {
 
 function formPanel() {
   const editing = form.id && getPost(form.id);
-  return html`${raw(head(html`<h2 class="apub-cal-panel__title">${editing ? "Edit post" : "Create post"}</h2>`))}
+  return html`${raw(head(html`<h2 class="post-sheet__title">${editing ? "Edit post" : "Create post"}</h2>`))}
     <div class="apub-cal-panel__body apub-cal-form">
       <div class="ap-form-field">
         <label for="apubCalText">Post</label>
@@ -604,7 +633,7 @@ function dayPanel(key) {
   const count = [posts.length && plural(posts.length, "post"), notes.length && plural(notes.length, "note")]
     .filter(Boolean)
     .join(", ");
-  return html`${raw(head(html`<h2 class="apub-cal-panel__title">${D.dayLong(key)}</h2>`, count))}
+  return html`${raw(head(html`<h2 class="post-sheet__title">${D.dayLong(key)}</h2>`, count))}
     <div class="apub-cal-panel__body apub-cal-daypanel">
       ${notes.map(
         (n) =>

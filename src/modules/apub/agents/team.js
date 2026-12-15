@@ -10,21 +10,21 @@
 // (Suggest · Draft · Act), the presets, the Playbooks an agent works on, the
 // limits the code enforces. Pure renders; index.js handles every data-apub-ag-*.
 
-import { html, raw, plural, formatDayLabel, formatTimeOfDay } from "../../../utils.js?v=3424";
-import { getPost } from "../../../schedule-store.js?v=3424";
-import { getContexts, getContextById } from "../../../contexts-store.js?v=3424";
-import { getTopicById, topicTitle } from "../../../topics-store.js?v=3424";
-import { networkLabel, networkIcon, renderAvatar, getAccountById } from "../../../social-profiles.js?v=3424";
-import { CURRENT_USER } from "../../../org.js?v=3424";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3424";
-import { dsSelect } from "../../../screens/clips/shared.js?v=3424";
-import { getProposals } from "../state/proposals.js?v=3424";
-import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3424";
-import { isOpen, needsYouCount } from "./needs-you.js?v=3424";
-import { OPEN_CARDS, isCard } from "./engine.js?v=3424";
-import { getLevel, currentPreset, isOn, getScope } from "./state.js?v=3424";
-import { canUndo, isMove } from "./actions.js?v=3424";
-import { agentAvatar, accountAvatar, brakes, card, edited } from "./pages.js?v=3424";
+import { html, raw, plural, formatDayLabel, formatTimeOfDay } from "../../../utils.js?v=3425";
+import { getPost } from "../../../schedule-store.js?v=3425";
+import { getContexts, getContextById } from "../../../contexts-store.js?v=3425";
+import { getTopicById, topicTitle } from "../../../topics-store.js?v=3425";
+import { networkLabel, networkIcon, renderAvatar, getAccountById } from "../../../social-profiles.js?v=3425";
+import { CURRENT_USER } from "../../../org.js?v=3425";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3425";
+import { dsSelect } from "../../../screens/clips/shared.js?v=3425";
+import { getProposals } from "../state/proposals.js?v=3425";
+import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3425";
+import { isOpen, needsYouCount } from "./needs-you.js?v=3425";
+import { OPEN_CARDS, isCard } from "./engine.js?v=3425";
+import { getLevel, currentPreset, isOn, getScope } from "./state.js?v=3425";
+import { canUndo, isMove } from "./actions.js?v=3425";
+import { agentAvatar, accountAvatar, brakes, card, edited } from "./pages.js?v=3425";
 
 const DAY = 86400000;
 const recent = (now = Date.now()) => getProposals().filter((x) => x.history.at(-1).at >= now - 14 * DAY);

@@ -26,12 +26,12 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3424";
-import { getContextById } from "../contexts-store.js?v=3424";
-import { playbookForNewWork } from "../active-playbook.js?v=3424";
-import { isNewUser } from "../user-mode.js?v=3424";
-import { isFlagOn } from "../feature-flags.js?v=3424";
-import { networkLabel, networkIcon, renderAvatar } from "../social-profiles.js?v=3424";
+} from "../modal-coordinator.js?v=3425";
+import { getContextById } from "../contexts-store.js?v=3425";
+import { playbookForNewWork } from "../active-playbook.js?v=3425";
+import { isNewUser } from "../user-mode.js?v=3425";
+import { isFlagOn } from "../feature-flags.js?v=3425";
+import { networkLabel, networkIcon, renderAvatar } from "../social-profiles.js?v=3425";
 import {
   networkVoice,
   voiceNetworks,
@@ -40,7 +40,7 @@ import {
   baseValue,
   voiceItemsHtml,
   voiceNetTagHtml,
-} from "../voice-parts.js?v=3424";
+} from "../voice-parts.js?v=3425";
 import {
   proposeNetworkVoice,
   saveNetworkVoice,
@@ -49,11 +49,11 @@ import {
   voiceChoices,
   learnPhases,
   LEARN_PHASE_MS,
-} from "../network-voice-flow.js?v=3424";
-import { NETWORK_VOICE_SAMPLE, NETWORK_VOICE_TRAITS } from "../mocks.js?v=3424";
-import "../archie-pixels.js?v=3424";
-import { navigate } from "../router.js?v=3424";
-import { escapeHtml } from "../utils.js?v=3424";
+} from "../network-voice-flow.js?v=3425";
+import { NETWORK_VOICE_SAMPLE, NETWORK_VOICE_TRAITS } from "../mocks.js?v=3425";
+import "../archie-pixels.js?v=3425";
+import { navigate } from "../router.js?v=3425";
+import { escapeHtml } from "../utils.js?v=3425";
 
 const MODAL_ID = "voice-intro";
 const KEY = "archie-voice-intro-seen";
