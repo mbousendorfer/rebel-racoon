@@ -4,7 +4,7 @@
 //
 //   openImageLightbox([{ url, name }], index)
 
-import { escapeHtml, escapeAttr } from "../utils.js?v=3358";
+import { escapeHtml, escapeAttr } from "../utils.js?v=3359";
 
 export function openImageLightbox(images, index = 0) {
   if (!images.length) return;

@@ -12,27 +12,27 @@
 // The intake card lives OUTSIDE [data-batch-rest]; staging-loader ticks repaint
 // only the rest (list + commit), so the field is never clobbered mid-typing.
 
-import * as batchStudio from "../../batch-studio.js?v=3358";
-import { isFlagOn } from "../../feature-flags.js?v=3358";
-import { getConnectedConnectors } from "../../connectors-store.js?v=3358";
-import { escapeHtml, html, raw } from "../../utils.js?v=3358";
-import { dropzoneHTML } from "../../components/dropzone.js?v=3358";
-import { getContextById } from "../../contexts-store.js?v=3358";
-import { renderSourceCard } from "../../components/source-card.js?v=3358";
-import { playbookForNewWork } from "../../active-playbook.js?v=3358";
-import { usableContexts } from "../../playbook-access.js?v=3358";
+import * as batchStudio from "../../batch-studio.js?v=3359";
+import { isFlagOn } from "../../feature-flags.js?v=3359";
+import { getConnectedConnectors } from "../../connectors-store.js?v=3359";
+import { escapeHtml, html, raw } from "../../utils.js?v=3359";
+import { dropzoneHTML } from "../../components/dropzone.js?v=3359";
+import { getContextById } from "../../contexts-store.js?v=3359";
+import { renderSourceCard } from "../../components/source-card.js?v=3359";
+import { playbookForNewWork } from "../../active-playbook.js?v=3359";
+import { usableContexts } from "../../playbook-access.js?v=3359";
 import {
   classifyFile,
   startFileUpload,
   startUrlImport,
   startTextImport,
   startConnectorImport,
-} from "../../sources-stream.js?v=3358";
-import { showToast } from "../../components/toast.js?v=3358";
-import { setHashQuery } from "../../url-state.js?v=3358";
-import { navigate } from "../../router.js?v=3358";
-import { dotColorVar } from "../session.js?v=3358";
-import { buildWorkflowFlow } from "./workflow-flow.js?v=3358";
+} from "../../sources-stream.js?v=3359";
+import { showToast } from "../../components/toast.js?v=3359";
+import { setHashQuery } from "../../url-state.js?v=3359";
+import { navigate } from "../../router.js?v=3359";
+import { dotColorVar } from "../session.js?v=3359";
+import { buildWorkflowFlow } from "./workflow-flow.js?v=3359";
 
 // Origin sub-line for a staged batch source, shown in the source-card's meta row
 // (in place of the usual "N ideas · Processed · Added X").

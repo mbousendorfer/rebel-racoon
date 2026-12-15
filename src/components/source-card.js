@@ -22,10 +22,10 @@
 //
 // Source shape: { id, filename, kind, status, ideaCount, addedAt, ... }
 
-import { iconFor } from "../file-kinds.js?v=3358";
-import { SOURCE_USE_LABEL } from "../sources-stream.js?v=3358";
-import { escapeHtml } from "../utils.js?v=3358";
-import { installMoreMenu } from "./more-menu.js?v=3358";
+import { iconFor } from "../file-kinds.js?v=3359";
+import { SOURCE_USE_LABEL } from "../sources-stream.js?v=3359";
+import { escapeHtml } from "../utils.js?v=3359";
+import { installMoreMenu } from "./more-menu.js?v=3359";
 
 // ── Overflow menu — one open at a time (shared behaviour) ──────────────
 // Per-row Extract / Delete close the menu after firing; the actions run via

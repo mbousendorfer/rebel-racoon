@@ -59,6 +59,41 @@ function seedChatFirstPosts() {
       text: "Q2 is here. Three things we're shipping, and the one number we'll watch every week.",
       origin: { kind: "manual" },
     }),
+    // Founder voice's seeded draft says « Thu · 9:00 », and is scheduled.
+    post("cfp-pub-sos-2", {
+      network: "linkedin",
+      playbookId: "ctx-founder-voice",
+      status: "scheduled",
+      when: at((4 - new Date().getDay() + 7) % 7 || 7, 9),
+      text: "The one founder story we won't tell, and why editorial restraint is a better brand move than another launch anthem.",
+      origin: { kind: "chat", sessionId: "s-state-of-social", postId: "post-sos-2" },
+    }),
+    // Sent for review or saved as a draft: the chat's draft stays as it was.
+    post("cfp-pub-paw-1", {
+      network: "instagram",
+      playbookId: "ctx-pawtrack",
+      status: "unapproved",
+      when: at(4, 20),
+      assigneeIds: ["u-lea"],
+      text: "11:48pm, one missed recall, and a dog who thinks squirrels are a lifestyle.",
+      origin: { kind: "chat", sessionId: "s-pawtrack-walks", postId: "post-paw-1" },
+    }),
+    post("cfp-pub-bjj-2", {
+      network: "facebook",
+      playbookId: "ctx-alliance-bjj",
+      status: "scheduled",
+      when: at(10, 18),
+      text: "Parents ask us if jiu jitsu makes kids aggressive. Saturday is the best answer we have: come and watch an open mat.",
+      origin: { kind: "chat", sessionId: "s-alliance-open-mat", postId: "post-bjj-2" },
+    }),
+    post("cfp-pub-weekly-1", {
+      network: "linkedin",
+      playbookId: "ctx-acme",
+      status: "draft",
+      when: null,
+      text: "Week 12 reach split: Tuesday morning 2.3× Thursday afternoon. Same length, same author, same hashtags.",
+      origin: { kind: "chat", sessionId: "s-weekly-recap", postId: "post-weekly-1" },
+    }),
     post("cfp-pub-noba-draft", {
       network: "instagram",
       playbookId: "ctx-noba",
