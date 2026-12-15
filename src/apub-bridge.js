@@ -11,14 +11,14 @@
 // FS chatFirstPosts writes here too (its Publishing reads the same stock, and
 // reopens a post's chat by its origin), APub ON or not.
 
-import { addToQueue, deletePosts, getPosts, dayKey } from "./schedule-store.js?v=3425";
-import { showToast } from "./components/toast.js?v=3425";
-import { navigate } from "./router.js?v=3425";
-import { queueEntries } from "./schedule-engine.js?v=3425";
-import { isFlagOn } from "./feature-flags.js?v=3425";
-import { profileForNetwork, normalizeNetwork } from "./social-profiles.js?v=3425";
-import { list as listCollection, add as addToCollection } from "./modules/apub/state/collections.js?v=3425";
-import { newId } from "./utils.js?v=3425";
+import { addToQueue, deletePosts, getPosts, dayKey } from "./schedule-store.js?v=3426";
+import { showToast } from "./components/toast.js?v=3426";
+import { navigate } from "./router.js?v=3426";
+import { queueEntries } from "./schedule-engine.js?v=3426";
+import { isFlagOn } from "./feature-flags.js?v=3426";
+import { profileForNetwork, normalizeNetwork } from "./social-profiles.js?v=3426";
+import { list as listCollection, add as addToCollection } from "./modules/apub/state/collections.js?v=3426";
+import { newId } from "./utils.js?v=3426";
 
 // The text as it will go out: paragraphs, then hashtags, then the CTA — what
 // post-validation counts (usedCharacters), so a draft valid in the chat stays valid.

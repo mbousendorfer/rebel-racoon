@@ -10,21 +10,21 @@
 // (Suggest · Draft · Act), the presets, the Playbooks an agent works on, the
 // limits the code enforces. Pure renders; index.js handles every data-apub-ag-*.
 
-import { html, raw, plural, formatDayLabel, formatTimeOfDay } from "../../../utils.js?v=3425";
-import { getPost } from "../../../schedule-store.js?v=3425";
-import { getContexts, getContextById } from "../../../contexts-store.js?v=3425";
-import { getTopicById, topicTitle } from "../../../topics-store.js?v=3425";
-import { networkLabel, networkIcon, renderAvatar, getAccountById } from "../../../social-profiles.js?v=3425";
-import { CURRENT_USER } from "../../../org.js?v=3425";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3425";
-import { dsSelect } from "../../../screens/clips/shared.js?v=3425";
-import { getProposals } from "../state/proposals.js?v=3425";
-import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3425";
-import { isOpen, needsYouCount } from "./needs-you.js?v=3425";
-import { OPEN_CARDS, isCard } from "./engine.js?v=3425";
-import { getLevel, currentPreset, isOn, getScope } from "./state.js?v=3425";
-import { canUndo, isMove } from "./actions.js?v=3425";
-import { agentAvatar, accountAvatar, brakes, card, edited } from "./pages.js?v=3425";
+import { html, raw, plural, formatDayLabel, formatTimeOfDay } from "../../../utils.js?v=3426";
+import { getPost } from "../../../schedule-store.js?v=3426";
+import { getContexts, getContextById } from "../../../contexts-store.js?v=3426";
+import { getTopicById, topicTitle } from "../../../topics-store.js?v=3426";
+import { networkLabel, networkIcon, renderAvatar, getAccountById } from "../../../social-profiles.js?v=3426";
+import { CURRENT_USER } from "../../../org.js?v=3426";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3426";
+import { dsSelect } from "../../../screens/clips/shared.js?v=3426";
+import { getProposals } from "../state/proposals.js?v=3426";
+import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3426";
+import { isOpen, needsYouCount } from "./needs-you.js?v=3426";
+import { OPEN_CARDS, isCard } from "./engine.js?v=3426";
+import { getLevel, currentPreset, isOn, getScope } from "./state.js?v=3426";
+import { canUndo, isMove } from "./actions.js?v=3426";
+import { agentAvatar, accountAvatar, brakes, card, edited } from "./pages.js?v=3426";
 
 const DAY = 86400000;
 const recent = (now = Date.now()) => getProposals().filter((x) => x.history.at(-1).at >= now - 14 * DAY);
@@ -498,7 +498,10 @@ function happened(x) {
   if (x.action === "fix-failed") return ["green", "Retried"];
   if (x.action === "voice-rule") return ["green", "Approved"];
   if (x.action === "fill-queue") return ["green", "Queued"];
-  return ["green", getPost(x.postId)?.status === "draft" ? "Saved as draft" : "Scheduled"];
+  if (x.history.at(-1).note === "Taken to a chat") return ["green", "Taken to a chat"];
+  const post = x.postId && getPost(x.postId);
+  // The decision's verb at its time: a post it put on the calendar was scheduled, even once published.
+  return ["green", !post ? "Approved" : post.status === "draft" ? "Saved as draft" : "Scheduled"];
 }
 
 const playbookOf = (x) => x.playbookId || getPost(x.postId || x.sourcePostId)?.playbookId || null;
@@ -697,16 +700,21 @@ function row(x, agentColumn) {
         )
       : ""}
     <td>
-      <button type="button" class="apub-team__post" ${raw(open)}>
-        <span class="ap-table-cell-text-container">
-          <span class="ap-table-cell-text">${text(x)}</span>
-          ${t
-            ? raw(html`<span class="ap-table-cell-description">From the Topic: ${topicTitle(t)}</span>`)
-            : getContextById(playbookOf(x))
-              ? raw(html`<span class="ap-table-cell-description">${getContextById(playbookOf(x)).name}</span>`)
-              : ""}
-        </span>
-      </button>
+      ${raw(
+        // A row with no post and no text has nothing to open: plain text, not a button.
+        html`<${post || x.post?.text || x.angle ? raw(`button type="button" class="apub-team__post" ${open}`) : raw("span")}>
+          <span class="ap-table-cell-text-container">
+            <span class="ap-table-cell-text">${text(x)}</span>
+            ${
+              t
+                ? raw(html`<span class="ap-table-cell-description">From the Topic: ${topicTitle(t)}</span>`)
+                : getContextById(playbookOf(x))
+                  ? raw(html`<span class="ap-table-cell-description">${getContextById(playbookOf(x)).name}</span>`)
+                  : ""
+            }
+          </span>
+        </${post || x.post?.text || x.angle ? raw("button") : raw("span")}>`,
+      )}
     </td>
     <td>
       <div class="ap-table-cell-text-container">

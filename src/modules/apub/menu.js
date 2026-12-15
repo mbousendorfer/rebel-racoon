@@ -4,7 +4,7 @@
 // prefix: data-apub-<prefix>-menu on the trigger, data-apub-<prefix>-act on an
 // item. Styles: .apub-menu* in apub-assets.css.
 
-import { html, raw } from "../../utils.js?v=3425";
+import { html, raw } from "../../utils.js?v=3426";
 
 // A DS action dropdown: [act, label, icon?, {disabled, tooltip}?] per item.
 export const menuList = (prefix, items, cls = "") =>

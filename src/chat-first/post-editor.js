@@ -22,18 +22,18 @@
 // versions in History. No « Also post to » (Matt, 2026-12-15: « ceci est inutile »).
 // A draft that left the chat (scheduled, or in Publishing) reads only.
 
-import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3425";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3425";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3426";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3426";
 import {
   networkLabel,
   networkIcon,
   normalizeNetwork,
   renderAvatar,
   profileForNetwork,
-} from "../social-profiles.js?v=3425";
-import { validatePost } from "../post-validation.js?v=3425";
-import { renderPostCard } from "../components/post-card.js?v=3425";
-import { status as stateTag } from "../modules/apub/calendar/view.js?v=3425";
+} from "../social-profiles.js?v=3426";
+import { validatePost } from "../post-validation.js?v=3426";
+import { renderPostCard } from "../components/post-card.js?v=3426";
+import { status as stateTag } from "../modules/apub/calendar/view.js?v=3426";
 import {
   mentionMode,
   searchMentions,
@@ -44,7 +44,7 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3425";
+} from "../mentions.js?v=3426";
 import {
   registerPanelView,
   openPanelView,
@@ -52,13 +52,13 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3425";
-import { versionOf, publishingOf, formatDayTime, asSent, qualityOf, scoreBand } from "./model.js?v=3425";
-import { sessionPlaybookId } from "../active-playbook.js?v=3425";
-import { getContextById } from "../contexts-store.js?v=3425";
-import { networkVoice } from "../voice-parts.js?v=3425";
-import { isFlagOn } from "../feature-flags.js?v=3425";
-import { isOverlayEscape } from "../modal-coordinator.js?v=3425";
+} from "../components/right-panel.js?v=3426";
+import { versionOf, publishingOf, formatDayTime, asSent, qualityOf, scoreBand } from "./model.js?v=3426";
+import { sessionPlaybookId } from "../active-playbook.js?v=3426";
+import { getContextById } from "../contexts-store.js?v=3426";
+import { networkVoice } from "../voice-parts.js?v=3426";
+import { isFlagOn } from "../feature-flags.js?v=3426";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3426";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 
