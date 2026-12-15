@@ -36,9 +36,9 @@
 // the dates from the start to the last slot (7 at least), a weekday header
 // toggles `skip[dow]` — the same field as Adjust's checkboxes.
 
-import { html, raw, fold, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3368";
-import { navigate } from "../router.js?v=3368";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3368";
+import { html, raw, fold, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3378";
+import { navigate } from "../router.js?v=3378";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3378";
 import {
   planSlots,
   defaultStrategy,
@@ -47,28 +47,28 @@ import {
   networkOf,
   firstLine,
   CADENCES,
-} from "../schedule-engine.js?v=3368";
-import { getPreset, savePreset } from "../schedule-presets-store.js?v=3368";
-import { getContextById } from "../contexts-store.js?v=3368";
-import { canEdit } from "../playbook-access.js?v=3368";
-import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3368";
-import { sessionPlaybookId } from "../active-playbook.js?v=3368";
-import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3368";
-import { isPostValid } from "../post-validation.js?v=3368";
-import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3368";
-import { requireAccountFor } from "../components/connect-account-modal.js?v=3368";
-import { open as openAssign } from "../components/assign-modal.js?v=3368";
-import { open as openConfirm } from "../components/confirm-modal.js?v=3368";
+} from "../schedule-engine.js?v=3378";
+import { getPreset, savePreset } from "../schedule-presets-store.js?v=3378";
+import { getContextById } from "../contexts-store.js?v=3378";
+import { canEdit } from "../playbook-access.js?v=3378";
+import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3378";
+import { sessionPlaybookId } from "../active-playbook.js?v=3378";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3378";
+import { isPostValid } from "../post-validation.js?v=3378";
+import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3378";
+import { requireAccountFor } from "../components/connect-account-modal.js?v=3378";
+import { open as openAssign } from "../components/assign-modal.js?v=3378";
+import { open as openConfirm } from "../components/confirm-modal.js?v=3378";
 import {
   getThread,
   postChatFirstTurn,
   updateChatFirstTurn,
   postUserTurn,
   postAssistantMessage,
-} from "../assistant.js?v=3368";
-import { activeSessionId } from "../components/right-panel.js?v=3368";
-import { closePostEditor } from "./post-editor.js?v=3368";
-import { publishingOf } from "./model.js?v=3368";
+} from "../assistant.js?v=3378";
+import { activeSessionId } from "../components/right-panel.js?v=3378";
+import { closePostEditor } from "./post-editor.js?v=3378";
+import { publishingOf, formatDayTime, postChip } from "./model.js?v=3378";
 
 // The schedule modal's choices (schedule-modal.js keeps its own copy: it is the
 // flag-OFF surface and doesn't export them).
@@ -90,7 +90,7 @@ const WEEKDAYS = [
 const DAY_MS = 86400000;
 
 const postsWord = (n) => (n === 1 ? "1 post" : `${n} posts`);
-const at = (ts) => `${formatDayLabel(ts)} at ${formatTimeOfDay(ts)}`;
+const at = formatDayTime;
 const hourLabel = (h) => formatTimeOfDay(new Date(2026, 0, 1, h).getTime());
 const listWords = (words) =>
   words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
@@ -153,15 +153,17 @@ function apply(sid, message, change) {
       return { strategy: { ...s, ...change.preset } };
     case "pin": {
       if (change.when <= Date.now()) return null;
-      return { pins: { ...message.pins, [change.postId]: change.when }, selected: change.postId };
+      return { pins: { ...message.pins, [change.postId]: change.when }, selected: change.postId, week: null };
     }
     case "unpin": {
       const pins = { ...message.pins };
       delete pins[change.postId];
       return { pins };
     }
-    case "select":
-      return { selected: change.postId };
+    case "select": // the grid follows the draft to its week
+      return { selected: change.postId, week: null };
+    case "week":
+      return { week: change.monday };
     default:
       return null;
   }
@@ -246,55 +248,66 @@ export function renderScheduleTurn(message, sessionId) {
   const selected = posts.find((p) => p.id === message.selected) || posts[0];
   const valid = posts.every(isPostValid);
   const n = postsWord(posts.length);
-  return html`<div class="chat-turn chat-turn--assistant cfp-schedule" data-cfp-schedule-turn="${message.id}">
-    <p class="cfp-schedule__lead">${raw(planSentence(sessionId, message, posts))}</p>
-    <div class="cfp-schedule__head">
-      <button
-        type="button"
-        class="ap-button ghost blue"
-        data-cfp-schedule-adjust
-        aria-expanded="${message.adjust ? "true" : "false"}"
-      >
-        <span>${message.adjust ? "Done" : "Adjust"}</span>
-      </button>
-    </div>
-    ${message.adjust ? raw(renderAdjust(sessionId, message, posts)) : ""}
-    <ul class="cfp-schedule__rows">
-      ${slots.map((s) => renderRow(message, s, s.post.id === selected.id))}
-    </ul>
-    ${raw(renderHeat(message, slots, selected))}
-    ${valid ? "" : raw(`<p class="cfp-schedule__note">Fix the posts marked above before they go out.</p>`)}
-    <div class="cfp-schedule__foot">
-      <button type="button" class="ap-button ghost grey" data-cfp-schedule-go="draft">Save as drafts</button>
-      <button
-        type="button"
-        class="ap-button stroked grey"
-        data-cfp-schedule-go="assign"
-        ${raw(valid ? "" : "disabled")}
-      >
-        Assign for review
-      </button>
-      <div class="cfp-schedule__split">
-        <div class="ap-split-button primary blue">
-          <button type="button" data-cfp-schedule-go="schedule" ${raw(valid ? "" : "disabled")}>
-            <span>Schedule ${n}</span>
-          </button>
+  return html`<div class="chat-turn chat-turn--ai cfp-turn cfp-schedule" data-cfp-schedule-turn="${message.id}">
+    <i class="ap-icon-archie-official chat-turn-avatar" aria-hidden="true"></i>
+    <div class="cfp-turn__body">
+      <p class="cfp-turn__say">${raw(planSentence(sessionId, message, posts))}</p>
+      <section class="cfp-sheet" aria-label="Schedule ${n}">
+        <header class="cfp-sheet__head">
+          <i class="ap-icon-calendar cfp-schedule__icon" aria-hidden="true"></i>
+          <span class="cfp-sheet__title">Schedule ${n}</span>
           <button
             type="button"
-            class="${message.menu === "all" ? "open" : ""}"
-            aria-label="More ways to send ${n}"
-            aria-haspopup="menu"
-            aria-expanded="${String(message.menu === "all")}"
-            data-cfp-schedule-menu="all"
+            class="ap-button ghost grey"
+            data-cfp-schedule-adjust
+            aria-expanded="${message.adjust ? "true" : "false"}"
+          >
+            <i class="ap-icon-cog" aria-hidden="true"></i><span>${message.adjust ? "Done" : "Adjust"}</span>
+          </button>
+        </header>
+        ${message.adjust ? raw(renderAdjust(sessionId, message, posts)) : ""}
+        <ul class="cfp-schedule__rows">
+          ${slots.map((s) => renderRow(message, s, s.post.id === selected.id))}
+        </ul>
+        ${raw(renderHeat(message, slots, selected))}
+        ${valid ? "" : raw(`<p class="cfp-schedule__note">Fix the posts marked above before they go out.</p>`)}
+        <footer class="cfp-schedule__foot">
+          <button type="button" class="ap-button ghost grey" data-cfp-schedule-go="draft">Save as drafts</button>
+          <button
+            type="button"
+            class="ap-button stroked grey"
+            data-cfp-schedule-go="assign"
             ${raw(valid ? "" : "disabled")}
           >
-            <i class="ap-icon-chevron-down" aria-hidden="true"></i>
+            Assign for review
           </button>
-        </div>
-        ${message.menu === "all"
-          ? raw(menu([{ label: "Publish now", icon: "ap-icon-paper-plane", attrs: 'data-cfp-schedule-go="publish"' }]))
-          : ""}
-      </div>
+          <div class="cfp-schedule__split">
+            <div class="ap-split-button primary blue">
+              <button type="button" data-cfp-schedule-go="schedule" ${raw(valid ? "" : "disabled")}>
+                <span>Schedule ${n}</span>
+              </button>
+              <button
+                type="button"
+                class="${message.menu === "all" ? "open" : ""}"
+                aria-label="More ways to send ${n}"
+                aria-haspopup="menu"
+                aria-expanded="${String(message.menu === "all")}"
+                data-cfp-schedule-menu="all"
+                ${raw(valid ? "" : "disabled")}
+              >
+                <i class="ap-icon-chevron-down" aria-hidden="true"></i>
+              </button>
+            </div>
+            ${message.menu === "all"
+              ? raw(
+                  menu([
+                    { label: "Publish now", icon: "ap-icon-paper-plane", attrs: 'data-cfp-schedule-go="publish"' },
+                  ]),
+                )
+              : ""}
+          </div>
+        </footer>
+      </section>
     </div>
   </div>`;
 }
@@ -392,31 +405,38 @@ function renderRow(message, slot, isSelected) {
   </li>`;
 }
 
-// The rows: the dates from the start (or the earliest slot) to the last slot,
-// 7 at least. The hours: 8am to 9pm, widened to hold every slot.
-function heatFrame(message, slots) {
-  const first = Math.min(
-    startOfDay(message.strategy.startFrom).getTime(),
-    ...slots.map((s) => startOfDay(s.when).getTime()),
-  );
-  const last = Math.max(...slots.map((s) => startOfDay(s.when).getTime()));
-  const count = Math.max(7, Math.round((last - first) / DAY_MS) + 1);
-  const days = Array.from({ length: count }, (_, i) => {
-    const d = new Date(first);
-    d.setDate(d.getDate() + i);
-    return d.getTime();
-  });
+// The grid is a week, Monday first, days as columns: the geometry of
+// Publishing's calendar, where these posts land. It shows the selected draft's
+// week unless the pager moved it; the hours run 8am to 9pm, widened to hold
+// every slot. A plan longer than a week pages, it never grows the grid.
+const mondayOf = (ts) => {
+  const d = startOfDay(ts);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.getTime();
+};
+const addDays = (ts, n) => {
+  const d = new Date(ts);
+  d.setDate(d.getDate() + n);
+  return d.getTime();
+};
+
+function weekFrame(message, slots, selected) {
+  const sel = slots.find((s) => s.post.id === selected.id) || slots[0];
+  const monday = message.week ?? mondayOf(sel ? sel.when : message.strategy.startFrom);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const hrs = slots.map((s) => new Date(s.when).getHours());
   const lo = Math.min(8, ...hrs);
   const hi = Math.max(21, ...hrs);
-  return { days, hours: Array.from({ length: hi - lo + 1 }, (_, i) => lo + i) };
+  const first = mondayOf(Math.min(Date.now(), ...slots.map((s) => s.when)));
+  const last = mondayOf(Math.max(...slots.map((s) => s.when), Date.now()));
+  return { monday, days, hours: Array.from({ length: hi - lo + 1 }, (_, i) => lo + i), first, last };
 }
 
 function renderHeat(message, slots, selected) {
-  const { days, hours } = heatFrame(message, slots);
+  const { monday, days, hours, first, last } = weekFrame(message, slots, selected);
   const net = networkOf(selected);
   const name = networkLabel(net);
-  const grid = bestTimeGrid(net, days, hours);
+  const grid = bestTimeGrid(net, days, hours); // a row per day, a cell per hour
   const max = Math.max(...grid.flatMap((r) => r.cells.map((c) => c.interactions)));
   const pinsAt = new Map(); // "day|hour" → slots
   for (const s of slots) {
@@ -426,38 +446,48 @@ function renderHeat(message, slots, selected) {
   const skip = new Set(message.strategy.skip);
   const now = Date.now();
   const selSlot = slots.find((s) => s.post.id === selected.id);
-  // Roving tabindex: the one cell Tab lands on is the selected draft's.
+  // Roving tabindex: the one stop is the selected draft's cell, else the first.
   const focusKey = selSlot ? `${startOfDay(selSlot.when).getTime()}|${new Date(selSlot.when).getHours()}` : null;
-  const head = hours
-    .map((h) => `<span class="cfp-schedule__hour" aria-hidden="true">${h % 3 === 0 ? hourLabel(h) : ""}</span>`)
-    .join("");
-  const rows = grid
-    .map((row, r) => {
-      const ts = days[r];
-      const off = skip.has(row.dow);
-      const w = WEEKDAYS.find((x) => x.dow === row.dow);
-      const dayBtn = html`<button
+  const focusInWeek = focusKey && days.some((d) => focusKey.startsWith(`${d}|`));
+  const today = startOfDay(now).getTime();
+  const head = days
+    .map((ts, c) => {
+      const dow = new Date(ts).getDay();
+      const off = skip.has(dow);
+      const w = WEEKDAYS.find((x) => x.dow === dow);
+      const d = new Date(ts);
+      return html`<button
         type="button"
-        class="cfp-schedule__day${off ? " is-off" : ""}"
-        data-cfp-schedule-day="${row.dow}"
+        role="columnheader"
+        class="cfp-schedule__day${off ? " is-off" : ""}${ts === today ? " is-today" : ""}"
+        tabindex="-1"
+        data-cfp-schedule-day="${dow}"
+        data-r="-1"
+        data-c="${c}"
         aria-pressed="${off ? "true" : "false"}"
         aria-label="${off ? `${w.long}s skipped. Include ${w.long}s` : `Skip ${w.long}s`}"
         data-tooltip="${off ? `Include ${w.long}s` : `Skip ${w.long}s`}"
       >
-        ${formatDayLabel(ts)}
+        <span>${w.short}</span> <span class="cfp-schedule__date">${d.getDate()}</span>
       </button>`;
-      const cells = row.cells
-        .map((c, col) => {
+    })
+    .join("");
+  const rows = hours
+    .map((hour, r) => {
+      const cells = days
+        .map((ts, c) => {
+          const cell = grid[c].cells.find((x) => x.hour === hour) || { interactions: 0, bestTime: false };
+          const off = skip.has(grid[c].dow);
           const when = new Date(ts);
-          when.setHours(c.hour, 0, 0, 0);
-          const k = `${ts}|${c.hour}`;
+          when.setHours(hour, 0, 0, 0);
+          const k = `${ts}|${hour}`;
           const here = pinsAt.get(k) || [];
           const past = when.getTime() <= now;
-          const lvl = Math.max(1, Math.round((c.interactions / max) * 5));
+          const lvl = Math.max(1, Math.round((cell.interactions / max) * 5));
           const label = [
-            `${formatDayLabel(ts)}, ${hourLabel(c.hour)}`,
-            `${c.interactions} interactions on past ${name} posts`,
-            c.bestTime ? `${name}'s best time` : "",
+            `${formatDayLabel(ts)}, ${hourLabel(hour)}`,
+            `${cell.interactions} interactions on past ${name} posts`,
+            cell.bestTime ? `${name}'s best time` : "",
             off ? "day skipped" : "",
             ...here.map((s) => `${networkLabel(networkOf(s.post))} post here`),
           ]
@@ -465,14 +495,14 @@ function renderHeat(message, slots, selected) {
             .join(", ");
           const cls = [
             "cfp-schedule__cell",
-            off ? "is-off" : `is-l${lvl}`,
-            c.bestTime ? "is-best" : "",
+            off || past ? "is-off" : `is-l${lvl}`,
+            cell.bestTime && !past ? "is-best" : "",
             here.length ? "has-pin" : "",
             here.some((s) => s.post.id === selected.id) ? "is-selected" : "",
           ]
             .filter(Boolean)
             .join(" ");
-          const tab = (focusKey ? k === focusKey : r === 0 && col === 0) ? "0" : "-1";
+          const tab = (focusInWeek ? k === focusKey : r === 0 && c === 0) ? "0" : "-1";
           return html`<button
             type="button"
             class="${cls}"
@@ -480,7 +510,7 @@ function renderHeat(message, slots, selected) {
             tabindex="${tab}"
             data-cfp-schedule-cell="${when.getTime()}"
             data-r="${r}"
-            data-c="${col}"
+            data-c="${c}"
             ${raw(here.length ? `data-cfp-schedule-pin="${here[0].post.id}"` : "")}
             ${raw(past ? 'aria-disabled="true"' : "")}
             aria-label="${label}"
@@ -495,17 +525,53 @@ function renderHeat(message, slots, selected) {
           </button>`;
         })
         .join("");
-      return `<div role="row" class="cfp-schedule__grid-row"><span role="rowheader">${dayBtn}</span>${cells}</div>`;
+      return `<div role="row" class="cfp-schedule__grid-row"><span role="rowheader" class="cfp-schedule__hour">${
+        hour % 2 === 0 ? hourLabel(hour) : ""
+      }</span>${cells}</div>`;
     })
     .join("");
+  // The other weeks of the plan: how many posts each side.
+  const before = slots.filter((s) => s.when < monday).length;
+  const after = slots.filter((s) => s.when >= addDays(monday, 7)).length;
+  const pager = html`<div class="cfp-schedule__week">
+    <button
+      type="button"
+      class="ap-icon-button ghost"
+      data-cfp-schedule-week="${addDays(monday, -7)}"
+      aria-label="Previous week${before ? `, ${postsWord(before)}` : ""}"
+      ${raw(monday <= first ? "disabled" : "")}
+    >
+      <i class="ap-icon-chevron-left" aria-hidden="true"></i>
+    </button>
+    <span class="cfp-schedule__week-label">Week of ${formatDayLabel(monday)}</span>
+    <button
+      type="button"
+      class="ap-icon-button ghost"
+      data-cfp-schedule-week="${addDays(monday, 7)}"
+      aria-label="Next week${after ? `, ${postsWord(after)}` : ""}"
+      ${raw(monday >= last ? "disabled" : "")}
+    >
+      <i class="ap-icon-chevron-right" aria-hidden="true"></i>
+    </button>
+    ${raw(
+      before || after
+        ? `<span class="cfp-schedule__elsewhere">${[
+            before ? `${postsWord(before)} the week before` : "",
+            after ? `${postsWord(after)} later` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")}</span>`
+        : "",
+    )}
+  </div>`;
   return html`<div class="cfp-schedule__heat">
+    ${raw(pager)}
     <div
       class="cfp-schedule__grid"
       role="grid"
       aria-label="Interactions on past ${name} posts, by day and hour. Pick a time to move the ${name} post there"
-      style="--cfp-hours: ${hours.length}"
     >
-      <div class="cfp-schedule__grid-row" aria-hidden="true"><span></span>${raw(head)}</div>
+      <div role="row" class="cfp-schedule__grid-row cfp-schedule__grid-head"><span></span>${raw(head)}</div>
       ${raw(rows)}
     </div>
     <p class="cfp-schedule__legend">
@@ -665,15 +731,47 @@ function renderResult(message, sid) {
     publish: `Published ${postsWord(n)} on ${nets}.`,
   }[message.action];
   if (message.status === "undone")
-    return html`<div class="chat-turn chat-turn--assistant cfp-schedule-result">
-      <p class="cfp-schedule__note">Undone. ${n === 1 ? "The post is" : `The ${n} posts are`} back in this chat.</p>
+    return html`<div class="chat-turn chat-turn--ai cfp-turn cfp-schedule-result">
+      <div class="cfp-turn__body">
+        <p class="cfp-turn__say">Undone. ${n === 1 ? "The post is" : `The ${n} posts are`} back in this chat.</p>
+      </div>
     </div>`;
-  return html`<div class="chat-turn chat-turn--assistant cfp-schedule-result">
-    <p>
-      ${said}
-      <button type="button" class="ap-link" data-cfp-schedule-view>View in Publishing</button> ·
-      <button type="button" class="ap-link" data-cfp-schedule-undo="${message.id}">Undo</button>
-    </p>
+  // The posts that left, each at its smallest with where it went.
+  const whenOf = new Map((message.slots || []).map((sl) => [sl.postId, sl.when]));
+  const where = (p) =>
+    ({
+      schedule: formatDayTime(whenOf.get(p.id)),
+      draft: "Draft",
+      assign: `In review${reviewer ? ` · ${reviewer.name}` : ""}`,
+      publish: "Published",
+    })[message.action];
+  const chips = posts
+    .map((p) =>
+      postChip({
+        network: networkOf(p),
+        text: firstLine(p),
+        meta: where(p),
+        tag: "button",
+        attrs: `data-cfp-show="${p.id}" aria-label="Show the ${networkLabel(networkOf(p))} post"`,
+      }),
+    )
+    .join("");
+  return html`<div class="chat-turn chat-turn--ai cfp-turn cfp-schedule-result">
+    <div class="cfp-turn__body">
+      <p class="cfp-turn__say">${said}</p>
+      <div class="cfp-echo">${raw(chips)}</div>
+      <p class="cfp-turn__links">
+        <button
+          type="button"
+          class="ap-link"
+          data-cfp-schedule-view="${first ? new Date(mondayOf(first)).toLocaleDateString("en-CA") : ""}"
+        >
+          View in Publishing
+        </button>
+        ·
+        <button type="button" class="ap-link" data-cfp-schedule-undo="${message.id}">Undo</button>
+      </p>
+    </div>
   </div>`;
 }
 
@@ -830,7 +928,10 @@ let suppressClick = false;
 
 document.addEventListener("click", (event) => {
   const t = event.target;
-  if (t.closest("[data-cfp-schedule-view]")) return navigate("/publishing");
+  const view = t.closest("[data-cfp-schedule-view]");
+  // Publishing opens on the week the first post went to: where it was placed.
+  if (view)
+    return navigate(`/publishing${view.dataset.cfpScheduleView ? `?week=${view.dataset.cfpScheduleView}` : ""}`);
   const undo = t.closest("[data-cfp-schedule-undo]");
   if (undo) {
     const sid = activeSessionId();
@@ -841,7 +942,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   const el = t.closest(
-    "[data-cfp-schedule-cell],[data-cfp-schedule-day],[data-cfp-schedule-select],[data-cfp-schedule-reset],[data-cfp-schedule-adjust],[data-cfp-schedule-cadence],[data-cfp-schedule-preset],[data-cfp-schedule-go],[data-cfp-schedule-menu]",
+    "[data-cfp-schedule-cell],[data-cfp-schedule-week],[data-cfp-schedule-day],[data-cfp-schedule-select],[data-cfp-schedule-reset],[data-cfp-schedule-adjust],[data-cfp-schedule-cadence],[data-cfp-schedule-preset],[data-cfp-schedule-go],[data-cfp-schedule-menu]",
   );
   const c = el && ctx(el);
   if (!c) return;
@@ -858,6 +959,9 @@ document.addEventListener("click", (event) => {
     if (pinsHere && d.cfpSchedulePin !== selected) change(sid, message, { type: "select", postId: d.cfpSchedulePin });
     else if (selected) change(sid, message, { type: "pin", postId: selected, when: Number(d.cfpScheduleCell) });
     refocus(`[data-cfp-schedule-turn="${message.id}"] [data-r="${d.r}"][data-c="${d.c}"]`);
+  } else if (d.cfpScheduleWeek) {
+    if (el.disabled) return;
+    change(sid, message, { type: "week", monday: Number(d.cfpScheduleWeek) });
   } else if (d.cfpScheduleDay) {
     const dow = Number(d.cfpScheduleDay);
     change(sid, message, { type: "skip", dows: [dow], on: !message.strategy.skip.includes(dow) });
@@ -912,7 +1016,7 @@ document.addEventListener("change", (event) => {
 
 // The grid moves with the arrows (one Tab stop); Escape closes an open menu.
 document.addEventListener("keydown", (event) => {
-  const cell = event.target.closest?.("[data-cfp-schedule-cell]");
+  const cell = event.target.closest?.("[data-cfp-schedule-cell],[data-cfp-schedule-day]");
   if (cell) {
     const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[event.key];
     if (!step) return;

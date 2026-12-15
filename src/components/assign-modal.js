@@ -26,10 +26,11 @@ import {
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3368";
-import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER, getReviewer, hasProfileAccess } from "../org.js?v=3368";
-import { profileForNetwork } from "../social-profiles.js?v=3368";
-import { html, raw, escapeText, escapeAttr, formatDayLabel, fold } from "../utils.js?v=3368";
+} from "../modal-coordinator.js?v=3378";
+import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER, getReviewer, hasProfileAccess } from "../org.js?v=3378";
+import { profileForNetwork } from "../social-profiles.js?v=3378";
+import { isFlagOn } from "../feature-flags.js?v=3378";
+import { html, raw, escapeText, escapeAttr, formatDayLabel, fold } from "../utils.js?v=3378";
 
 const MODAL_ID = "assignReview";
 
@@ -286,6 +287,10 @@ export function open({ posts, onConfirm, reviewerId = null } = {}) {
     onConfirm: typeof onConfirm === "function" ? onConfirm : null,
   };
   render();
+  // FS chatFirstPosts: a draft sent for review stays in its chat (its card says « In review »).
+  modal.querySelector(".ap-dialog-subtitle").textContent = isFlagOn("chatFirstPosts")
+    ? "They stay in this chat and wait for approval in Agorapulse."
+    : "They leave this chat and wait for approval in Agorapulse.";
   showOverlay(modal, backdrop);
   document.body.classList.add("has-modal");
   setTimeout(() => modal.querySelector(".ap-select-trigger")?.focus({ preventScroll: true }), 0);

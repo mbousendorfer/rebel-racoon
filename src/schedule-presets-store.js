@@ -8,8 +8,10 @@
 // it answers "what job should Archie run?", not "who are you?" — the third
 // question of the inclusion test in CONCEPTS.md §1. It is operational config,
 // so the data stays per Playbook and only its owner changes: this store,
-// written from the one surface that reads it (the schedule modal's Adjust
-// panel). ⚠️ It must never become a section of the fiche.
+// written from the surfaces that read it, both a scheduling surface: the
+// schedule modal's Adjust panel and, under the FS chatFirstPosts, the
+// scheduling turn's Adjust (chat-first/schedule-turn.js). ⚠️ It must never
+// become a section of the fiche.
 //
 // The start date is NOT part of a preset: it is a date, meaningless the next
 // time the modal opens. The modal always starts from tomorrow.
@@ -24,7 +26,7 @@
 // Preset shape: { cadence, timeOfDay, skip: number[] } — the ids the modal's
 // CADENCES / TIMES_OF_DAY declare, `skip` as sunday-first weekday numbers.
 
-import { createNotifier } from "./store-utils.js?v=3368";
+import { createNotifier } from "./store-utils.js?v=3378";
 
 const presets = new Map(); // playbookId → Preset
 

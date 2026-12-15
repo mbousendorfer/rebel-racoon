@@ -71,6 +71,7 @@ Les clés en service, hors celles du tableau ci-dessus :
   - `/calendar` : `view` (list · week · month · grid), `date` (l'ancre de la période, `YYYY-MM-DD`), `day` (le panneau jour), les filtres en listes séparées par des virgules `status`, `assignee`, `label`, `format`, `media`, `creator`, `content`, et `profiles` (absent = tous, `none` = aucun).
   - `/publishing` : `needs=1` (Needs you en plein écran). `/publishing/activity` : `filter` (done · approved · edited · dismissed, dit Rejected · undone) et `agent`.
   - `/library` : `folder=<id>` (le dossier ouvert), `bin=1` (la corbeille). `/library/queues/:id` : `view=timeslots`.
+- **Publishing du FS `chatFirstPosts`** (`screens/publishing.js`, `aPub` OFF) : `view` (week, par défaut · month · list), `week` (le lundi montré, `YYYY-MM-DD`, jamais avant cette semaine ; « View in Publishing » d'un tour de scheduling y mène, sur la semaine du premier post), `month` (`YYYY-MM`, jamais avant ce mois), `network`, `playbook` (jamais `pb`).
 
 `session.js` `readQuery()` lit encore `tab`, `view`, `focusIdea`, `focusPost`, `focusSource`, `postsFilter`, `postsNetwork`, `populated` : restes du workspace Content à onglets. Plus aucun écran ne rend ces onglets ni ne pose `focus*` ; `?tab=posts` (encore écrit par le picker de l'Ask d'une source) se lit comme `content`. Ne pas s'appuyer dessus pour un nouveau lien : le panneau, c'est `?panel=`.
 

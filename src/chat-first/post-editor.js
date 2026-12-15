@@ -19,23 +19,22 @@
 //     image controls (Generate an image, Image Studio, Add / Replace, Remove)
 //     are the drafts panel's `data-post-*`, which the panel's own click
 //     listener already routes (drafts-view handleDraftsClick): not wired twice.
-//   - the text: a hand edit, saved on every keystroke with no version (a version
-//     is what Archie or a typed ask makes, model.js); the preview under it is
-//     patched in place, the panel isn't repainted under the caret.
+//   - no text field: the words are written in the card, in the thread (the
+//     thread is the document); this preview follows them as they're saved.
 //   - the mentions (mentions.js): searched on LinkedIn, Facebook and X, typed on
 //     Instagram and TikTok, none on YouTube.
 //   - « Also post to »: a copy of the draft for another network the chat can
 //     write for, as a new drafts turn in the thread (so it gets its card).
 // A scheduled draft is read-only here: the stock holds its snapshot.
 
-import { html, raw, escapeText, escapeAttr, formatTimeOfDay } from "../utils.js?v=3368";
+import { html, raw, escapeText, escapeAttr, formatTimeOfDay } from "../utils.js?v=3378";
 import {
   getPosts,
   addPostDraft,
   attachImageToDraft,
   attachCarouselToDraft,
   updatePostContent,
-} from "../posts-store.js?v=3368";
+} from "../posts-store.js?v=3378";
 import {
   networkLabel,
   networkIcon,
@@ -43,8 +42,8 @@ import {
   normalizeNetwork,
   draftDestinations,
   renderAvatar,
-} from "../social-profiles.js?v=3368";
-import { renderPostCard } from "../components/post-card.js?v=3368";
+} from "../social-profiles.js?v=3378";
+import { renderPostCard } from "../components/post-card.js?v=3378";
 import {
   mentionMode,
   searchMentions,
@@ -55,9 +54,9 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3368";
-import { postDraftResult, getThread } from "../assistant.js?v=3368";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3368";
+} from "../mentions.js?v=3378";
+import { postDraftResult, getThread } from "../assistant.js?v=3378";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3378";
 import {
   registerPanelView,
   openPanelView,
@@ -65,34 +64,11 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3368";
-import { versionOf, publishingOf } from "./model.js?v=3368";
+} from "../components/right-panel.js?v=3378";
+import { versionOf, publishingOf } from "./model.js?v=3378";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 const firstLine = (post) => (post.text?.[0] || "").trim();
-
-// The text as one field: paragraphs, then the hashtags on a line, then the CTA,
-// a blank line between blocks (the way it publishes).
-function serialize(post) {
-  const blocks = [...(post.text || [])];
-  if (post.hashtags?.length) blocks.push(post.hashtags.map((h) => `#${h}`).join(" "));
-  if (post.cta) blocks.push(post.cta);
-  return blocks.join("\n\n");
-}
-
-// Back again: the hashtag-only block becomes the hashtags, every other block a
-// paragraph (the CTA folds into the text, as in the drafts panel's editor).
-function parse(value) {
-  const text = [];
-  let hashtags = [];
-  for (const block of value.replace(/\r/g, "").split(/\n\s*\n+/)) {
-    const b = block.trim();
-    if (!b) continue;
-    if (!hashtags.length && /^(#\S+\s*)+$/.test(b)) hashtags = b.split(/\s+/).map((t) => t.replace(/^#/, ""));
-    else text.push(b);
-  }
-  return { text, hashtags, cta: "" };
-}
 
 const preview = (post) => renderPostCard(post, { railActions: [] });
 
@@ -202,7 +178,7 @@ function renderLocked(post) {
 }
 
 registerPanelView("editor", {
-  title: "Edit post",
+  title: "Preview",
   render({ sessionId, postId }) {
     const post = findPost(sessionId, postId);
     if (!post) return "";
@@ -212,7 +188,7 @@ registerPanelView("editor", {
     return html`<div class="cfp-editor${locked ? " is-locked" : ""}" data-cfp-editor="${post.id}">
       <header class="cfp-editor__head">
         <i class="${networkIcon(net)}" aria-hidden="true"></i>
-        <h2 class="cfp-editor__title">${networkLabel(net)} post</h2>
+        <h2 class="cfp-editor__title">${networkLabel(net)} preview</h2>
         ${raw(v > 1 ? `<span class="cfp-editor__muted">Version ${v}</span>` : "")}
         <button
           type="button"
@@ -226,30 +202,10 @@ registerPanelView("editor", {
       </header>
       ${raw(locked ? renderLocked(post) : "")}
       <div class="cfp-editor__preview" data-cfp-editor-preview>${raw(preview(post))}</div>
-      ${raw(locked ? "" : renderText(post))} ${raw(locked ? "" : renderMentions(post))}
-      ${raw(renderAlsoPostTo(sessionId, post))}
+      ${raw(locked ? "" : renderMentions(post))} ${raw(renderAlsoPostTo(sessionId, post))}
     </div>`;
   },
 });
-
-// A scheduled draft has no text field: the preview above already reads it.
-function renderText(post) {
-  return html`<section class="cfp-editor__section">
-    <div class="ap-form-field" data-cfp-editing>
-      <label for="cfpEditorText">Text</label>
-      <div class="ap-textarea-field resizable">
-        <textarea
-          id="cfpEditorText"
-          rows="8"
-          data-cfp-editor-text="${post.id}"
-          ${raw(post.isRegenerating ? "disabled" : "")}
-        >
-${serialize(post)}</textarea
-        >
-      </div>
-    </div>
-  </section>`;
-}
 
 export function openPostEditor(sessionId, postId) {
   openPanelView("editor", { sessionId, postId });
@@ -264,31 +220,7 @@ export function closePostEditor() {
 const editorOf = (el) => el?.closest?.("[data-cfp-editor]");
 const sidOf = () => getPanelView()?.props?.sessionId || activeSessionId();
 
-// The preview and the mention rows follow the text without repainting the
-// panel (the caret stays in the field).
-function patch(root, post) {
-  const p = root.querySelector("[data-cfp-editor-preview]");
-  if (p) p.innerHTML = preview(post);
-  const m = root.querySelector("[data-cfp-editor-mentions]");
-  if (m) m.innerHTML = renderMentionList(post);
-}
-
-// The text reaches the store once the typing pauses, not on every keystroke:
-// each store write repaints the whole thread (session.js). The pending write
-// holds its own ids, so closing the panel mid-word loses nothing.
-// ponytail: one pending write, enough while a single editor is open.
-let pending = null;
-let timer = 0;
-function flush() {
-  clearTimeout(timer);
-  if (!pending) return;
-  const { sid, postId, value } = pending;
-  pending = null;
-  updatePostContent(sid, postId, { ...parse(value), revision: null });
-}
-
 function save(sid, post, partial) {
-  flush();
   // A hand edit: the marks of Archie's last rewrite would no longer be true.
   updatePostContent(sid, post.id, { ...partial, revision: null });
   renderPanel();
@@ -300,14 +232,6 @@ document.addEventListener("input", (event) => {
   const sid = sidOf();
   const post = findPost(sid, root.dataset.cfpEditor);
   if (!post) return;
-  if (event.target.matches("[data-cfp-editor-text]")) {
-    // The preview follows every keystroke; the store (and the card) on a pause.
-    pending = { sid, postId: post.id, value: event.target.value };
-    clearTimeout(timer);
-    timer = setTimeout(flush, 250);
-    patch(root, { ...post, ...parse(event.target.value) });
-    return;
-  }
   const field = event.target.closest("[data-cfp-editor-mention]");
   if (field?.dataset.cfpEditorMention === "search") showResults(root, post, field.value);
 });
@@ -353,10 +277,6 @@ function mention(sid, post, account) {
   else renderPanel();
 }
 
-document.addEventListener("focusout", (event) => {
-  if (event.target.matches?.("[data-cfp-editor-text]")) flush();
-});
-
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || !event.target.matches?.('[data-cfp-editor-mention="typed"]')) return;
   const root = editorOf(event.target);
@@ -364,15 +284,13 @@ document.addEventListener("keydown", (event) => {
   const post = root && findPost(sid, root.dataset.cfpEditor);
   if (!post) return;
   event.preventDefault();
-  flush();
-  addTyped(root, sid, findPost(sid, post.id));
+  addTyped(root, sid, post);
 });
 
 document.addEventListener("click", (event) => {
   const root = editorOf(event.target);
   if (!root) return;
   const sid = sidOf();
-  flush(); // a mention or a copy reads the text as typed
   const post = findPost(sid, root.dataset.cfpEditor);
   if (!post) return;
 

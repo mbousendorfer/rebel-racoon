@@ -22,24 +22,24 @@
 // header empty and titles itself inside the scrolling body. paint() also writes
 // the Topic's title into the dialog's aria-label.
 
-import { html, raw, escapeHtml } from "../utils.js?v=3368";
+import { html, raw, escapeHtml } from "../utils.js?v=3378";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../modal-coordinator.js?v=3368";
+} from "../modal-coordinator.js?v=3378";
 import {
   renderTopicArticle,
   renderTopicActions,
   renderTopicTrail,
   renderTopicPosts,
   renderTopicHeader,
-} from "../topic-article.js?v=3368";
-import { getTopicById, topicTitle } from "../topics-store.js?v=3368";
-import { findTopicSource } from "../topics-catalog.js?v=3368";
-import { useTopicInChat } from "../topic-flow.js?v=3368";
+} from "../topic-article.js?v=3378";
+import { getTopicById, topicTitle } from "../topics-store.js?v=3378";
+import { findTopicSource } from "../topics-catalog.js?v=3378";
+import { useTopicInChat } from "../topic-flow.js?v=3378";
 
 const MODAL_ID = "topic-picker";
 

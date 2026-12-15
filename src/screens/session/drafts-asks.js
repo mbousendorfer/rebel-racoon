@@ -5,9 +5,9 @@
 // the thread. Plus the post-plan switch and the schedule plan's "Adjust dates".
 // Moved out of session.js, unchanged; it touches none of the screen's state.
 
-import { escapeHtml, formatDayLabel, formatTimeOfDay } from "../../utils.js?v=3368";
-import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../../social-profiles.js?v=3368";
-import { requireAccountFor } from "../../components/connect-account-modal.js?v=3368";
+import { escapeHtml, formatDayLabel, formatTimeOfDay } from "../../utils.js?v=3378";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../../social-profiles.js?v=3378";
+import { requireAccountFor } from "../../components/connect-account-modal.js?v=3378";
 import {
   getThread,
   postAssistantMessage,
@@ -20,28 +20,28 @@ import {
   startPending,
   finishPending,
   postActivity,
-} from "../../assistant.js?v=3368";
-import { startRewrite, languageOf, TRANSLATE_LANGUAGES } from "../../draft-rewrite.js?v=3368";
-import { startPostPlan, planAskNetworks } from "../../post-plan-flow.js?v=3368";
-import { startPostChat } from "../../post-chat-flow.js?v=3368";
+} from "../../assistant.js?v=3378";
+import { startRewrite, languageOf, TRANSLATE_LANGUAGES } from "../../draft-rewrite.js?v=3378";
+import { startPostPlan, planAskNetworks } from "../../post-plan-flow.js?v=3378";
+import { startPostChat } from "../../post-chat-flow.js?v=3378";
 import {
   MENTION_ASK,
   UNMENTION_ASK,
   mentionNamesIn,
   mentionInDrafts,
   unmentionInDrafts,
-} from "../../mention-flow.js?v=3368";
+} from "../../mention-flow.js?v=3378";
 import {
   getPlans as getPostPlans,
   getActivePlan as getActivePostPlan,
   setActivePlan as setActivePostPlan,
-} from "../../post-plan-store.js?v=3368";
-import { getSources } from "../../library.js?v=3368";
-import { getPosts, removePost, addPostDraft, updatePostContent } from "../../posts-store.js?v=3368";
-import * as inlineQuestion from "../../inline-question.js?v=3368";
-import { planSlots, defaultStrategy, CADENCES } from "../../schedule-engine.js?v=3368";
-import { scheduleFromChat, scheduledToast } from "../../apub-bridge.js?v=3368";
-import { refLabel } from "../../chat-refs.js?v=3368";
+} from "../../post-plan-store.js?v=3378";
+import { getSources } from "../../library.js?v=3378";
+import { getPosts, removePost, addPostDraft, updatePostContent } from "../../posts-store.js?v=3378";
+import * as inlineQuestion from "../../inline-question.js?v=3378";
+import { planSlots, defaultStrategy, CADENCES } from "../../schedule-engine.js?v=3378";
+import { scheduleFromChat, scheduledToast } from "../../apub-bridge.js?v=3378";
+import { refLabel } from "../../chat-refs.js?v=3378";
 import {
   openScheduleForPosts,
   snapshotOf,
@@ -49,14 +49,14 @@ import {
   onPostImage,
   openAssignForPosts,
   commitAssigned,
-} from "../../components/right-panel/drafts-view.js?v=3368";
-import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER } from "../../org.js?v=3368";
-import { isPostValid } from "../../post-validation.js?v=3368";
-import { reviewBlock } from "../../components/assign-modal.js?v=3368";
-import { isFlagOn } from "../../feature-flags.js?v=3368";
-import { proposeScheduling, routeScheduleAsk } from "../../chat-first/schedule-turn.js?v=3368";
-import { routeThreadAsk } from "../../chat-first/thread-cards.js?v=3368";
-import { focusInPanel, focusManyInPanel, renderPanel } from "../../components/right-panel.js?v=3368";
+} from "../../components/right-panel/drafts-view.js?v=3378";
+import { MEMBERS, EXTERNAL_REVIEWERS, CURRENT_USER } from "../../org.js?v=3378";
+import { isPostValid } from "../../post-validation.js?v=3378";
+import { reviewBlock } from "../../components/assign-modal.js?v=3378";
+import { isFlagOn } from "../../feature-flags.js?v=3378";
+import { proposeScheduling, routeScheduleAsk } from "../../chat-first/schedule-turn.js?v=3378";
+import { routeThreadAsk } from "../../chat-first/thread-cards.js?v=3378";
+import { focusInPanel, focusManyInPanel, renderPanel } from "../../components/right-panel.js?v=3378";
 
 // "Delete all the drafts" — a destructive, irreversible ask, so I confirm it in
 // the chat (Quickpicker) instead of acting on the sentence. Same set the Drafts
@@ -197,12 +197,14 @@ function rewriteDrafts(sessionId, targets, intent, { language } = {}) {
   }
   const done = intent === "translate" ? `in ${language}` : REWRITE_DONE[intent];
   postActivity(sessionId, ["modify_post"]);
-  postAssistantMessage(
-    sessionId,
-    targets.length === 1
-      ? `Rewriting [[post:${targets[0].id}]] ${done}.`
-      : `Rewriting these ${targets.length} drafts ${done}:${targets.map((d) => `\n- [[post:${d.id}]]`).join("")}`,
-  );
+  // FS chatFirstPosts: the card says « Rewriting… » and my reply carries the post: no line before.
+  if (!isFlagOn("chatFirstPosts"))
+    postAssistantMessage(
+      sessionId,
+      targets.length === 1
+        ? `Rewriting [[post:${targets[0].id}]] ${done}.`
+        : `Rewriting these ${targets.length} drafts ${done}:${targets.map((d) => `\n- [[post:${d.id}]]`).join("")}`,
+    );
   // Each rewritten draft gets its "what changed" sentence —
   // or, when the ask touched several, one for all of them once the last lands.
   const grouped = targets.length > 1;

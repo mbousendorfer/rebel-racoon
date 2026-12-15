@@ -89,12 +89,14 @@
 //   onCard            string  — the thread message (a plan card) this footer-only question
 //                               answers: its actions sit in that
 //                               card's footer, not in a card of their own
+//   answerLabel       fn(values) — multi: what the folded card says it was answered with
+//                               (default: the picked labels, comma-joined)
 //   blocking          bool    — keeps the composer's place (a step
 //                               of a run the user started, e.g. the clip run)
 
-import { chatTurn } from "./screens/_analyse-common.js?v=3368";
-import { createSessionNotifier } from "./store-utils.js?v=3368";
-import { getThread, postAssistantMessage, postVoiceTurn, refreshThread } from "./assistant.js?v=3368";
+import { chatTurn } from "./screens/_analyse-common.js?v=3378";
+import { createSessionNotifier } from "./store-utils.js?v=3378";
+import { getThread, postAssistantMessage, postVoiceTurn, refreshThread } from "./assistant.js?v=3378";
 
 const states = new Map(); // sessionId → opts
 const sessionNotifier = createSessionNotifier("inline-question");
@@ -293,7 +295,7 @@ export function pick(sessionId, value) {
 export function submitMulti(sessionId, values) {
   const s = states.get(sessionId);
   if (!s) return;
-  const answer = (values || []).map((v) => labelOf(s, v)).join(", ");
+  const answer = s.answerLabel ? s.answerLabel(values || []) : (values || []).map((v) => labelOf(s, v)).join(", ");
   settle(sessionId, s, answer, () => s.onPick?.(values));
 }
 

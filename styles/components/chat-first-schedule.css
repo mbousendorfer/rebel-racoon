@@ -4,24 +4,16 @@
    menthol ramp (static data, never the interactive blue); a pin is blue because
    it is the thing you move. */
 
-.cfp-schedule {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xs);
-  min-width: 0;
-}
-
-.cfp-schedule__lead {
-  margin: 0;
-}
-
-.cfp-schedule__head {
-  display: flex;
-  margin-top: calc(-1 * var(--ref-spacing-xxs));
+/* The turn is a sheet like the drafts turn (chat-first-thread.css .cfp-sheet):
+   the plan's rows, the week, the exits, one surface. */
+.cfp-schedule__icon {
+  font-size: var(--sys-icon-css-sm);
+  color: var(--ref-color-grey-80);
 }
 
 .cfp-schedule__note {
   margin: 0;
+  padding: 0 var(--ref-spacing-sm) var(--ref-spacing-xs);
   color: var(--ref-color-grey-80);
 }
 
@@ -32,8 +24,8 @@
   gap: var(--ref-spacing-xs) var(--ref-spacing-sm);
   align-items: center;
   padding: var(--ref-spacing-sm);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--ref-border-radius-md);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+  background: var(--ref-color-grey-05);
 }
 
 .cfp-schedule__label {
@@ -73,9 +65,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--ref-border-radius-md);
-  background: var(--ref-color-white);
+  border-bottom: 1px solid var(--ref-color-grey-20);
 }
 
 .cfp-schedule__row {
@@ -84,7 +74,7 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs) var(--ref-spacing-xxs) var(--ref-spacing-xs);
 }
 
 .cfp-schedule__row + .cfp-schedule__row {
@@ -154,12 +144,34 @@
 .cfp-schedule__heat {
   display: flex;
   flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm);
+}
+
+/* The week: a column a day, Monday first, as in Publishing. */
+.cfp-schedule__week {
+  display: flex;
+  align-items: center;
   gap: var(--ref-spacing-xxs);
+}
+
+.cfp-schedule__week-label {
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
+  font-weight: var(--sys-text-style-body-bold-weight);
+}
+
+.cfp-schedule__elsewhere {
+  margin-left: auto;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
 }
 
 .cfp-schedule__grid {
   display: grid;
-  grid-template-columns: max-content repeat(var(--cfp-hours), minmax(0, 1fr));
+  grid-template-columns: max-content repeat(7, minmax(0, 1fr));
   gap: var(--app-spacing-micro);
   align-items: center;
 }
@@ -169,22 +181,47 @@
 }
 
 .cfp-schedule__hour {
+  padding-right: var(--ref-spacing-xs);
   font-size: var(--sys-text-style-caption-size);
+  line-height: 1;
   color: var(--ref-color-grey-80);
   white-space: nowrap;
-  overflow: visible;
+  text-align: right;
 }
 
 .cfp-schedule__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--ref-spacing-xxs) 0;
   border: 0;
+  border-radius: var(--ref-border-radius-sm);
   background: none;
   font: inherit;
   font-size: var(--sys-text-style-caption-size);
-  color: var(--ref-color-grey-100);
-  padding: 0 var(--ref-spacing-xs) 0 0;
-  text-align: left;
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
   white-space: nowrap;
   cursor: pointer;
+}
+
+.cfp-schedule__date {
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-body-bold-size);
+  font-weight: var(--sys-text-style-body-bold-weight);
+}
+
+/* Today is a temporal marker: the one blue on static data the house allows. */
+.cfp-schedule__day.is-today .cfp-schedule__date {
+  color: var(--ref-color-electric-blue-100);
+}
+
+.cfp-schedule__day:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+}
+
+.cfp-schedule__day.is-off .cfp-schedule__date {
+  color: var(--ref-color-grey-80);
 }
 
 .cfp-schedule__day:hover {
@@ -197,7 +234,7 @@
 }
 
 .cfp-schedule__cell {
-  height: 24px;
+  height: 20px;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -224,8 +261,24 @@
   background: var(--ref-color-menthol-80);
 }
 
-.cfp-schedule__cell.is-best {
-  box-shadow: inset 0 0 0 2px var(--ref-color-menthol-150);
+/* The network's best time: a mark in the cell, not an outline across the week. */
+.cfp-schedule__cell {
+  position: relative;
+}
+
+.cfp-schedule__cell.is-best::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ref-color-menthol-150);
+}
+
+.cfp-schedule__cell.has-pin::after {
+  display: none;
 }
 
 .cfp-schedule__cell.is-off {
@@ -284,8 +337,8 @@
 }
 
 .cfp-schedule__swatches .cfp-schedule__cell {
-  width: 12px;
-  height: 10px;
+  width: 14px;
+  height: 12px;
   cursor: default;
 }
 
@@ -301,7 +354,8 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--ref-spacing-xs);
-  margin-top: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border-top: 1px solid var(--ref-color-grey-20);
 }
 
 /* A pin is dragged, never text-selected. */

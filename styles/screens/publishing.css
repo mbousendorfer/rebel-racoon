@@ -167,6 +167,117 @@ button.publishing__chip:focus-visible {
   text-overflow: ellipsis;
 }
 
+/* ── The week: a column a day, as in the scheduling turn ─────────────── */
+.publishing__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+  overflow: hidden;
+}
+
+.publishing__wday {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  min-width: 0;
+  min-height: 320px;
+  padding: var(--ref-spacing-xxs);
+}
+
+.publishing__wday + .publishing__wday {
+  border-left: 1px solid var(--ref-color-grey-20);
+}
+
+.publishing__wday.is-past {
+  background: var(--ref-color-grey-05);
+}
+
+.publishing__wday-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 0 var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-xxs) 0;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  font-weight: var(--sys-text-style-caption-weight);
+  color: var(--ref-color-grey-80);
+}
+
+.publishing__wday-num {
+  color: var(--ref-color-grey-100);
+  font-size: var(--sys-text-style-body-bold-size);
+  font-weight: var(--sys-text-style-body-bold-weight);
+}
+
+/* Today is a temporal marker: the one blue on static data the house allows. */
+.publishing__wday.is-today .publishing__wday-num {
+  color: var(--ref-color-electric-blue-100);
+}
+
+.publishing__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+  min-width: 0;
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+  font: inherit;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-100);
+  text-align: left;
+}
+
+button.publishing__card {
+  cursor: pointer;
+  transition: border-color var(--ref-animation-short);
+}
+
+button.publishing__card:hover,
+button.publishing__card:focus-visible {
+  border-color: var(--ref-color-electric-blue-100);
+  outline: none;
+}
+
+.publishing__card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs);
+}
+
+.publishing__card-time {
+  font-weight: var(--sys-text-style-caption-bold-weight);
+}
+
+.publishing__card-status {
+  color: var(--ref-color-grey-80);
+}
+
+.publishing__card-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.publishing__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+}
+
+.publishing__cards .publishing__card {
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+}
+
 /* ── The list and No date ──────────────────────────────────────────────── */
 .publishing__group + .publishing__group {
   margin-top: var(--ref-spacing-md);

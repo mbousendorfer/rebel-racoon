@@ -11,22 +11,24 @@
 // reopens it on its card (origin.sessionId / postId → cardLink, model.js);
 // any other post has nowhere to open. Repaints on every store change.
 //
-// URL (hash query, kept on reload): view = calendar (default) · list,
-// month = YYYY-MM (calendar, never before this month), network, playbook.
+// URL (hash query, kept on reload): view = week (default) · month · list,
+// week = YYYY-MM-DD (the Monday shown, never before this week), month = YYYY-MM
+// (never before this month), network, playbook. The week is the scheduling
+// turn's geometry (days as columns, Monday first): a post lands where it was placed.
 
-import { html, raw, escapeHtml } from "../utils.js?v=3368";
-import { navigate } from "../router.js?v=3368";
-import { parseHashParams, setHashQuery } from "../url-state.js?v=3368";
-import { setTopbarActions } from "../components/topbar.js?v=3368";
-import { renderEmptyState } from "../components/empty-state.js?v=3368";
-import { getPosts, subscribe } from "../schedule-store.js?v=3368";
-import { firstLine } from "../schedule-engine.js?v=3368";
-import { networkLabel, networkIcon, normalizeNetwork, NETWORKS } from "../social-profiles.js?v=3368";
-import { getContextById } from "../contexts-store.js?v=3368";
-import { canView } from "../playbook-access.js?v=3368";
-import { cardLink } from "../chat-first/model.js?v=3368";
-import { dsSelect, bindSelectDismiss } from "./clips/shared.js?v=3368";
-import * as D from "../modules/apub/calendar/dates.js?v=3368";
+import { html, raw, escapeHtml } from "../utils.js?v=3378";
+import { navigate } from "../router.js?v=3378";
+import { parseHashParams, setHashQuery } from "../url-state.js?v=3378";
+import { setTopbarActions } from "../components/topbar.js?v=3378";
+import { renderEmptyState } from "../components/empty-state.js?v=3378";
+import { getPosts, subscribe } from "../schedule-store.js?v=3378";
+import { firstLine } from "../schedule-engine.js?v=3378";
+import { networkLabel, networkIcon, normalizeNetwork, NETWORKS } from "../social-profiles.js?v=3378";
+import { getContextById } from "../contexts-store.js?v=3378";
+import { canView } from "../playbook-access.js?v=3378";
+import { cardLink } from "../chat-first/model.js?v=3378";
+import { dsSelect, bindSelectDismiss } from "./clips/shared.js?v=3378";
+import * as D from "../modules/apub/calendar/dates.js?v=3378";
 
 const PATH = "/publishing";
 
@@ -44,10 +46,14 @@ function readQuery() {
   const q = parseHashParams();
   const thisMonth = D.todayKey().slice(0, 7);
   const month = /^\d{4}-\d{2}$/.test(q.get("month") || "") && q.get("month") > thisMonth ? q.get("month") : thisMonth;
+  const thisWeek = D.weekStart(D.todayKey());
+  const asked = /^\d{4}-\d{2}-\d{2}$/.test(q.get("week") || "") ? D.weekStart(q.get("week")) : thisWeek;
   return {
-    view: q.get("view") === "list" ? "list" : "calendar",
+    view: ["list", "month"].includes(q.get("view")) ? q.get("view") : "week",
     month,
     thisMonth,
+    week: asked > thisWeek ? asked : thisWeek,
+    thisWeek,
     network: q.get("network") || "",
     playbook: q.get("playbook") || "",
   };
@@ -136,7 +142,8 @@ function tabs(q) {
   return html`<div class="ap-tabs publishing__tabs">
     <div class="ap-tabs-nav" role="tablist" aria-label="Publishing view">
       ${[
-        ["calendar", "Calendar"],
+        ["week", "Week"],
+        ["month", "Month"],
         ["list", "List"],
       ].map(
         ([id, name]) =>
@@ -245,6 +252,72 @@ function calendar(q, posts) {
     </div>`;
 }
 
+// ── Week: a column a day, Monday first, the posts in time order. A day gone
+// by is inert; a chat's post is a button that reopens it on its card. ─────────
+function card(p) {
+  const chat = chatOf(p);
+  const status = statusLabel(p);
+  const body = html`<span class="publishing__card-head"
+      >${raw(netIcon(p))}${raw(
+        p.when != null ? html`<span class="publishing__card-time">${D.clock(p.when)}</span>` : "",
+      )}${raw(status === "Scheduled" ? "" : html`<span class="publishing__card-status">${status}</span>`)}</span
+    ><span class="publishing__card-text">${firstLine(p)}</span>`;
+  return chat
+    ? html`<button
+        type="button"
+        class="publishing__card is-open"
+        data-publishing-open="${chat}"
+        aria-label="Open in chat: ${[networkLabel(p.network), p.when != null ? D.clock(p.when) : "", status]
+          .filter(Boolean)
+          .join(", ")}: ${firstLine(p)}"
+      >
+        ${raw(body)}
+      </button>`
+    : html`<div class="publishing__card">${raw(body)}</div>`;
+}
+
+function week(q, posts) {
+  const today = D.todayKey();
+  const days = D.range(q.week, 7);
+  const byDay = Map.groupBy(posts, (p) => D.keyOf(p.when));
+  const head = html`<div class="publishing__month">
+    <button type="button" class="ap-button stroked grey" data-publishing-week="${q.thisWeek}">Today</button>
+    <button
+      type="button"
+      class="ap-icon-button ghost"
+      aria-label="Previous week"
+      data-publishing-week="${D.addDays(q.week, -7)}"
+      ${raw(q.week <= q.thisWeek ? "disabled" : "")}
+    >
+      <i class="ap-icon-chevron-left" aria-hidden="true"></i>
+    </button>
+    <button
+      type="button"
+      class="ap-icon-button ghost"
+      aria-label="Next week"
+      data-publishing-week="${D.addDays(q.week, 7)}"
+    >
+      <i class="ap-icon-chevron-right" aria-hidden="true"></i>
+    </button>
+    <h2 class="publishing__month-label">Week of ${D.dayShort(q.week)}</h2>
+  </div>`;
+  return html`${raw(head)}
+    <div class="publishing__week">
+      ${days.map((k) => {
+        const list = (byDay.get(k) || []).sort((a, b) => a.when - b.when);
+        return html`<section
+          class="publishing__wday${raw(k < today ? " is-past" : "")}${raw(k === today ? " is-today" : "")}"
+          aria-label="${D.dayLong(k)}"
+        >
+          <h3 class="publishing__wday-head">
+            <span>${D.dayName(k)}</span> <span class="publishing__wday-num">${D.dayNum(k)}</span>
+          </h3>
+          ${list.map(card)}
+        </section>`;
+      })}
+    </div>`;
+}
+
 // ── List: the posts by day, from today on ────────────────────────────────────
 function list(posts, filtered) {
   if (!posts.length)
@@ -277,9 +350,7 @@ function undatedPanel(posts) {
     </h2>
     ${raw(
       posts.length
-        ? html`<ul class="publishing__rows">
-            ${posts.map(row)}
-          </ul>`
+        ? html`<div class="publishing__cards">${posts.map(card)}</div>`
         : html`<p class="publishing__none">Drafts and posts in review without a date show up here.</p>`,
     )}
   </aside>`;
@@ -297,7 +368,13 @@ export function renderPublishing(_params, target) {
       <div class="publishing__bar">${raw(filters(q, [...dated, ...undated]))}</div>
       <div class="publishing__body">
         <div class="publishing__main">
-          ${raw(q.view === "list" ? list(shown, !!(q.network || q.playbook)) : calendar(q, shown))}
+          ${raw(
+            q.view === "list"
+              ? list(shown, !!(q.network || q.playbook))
+              : q.view === "month"
+                ? calendar(q, shown)
+                : week(q, shown),
+          )}
         </div>
         ${raw(undatedPanel(undated.filter(keep)))}
       </div>
@@ -308,12 +385,13 @@ export function renderPublishing(_params, target) {
   const offSelects = bindSelectDismiss(target);
   const onClick = (e) => {
     const t = e.target.closest(
-      "[data-publishing-open], [data-publishing-view], [data-publishing-month], [data-publishing-network], [data-publishing-playbook], [data-publishing-clear]",
+      "[data-publishing-open], [data-publishing-view], [data-publishing-week], [data-publishing-month], [data-publishing-network], [data-publishing-playbook], [data-publishing-clear]",
     );
     if (!t || t.disabled) return;
     const d = t.dataset;
     if (d.publishingOpen) navigate(d.publishingOpen);
-    else if (d.publishingView) writeQuery({ view: d.publishingView === "list" ? "list" : "" });
+    else if (d.publishingView) writeQuery({ view: d.publishingView === "week" ? "" : d.publishingView });
+    else if (d.publishingWeek) writeQuery({ week: d.publishingWeek === q.thisWeek ? "" : d.publishingWeek });
     else if (d.publishingMonth) writeQuery({ month: d.publishingMonth === q.thisMonth ? "" : d.publishingMonth });
     else if ("publishingNetwork" in d) writeQuery({ network: d.publishingNetwork });
     else if ("publishingPlaybook" in d) writeQuery({ playbook: d.publishingPlaybook });
