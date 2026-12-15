@@ -28,14 +28,14 @@
 //     write for, as a new drafts turn in the thread (so it gets its card).
 // A scheduled draft is read-only here: the stock holds its snapshot.
 
-import { html, raw, escapeText, escapeAttr, formatTimeOfDay } from "../utils.js?v=3364";
+import { html, raw, escapeText, escapeAttr, formatTimeOfDay } from "../utils.js?v=3367";
 import {
   getPosts,
   addPostDraft,
   attachImageToDraft,
   attachCarouselToDraft,
   updatePostContent,
-} from "../posts-store.js?v=3364";
+} from "../posts-store.js?v=3367";
 import {
   networkLabel,
   networkIcon,
@@ -43,8 +43,8 @@ import {
   normalizeNetwork,
   draftDestinations,
   renderAvatar,
-} from "../social-profiles.js?v=3364";
-import { renderPostCard } from "../components/post-card.js?v=3364";
+} from "../social-profiles.js?v=3367";
+import { renderPostCard } from "../components/post-card.js?v=3367";
 import {
   mentionMode,
   searchMentions,
@@ -55,9 +55,9 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3364";
-import { postDraftResult, getThread } from "../assistant.js?v=3364";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3364";
+} from "../mentions.js?v=3367";
+import { postDraftResult, getThread } from "../assistant.js?v=3367";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3367";
 import {
   registerPanelView,
   openPanelView,
@@ -65,8 +65,8 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3364";
-import { versionOf } from "./model.js?v=3364";
+} from "../components/right-panel.js?v=3367";
+import { versionOf, publishingOf } from "./model.js?v=3367";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 const firstLine = (post) => (post.text?.[0] || "").trim();
@@ -115,7 +115,7 @@ function renderMentionList(post) {
         ${renderAvatar({ photo: av.imageUrl, initials: (a.entity || a.name || "?").slice(0, 2).toUpperCase(), size: 24 })}
         <span class="cfp-editor__mention-text"><strong>${escapeText(key)}</strong>
           <span class="cfp-editor__muted">${escapeText(caption(a))}</span></span>
-        <button type="button" class="ap-icon-button transparent grey" data-cfp-editor-unmention="${escapeAttr(key)}" aria-label="Remove the mention of ${escapeAttr(a.name)}" title="Remove the mention">
+        <button type="button" class="ap-icon-button transparent grey cfp-editor__unmention" data-cfp-editor-unmention="${escapeAttr(key)}" aria-label="Remove the mention of ${escapeAttr(a.name)}" title="Remove the mention">
           <i class="ap-icon-close" aria-hidden="true"></i>
         </button>
       </li>`;
@@ -134,7 +134,7 @@ function renderMentions(post) {
       ${raw(renderMentionList(post))}
     </ul>
     <div class="cfp-editor__mention-field">
-      <div class="ap-input-group" data-cfp-editing>
+      <div class="ap-input-group cfp-editor__mention-input" data-cfp-editing>
         <i class="ap-icon-at" aria-hidden="true"></i>
         <input
           type="text"
@@ -174,7 +174,7 @@ function renderAlsoPostTo(sid, post) {
   if (!targets.length) return "";
   return html`<section class="cfp-editor__section" aria-labelledby="cfpEditorCopy">
     <h3 class="cfp-editor__label" id="cfpEditorCopy">Also post to</h3>
-    <p class="cfp-editor__hint">I'll add a copy of this post to the chat, as its own draft.</p>
+    <p class="cfp-editor__hint">Adds a copy of this post to the chat, as a new draft.</p>
     <div class="cfp-editor__copies">
       ${targets.map(
         (n) =>
@@ -189,12 +189,14 @@ function renderAlsoPostTo(sid, post) {
 const dayLabel = (ts) =>
   `${new Date(ts).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${formatTimeOfDay(ts)}`;
 
+// The date the stock holds (the draft's own label is a seed's shorthand).
 function renderLocked(post) {
-  const when = post.scheduledFor ? dayLabel(post.scheduledFor) : post.scheduledForLabel || "";
+  const at = publishingOf(post.id)?.when ?? post.scheduledFor;
+  const when = at ? dayLabel(at) : post.scheduledForLabel || "";
   return `<div class="ap-infobox info" role="status">
     <i class="ap-icon-info_fill" aria-hidden="true"></i>
     <div class="ap-infobox-content"><div class="ap-infobox-texts">
-      <div class="ap-infobox-message">Scheduled${when ? ` for ${escapeText(when)}` : ""}. I keep it as it was scheduled, so it can't be edited here.</div>
+      <div class="ap-infobox-message">You scheduled it${when ? ` for ${escapeText(when)}` : ""}. It goes out as it is, so you can't edit it here.</div>
     </div></div>
   </div>`;
 }
@@ -212,31 +214,42 @@ registerPanelView("editor", {
         <i class="${networkIcon(net)}" aria-hidden="true"></i>
         <h2 class="cfp-editor__title">${networkLabel(net)} post</h2>
         ${raw(v > 1 ? `<span class="cfp-editor__muted">Version ${v}</span>` : "")}
-        <button type="button" class="ap-icon-button transparent" data-rpanel-close aria-label="Close" title="Close">
+        <button
+          type="button"
+          class="ap-icon-button transparent cfp-editor__close"
+          data-rpanel-close
+          aria-label="Close"
+          title="Close"
+        >
           <i class="ap-icon-close" aria-hidden="true"></i>
         </button>
       </header>
       ${raw(locked ? renderLocked(post) : "")}
       <div class="cfp-editor__preview" data-cfp-editor-preview>${raw(preview(post))}</div>
-      <section class="cfp-editor__section">
-        <div class="ap-form-field" data-cfp-editing>
-          <label for="cfpEditorText">Text</label>
-          <div class="ap-textarea-field resizable">
-            <textarea
-              id="cfpEditorText"
-              rows="8"
-              data-cfp-editor-text="${post.id}"
-              ${raw(locked || post.isRegenerating ? "disabled" : "")}
-            >
-${serialize(post)}</textarea
-            >
-          </div>
-        </div>
-      </section>
-      ${raw(locked ? "" : renderMentions(post))} ${raw(renderAlsoPostTo(sessionId, post))}
+      ${raw(locked ? "" : renderText(post))} ${raw(locked ? "" : renderMentions(post))}
+      ${raw(renderAlsoPostTo(sessionId, post))}
     </div>`;
   },
 });
+
+// A scheduled draft has no text field: the preview above already reads it.
+function renderText(post) {
+  return html`<section class="cfp-editor__section">
+    <div class="ap-form-field" data-cfp-editing>
+      <label for="cfpEditorText">Text</label>
+      <div class="ap-textarea-field resizable">
+        <textarea
+          id="cfpEditorText"
+          rows="8"
+          data-cfp-editor-text="${post.id}"
+          ${raw(post.isRegenerating ? "disabled" : "")}
+        >
+${serialize(post)}</textarea
+        >
+      </div>
+    </div>
+  </section>`;
+}
 
 export function openPostEditor(sessionId, postId) {
   openPanelView("editor", { sessionId, postId });
@@ -260,7 +273,22 @@ function patch(root, post) {
   if (m) m.innerHTML = renderMentionList(post);
 }
 
+// The text reaches the store once the typing pauses, not on every keystroke:
+// each store write repaints the whole thread (session.js). The pending write
+// holds its own ids, so closing the panel mid-word loses nothing.
+// ponytail: one pending write, enough while a single editor is open.
+let pending = null;
+let timer = 0;
+function flush() {
+  clearTimeout(timer);
+  if (!pending) return;
+  const { sid, postId, value } = pending;
+  pending = null;
+  updatePostContent(sid, postId, { ...parse(value), revision: null });
+}
+
 function save(sid, post, partial) {
+  flush();
   // A hand edit: the marks of Archie's last rewrite would no longer be true.
   updatePostContent(sid, post.id, { ...partial, revision: null });
   renderPanel();
@@ -273,9 +301,11 @@ document.addEventListener("input", (event) => {
   const post = findPost(sid, root.dataset.cfpEditor);
   if (!post) return;
   if (event.target.matches("[data-cfp-editor-text]")) {
-    // Every keystroke reaches the store: the card in the thread follows.
-    updatePostContent(sid, post.id, { ...parse(event.target.value), revision: null });
-    patch(root, findPost(sid, post.id));
+    // The preview follows every keystroke; the store (and the card) on a pause.
+    pending = { sid, postId: post.id, value: event.target.value };
+    clearTimeout(timer);
+    timer = setTimeout(flush, 250);
+    patch(root, { ...post, ...parse(event.target.value) });
     return;
   }
   const field = event.target.closest("[data-cfp-editor-mention]");
@@ -309,7 +339,7 @@ function addTyped(root, sid, post) {
   const note = root.querySelector("[data-cfp-editor-mention-note]");
   if (!HANDLE_RE.test(handle)) {
     note.hidden = false;
-    note.textContent = "A username has letters, numbers, periods and underscores, up to 30.";
+    note.textContent = "Use letters, numbers, periods and underscores, up to 30 characters.";
     input.focus();
     return;
   }
@@ -323,6 +353,10 @@ function mention(sid, post, account) {
   else renderPanel();
 }
 
+document.addEventListener("focusout", (event) => {
+  if (event.target.matches?.("[data-cfp-editor-text]")) flush();
+});
+
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || !event.target.matches?.('[data-cfp-editor-mention="typed"]')) return;
   const root = editorOf(event.target);
@@ -330,13 +364,15 @@ document.addEventListener("keydown", (event) => {
   const post = root && findPost(sid, root.dataset.cfpEditor);
   if (!post) return;
   event.preventDefault();
-  addTyped(root, sid, post);
+  flush();
+  addTyped(root, sid, findPost(sid, post.id));
 });
 
 document.addEventListener("click", (event) => {
   const root = editorOf(event.target);
   if (!root) return;
   const sid = sidOf();
+  flush(); // a mention or a copy reads the text as typed
   const post = findPost(sid, root.dataset.cfpEditor);
   if (!post) return;
 

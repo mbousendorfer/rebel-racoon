@@ -14,19 +14,19 @@
 // URL (hash query, kept on reload): view = calendar (default) · list,
 // month = YYYY-MM (calendar, never before this month), network, playbook.
 
-import { html, raw, escapeHtml } from "../utils.js?v=3364";
-import { navigate } from "../router.js?v=3364";
-import { parseHashParams, setHashQuery } from "../url-state.js?v=3364";
-import { setTopbarActions } from "../components/topbar.js?v=3364";
-import { renderEmptyState } from "../components/empty-state.js?v=3364";
-import { getPosts, subscribe } from "../schedule-store.js?v=3364";
-import { firstLine } from "../schedule-engine.js?v=3364";
-import { networkLabel, networkIcon, normalizeNetwork, NETWORKS } from "../social-profiles.js?v=3364";
-import { getContextById } from "../contexts-store.js?v=3364";
-import { canView } from "../playbook-access.js?v=3364";
-import { cardLink } from "../chat-first/model.js?v=3364";
-import { dsSelect, bindSelectDismiss } from "./clips/shared.js?v=3364";
-import * as D from "../modules/apub/calendar/dates.js?v=3364";
+import { html, raw, escapeHtml } from "../utils.js?v=3367";
+import { navigate } from "../router.js?v=3367";
+import { parseHashParams, setHashQuery } from "../url-state.js?v=3367";
+import { setTopbarActions } from "../components/topbar.js?v=3367";
+import { renderEmptyState } from "../components/empty-state.js?v=3367";
+import { getPosts, subscribe } from "../schedule-store.js?v=3367";
+import { firstLine } from "../schedule-engine.js?v=3367";
+import { networkLabel, networkIcon, normalizeNetwork, NETWORKS } from "../social-profiles.js?v=3367";
+import { getContextById } from "../contexts-store.js?v=3367";
+import { canView } from "../playbook-access.js?v=3367";
+import { cardLink } from "../chat-first/model.js?v=3367";
+import { dsSelect, bindSelectDismiss } from "./clips/shared.js?v=3367";
+import * as D from "../modules/apub/calendar/dates.js?v=3367";
 
 const PATH = "/publishing";
 
@@ -181,8 +181,11 @@ function row(p) {
 // before today or outside the month is inert; a chat's post is a button that reopens it. ─────
 function chip(p) {
   const chat = chatOf(p);
-  const body = html`${raw(netIcon(p))}<span class="publishing__chip-time">${D.clock(p.when)}</span
-    ><span class="publishing__chip-text">${firstLine(p)}</span>`;
+  // A dated post that isn't going out on its own yet says so (In review, Draft…).
+  const status = statusLabel(p);
+  const body = html`${raw(netIcon(p))}<span class="publishing__chip-time">${D.clock(p.when)}</span>${raw(
+      status === "Scheduled" ? "" : html`<span class="publishing__chip-status">${status}</span>`,
+    )}<span class="publishing__chip-text">${firstLine(p)}</span>`;
   const name = `${networkLabel(p.network)}, ${D.clock(p.when)}, ${statusLabel(p)}: ${firstLine(p)}`;
   return chat
     ? html`<button
@@ -250,7 +253,7 @@ function list(posts, filtered) {
       : renderEmptyState({
           icon: "ap-icon-feature-publishing",
           title: "Nothing scheduled yet",
-          body: "When you schedule posts from a chat, they show up here.",
+          body: "Posts you schedule from a chat show up here.",
           wrapperClass: "publishing__empty",
         });
   const today = D.todayKey();

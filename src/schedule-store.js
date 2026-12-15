@@ -25,12 +25,12 @@
 // draft, a rejected, a published or a failed post, nor a post of a paused queue.
 // Their signatures don't move.
 
-import { scheduledQueue as SEED, APUB_POSTS, CHAT_FIRST_POSTS } from "./mocks.js?v=3364";
-import { createNotifier } from "./store-utils.js?v=3364";
-import { isFlagOn } from "./feature-flags.js?v=3364";
-import { isNewUser } from "./user-mode.js?v=3364";
-import { newId } from "./utils.js?v=3364";
-import { get as getCollection } from "./modules/apub/state/collections.js?v=3364";
+import { scheduledQueue as SEED, APUB_POSTS, CHAT_FIRST_POSTS } from "./mocks.js?v=3367";
+import { createNotifier } from "./store-utils.js?v=3367";
+import { isFlagOn } from "./feature-flags.js?v=3367";
+import { isNewUser } from "./user-mode.js?v=3367";
+import { newId } from "./utils.js?v=3367";
+import { get as getCollection } from "./modules/apub/state/collections.js?v=3367";
 
 const clone = (p) => ({ ...p, history: [...(p.history || [])] });
 // FS chatFirstPosts (APub OFF): the same ten entries, as full scheduled posts

@@ -15,7 +15,7 @@
   gap: var(--ref-spacing-xs);
 }
 
-.cfp-editor__head > .ap-icon-button {
+.cfp-editor__close {
   margin-left: auto;
 }
 
@@ -64,7 +64,8 @@
 .cfp-editor__preview .posts__gencontext-check,
 .cfp-editor__preview .fb--strip,
 .cfp-editor.is-locked .posts__card-image-controls,
-.cfp-editor.is-locked .posts__card-media-empty {
+.cfp-editor.is-locked .posts__card-media-empty,
+.cfp-editor.is-locked [data-post-first-comment-remove] {
   display: none;
 }
 
@@ -94,7 +95,7 @@
   color: var(--ref-color-grey-100);
 }
 
-.cfp-editor__mention > .ap-icon-button {
+.cfp-editor__unmention {
   margin-left: auto;
 }
 
@@ -104,7 +105,7 @@
   gap: var(--ref-spacing-xs);
 }
 
-.cfp-editor__mention-field > .ap-input-group {
+.cfp-editor__mention-input {
   flex: 1;
 }
 
