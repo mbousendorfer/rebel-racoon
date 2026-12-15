@@ -23,8 +23,8 @@
 // Pure render: no store reads. The one listener is delegated on document: a
 // read-more opens its own post ([data-pp-more]).
 
-import { escapeHtml } from "../utils.js?v=3380";
-import { renderAvatar } from "../social-profiles.js?v=3380";
+import { escapeHtml } from "../utils.js?v=3384";
+import { renderAvatar } from "../social-profiles.js?v=3384";
 
 // Each network's palette and frame (prod's gallery border, PREVIEW-INSTRUCTIONS
 // literal values). ink = text, meta = secondary, link = hashtags and links.

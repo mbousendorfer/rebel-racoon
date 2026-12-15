@@ -11,7 +11,8 @@
 // an edit here shows there through the store's subscribers, never through the
 // thread's DOM.
 //
-// What it holds, top to bottom:
+// What it holds, top to bottom (the place where a post is edited, Matt
+// 2026-12-15): the text and its versions, then
 //   - the faithful preview: post-card.js renderPostCard, which lays the network
 //     out with renderNetworkLayout and carries its header, footer, media and
 //     validatePost's infoboxes (those helpers are private to post-card). The
@@ -19,23 +20,24 @@
 //     image controls (Generate an image, Image Studio, Add / Replace, Remove)
 //     are the drafts panel's `data-post-*`, which the panel's own click
 //     listener already routes (drafts-view handleDraftsClick): not wired twice.
-//   - the text: a hand edit, saved on every keystroke with no version (a version
-//     is what Archie or a typed ask makes, model.js); the preview under it is
-//     patched in place, the panel isn't repainted under the caret.
+//   - (the text, above: a hand edit, saved to the store on a typing pause with
+//     no version, a version is what Archie or a typed ask makes, model.js; the
+//     preview is patched in place, the panel isn't repainted under the caret.
+//     « v2 · See v1 » reads an earlier version, read-only.)
 //   - the mentions (mentions.js): searched on LinkedIn, Facebook and X, typed on
 //     Instagram and TikTok, none on YouTube.
 //   - « Also post to »: a copy of the draft for another network the chat can
 //     write for, as a new drafts turn in the thread (so it gets its card).
 // A scheduled draft is read-only here: the stock holds its snapshot.
 
-import { html, raw, escapeText, escapeAttr, formatTimeOfDay } from "../utils.js?v=3380";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3384";
 import {
   getPosts,
   addPostDraft,
   attachImageToDraft,
   attachCarouselToDraft,
   updatePostContent,
-} from "../posts-store.js?v=3380";
+} from "../posts-store.js?v=3384";
 import {
   networkLabel,
   networkIcon,
@@ -43,8 +45,8 @@ import {
   normalizeNetwork,
   draftDestinations,
   renderAvatar,
-} from "../social-profiles.js?v=3380";
-import { renderPostCard } from "../components/post-card.js?v=3380";
+} from "../social-profiles.js?v=3384";
+import { renderPostCard } from "../components/post-card.js?v=3384";
 import {
   mentionMode,
   searchMentions,
@@ -55,9 +57,9 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3380";
-import { postDraftResult, getThread } from "../assistant.js?v=3380";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3380";
+} from "../mentions.js?v=3384";
+import { postDraftResult, getThread } from "../assistant.js?v=3384";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3384";
 import {
   registerPanelView,
   openPanelView,
@@ -65,9 +67,9 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3380";
-import { versionOf, publishingOf, formatDayTime } from "./model.js?v=3380";
-import { isFlagOn } from "../feature-flags.js?v=3380";
+} from "../components/right-panel.js?v=3384";
+import { versionOf, publishingOf, formatDayTime } from "./model.js?v=3384";
+import { isFlagOn } from "../feature-flags.js?v=3384";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 const firstLine = (post) => (post.text?.[0] || "").trim();
@@ -204,17 +206,15 @@ function renderLocked(post) {
 
 registerPanelView("editor", {
   title: "Edit post",
-  render({ sessionId, postId }) {
+  render({ sessionId, postId, peek = null }) {
     const post = findPost(sessionId, postId);
     if (!post) return "";
     const net = normalizeNetwork(post.network);
     const locked = post.status === "scheduled";
-    const v = versionOf(post);
     return html`<div class="cfp-editor${locked ? " is-locked" : ""}" data-cfp-editor="${post.id}">
       <header class="cfp-editor__head">
         <i class="${networkIcon(net)}" aria-hidden="true"></i>
         <h2 class="cfp-editor__title">${networkLabel(net)} post</h2>
-        ${raw(v > 1 ? `<span class="cfp-editor__muted">Version ${v}</span>` : "")}
         <button
           type="button"
           class="ap-icon-button transparent cfp-editor__close"
@@ -225,19 +225,41 @@ registerPanelView("editor", {
           <i class="ap-icon-close" aria-hidden="true"></i>
         </button>
       </header>
-      ${raw(locked ? renderLocked(post) : "")}
+      ${raw(locked ? renderLocked(post) : "")} ${raw(locked ? "" : renderText(post, peek))}
       <div class="cfp-editor__preview" data-cfp-editor-preview>${raw(preview(post))}</div>
-      ${raw(locked ? "" : renderText(post))} ${raw(locked ? "" : renderMentions(post))}
-      ${raw(renderAlsoPostTo(sessionId, post))}
+      ${raw(locked ? "" : renderMentions(post))} ${raw(renderAlsoPostTo(sessionId, post))}
     </div>`;
   },
 });
 
+// The versions live here (the card shows the latest): « v2 · See v1 », an
+// earlier one read-only, step by step, then back. `peek` (an index in
+// post.versions) is the view's props, never the store.
+function renderVersions(post, peek) {
+  const v = versionOf(post);
+  if (v < 2) return "";
+  const link = (at, label) =>
+    html`<button type="button" class="ap-link small" data-cfp-editor-peek="${at}">${label}</button>`;
+  if (peek == null) return html`<span class="cfp-editor__muted">v${v} · ${raw(link(v - 2, `See v${v - 1}`))}</span>`;
+  return html`<span class="cfp-editor__muted"
+    >Reading v${peek + 1} ·
+    ${raw(peek > 0 ? `${link(peek - 1, `See v${peek}`)} · ` : "")}${raw(link("", `Back to v${v}`))}</span
+  >`;
+}
+
 // A scheduled draft has no text field: the preview above already reads it.
-function renderText(post) {
+function renderText(post, peek) {
+  const old = peek != null ? post.versions?.[peek] : null;
+  if (old)
+    return html`<section class="cfp-editor__section">
+      <div class="cfp-editor__label-row">
+        <span class="cfp-editor__label">Text</span>${raw(renderVersions(post, peek))}
+      </div>
+      <div class="cfp-editor__old">${raw(old.text.map((t) => `<p>${escapeText(t)}</p>`).join(""))}</div>
+    </section>`;
   return html`<section class="cfp-editor__section">
     <div class="ap-form-field" data-cfp-editing>
-      <label for="cfpEditorText">Text</label>
+      <div class="cfp-editor__label-row"><label for="cfpEditorText">Text</label>${raw(renderVersions(post, null))}</div>
       <div class="ap-textarea-field resizable">
         <textarea
           id="cfpEditorText"
@@ -393,6 +415,12 @@ document.addEventListener("click", (event) => {
   if (unmention) {
     const next = removeMention(post, unmention.dataset.cfpEditorUnmention);
     if (next) save(sid, post, { text: next.text, mentions: next.mentions });
+    return;
+  }
+  const peek = event.target.closest("[data-cfp-editor-peek]");
+  if (peek) {
+    const at = peek.dataset.cfpEditorPeek;
+    openPanelView("editor", { sessionId: sid, postId: post.id, peek: at === "" ? null : Number(at) });
     return;
   }
   const copy = event.target.closest("[data-cfp-editor-copy]");

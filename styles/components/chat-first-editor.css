@@ -124,3 +124,28 @@
   flex-wrap: wrap;
   gap: var(--ref-spacing-xs);
 }
+
+/* The versions, on the text's label row; an earlier one reads in place of the field. */
+.cfp-editor__label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ref-spacing-xs);
+}
+
+.cfp-editor__old {
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--sys-border-radius-md);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+}
+
+.cfp-editor__old p {
+  margin: 0;
+}
+
+.cfp-editor__old p + p {
+  margin-top: var(--ref-spacing-xs);
+}

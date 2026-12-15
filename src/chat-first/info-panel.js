@@ -6,29 +6,30 @@
 //   the hosted view « info » (right-panel.js): every way into the side panel
 //   opens it under the flag. props.all: the sections shown in full.
 //
-//   `data-cfp-output="<postId>"`  a draft: the thread scrolls to its card (showCard)
+//   `data-cfp-output="<postId>"`  a draft: its card comes into view and its editor opens
 //   `data-cfp-source="<id>"`      a source: the thread scrolls to where it came in
 //   `data-cfp-info-create`        Outputs' +: the composer takes the focus
 //   `data-cfp-info-add`           Sources' +: the composer's Add menu opens
 //   `data-cfp-info-all="<section>"` Show all, past three rows
 //   `data-cfp-info-toggle`        the topbar button
 
-import { html, raw } from "../utils.js?v=3380";
-import { getPosts } from "../posts-store.js?v=3380";
-import { getThread } from "../assistant.js?v=3380";
-import { turnPosts } from "./model.js?v=3380";
-import { getSources } from "../sources-stream.js?v=3380";
-import { iconFor } from "../file-kinds.js?v=3380";
-import { networkIcon, networkLabel } from "../social-profiles.js?v=3380";
-import { firstLine } from "../schedule-engine.js?v=3380";
+import { html, raw } from "../utils.js?v=3384";
+import { getPosts } from "../posts-store.js?v=3384";
+import { getThread } from "../assistant.js?v=3384";
+import { turnPosts } from "./model.js?v=3384";
+import { getSources } from "../sources-stream.js?v=3384";
+import { iconFor } from "../file-kinds.js?v=3384";
+import { networkIcon, networkLabel } from "../social-profiles.js?v=3384";
+import { firstLine } from "../schedule-engine.js?v=3384";
 import {
   registerPanelView,
   openPanelView,
   getPanelView,
   closePanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3380";
-import { cardState, showCard } from "./thread-cards.js?v=3380";
+} from "../components/right-panel.js?v=3384";
+import { cardState, showCard } from "./thread-cards.js?v=3384";
+import { openPostEditor } from "./post-editor.js?v=3384";
 
 const SHOWN = 3;
 
@@ -139,7 +140,10 @@ document.addEventListener("click", (event) => {
     return;
   }
   const row = t.closest("[data-cfp-output]");
-  if (row) return showCard(row.dataset.cfpOutput);
+  if (row) {
+    showCard(row.dataset.cfpOutput);
+    return openPostEditor(activeSessionId(), row.dataset.cfpOutput);
+  }
   const source = t.closest("[data-cfp-source]");
   if (source) {
     const el = document.querySelector(`[data-intake-source="${CSS.escape(source.dataset.cfpSource)}"]`);

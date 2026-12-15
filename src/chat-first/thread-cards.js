@@ -20,18 +20,19 @@
 //   showCard(postId) → bool         scrolls the thread to a card and signals it
 //                                   (`?card=`, an Outputs row, a post ref in a reply)
 //
-// A card: `data-cfp-card` (the card), `data-cfp-text` (its text, edited in place:
-// a hand edit, no version), `data-cfp-preview` (→ openPostEditor), `data-cfp-peek`
-// (an earlier version, read-only), `data-cfp-image-generate` / `-add` (its image
-// slot), and `data-cfp-schedule` on the turn (→ proposeScheduling).
+// A card (revised by Matt, 2026-12-15: nothing is edited in it): `data-cfp-card`
+// (the card), `data-cfp-preview` (its stretched open button → openPostEditor,
+// the click and the keyboard), `data-cfp-image-generate` (the one shortcut left,
+// when the network can't go out without media), and `data-cfp-schedule` on the
+// turn (→ proposeScheduling).
 //
 // Repaint contract (model.js): the thread is rebuilt with innerHTML; a card's
-// state is the draft (posts-store). What only the view holds (the version being
-// read, the card being signalled) is module state here, never the DOM.
+// state is the draft (posts-store). What only the view holds (the card being
+// signalled) is module state here, never the DOM.
 
-import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3380";
-import { parseHashParams } from "../url-state.js?v=3380";
-import { iconFor } from "../file-kinds.js?v=3380";
+import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3384";
+import { parseHashParams } from "../url-state.js?v=3384";
+import { iconFor } from "../file-kinds.js?v=3384";
 import {
   networkIcon,
   networkLabel,
@@ -39,36 +40,30 @@ import {
   networksNamedIn,
   getConnectedProfiles,
   profileForNetwork,
-} from "../social-profiles.js?v=3380";
-import { validatePost, isPostValid } from "../post-validation.js?v=3380";
-import {
-  getPosts,
-  addPostDraft,
-  updatePostContent,
-  attachImageToDraft,
-  subscribe as subscribePosts,
-} from "../posts-store.js?v=3380";
+  renderAvatar,
+} from "../social-profiles.js?v=3384";
+import { validatePost, isPostValid } from "../post-validation.js?v=3384";
+import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3384";
 import {
   postDraftResult,
   postUserTurn,
   postAssistantMessage,
   reportDraftFailure,
-  refreshThread,
   getThread,
-} from "../assistant.js?v=3380";
-import { withPendingChip } from "../draft-flow.js?v=3380";
-import { requireNetworkVoices } from "../network-voice-flow.js?v=3380";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3380";
-import { startDraftImageFlow } from "../draft-image-flow.js?v=3380";
-import * as inlineQuestion from "../inline-question.js?v=3380";
-import { getSources, setSourceUse } from "../sources-stream.js?v=3380";
-import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3380";
-import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3380";
-import { openPostEditor } from "./post-editor.js?v=3380";
-import { proposeScheduling } from "./schedule-turn.js?v=3380";
-import { formatDayTime, postChip } from "./model.js?v=3380";
-import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3380";
-import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3380";
+} from "../assistant.js?v=3384";
+import { withPendingChip } from "../draft-flow.js?v=3384";
+import { requireNetworkVoices } from "../network-voice-flow.js?v=3384";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3384";
+import { startDraftImageFlow } from "../draft-image-flow.js?v=3384";
+import * as inlineQuestion from "../inline-question.js?v=3384";
+import { getSources, setSourceUse } from "../sources-stream.js?v=3384";
+import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3384";
+import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3384";
+import { openPostEditor } from "./post-editor.js?v=3384";
+import { proposeScheduling } from "./schedule-turn.js?v=3384";
+import { formatDayTime, postChip } from "./model.js?v=3384";
+import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3384";
+import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3384";
 
 const postsWord = (n) => (n === 1 ? "1 post" : `${n} posts`);
 const dayTime = formatDayTime;
@@ -100,162 +95,93 @@ export function cardState(post) {
 const needsMedia = (post) =>
   networkMeta(post.network)?.requiresMedia === "video" ? "Needs a video" : "Needs an image";
 
-// What the view holds, not the store: the earlier version being read, per draft
-// (an index in post.versions), and the card just signalled.
-const peeking = new Map();
+// What the view holds, not the store: the card just signalled.
 let signal = { id: null, until: 0 };
 
-const paragraphs = (text) => raw((text || []).map((t) => `<p>${escapeText(t)}</p>`).join(""));
+// The card is a post at a glance (prod's week card in the calendar, aPub's
+// transcription of it): who posts it, an excerpt, a thumbnail, its state. The
+// state is named only when it says something (protopulse's rule): Ready is the
+// quiet default, a fix is one line with its reason. Nothing is edited here: the
+// whole card opens the editor on the right.
 
-function renderText(post, locked) {
-  const peek = peeking.get(post.id);
-  const old = peek != null ? post.versions?.[peek] : null;
-  if (old) return html`<div class="cfp-post__text is-peek">${paragraphs(old.text)}</div>`;
-  if (post.isRegenerating)
-    return html`<div class="cfp-post__text is-busy" aria-busy="true">
-      <p class="cfp-post__note">Rewriting…</p>
-      ${post.regenerateStage === "thinking" ? paragraphs(post.text) : ""}
-    </div>`;
-  // Edited in place: a click puts the caret in the text. Locked once scheduled.
-  const body = paragraphs(post.text).value;
-  if (locked) return `<div class="cfp-post__text">${body}</div>`;
-  // No whitespace inside: the editable text is exactly its paragraphs.
-  return (
-    `<div class="cfp-post__text" contenteditable="plaintext-only" role="textbox" aria-multiline="true"` +
-    ` aria-label="${escapeHtml(networkLabel(post.network))} post text" data-cfp-text="${escapeHtml(post.id)}"` +
-    ` data-cfp-editing>${body}</div>`
-  );
-}
-
-// The media sits beside the words: the image as a thumbnail, or, when the
-// network can't go out without one, the next step in place (no studio).
-function renderMedia(post) {
-  if (post.clipRef)
-    return html`<div class="cfp-post__media is-clip" title="Clip from ${post.clipRef.sourceName || "your video"}">
-      <i class="ap-icon-file--video" aria-hidden="true"></i>
-    </div>`;
-  if (post.isGeneratingImage)
-    return html`<div class="cfp-post__media is-busy" aria-busy="true">
-      <span class="cfp-post__note">Making an image…</span>
-    </div>`;
-  const url = post.imageUrl || post.carousel?.[0];
-  if (!url) return "";
-  return html`<figure class="cfp-post__media">
-    <img src="${url}" alt="" />
-    ${raw(post.carousel?.length > 1 ? html`<figcaption>${post.carousel.length} images</figcaption>` : "")}
-  </figure>`;
-}
-
-// What's left before this post can go out, with the way to do it right there.
-function renderNextStep(post, locked) {
-  if (locked || post.imageUrl || post.carousel?.length || post.clipRef || post.isGeneratingImage) return "";
-  const needs = networkMeta(post.network)?.requiresMedia;
-  if (!needs || needs === "video") return "";
-  return html`<div class="cfp-post__next">
-    <span>${networkLabel(post.network)} needs an image to go out.</span>
-    <button type="button" class="ap-button mermaid" data-cfp-image-generate="${post.id}">
-      <i class="ap-icon-sparkles-mermaid" aria-hidden="true"></i><span>Generate an image</span>
-    </button>
-    <button type="button" class="ap-button ghost grey" data-cfp-image-add="${post.id}">
-      <i class="ap-icon-image" aria-hidden="true"></i><span>Add image</span>
-    </button>
-  </div>`;
-}
-
-// What blocks the words themselves (the media's need is the next step above).
-function renderChecks(post) {
+// What keeps it from going out, in one line, and the one shortcut it allows.
+function renderCheck(post, locked) {
+  if (locked) return "";
   const { errors, warnings } = validatePost(post);
-  return [
-    ...errors.filter((e) => e.field !== "media").map((e) => ["error", e]),
-    ...warnings.map((w) => ["warning", w]),
-  ].map(
-    ([kind, e]) =>
-      html`<div class="ap-infobox ${kind} cfp-post__check">
-        <i class="${kind === "error" ? "ap-icon-error_fill" : "ap-icon-warning"}" aria-hidden="true"></i>
-        <div class="ap-infobox-content">
-          <div class="ap-infobox-texts"><span class="ap-infobox-message">${e.message}</span></div>
-        </div>
-      </div>`,
-  );
-}
-
-function renderVersion(post) {
-  const v = versionOf(post);
-  if (v < 2) return "";
-  const peek = peeking.get(post.id);
-  if (peek == null)
-    return html`<span class="cfp-post__version">
-      v${v} ·
-      <button type="button" class="ap-link small cfp-post__peek" data-cfp-peek="${post.id}" data-cfp-peek-at="${v - 2}">
-        See v${v - 1}
-      </button>
-    </span>`;
-  return html`<span class="cfp-post__version">
-    Reading v${peek + 1}
+  const first = errors[0] || warnings[0];
+  if (!first) return "";
+  const media =
+    first.field === "media" && !post.isGeneratingImage && networkMeta(post.network)?.requiresMedia !== "video";
+  return html`<p class="cfp-card__check${errors.length ? " is-error" : ""}">
+    <i class="${errors.length ? "ap-icon-error_fill" : "ap-icon-warning"}" aria-hidden="true"></i>
+    <span>${first.message}</span>
     ${raw(
-      peek > 0
-        ? html`·
-            <button
-              type="button"
-              class="ap-link small cfp-post__peek"
-              data-cfp-peek="${post.id}"
-              data-cfp-peek-at="${peek - 1}"
-            >
-              See v${peek}
-            </button>`
+      media
+        ? html`<button type="button" class="ap-button mermaid cfp-card__generate" data-cfp-image-generate="${post.id}">
+            <i class="ap-icon-sparkles-mermaid" aria-hidden="true"></i><span>Generate an image</span>
+          </button>`
         : "",
     )}
-    ·
-    <button type="button" class="ap-link small cfp-post__peek" data-cfp-peek="${post.id}" data-cfp-peek-at="">
-      Back to v${v}
-    </button>
-  </span>`;
+  </p>`;
 }
 
-const previewing = () => {
+function renderThumb(post) {
+  if (post.isGeneratingImage)
+    return `<span class="cfp-card__thumb is-busy" aria-hidden="true"><i class="ap-icon-image"></i></span>`;
+  if (post.clipRef)
+    return `<span class="cfp-card__thumb" aria-hidden="true"><i class="ap-icon-file--video"></i></span>`;
+  const url = post.imageUrl || post.carousel?.[0];
+  return url ? html`<span class="cfp-card__thumb" aria-hidden="true"><img src="${url}" alt="" /></span>` : "";
+}
+
+const editorOn = () => {
   const v = getPanelView();
   return v?.name === "editor" ? v.props?.postId : null;
 };
 
-// One post, one section of the turn's sheet: the network is the gutter, the
-// words are the body, the media sits beside them.
 function renderCard(post) {
   const state = cardState(post);
   const locked = post.status === "scheduled";
-  const account = profileForNetwork(post.network)?.name;
+  const profile = profileForNetwork(post.network);
+  const name = profile?.name || networkLabel(post.network);
   const signalled = signal.id === post.id && Date.now() < signal.until;
-  const open = previewing() === post.id;
+  const open = editorOn() === post.id;
+  // The state says itself only when it says something: not the quiet default
+  // (Ready), and not when the check line under the words already gives the reason.
+  const check = renderCheck(post, locked);
+  const quiet = state.label === "Ready" || !!check;
+  const excerpt = [
+    ...(post.text || []),
+    post.hashtags?.length ? post.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ") : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return html`<article
-    class="cfp-post${signalled ? " is-signalled" : ""}${open ? " is-previewing" : ""}"
+    class="cfp-card${signalled ? " is-signalled" : ""}${open ? " is-open" : ""}"
     data-cfp-card="${post.id}"
-    aria-label="${networkLabel(post.network)} post"
   >
-    <i class="${networkIcon(post.network)} cfp-post__network" aria-hidden="true"></i>
-    <div class="cfp-post__main">
-      <header class="cfp-post__head">
-        ${raw(account ? html`<span class="cfp-post__account">${account}</span>` : "")}
-        <span>${networkLabel(post.network)}</span>
-        <span class="ap-status ${state.tone} cfp-post__state">${state.label}</span>
-        <button
-          type="button"
-          class="ap-icon-button transparent grey cfp-post__preview"
-          data-cfp-preview="${post.id}"
-          aria-pressed="${open ? "true" : "false"}"
-          aria-label="Preview the ${networkLabel(post.network)} post"
-          data-tooltip="Preview"
-        >
-          <i class="ap-icon-eye-on" aria-hidden="true"></i>
-        </button>
-      </header>
-      ${raw(renderText(post, locked))} ${raw(post.cta ? html`<p class="cfp-post__tags">${post.cta}</p>` : "")}
-      ${raw(
-        post.hashtags?.length
-          ? html`<p class="cfp-post__tags">${post.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ")}</p>`
-          : "",
-      )}
-      ${renderChecks(post)} ${raw(renderNextStep(post, locked))} ${raw(renderVersion(post))}
+    <button
+      type="button"
+      class="cfp-card__open"
+      data-cfp-preview="${post.id}"
+      aria-pressed="${open ? "true" : "false"}"
+      aria-label="Edit the ${networkLabel(post.network)} post by ${name}${state.label === "Ready"
+        ? ""
+        : `, ${state.label}`}"
+    ></button>
+    <header class="cfp-card__head">
+      ${raw(renderAvatar({ photo: profile?.photo, initials: profile?.initials, network: post.network, size: 24 }))}
+      <span class="cfp-card__who">${name}</span>
+      <span class="cfp-card__net">${networkLabel(post.network)}</span>
+      ${raw(quiet ? "" : html`<span class="cfp-card__state is-${state.tone}">${state.label}</span>`)}
+    </header>
+    <div class="cfp-card__body">
+      <p class="cfp-card__text${post.isRegenerating ? " is-busy" : ""}">
+        ${post.isRegenerating ? "Rewriting…" : excerpt}
+      </p>
+      ${raw(renderThumb(post))}
     </div>
-    ${raw(renderMedia(post))}
+    ${raw(check)}
   </article>`;
 }
 
@@ -285,23 +211,6 @@ window.addEventListener("hashchange", () => {
   if (window.location.hash !== focusedHash) focusedHash = null; // left: the next visit signals again
 });
 
-// What I say over the sheet: what I wrote, then what's left, from the stores.
-function sayOver(posts, from, open) {
-  const wrote = `I wrote ${postsWord(posts.length)}${from ? ` ${from.charAt(0).toLowerCase()}${from.slice(1)}` : ""}.`;
-  if (!open.length)
-    return `${wrote} ${posts.length === 1 ? "It's" : `All ${posts.length} are`} on their way to Publishing.`;
-  const gone = posts.length - open.length;
-  const left = gone ? `${gone} already left for Publishing. ` : "";
-  const todo = open.filter((p) => !isPostValid(p));
-  if (!todo.length)
-    return `${wrote} ${left}${open.length === posts.length ? (open.length === 1 ? "It's" : "They're") : `The other ${open.length === 1 ? "is" : `${open.length} are`}`} ready to schedule.`;
-  if (todo.length === 1) {
-    const what = cardState(todo[0]).label.toLowerCase();
-    return `${wrote} The ${networkLabel(todo[0].network)} post ${what} before it can go out.`;
-  }
-  return `${wrote} The ${listWords(todo.map((p) => networkLabel(p.network)))} posts aren't ready to go out yet.`;
-}
-
 export function renderDraftTurn(message, sessionId) {
   const posts = turnPosts(sessionId, message);
   if (!posts.length) return "";
@@ -321,10 +230,9 @@ export function renderDraftTurn(message, sessionId) {
       m.variant?.startsWith("cfp-schedule") && m.status === "proposed" && open.every((p) => m.postIds?.includes(p.id)),
   );
   const ready = open.length > 0 && open.every(isPostValid);
-  const action = !open.length
-    ? ""
-    : proposed
-      ? html`<span class="cfp-sheet__hint">Scheduling below</span>`
+  const action =
+    !open.length || proposed
+      ? ""
       : html`<button
           type="button"
           class="ap-button stroked grey"
@@ -339,22 +247,12 @@ export function renderDraftTurn(message, sessionId) {
               : `Schedule ${open.length} more`}</span
           >
         </button>`;
-  const nets = [...new Set(posts.map((p) => p.network))];
-  return html`<div class="chat-turn chat-turn--ai cfp-turn" data-cfp-turn="${message.id}">
-    <i class="ap-icon-archie-official chat-turn-avatar" aria-hidden="true"></i>
-    <div class="cfp-turn__body">
-      <p class="cfp-turn__say">${sayOver(posts, from, open)}</p>
-      <section class="cfp-sheet" aria-label="${postsWord(posts.length)}">
-        <header class="cfp-sheet__head">
-          <span class="cfp-sheet__nets" aria-hidden="true"
-            >${raw(nets.map((n) => `<i class="${networkIcon(n)}"></i>`).join(""))}</span
-          >
-          <span class="cfp-sheet__title">${postsWord(posts.length)}${from ? ` · ${from}` : ""}</span>
-          ${raw(action)}
-        </header>
-        ${posts.map(renderCard)}
-      </section>
+  return html`<div class="chat-turn chat-turn--assistant cfp-turn" data-cfp-turn="${message.id}">
+    <div class="cfp-turn__head">
+      <p class="cfp-turn__line">${postsWord(posts.length)}${from ? ` · ${from}` : ""}</p>
+      ${raw(action)}
     </div>
+    <div class="cfp-turn__cards">${posts.map(renderCard)}</div>
   </div>`;
 }
 
@@ -603,85 +501,8 @@ function checkDone(sessionId) {
 }
 
 // ── Gestures ─────────────────────────────────────────────────────────────
-
-const paragraphsOf = (el) =>
-  el.innerText
-    .split(/\n{2,}/)
-    .map((t) => t.trim())
-    .filter(Boolean);
-
-let editing = null; // { id, before } while a card's text has the focus
-
-document.addEventListener("focusin", (event) => {
-  const el = event.target.closest?.("[data-cfp-text]");
-  // keepCaret refocuses the same card: the edit it started goes on.
-  if (el && editing?.id !== el.dataset.cfpText) editing = { id: el.dataset.cfpText, before: el.innerText };
-});
-
-// Written on a pause (each store write tells every subscriber of the chat),
-// and flushed before anything rebuilds the thread (keepCaret) and on blur.
-let typed = null;
-let typedTimer = 0;
-export function flushCardEdit() {
-  clearTimeout(typedTimer);
-  if (!typed) return;
-  const { sid, id, text } = typed;
-  typed = null;
-  updatePostContent(sid, id, { text });
-}
-
-document.addEventListener("input", (event) => {
-  const el = event.target.closest?.("[data-cfp-text]");
-  const sid = el && activeSessionId();
-  if (!sid) return;
-  typed = { sid, id: el.dataset.cfpText, text: paragraphsOf(el) };
-  clearTimeout(typedTimer);
-  typedTimer = setTimeout(flushCardEdit, 250);
-});
-
-// A rebuild of the thread while a card is typed in (a reply landing, the panel
-// moving) puts the caret back where it was, in the same card.
-export function keepCaret(root, rebuild) {
-  const el = document.activeElement?.closest?.("[data-cfp-text]");
-  if (!el || !root?.contains(el)) return rebuild();
-  flushCardEdit();
-  const sel = window.getSelection();
-  let at = null;
-  if (sel.rangeCount && el.contains(sel.anchorNode)) {
-    const r = document.createRange();
-    r.selectNodeContents(el);
-    r.setEnd(sel.anchorNode, sel.anchorOffset);
-    at = r.toString().length;
-  }
-  const id = el.dataset.cfpText;
-  rebuild();
-  const next = root.querySelector(`[data-cfp-text="${CSS.escape(id)}"]`);
-  if (!next) return;
-  next.focus({ preventScroll: true });
-  if (at == null) return;
-  const walk = document.createTreeWalker(next, NodeFilter.SHOW_TEXT);
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    if (at <= n.length) return sel.collapse(n, at);
-    at -= n.length;
-  }
-}
-
-// The edit lands on blur: a hand edit drops Archie's last change (no Undo of it
-// over the words you typed), and repaints the card (its state, its checks).
-document.addEventListener("focusout", (event) => {
-  const el = event.target.closest?.("[data-cfp-text]");
-  if (!el || !editing) return;
-  flushCardEdit();
-  const sid = activeSessionId();
-  const changed = el.innerText !== editing.before;
-  const id = editing.id;
-  editing = null;
-  setTimeout(() => sid && updatePostContent(sid, id, changed ? { revision: null } : {}), 0);
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && event.target.closest?.("[data-cfp-text]")) event.target.blur();
-});
+// A card opens the editor (its stretched button: the click and the keyboard);
+// the one shortcut it holds, Generate an image, is a button of its own.
 
 document.addEventListener("click", (event) => {
   const sid = activeSessionId();
@@ -690,24 +511,8 @@ document.addEventListener("click", (event) => {
   if (show) return showCard(show.dataset.cfpShow);
   const preview = t.closest("[data-cfp-preview]");
   if (preview) return openPostEditor(sid, preview.dataset.cfpPreview);
-  const peek = t.closest("[data-cfp-peek]");
-  if (peek) {
-    const at = peek.dataset.cfpPeekAt;
-    if (at === "") peeking.delete(peek.dataset.cfpPeek);
-    else peeking.set(peek.dataset.cfpPeek, Number(at));
-    return refreshThread(sid);
-  }
   const generate = t.closest("[data-cfp-image-generate]");
   if (generate) return startDraftImageFlow(sid, generate.dataset.cfpImageGenerate, { repaint: () => {} });
-  const add = t.closest("[data-cfp-image-add]");
-  if (add) {
-    const input = Object.assign(document.createElement("input"), { type: "file", accept: "image/*" });
-    input.addEventListener("change", () => {
-      const file = input.files?.[0];
-      if (file) attachImageToDraft(sid, add.dataset.cfpImageAdd, URL.createObjectURL(file));
-    });
-    return input.click();
-  }
   const schedule = t.closest("[data-cfp-schedule]");
   if (schedule) {
     const message = getThread(sid).find((m) => m.id === schedule.dataset.cfpSchedule);
