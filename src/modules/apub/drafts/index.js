@@ -10,7 +10,7 @@
 // (`?post=<id>`, P3a); a draft written in a chat links back to its chat.
 // Filters, selection and folded categories are this page's state, in memory.
 
-import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3332";
+import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3339";
 import {
   getPosts,
   getPost,
@@ -19,23 +19,23 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3332";
-import { list, add, update, remove } from "../state/collections.js?v=3332";
-import { agentOf } from "../agents/catalog.js?v=3332";
-import { memberName } from "../../../org.js?v=3332";
+} from "../../../schedule-store.js?v=3339";
+import { list, add, update, remove } from "../state/collections.js?v=3339";
+import { agentOf } from "../agents/catalog.js?v=3339";
+import { memberName } from "../../../org.js?v=3339";
 import {
   NETWORK_LABEL,
   getAccountById,
   profileForNetwork,
   normalizeNetwork,
   renderProfileTag,
-} from "../../../social-profiles.js?v=3332";
-import { setHashQuery } from "../../../url-state.js?v=3332";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3332";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3332";
-import { open as askName } from "../../../components/rename-modal.js?v=3332";
-import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3332";
-import { openDialog, closeDialog } from "../assets/dialog.js?v=3332";
+} from "../../../social-profiles.js?v=3339";
+import { setHashQuery } from "../../../url-state.js?v=3339";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3339";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3339";
+import { open as askName } from "../../../components/rename-modal.js?v=3339";
+import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3339";
+import { openDialog, closeDialog } from "../assets/dialog.js?v=3339";
 
 const NONE = "none"; // the "No category" group
 const FILTERS = { profile: "Profile", type: "Post type", creator: "Creator", label: "Labels" };

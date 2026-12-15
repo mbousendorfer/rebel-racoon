@@ -1,8 +1,8 @@
-import { html, raw, escapeHtml, escapeAttr } from "../utils.js?v=3332";
-import { conceptHint, conceptText } from "../concepts.js?v=3332";
-import { getPath, navigate } from "../router.js?v=3332";
-import { parseHashParams } from "../url-state.js?v=3332";
-import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3332";
+import { html, raw, escapeHtml, escapeAttr } from "../utils.js?v=3339";
+import { conceptHint, conceptText } from "../concepts.js?v=3339";
+import { getPath, navigate } from "../router.js?v=3339";
+import { parseHashParams } from "../url-state.js?v=3339";
+import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3339";
 // Lot 19 — topbar no longer carries its own sidebar-toggle button. The
 // sidebar head exposes the toggle in both expanded (chevron-left) and
 // collapsed (view-list) states, so the duplicate in the topbar was just
@@ -17,32 +17,31 @@ import {
   getMode as getRightPanelMode,
   getActiveBatchRef as getActiveDraftsBatchRef,
   subscribe as subscribeRightPanel,
-} from "./right-panel.js?v=3332";
-import { getSources as getSessionSources, subscribeSources } from "../sources-stream.js?v=3332";
-import { hasChatContent } from "./right-panel/focus-view.js?v=3332";
-import { getThread, subscribe as subscribeThread } from "../assistant.js?v=3332";
-import { getIdeas, subscribe as subscribeLibrary } from "../library.js?v=3332";
-import { getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3332";
+} from "./right-panel.js?v=3339";
+import { getSources as getSessionSources, subscribeSources } from "../sources-stream.js?v=3339";
+import { getThread, subscribe as subscribeThread } from "../assistant.js?v=3339";
+import { getIdeas, subscribe as subscribeLibrary } from "../library.js?v=3339";
+import { getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3339";
 import {
   isEnabled as isStatusCardEnabled,
   toggle as toggleStatusCard,
   subscribeVisibility as subscribeStatusCardVisibility,
-} from "./conversation-status-card.js?v=3332";
-import { getSessionById, updateSession, subscribe as subscribeSessions } from "../sessions-store.js?v=3332";
-import { open as openRenameModal } from "./rename-modal.js?v=3332";
+} from "./conversation-status-card.js?v=3339";
+import { getSessionById, updateSession, subscribe as subscribeSessions } from "../sessions-store.js?v=3339";
+import { open as openRenameModal } from "./rename-modal.js?v=3339";
 import {
   subscribe as subscribeContexts,
   getContextById,
   getDefaultContext,
   getContexts,
-} from "../contexts-store.js?v=3332";
-import { isFlagOn } from "../feature-flags.js?v=3332";
-import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3332";
-import { findCadence } from "../topics-catalog.js?v=3332";
+} from "../contexts-store.js?v=3339";
+import { isFlagOn } from "../feature-flags.js?v=3339";
+import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3339";
+import { findCadence } from "../topics-catalog.js?v=3339";
 // The Insights view switch. Imported from views.js, NOT from the screen's
 // shell: the shell imports this module, so taking it from there would close a
 // cycle. views.js imports neither.
-import { readLayoutId, viewSwitch } from "../screens/insights/views.js?v=3332";
+import { readLayoutId, viewSwitch } from "../screens/insights/views.js?v=3339";
 
 // Persistent top bar.
 //
@@ -444,15 +443,13 @@ function renderSessionPills(rpMode, draftCount, isEmpty, ideaCount) {
   `;
 }
 
-// Flag contentPanel — one button to the panel's root: the chat's content by
-// what came out of what. Off on a chat with nothing in it yet.
+// Flag contentPanel — one button to the panel's root, « In this chat »: its four
+// sections (Drafts, Ideas, Clips, Sources) are there even empty, so it is never off.
 function renderInThisChat() {
-  const open = !!getRightPanelMode();
-  const atRoot = open && !getRightPanelFocus();
-  const disabled = !open && !hasChatContent(currentSessionId());
+  const atRoot = !!getRightPanelMode() && !getRightPanelFocus();
   return `<div class="app-topbar__content">
-    <button type="button" class="ap-button stroked grey" data-rpanel-root aria-pressed="${atRoot}" ${disabled ? "disabled" : ""}
-      title="${disabled ? "Nothing in this chat yet" : atRoot ? "Close the panel" : "What came out of this chat"}">
+    <button type="button" class="ap-button stroked grey" data-rpanel-root aria-pressed="${atRoot}"
+      title="${atRoot ? "Close the panel" : "Drafts, ideas, clips and sources of this chat"}">
       <i class="ap-icon-folder" aria-hidden="true"></i><span>In this chat</span>
     </button>
   </div>`;

@@ -3,16 +3,16 @@
 // the panel shell (open / close / resize / URL state / delegated listeners)
 // stays there.
 
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3332";
-import { isFlagOn } from "../../feature-flags.js?v=3332";
-import { getConnectedConnectors } from "../../connectors-store.js?v=3332";
-import { escapeAttr, escapeText } from "../../utils.js?v=3332";
-import { iconFor } from "../../file-kinds.js?v=3332";
-import { IDEA_KIND_TAG } from "../idea-card-compact.js?v=3332";
-import { conceptText } from "../../concepts.js?v=3332";
-import { renderConnectorLogo } from "../../connectors-view.js?v=3332";
-import { renderTopPostEcho } from "../top-post-card.js?v=3332";
-import { closeInline, activeSessionId, sessionIdeas } from "../right-panel.js?v=3332";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3339";
+import { isFlagOn } from "../../feature-flags.js?v=3339";
+import { getConnectedConnectors } from "../../connectors-store.js?v=3339";
+import { escapeAttr, escapeText } from "../../utils.js?v=3339";
+import { iconFor } from "../../file-kinds.js?v=3339";
+import { IDEA_KIND_TAG } from "../idea-card-compact.js?v=3339";
+import { conceptText } from "../../concepts.js?v=3339";
+import { renderConnectorLogo } from "../../connectors-view.js?v=3339";
+import { renderTopPostEcho } from "../top-post-card.js?v=3339";
+import { closeInline, activeSessionId, sessionIdeas } from "../right-panel.js?v=3339";
 
 // Sources mode view — list of source rows for the active session + a
 // trailing "+ Attach" button. Each row carries kind icon, filename,
@@ -334,7 +334,7 @@ export function renderSourceRow(src, { withOutputs = true } = {}) {
 // "Attach source" trigger — a DS <details> menu offering the three add
 // methods (Upload / URL / Paste text). Each item opens its own dedicated,
 // single-purpose add-source modal; there's no longer a tabbed picker.
-function renderAttachMenu(btnClass, label) {
+export function renderAttachMenu(btnClass, label) {
   return `
     <details class="ap-select rpanel-sources__attach">
       <summary class="ap-button ${btnClass} rpanel-sources__attach-trigger">

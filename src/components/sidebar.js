@@ -1,22 +1,22 @@
-import { html, newChatPath, raw } from "../utils.js?v=3332";
-import { navigate, getPath } from "../router.js?v=3332";
-import { open as openBugReportModal } from "./bug-report-modal.js?v=3332";
-import { open as openFeedbackModal } from "./feedback-modal.js?v=3332";
-import { open as openSearchModal } from "./search-modal.js?v=3332";
-import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3332";
-import { subscribe as subscribeSessions } from "../sessions-store.js?v=3332";
-import { isFlagOn } from "../feature-flags.js?v=3332";
-import { subscribe as subscribeContexts } from "../contexts-store.js?v=3332";
-import { playbookForNewWork } from "../active-playbook.js?v=3332";
+import { html, newChatPath, raw } from "../utils.js?v=3339";
+import { navigate, getPath } from "../router.js?v=3339";
+import { open as openBugReportModal } from "./bug-report-modal.js?v=3339";
+import { open as openFeedbackModal } from "./feedback-modal.js?v=3339";
+import { open as openSearchModal } from "./search-modal.js?v=3339";
+import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3339";
+import { subscribe as subscribeSessions } from "../sessions-store.js?v=3339";
+import { isFlagOn } from "../feature-flags.js?v=3339";
+import { subscribe as subscribeContexts } from "../contexts-store.js?v=3339";
+import { playbookForNewWork } from "../active-playbook.js?v=3339";
 // A Playbook nobody shared with me must not surface here either — the store
 // still holds it (see playbook-access.js), the sidebar just doesn't name it.
-import { visibleContexts } from "../playbook-access.js?v=3332";
-import { voicesToFinish } from "../voice-parts.js?v=3332";
-import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3332";
-import { countToReview, subscribe as subscribeTopics } from "../topics-store.js?v=3332";
-import { getConnectedConnectors, subscribe as subscribeConnectors } from "../connectors-store.js?v=3332";
-import { getVideos } from "../videos-store.js?v=3332";
-import { closePanel as closeRightPanel } from "./right-panel.js?v=3332";
+import { visibleContexts } from "../playbook-access.js?v=3339";
+import { voicesToFinish } from "../voice-parts.js?v=3339";
+import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3339";
+import { countToReview, subscribe as subscribeTopics } from "../topics-store.js?v=3339";
+import { getConnectedConnectors, subscribe as subscribeConnectors } from "../connectors-store.js?v=3339";
+import { getVideos } from "../videos-store.js?v=3339";
+import { closePanel as closeRightPanel } from "./right-panel.js?v=3339";
 import {
   deleteSidebarSession,
   matchSessionId,
@@ -24,8 +24,8 @@ import {
   renderRecentLists,
   startRenameSidebar,
   togglePinSidebar,
-} from "./sidebar/recent-chats.js?v=3332";
-import { secondColumn, renderNewNav, toggleNavGroup } from "./sidebar/new-nav.js?v=3332";
+} from "./sidebar/recent-chats.js?v=3339";
+import { secondColumn, renderNewNav, toggleNavGroup } from "./sidebar/new-nav.js?v=3339";
 
 // Global app sidebar — Brand / + New conversation / Recent chats / User footer.
 // Rendered once at boot into #sidebar; re-rendered on every route change so the

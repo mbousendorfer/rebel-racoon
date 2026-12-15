@@ -1117,11 +1117,11 @@ body.ui-idea-card .rpanel-ideas__card:hover .rpanel-ideas__use:not(:disabled) {
   border-color: var(--ref-color-electric-blue-100);
 }
 
-/* ── One object, and the path to it (flag contentPanel) ───────────────
-   The panel shows what you opened (right-panel/focus-view.js): its head is
-   the path back up (In this chat › source › idea › drafts) and the close;
-   under drafts, what they were written from. The topbar keeps one button,
-   « In this chat », the root. */
+/* ── In this chat (flag contentPanel) ─────────────────────────────────
+   The root is four sections always there, empty or not: Drafts, Ideas,
+   Clips, Sources (right-panel/focus-view.js). Each thing cites what it came
+   from. A thing opened shows alone, under a head with a way back; above
+   drafts, what they were made from. The topbar keeps one button. */
 
 .app-topbar__content {
   display: flex;
@@ -1132,10 +1132,16 @@ body.ui-idea-card .rpanel-ideas__card:hover .rpanel-ideas__use:not(:disabled) {
 .rpanel-head {
   flex: none;
   display: flex;
-  align-items: flex-start;
-  gap: var(--ref-spacing-xs);
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
   padding: var(--ref-spacing-sm) var(--ref-spacing-sm) var(--ref-spacing-sm) var(--ref-spacing-md);
   border-bottom: 1px solid var(--ref-color-grey-20);
+}
+
+.rpanel-head__row {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
 }
 
 .rpanel-head__text {
@@ -1143,47 +1149,210 @@ body.ui-idea-card .rpanel-ideas__card:hover .rpanel-ideas__use:not(:disabled) {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xxs);
 }
 
-.rpanel-crumbs {
-  min-height: 32px;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xxs);
-}
-
-.rpanel-crumbs__label {
-  display: block;
-  max-width: 200px;
+.rpanel-head__title {
+  margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.rpanel-crumbs__sep {
-  color: var(--ref-color-grey-60);
-}
-
-.rpanel-crumbs__here {
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--sys-text-style-body-bold-size);
-  line-height: var(--sys-text-style-body-bold-line-height);
-  font-weight: var(--sys-text-style-body-bold-weight);
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+  font-weight: var(--sys-text-style-h3-weight);
   color: var(--ref-color-grey-100);
 }
 
-.rpanel-head__from {
+.rpanel-head__sub {
   margin: 0;
   font-size: var(--sys-text-style-caption-size);
   line-height: var(--sys-text-style-caption-line-height);
   color: var(--ref-color-grey-80);
-  text-wrap: pretty;
+}
+
+/* What drafts were made from: a quiet block under the head. */
+.rpanel-made {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border-radius: var(--sys-border-radius-md);
+  background: var(--ref-color-grey-05);
+}
+
+.rpanel-made__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.rpanel-made__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.rpanel-made__quote {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--ref-color-grey-100);
+}
+
+.rpanel-made__cites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs);
+}
+
+/* A citation: what a thing came from. A span in a row, a button in the head. */
+.rpanel-cite {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 var(--ref-spacing-xs);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--sys-border-radius-sm);
+  background: var(--ref-color-white);
+  font: inherit;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: 20px;
+  color: var(--ref-color-grey-80);
+}
+
+.rpanel-cite span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rpanel-cite.is-link {
+  cursor: pointer;
+}
+
+.rpanel-cite.is-link:hover {
+  border-color: var(--ref-color-electric-blue-100);
+  color: var(--ref-color-grey-100);
+}
+
+.rpanel-row__cites {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs);
+  margin-top: var(--ref-spacing-xxs);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+.rpanel-lineage__icon {
+  align-self: center;
+  color: var(--ref-color-grey-80);
+}
+
+.rpanel-lineage__empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--sys-border-radius-md);
+  background: var(--ref-color-white);
+}
+
+.rpanel-lineage__actions {
+  display: flex;
+}
+
+/* A video's clips, each frame in its own format at one height. */
+.rpanel-video {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--sys-border-radius-md);
+  background: var(--ref-color-white);
+}
+
+.rpanel-video__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  min-width: 0;
+}
+
+.rpanel-video__head .rpanel-lineage__metric,
+.rpanel-video__head .rpanel-lineage__link {
+  flex: none;
+  white-space: nowrap;
+}
+
+.rpanel-video__name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--sys-text-style-body-bold-weight);
+  color: var(--ref-color-grey-100);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rpanel-video__strip {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ref-spacing-xs);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.rpanel-frame {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.rpanel-frame__thumb {
+  position: relative;
+  display: block;
+  height: 96px;
+  border-radius: var(--sys-border-radius-md);
+  background-size: cover;
+  box-shadow: inset 0 0 0 2px transparent;
+}
+
+.rpanel-frame:hover .rpanel-frame__thumb,
+.rpanel-frame:focus-visible .rpanel-frame__thumb {
+  box-shadow: inset 0 0 0 2px var(--ref-color-electric-blue-100);
+}
+
+.rpanel-frame__time {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 0 4px;
+  border-radius: var(--sys-border-radius-sm);
+  background: rgb(0 0 0 / 0.55);
+  color: var(--ref-color-white);
+  font-size: var(--sys-text-style-caption-bold-size);
+  line-height: var(--sys-text-style-caption-bold-line-height);
+  font-weight: var(--sys-text-style-caption-bold-weight);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The root and an idea / a source: sections of rows on the grey-05 body. */
@@ -1207,6 +1376,7 @@ body.ui-idea-card .rpanel-ideas__card:hover .rpanel-ideas__use:not(:disabled) {
 .rpanel-lineage__head {
   display: flex;
   align-items: baseline;
+  min-height: 24px;
   gap: var(--ref-spacing-xs);
 }
 
@@ -1228,16 +1398,6 @@ body.ui-idea-card .rpanel-ideas__card:hover .rpanel-ideas__use:not(:disabled) {
 
 .rpanel-lineage__link {
   margin-left: auto;
-}
-
-/* What came out of an object, one level down: indented under a hairline. */
-.rpanel-lineage__kids {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xs);
-  margin-left: var(--ref-spacing-md);
-  padding-left: var(--ref-spacing-md);
-  border-left: 1px solid var(--ref-color-grey-20);
 }
 
 /* A row opens an object. The row is the button; hover = a blue border. */
