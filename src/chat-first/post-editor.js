@@ -23,10 +23,10 @@
 //     network's layout, renderNetworkLayout), the app's tooling hidden.
 // A draft that left the chat (scheduled, or in Publishing) reads in Preview only.
 
-import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3398";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3398";
-import { networkLabel, networkIcon, normalizeNetwork, renderAvatar } from "../social-profiles.js?v=3398";
-import { renderPostCard } from "../components/post-card.js?v=3398";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3400";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3400";
+import { networkLabel, networkIcon, normalizeNetwork, renderAvatar } from "../social-profiles.js?v=3400";
+import { renderPostCard } from "../components/post-card.js?v=3400";
 import {
   mentionMode,
   searchMentions,
@@ -37,7 +37,7 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3398";
+} from "../mentions.js?v=3400";
 import {
   registerPanelView,
   openPanelView,
@@ -45,9 +45,9 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3398";
-import { versionOf, publishingOf, formatDayTime } from "./model.js?v=3398";
-import { isFlagOn } from "../feature-flags.js?v=3398";
+} from "../components/right-panel.js?v=3400";
+import { versionOf, publishingOf, formatDayTime } from "./model.js?v=3400";
+import { isFlagOn } from "../feature-flags.js?v=3400";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 

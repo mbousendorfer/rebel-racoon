@@ -34,38 +34,38 @@
 // state is the draft (posts-store). What only the view holds (the card being
 // signalled) is module state here, never the DOM.
 
-import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3398";
-import { parseHashParams } from "../url-state.js?v=3398";
+import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3400";
+import { parseHashParams } from "../url-state.js?v=3400";
 import {
   networkLabel,
   networkMeta,
   networksNamedIn,
   getConnectedProfiles,
   profileForNetwork,
-} from "../social-profiles.js?v=3398";
-import { validatePost, isPostValid } from "../post-validation.js?v=3398";
-import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3398";
+} from "../social-profiles.js?v=3400";
+import { validatePost, isPostValid } from "../post-validation.js?v=3400";
+import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3400";
 import {
   postDraftResult,
   postUserTurn,
   postAssistantMessage,
   reportDraftFailure,
   getThread,
-} from "../assistant.js?v=3398";
-import { withPendingChip } from "../draft-flow.js?v=3398";
-import { requireNetworkVoices } from "../network-voice-flow.js?v=3398";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3398";
-import { startDraftImageFlow } from "../draft-image-flow.js?v=3398";
-import * as inlineQuestion from "../inline-question.js?v=3398";
-import { getSources, setSourceUse } from "../sources-stream.js?v=3398";
-import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3398";
-import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3398";
-import { openPostEditor } from "./post-editor.js?v=3398";
-import { proposeScheduling } from "./schedule-turn.js?v=3398";
-import { formatDayTime, postChip } from "./model.js?v=3398";
-import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3398";
-import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3398";
-import { renderPostEchoRow } from "../components/top-post-card.js?v=3398";
+} from "../assistant.js?v=3400";
+import { withPendingChip } from "../draft-flow.js?v=3400";
+import { requireNetworkVoices } from "../network-voice-flow.js?v=3400";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3400";
+import { startDraftImageFlow } from "../draft-image-flow.js?v=3400";
+import * as inlineQuestion from "../inline-question.js?v=3400";
+import { getSources, setSourceUse } from "../sources-stream.js?v=3400";
+import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3400";
+import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3400";
+import { openPostEditor } from "./post-editor.js?v=3400";
+import { proposeScheduling } from "./schedule-turn.js?v=3400";
+import { formatDayTime, postChip } from "./model.js?v=3400";
+import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3400";
+import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3400";
+import { renderPostEchoRow } from "../components/top-post-card.js?v=3400";
 
 const postsWord = (n) => (n === 1 ? "1 post" : `${n} posts`);
 const dayTime = formatDayTime;
@@ -80,7 +80,8 @@ function cardState(post) {
   if (post.status === "scheduled")
     return {
       tone: "blue",
-      label: `Scheduled · ${dayTime(post.scheduledFor ?? publishingOf(post.id)?.when) || post.scheduledForLabel || ""}`,
+      // The stock first: Publishing can move it (the Calendar's drag, its panel's Edit).
+      label: `Scheduled · ${dayTime(publishingOf(post.id)?.when ?? post.scheduledFor) || post.scheduledForLabel || ""}`,
     };
   const left = publishingOf(post.id);
   if (left?.status === "scheduled") return { tone: "blue", label: `Scheduled · ${dayTime(left.when)}` };
@@ -146,14 +147,15 @@ function stateOf(post) {
 export function renderPostRow(post, { large = false, withAction = large } = {}) {
   const { line, action } = stateOf(post);
   const image = post.isGeneratingImage ? null : post.imageUrl || post.carousel?.[0] || null;
+  const mediaType = post.clipRef ? "video" : image || post.isGeneratingImage ? "image" : "text";
   return renderPostEchoRow({
     network: post.network,
     excerpt: post.isRegenerating ? "Rewriting…" : excerptOf(post),
-    mediaType: post.clipRef ? "video" : image || post.isGeneratingImage ? "image" : "text",
+    mediaType,
     image,
     statsHtml: line,
     actionHtml: withAction ? action : "",
-    className: large ? "top-post-echo--large" : "",
+    className: large ? `top-post-echo--large${mediaType === "text" ? " is-text" : ""}` : "",
   });
 }
 

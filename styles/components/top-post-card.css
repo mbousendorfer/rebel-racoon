@@ -522,8 +522,9 @@
   width: 96px;
 }
 
-/* A text post has no picture to show: no stand-in square in the thread. */
-.top-post-echo--large .top-post-echo__thumb--text {
+/* A text post has no picture to show: no stand-in square in the thread (the
+   host adds is-text; a clip or an image being generated keeps its glyph). */
+.top-post-echo--large.is-text .top-post-echo__thumb {
   display: none;
 }
 
