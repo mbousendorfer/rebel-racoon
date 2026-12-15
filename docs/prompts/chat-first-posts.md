@@ -84,7 +84,19 @@ Repo `rebel-racoon` (prototype vanilla JS, pas de build). Lis `CLAUDE.md`, puis 
 
 ## Direction retenue
 
-_À remplir après le choix de Matt : la direction, l'artifact, ce qui est décidé._
+Maquettes, parcours comptés et matrice de couverture du scheduling : l'artifact P1, https://claude.ai/artifact/52zPaQc77jLsa2gogfzo7r.
+
+**Décidé par Matt le 2026-12-15 : direction A, « Le fil est le document », avec la heatmap de C comme contrôle de placement.** B et C seul sont écartés.
+
+- **La card** : une card = un draft = un réseau (`posts-store`). Les cards d'un même tour se suivent sous une ligne commune (« 3 posts · From 2 angles », `groupId`). On édite dans la card : le texte au clic, l'image dans son emplacement (« Generate an image » en place, sans studio), le reste en le demandant à Archie. Elle montre le texte, le compte, l'état, l'emplacement de l'image et la validation (`validatePost`, qui bloque le scheduling ; pas de compteur de caractères).
+- **Les versions** : par draft, jamais par lot (aucun objet « lot »). La card change sur place, son pied dit « v2 · See v1 » ; Archie dit le changement en une ligne dans le fil, avec un rappel « Show in chat » quand la card est loin au-dessus.
+- **Les angles** : une carte de question dans le fil, cases à cocher DS, Skip et « Write N posts », repliée sur l'écho (« 2 angles ») une fois répondue. Les réseaux viennent de la demande : pas de question en plus. Aucune Idea n'est créée.
+- **Le petit panneau** : « Outputs » (« Create content » quand le chat est vide) et « Sources », des rangs d'une ligne avec une icône, « Show all » au-delà de trois. Outputs : un rang par draft (logo du réseau, début du texte, « Needs a fix » s'il le faut) ; un clic scrolle le fil jusqu'à la card et la signale. Le « + » d'Outputs met le focus dans le composer, celui de Sources ouvre le menu Add du composer.
+- **Le panneau d'édition** (`openPostEditor`) : l'exception, ouvert par « Preview » : la preview fidèle (`renderNetworkLayout`), l'image (Replace, Image Studio, Remove), les mentions, « Also post to ». Il édite la même card.
+- **Fini** : quand tous les drafts passent la validation et que le dernier message ne demandait pas d'édition, Archie pose directement le tour de scheduling, prérempli au best time (la proposition est le scheduling lui-même, pas une question de plus). L'utilisateur peut aussi le dire.
+- **Le tour de scheduling** (A + la heatmap de C) : une phrase qui dit le plan, un rang par draft, et **la heatmap jour × heure comme contrôle** : les drafts y sont posés en pins par `planSlots`, un clic sur un jour l'exclut, glisser un pin le déplace (« Set by you · Reset »), avec un équivalent clavier (sélectionner un draft puis une heure). « Adjust » déplie le reste : rythme, départ, moment de la journée (radios DS), jours exclus (cases DS), le rythme du Playbook et ses trois états. Un message (« skip weekends ») coche les mêmes contrôles et Archie le dit en une ligne. Save as draft et Assign for review au menu de la card ou en bouton du tour ; Publish now au menu du bouton Schedule, puis une confirmation. Assign for review ouvre la modale actuelle préremplie (`openAssignForPosts`), non redessinée. Le résultat se dit dans le fil (« Scheduled 3 posts · View in Publishing · Undo »).
+- **La heatmap** : la forme de données de la prod (`composer-best-time-to-publish.service.ts` dans `~/code/platform` : par compte, par date, jusqu'à 3 créneaux avec leur nombre d'interactions), la grille dérivée en fonction pure dans `schedule-engine.js` ; les heures hors créneaux sont interpolées pour la démo. Chaque cellule est nommée en texte (le chiffre d'interactions dit ce qu'il est).
+- **Publishing** : calendrier et liste des posts à venir à partir d'aujourd'hui, et ce qui n'a pas de date (en relecture, drafts) ; filtres réseau et Playbook. « Open in chat » rouvre le chat scrollé sur la card, signalée, qui porte son état (« Scheduled · Thu, Dec 17 · 6:00 PM ») ; rien ne s'ouvre à droite.
 
 ## Prompt 2 — Fondation (seule, avant tout le reste)
 
