@@ -16,10 +16,10 @@
 // caret, drop the slider under the pointer, or replay a popover's entrance.
 // Everything else goes change → repaint.
 
-import { html, raw } from "../../lib/html.js?v=3361";
-import { delegate, wait } from "../../lib/delegate.js?v=3361";
-import { IMAGE_PRESETS, REDRAW_MS, outlineMetrics, shadowMetrics } from "../../config/edit.js?v=3361";
-import { bakeDoc } from "../../render/edit-export.js?v=3361";
+import { html, raw } from "../../lib/html.js?v=3362";
+import { delegate, wait } from "../../lib/delegate.js?v=3362";
+import { IMAGE_PRESETS, REDRAW_MS, outlineMetrics, shadowMetrics } from "../../config/edit.js?v=3362";
+import { bakeDoc } from "../../render/edit-export.js?v=3362";
 import {
   cropDoc,
   docSignature,
@@ -32,9 +32,9 @@ import {
   removeLayer,
   textLayer,
   undo,
-} from "../../state/edit-doc.js?v=3361";
-import { editFrame, textStyle } from "./canvas.js?v=3361";
-import { composer, layersPanel, redrawTarget, toolPalette, viewToggle } from "./panels.js?v=3361";
+} from "../../state/edit-doc.js?v=3362";
+import { editFrame, textStyle } from "./canvas.js?v=3362";
+import { composer, layersPanel, redrawTarget, toolPalette, viewToggle } from "./panels.js?v=3362";
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const DEFAULT_CROP = { xF: 0.15, yF: 0.15, wF: 0.7, hF: 0.7 };

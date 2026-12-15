@@ -36,9 +36,9 @@
 // the dates from the start to the last slot (7 at least), a weekday header
 // toggles `skip[dow]` — the same field as Adjust's checkboxes.
 
-import { html, raw, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3361";
-import { navigate } from "../router.js?v=3361";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3361";
+import { html, raw, fold, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3362";
+import { navigate } from "../router.js?v=3362";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3362";
 import {
   planSlots,
   defaultStrategy,
@@ -47,28 +47,28 @@ import {
   networkOf,
   firstLine,
   CADENCES,
-} from "../schedule-engine.js?v=3361";
-import { getPreset, savePreset } from "../schedule-presets-store.js?v=3361";
-import { getContextById } from "../contexts-store.js?v=3361";
-import { canEdit } from "../playbook-access.js?v=3361";
-import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3361";
-import { sessionPlaybookId } from "../active-playbook.js?v=3361";
-import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3361";
-import { isPostValid } from "../post-validation.js?v=3361";
-import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3361";
-import { requireAccountFor } from "../components/connect-account-modal.js?v=3361";
-import { open as openAssign } from "../components/assign-modal.js?v=3361";
-import { open as openConfirm } from "../components/confirm-modal.js?v=3361";
+} from "../schedule-engine.js?v=3362";
+import { getPreset, savePreset } from "../schedule-presets-store.js?v=3362";
+import { getContextById } from "../contexts-store.js?v=3362";
+import { canEdit } from "../playbook-access.js?v=3362";
+import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3362";
+import { sessionPlaybookId } from "../active-playbook.js?v=3362";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3362";
+import { isPostValid } from "../post-validation.js?v=3362";
+import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3362";
+import { requireAccountFor } from "../components/connect-account-modal.js?v=3362";
+import { open as openAssign } from "../components/assign-modal.js?v=3362";
+import { open as openConfirm } from "../components/confirm-modal.js?v=3362";
 import {
   getThread,
   postChatFirstTurn,
   updateChatFirstTurn,
   postUserTurn,
   postAssistantMessage,
-} from "../assistant.js?v=3361";
-import { activeSessionId } from "../components/right-panel.js?v=3361";
-import { closePostEditor } from "./post-editor.js?v=3361";
-import { publishingOf } from "./model.js?v=3361";
+} from "../assistant.js?v=3362";
+import { activeSessionId } from "../components/right-panel.js?v=3362";
+import { closePostEditor } from "./post-editor.js?v=3362";
+import { publishingOf } from "./model.js?v=3362";
 
 // The schedule modal's choices (schedule-modal.js keeps its own copy: it is the
 // flag-OFF surface and doesn't export them).
@@ -666,7 +666,7 @@ function renderResult(message, sid) {
   }[message.action];
   if (message.status === "undone")
     return html`<div class="chat-turn chat-turn--assistant cfp-schedule-result">
-      <p class="cfp-schedule__note">Undone. ${n === 1 ? "The post is" : `The ${n} posts are`} back in the plan.</p>
+      <p class="cfp-schedule__note">Undone. ${n === 1 ? "The post is" : `The ${n} posts are`} back in this chat.</p>
     </div>`;
   return html`<div class="chat-turn chat-turn--assistant cfp-schedule-result">
     <p>
@@ -678,16 +678,20 @@ function renderResult(message, sid) {
 }
 
 // ── What a typed message can set ───────────────────────────────────────────
-const DOW_WORDS = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
-const dowIn = (t) => [...t.matchAll(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/g)].map((m) => DOW_WORDS[m[1]]);
+// This hears every message first while a turn is open, so it only takes words
+// that can mean nothing but scheduling; in doubt it returns null and the
+// message goes on to the cards (« ok, make the X post shorter » is an edit).
+const DAY_NAMES = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+const DAY_RE = /\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday)s?\b/g;
+const dowIn = (t) => [...t.matchAll(DAY_RE)].map((m) => DAY_NAMES.indexOf(m[1]));
 
-// "6pm", "18:00", "at 9", "9:30am" → hours (minutes are dropped: the grid is hourly).
+// "6pm", "18:00", "at 9" → an hour (minutes dropped: the grid is hourly).
 function hourIn(t) {
-  const m = t.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/);
+  const m = t.match(/\b(\d{1,2}):(\d{2})\b|\b(\d{1,2})\s*(am|pm)\b|\bat (\d{1,2})\b/);
   if (!m) return null;
-  let h = Number(m[1]);
-  if (m[3] === "pm" && h < 12) h += 12;
-  if (m[3] === "am" && h === 12) h = 0;
+  let h = Number(m[1] ?? m[3] ?? m[5]);
+  if (m[4] === "pm" && h < 12) h += 12;
+  if (m[4] === "am" && h === 12) h = 0;
   return h >= 0 && h < 24 ? h : null;
 }
 
@@ -698,16 +702,19 @@ function nextDow(from, dow) {
   return d;
 }
 
-// Each understood ask → { change | action, said }. Order matters: the most
-// specific words first.
+const THEM = "(them|it|these|those|all of them|everything)";
+const SKIP_WORDS = /\b(skip|no|avoid|exclude|without|never on|not on)\b/;
+const UNSKIP_WORDS = /\b(include|allow|add back|ok on|fine on)\b/;
+
+// Each understood ask → { change | action, said }.
 function readAsk(sid, message, text) {
-  const t = text.toLowerCase();
+  const t = text.toLowerCase().trim();
   const posts = openPosts(sid, message);
   // Move one post: « put the LinkedIn post on Thursday at 6pm »
   const nets = networksNamedIn(t);
-  if (nets.length === 1 && /\b(move|put|pin|set|post)\b/.test(t) && dowIn(t).length) {
+  if (nets.length === 1 && /\b(move|put|pin|reschedule)\b/.test(t) && dowIn(t).length) {
     const post = posts.find((p) => normalizeNetwork(networkOf(p)) === nets[0]);
-    const h = hourIn(t.replace(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/g, ""));
+    const h = hourIn(t);
     if (post && h != null) {
       const when = nextDow(message.strategy.startFrom, dowIn(t)[0]);
       when.setHours(h, 0, 0, 0);
@@ -717,14 +724,14 @@ function readAsk(sid, message, text) {
       };
     }
   }
-  // Skipped days
-  const unskip = /\b(include|allow|add back|ok on|fine on)\b/.test(t);
-  if (/\bweekends?\b/.test(t) && (unskip || /\b(skip|no|not|avoid|without|except|exclude)\b/.test(t)))
+  // Skipped days: « skip weekends », « no Mondays », « include weekends »
+  const unskip = UNSKIP_WORDS.test(t);
+  if (/\bweekends?\b/.test(t) && (unskip || SKIP_WORDS.test(t)))
     return {
       change: { type: "skip", dows: [6, 0], on: !unskip },
       said: unskip ? "Weekends are back in." : "Okay, nothing on Saturdays or Sundays.",
     };
-  if (dowIn(t).length && (unskip || /\b(skip|no|not|avoid|never|exclude)\b/.test(t))) {
+  if (dowIn(t).length && (unskip || SKIP_WORDS.test(t))) {
     const dows = dowIn(t);
     const names = listWords(WEEKDAYS.filter((w) => dows.includes(w.dow)).map((w) => `${w.long}s`));
     return {
@@ -732,46 +739,52 @@ function readAsk(sid, message, text) {
       said: unskip ? `${names} are back in.` : `Okay, nothing on ${names}.`,
     };
   }
-  // Time of day
-  const tod = (t.match(/\b(morning|afternoon|evening)s?\b/) || [])[1];
+  // Time of day: « in the mornings », « evenings only », « at the best time »
+  const tod = (
+    t.match(/\b(?:in the|only in the|every) (morning|afternoon|evening)s?\b|\b(morning|afternoon|evening)s\b/) || []
+  )
+    .slice(1)
+    .find(Boolean);
   if (tod) return { change: { type: "tod", id: tod }, said: `Okay, every post goes out in the ${tod}.` };
-  if (/\bbest time\b/.test(t) && !/\bschedule\b/.test(t))
+  if (/\b(at|use) (the |their |each network's )?best times?\b/.test(t))
     return { change: { type: "tod", id: null }, said: "Okay, each post at its network's best time." };
-  // Rhythm
+  // Rhythm: the modal's own words only
   const cadence = [
-    [/\bevery (week)?day\b|\bdaily\b/, "weekdays"],
+    [/\bevery weekday\b/, "weekdays"],
     [/\b(3|three) times a week\b/, "thrice"],
-    [/\btwice a week\b|\b(2|two) times a week\b/, "twice"],
+    [/\b(twice|2 times|two times) a week\b/, "twice"],
     [/\bevery other day\b/, "alternate"],
-    [/\bonce a week\b|\bweekly\b/, "once"],
+    [/\bonce a week\b/, "once"],
   ].find(([re]) => re.test(t));
   if (cadence && posts.length > 1) {
     const c = CADENCES.find((x) => x.id === cadence[1]);
     return { change: { type: "cadence", id: c.id }, said: `Okay: ${c.label.toLowerCase()}.` };
   }
-  // Start
-  const start = t.match(/\bstart(?:ing)?\b(.*)/);
-  if (start) {
-    let ts = null;
-    if (/\btomorrow\b/.test(start[1])) ts = startOfDay(Date.now() + DAY_MS).getTime();
-    else if (/\bnext week\b/.test(start[1])) ts = nextDow(Date.now() + DAY_MS, 1).getTime();
-    else if (dowIn(start[1]).length) ts = nextDow(Date.now() + DAY_MS, dowIn(start[1])[0]).getTime();
-    if (ts) return { change: { type: "start", ts }, said: `Okay, starting ${formatDayLabel(ts)}.` };
-  }
-  // The exits
-  if (/\bpublish\b.*\bnow\b|\bpost (them|it) now\b/.test(t)) return { action: "publish" };
-  if (/\b(save|keep)\b.*\bdrafts?\b/.test(t)) return { action: "draft" };
-  const reviewer = [...MEMBERS, ...EXTERNAL_REVIEWERS].find((m) =>
-    new RegExp(
-      `\\b${m.name
-        .split(" ")[0]
-        .normalize("NFD")
-        .replace(/\p{Diacritic}/gu, "")
-        .toLowerCase()}\\b`,
-    ).test(t.normalize("NFD").replace(/\p{Diacritic}/gu, "")),
+  // Start: « start Monday », « starting next week »
+  const start = t.match(
+    /\bstart(?:ing)? (?:on |from )?(tomorrow|next week|(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday))\b/,
   );
-  if (/\b(review|approv|assign)/.test(t)) return { action: "assign", reviewerId: reviewer?.id || null };
-  if (/^(ok(ay)?|yes|yep|sure|go( ahead)?|looks good|perfect|great)\b|\bschedule (them|it|these|those)\b/.test(t))
+  if (start) {
+    const ts =
+      start[1] === "tomorrow"
+        ? startOfDay(Date.now() + DAY_MS).getTime()
+        : nextDow(Date.now() + DAY_MS, start[1] === "next week" ? 1 : DAY_NAMES.indexOf(start[1])).getTime();
+    return { change: { type: "start", ts }, said: `Okay, starting ${formatDayLabel(ts)}.` };
+  }
+  // The exits: a verb on « them », never a word in passing
+  if (new RegExp(`\\b(publish|post) ${THEM} (right )?now\\b|^publish now[.!]?$`).test(t)) return { action: "publish" };
+  if (new RegExp(`\\b(save|keep) ${THEM} as drafts?\\b`).test(t)) return { action: "draft" };
+  if (new RegExp(`\\b(send|assign|give) ${THEM}\\b.*\\b(review|approval|to [a-zà-ÿ]+)\\b`).test(t)) {
+    const plain = t.normalize("NFD").replace(/\p{Diacritic}/gu, "");
+    const reviewer = [...MEMBERS, ...EXTERNAL_REVIEWERS].find((m) =>
+      new RegExp(`\\bto ${fold(m.name.split(" ")[0])}\\b`).test(plain),
+    );
+    return { action: "assign", reviewerId: reviewer?.id || null };
+  }
+  if (
+    /^(ok(ay)?|yes|yep|sure|go( ahead)?|looks good|perfect|great|do it)[.!]*$/.test(t) ||
+    new RegExp(`^(let's |please )?schedule ${THEM}( now)?[.!]*$`).test(t)
+  )
     return { action: "schedule" };
   return null;
 }
@@ -789,7 +802,12 @@ export function routeScheduleAsk(sessionId, text) {
     return true;
   }
   if (!change(sessionId, message, ask.change)) {
-    postAssistantMessage(sessionId, "I can't skip every day of the week: keep at least one.");
+    postAssistantMessage(
+      sessionId,
+      ask.change.type === "pin"
+        ? "That time has passed: pick a later one."
+        : "I can't skip every day of the week: keep at least one.",
+    );
     return true;
   }
   postAssistantMessage(sessionId, ask.said);
@@ -907,6 +925,12 @@ document.addEventListener("keydown", (event) => {
     cell.tabIndex = -1;
     next.tabIndex = 0;
     next.focus();
+    return;
+  }
+  const option = event.target.closest?.("[data-cfp-schedule-cadence]");
+  if (option && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    option.click();
     return;
   }
   if (event.key === "Escape") {

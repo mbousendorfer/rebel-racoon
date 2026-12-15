@@ -13,10 +13,10 @@
 //   subscribe(sessionId, fn)   → unsubscribe
 //   renderInto(container, sessionId)  // helper for session.js composer
 
-import { getIdeas } from "./library.js?v=3361";
-import { escapeHtml, escapeAttr } from "./utils.js?v=3361";
-import { createSessionNotifier } from "./store-utils.js?v=3361";
-import { IDEA_KIND_TAG } from "./components/idea-card-compact.js?v=3361";
+import { getIdeas } from "./library.js?v=3362";
+import { escapeHtml, escapeAttr } from "./utils.js?v=3362";
+import { createSessionNotifier } from "./store-utils.js?v=3362";
+import { IDEA_KIND_TAG } from "./components/idea-card-compact.js?v=3362";
 
 // Resolve a mention name to its tag color: match the session's ideas by
 // title and use the kind color; otherwise default blue.

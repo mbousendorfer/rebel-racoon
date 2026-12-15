@@ -7,18 +7,18 @@
 //   opens it under the flag. Rows: `data-cfp-output="<postId>"` (a draft: scrolls
 //   the thread to its card), `data-cfp-info-toggle` (the topbar button).
 
-import { html, escapeText } from "../utils.js?v=3361";
-import { getPosts } from "../posts-store.js?v=3361";
-import { getSources } from "../sources-stream.js?v=3361";
-import { networkIcon, networkLabel } from "../social-profiles.js?v=3361";
-import { firstLine } from "../schedule-engine.js?v=3361";
+import { html, escapeText } from "../utils.js?v=3362";
+import { getPosts } from "../posts-store.js?v=3362";
+import { getSources } from "../sources-stream.js?v=3362";
+import { networkIcon, networkLabel } from "../social-profiles.js?v=3362";
+import { firstLine } from "../schedule-engine.js?v=3362";
 import {
   registerPanelView,
   openPanelView,
   getPanelView,
   closePanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3361";
+} from "../components/right-panel.js?v=3362";
 
 registerPanelView("info", {
   title: "Outputs and sources",
