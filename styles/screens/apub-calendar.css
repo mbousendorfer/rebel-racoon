@@ -1076,7 +1076,9 @@ button.apub-cal-list__text:hover {
 .apub-cal-scrim {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  /* Under the modal layer: a dialog opened from the panel (Delete, a note,
+     search) covers it, backdrop included. */
+  z-index: calc(var(--app-z-modal-backdrop) - 2);
   background: rgb(33 46 68 / 24%);
   opacity: 0;
   transition: opacity var(--ref-animation-short) var(--app-ease-out);
@@ -1089,7 +1091,7 @@ button.apub-cal-list__text:hover {
   top: 0;
   right: 0;
   bottom: 0;
-  z-index: 61;
+  z-index: calc(var(--app-z-modal-backdrop) - 1);
   width: max(610px, calc((100vw - var(--app-sidebar-width, 180px)) / 3));
   max-width: 100%;
   display: flex;

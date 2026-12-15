@@ -34,38 +34,38 @@
 // state is the draft (posts-store). What only the view holds (the card being
 // signalled) is module state here, never the DOM.
 
-import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3401";
-import { parseHashParams } from "../url-state.js?v=3401";
+import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3405";
+import { parseHashParams } from "../url-state.js?v=3405";
 import {
   networkLabel,
   networkMeta,
   networksNamedIn,
   getConnectedProfiles,
   profileForNetwork,
-} from "../social-profiles.js?v=3401";
-import { validatePost, isPostValid } from "../post-validation.js?v=3401";
-import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3401";
+} from "../social-profiles.js?v=3405";
+import { validatePost, isPostValid } from "../post-validation.js?v=3405";
+import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3405";
 import {
   postDraftResult,
   postUserTurn,
   postAssistantMessage,
   reportDraftFailure,
   getThread,
-} from "../assistant.js?v=3401";
-import { withPendingChip } from "../draft-flow.js?v=3401";
-import { requireNetworkVoices } from "../network-voice-flow.js?v=3401";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3401";
-import { startDraftImageFlow } from "../draft-image-flow.js?v=3401";
-import * as inlineQuestion from "../inline-question.js?v=3401";
-import { getSources, setSourceUse } from "../sources-stream.js?v=3401";
-import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3401";
-import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3401";
-import { openPostEditor } from "./post-editor.js?v=3401";
-import { proposeScheduling } from "./schedule-turn.js?v=3401";
-import { formatDayTime, postChip, checkLine } from "./model.js?v=3401";
-import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3401";
-import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3401";
-import { renderPostEchoRow } from "../components/top-post-card.js?v=3401";
+} from "../assistant.js?v=3405";
+import { withPendingChip } from "../draft-flow.js?v=3405";
+import { requireNetworkVoices } from "../network-voice-flow.js?v=3405";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3405";
+import { startDraftImageFlow } from "../draft-image-flow.js?v=3405";
+import * as inlineQuestion from "../inline-question.js?v=3405";
+import { getSources, setSourceUse } from "../sources-stream.js?v=3405";
+import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3405";
+import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn, asSent } from "./model.js?v=3405";
+import { openPostEditor } from "./post-editor.js?v=3405";
+import { proposeScheduling } from "./schedule-turn.js?v=3405";
+import { formatDayTime, postChip, checkLine } from "./model.js?v=3405";
+import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3405";
+import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3405";
+import { renderPostEchoRow } from "../components/top-post-card.js?v=3405";
 
 const postsWord = (n) => (n === 1 ? "1 post" : `${n} posts`);
 const dayTime = formatDayTime;
@@ -139,7 +139,8 @@ function stateOf(post) {
 // agrandie »): renderPostEchoRow, the row a picked top post is quoted with, in
 // its large variant in the thread and its default size in Outputs. Its host keeps
 // what the thread needs: the id, the stretched open button, open / signalled.
-export function renderPostRow(post, { large = false, withAction = large } = {}) {
+export function renderPostRow(draft, { large = false, withAction = large } = {}) {
+  const post = asSent(draft);
   const { line, action } = stateOf(post);
   const image = post.isGeneratingImage ? null : post.imageUrl || post.carousel?.[0] || null;
   const mediaType = post.clipRef ? "video" : image || post.isGeneratingImage ? "image" : "text";

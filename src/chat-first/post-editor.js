@@ -7,8 +7,8 @@
 //   closePostEditor()                   closes it (or goes back)
 //
 // It is the panel's hosted view « editor » (right-panel.js registerPanelView):
-// the panel is the shell's grid column, its width, resize and Esc are the
-// panel's. It edits the same draft as the card in the thread (posts-store), so
+// the panel is the shell's grid column, its width and resize are the panel's,
+// and so is Esc, except from Outputs (Esc goes back there, like Close). It edits the same draft as the card in the thread (posts-store), so
 // an edit here shows there through the store's subscribers, never through the
 // thread's DOM.
 //
@@ -23,10 +23,10 @@
 //     network's layout, renderNetworkLayout), the app's tooling hidden.
 // A draft that left the chat (scheduled, or in Publishing) reads in Preview only.
 
-import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3401";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3401";
-import { networkLabel, networkIcon, normalizeNetwork, renderAvatar } from "../social-profiles.js?v=3401";
-import { renderPostCard } from "../components/post-card.js?v=3401";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3405";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3405";
+import { networkLabel, networkIcon, normalizeNetwork, renderAvatar } from "../social-profiles.js?v=3405";
+import { renderPostCard } from "../components/post-card.js?v=3405";
 import {
   mentionMode,
   searchMentions,
@@ -37,7 +37,7 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3401";
+} from "../mentions.js?v=3405";
 import {
   registerPanelView,
   openPanelView,
@@ -45,9 +45,10 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3401";
-import { versionOf, publishingOf, formatDayTime, checkLine } from "./model.js?v=3401";
-import { isFlagOn } from "../feature-flags.js?v=3401";
+} from "../components/right-panel.js?v=3405";
+import { versionOf, publishingOf, formatDayTime, checkLine, asSent } from "./model.js?v=3405";
+import { isFlagOn } from "../feature-flags.js?v=3405";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3405";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 
@@ -139,18 +140,28 @@ function renderMentions(post) {
 const dayLabel = formatDayTime;
 
 // The date the stock holds (the draft's own label is a seed's shorthand).
+// Publishing's panel for a post: its week when it has a date, else the List.
+const ymd = (ts) => {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const publishingLink = (p) =>
+  `/calendar?${p.when ? `view=week&date=${ymd(p.when)}` : "view=list"}&post=${encodeURIComponent(p.id)}`;
+
 function renderLocked(post) {
   const left = publishingOf(post.id);
   const at = left?.when ?? post.scheduledFor;
   const when = at ? dayLabel(at) : post.scheduledForLabel || "";
+  // Publishing holds it now, and edits it: the notice opens its panel there.
+  const there = (label) => (left ? `<a class="ap-link" href="#${publishingLink(left)}">${label}</a>` : "");
   const where =
     post.status === "scheduled" || left?.status === "scheduled"
-      ? `Scheduled${when ? ` for ${escapeText(when)}` : ""}. It goes out as it is, so you can't edit it here.`
+      ? `Scheduled${when ? ` for ${escapeText(when)}` : ""}. ${left ? `${there("Edit it in Publishing")}.` : "It goes out as it is."}`
       : left?.status === "published"
-        ? "Published. You can't edit it here."
+        ? `Published. ${there("See it in Publishing")}.`
         : left?.status === "unapproved"
-          ? "In review in Publishing. The reviewer sees it as it was sent, so you can't edit it here."
-          : "Saved as a draft in Publishing. Edit it there, or Undo in this chat to bring it back.";
+          ? `In review in Publishing. The reviewer sees it as it was sent. ${there("Open it")}.`
+          : `Saved as a draft in Publishing. ${there("Edit it there")}, or Undo in this chat to bring it back.`;
   return `<div class="ap-infobox info" role="status">
     <i class="ap-icon-info_fill" aria-hidden="true"></i>
     <div class="ap-infobox-content"><div class="ap-infobox-texts">
@@ -254,7 +265,7 @@ registerPanelView("editor", {
       ${raw(
         shown === "preview"
           ? html`${raw(locked ? renderLocked(post) : checkLine(post))}
-              <div class="cfp-editor__preview" data-cfp-editor-preview>${raw(preview(post))}</div>`
+              <div class="cfp-editor__preview" data-cfp-editor-preview>${raw(preview(asSent(post)))}</div>`
           : html`${raw(renderText(post, peek))} ${raw(renderImage(post))} ${raw(renderMentions(post))}`,
       )}
     </div>`;
@@ -430,6 +441,19 @@ document.addEventListener("keydown", (event) => {
   flush();
   addTyped(root, sid, findPost(sid, post.id));
 });
+
+// Esc in an editor opened from Outputs goes back there, as its Close does
+// (captured before the panel's own Esc, which closes it).
+document.addEventListener(
+  "keydown",
+  (event) => {
+    if (event.key !== "Escape" || isOverlayEscape(event) || !getPanelView()?.props?.back) return;
+    if (getPanelView().name !== "editor") return;
+    event.stopPropagation();
+    closePostEditor();
+  },
+  true,
+);
 
 document.addEventListener("click", (event) => {
   const root = editorOf(event.target);

@@ -11,14 +11,14 @@
 // FS chatFirstPosts writes here too (its Publishing reads the same stock, and
 // reopens a post's chat by its origin), APub ON or not.
 
-import { addToQueue, deletePosts, getPosts, dayKey } from "./schedule-store.js?v=3401";
-import { showToast } from "./components/toast.js?v=3401";
-import { navigate } from "./router.js?v=3401";
-import { queueEntries } from "./schedule-engine.js?v=3401";
-import { isFlagOn } from "./feature-flags.js?v=3401";
-import { profileForNetwork, normalizeNetwork } from "./social-profiles.js?v=3401";
-import { list as listCollection, add as addToCollection } from "./modules/apub/state/collections.js?v=3401";
-import { newId } from "./utils.js?v=3401";
+import { addToQueue, deletePosts, getPosts, dayKey } from "./schedule-store.js?v=3405";
+import { showToast } from "./components/toast.js?v=3405";
+import { navigate } from "./router.js?v=3405";
+import { queueEntries } from "./schedule-engine.js?v=3405";
+import { isFlagOn } from "./feature-flags.js?v=3405";
+import { profileForNetwork, normalizeNetwork } from "./social-profiles.js?v=3405";
+import { list as listCollection, add as addToCollection } from "./modules/apub/state/collections.js?v=3405";
+import { newId } from "./utils.js?v=3405";
 
 // The text as it will go out: paragraphs, then hashtags, then the CTA — what
 // post-validation counts (usedCharacters), so a draft valid in the chat stays valid.
@@ -28,13 +28,14 @@ function textOf(p) {
   return [body, tags, p.cta].filter(Boolean).join("\n\n");
 }
 
-// APub media are { id, kind, name } (the Library's shape); a chat's media are not
-// Library assets, so their ids are the draft's.
+// APub media are { id, kind, name, src? } (the Library's shape); a chat's media are
+// not Library assets, so their ids are the draft's, and `src` carries the picture
+// the chat shows (the Calendar's thumb and the panel's preview read it).
 function mediaOf(p) {
   if (p.clipRef) return [{ id: `${p.id}-clip`, kind: "video", name: p.clipRef.sourceName || "Video clip" }];
   if (p.carousel?.length)
-    return p.carousel.map((_, i) => ({ id: `${p.id}-slide-${i + 1}`, kind: "image", name: `Slide ${i + 1}` }));
-  if (p.imageUrl) return [{ id: `${p.id}-image`, kind: "image", name: "Image" }];
+    return p.carousel.map((src, i) => ({ id: `${p.id}-slide-${i + 1}`, kind: "image", name: `Slide ${i + 1}`, src }));
+  if (p.imageUrl) return [{ id: `${p.id}-image`, kind: "image", name: "Image", src: p.imageUrl }];
   return [];
 }
 

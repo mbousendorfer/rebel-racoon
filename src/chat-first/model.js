@@ -21,6 +21,9 @@
 //                                   edit », is the thread's: P3a)
 //   publishingOf(postId)            the schedule-store post a draft became, if any
 //                                   (apub-bridge writes origin.postId)
+//   asSent(post)                    the draft as Publishing holds it once edited
+//                                   there (text, pictures): what the card and the
+//                                   locked editor show
 //   cardLink(sessionId, postId)     the path that reopens a chat on a card (?card=)
 //   checkLine(post)                 what keeps it from going out, one light line
 //   dropChatDrafts(stockPosts)      a post deleted in Publishing leaves its chat too
@@ -28,12 +31,12 @@
 //                                   a store-driven repaint waits (right-panel.js: the editor's
 //                                   fields; thread-cards.js: « done » waits for it)
 
-import { isFlagOn } from "../feature-flags.js?v=3401";
-import { formatTimeOfDay, escapeHtml } from "../utils.js?v=3401";
-import { networkIcon, networkLabel } from "../social-profiles.js?v=3401";
-import { getPosts, updatePostContent, removePost } from "../posts-store.js?v=3401";
-import { getPosts as getPublishing } from "../schedule-store.js?v=3401";
-import { isPostValid, validatePost } from "../post-validation.js?v=3401";
+import { isFlagOn } from "../feature-flags.js?v=3405";
+import { formatTimeOfDay, escapeHtml } from "../utils.js?v=3405";
+import { networkIcon, networkLabel } from "../social-profiles.js?v=3405";
+import { getPosts, updatePostContent, removePost } from "../posts-store.js?v=3405";
+import { getPosts as getPublishing } from "../schedule-store.js?v=3405";
+import { isPostValid, validatePost } from "../post-validation.js?v=3405";
 
 export const isChatFirst = () => isFlagOn("chatFirstPosts");
 
@@ -72,6 +75,23 @@ export function draftsReady(sessionId) {
 
 export function publishingOf(postId) {
   return getPublishing().find((p) => p.origin?.postId === postId) || null;
+}
+
+// A draft that left and was edited in Publishing reads as Publishing holds it
+// (its text, its pictures): the chat shows what goes out, never a stale copy.
+// Not edited there, the draft is what was sent.
+export function asSent(post) {
+  const left = publishingOf(post.id);
+  if (!left?.history?.some((h) => h.kind === "edited")) return post;
+  const pics = (left.media || []).filter((m) => m.kind === "image");
+  return {
+    ...post,
+    text: (left.text || "").split(/\n{2,}/).filter(Boolean),
+    hashtags: [],
+    cta: null,
+    imageUrl: pics.length === 1 ? (pics[0].src ?? post.imageUrl) : null,
+    carousel: pics.length > 1 ? pics.map((m) => m.src).filter(Boolean) : null,
+  };
 }
 
 export const editingIn = (root) => !!root?.contains(document.activeElement?.closest("[data-cfp-editing]") || null);

@@ -3,22 +3,22 @@
 // stores and of `ui` (index.js's view state); every gesture is a data-apub-ag-*
 // attribute that index.js handles.
 
-import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3401";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3401";
-import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3401";
-import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3401";
-import { getContexts, getContextById } from "../../../contexts-store.js?v=3401";
-import { networkLabel, networkIcon, getAccountById, renderAvatar } from "../../../social-profiles.js?v=3401";
-import { renderTopicArticle } from "../../../topic-article.js?v=3401";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3401";
-import { renderListCard, renderCompactHead, renderCompactBody } from "../../../components/post-preview.js?v=3401";
-import { diffWords, diffParagraphs, hasChanges } from "../../../word-diff.js?v=3401";
-import { getProposals, getProposal } from "../state/proposals.js?v=3401";
-import { get as getCollection } from "../state/collections.js?v=3401";
-import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3401";
-import { needsYou, lanes, isOpen } from "./needs-you.js?v=3401";
-import { getLevel, currentPreset, isPaused, getAlert, holdReason } from "./state.js?v=3401";
-import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3401";
+import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3405";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3405";
+import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3405";
+import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3405";
+import { getContexts, getContextById } from "../../../contexts-store.js?v=3405";
+import { networkLabel, networkIcon, getAccountById, renderAvatar } from "../../../social-profiles.js?v=3405";
+import { renderTopicArticle } from "../../../topic-article.js?v=3405";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3405";
+import { renderListCard, renderCompactHead, renderCompactBody } from "../../../components/post-preview.js?v=3405";
+import { diffWords, diffParagraphs, hasChanges } from "../../../word-diff.js?v=3405";
+import { getProposals, getProposal } from "../state/proposals.js?v=3405";
+import { get as getCollection } from "../state/collections.js?v=3405";
+import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3405";
+import { needsYou, lanes, isOpen } from "./needs-you.js?v=3405";
+import { getLevel, currentPreset, isPaused, getAlert, holdReason } from "./state.js?v=3405";
+import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3405";
 
 const DAY = 86400000;
 const at = (ts) => (ts == null ? "No slot yet" : `${formatDayLabel(ts)}, ${formatTimeOfDay(ts)}`);
