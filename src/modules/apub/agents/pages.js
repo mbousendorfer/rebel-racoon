@@ -1,24 +1,24 @@
 // APub (flag aPub) — the agents' pages as HTML: Up next (+ Needs you), the week's
-// plan, the agents, the Activity, and the proposal panel. Pure renders of the
+// plan and the proposal panel (the agents and the Activity are team.js). Pure renders of the
 // stores and of `ui` (index.js's view state); every gesture is a data-apub-ag-*
 // attribute that index.js handles.
 
-import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3420";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3420";
-import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3420";
-import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3420";
-import { getContexts, getContextById } from "../../../contexts-store.js?v=3420";
-import { networkLabel, networkIcon, getAccountById, renderAvatar } from "../../../social-profiles.js?v=3420";
-import { renderTopicArticle } from "../../../topic-article.js?v=3420";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3420";
-import { renderListCard, renderCompactHead, renderCompactBody } from "../../../components/post-preview.js?v=3420";
-import { diffWords, diffParagraphs, hasChanges } from "../../../word-diff.js?v=3420";
-import { getProposals, getProposal } from "../state/proposals.js?v=3420";
-import { get as getCollection } from "../state/collections.js?v=3420";
-import { AGENTS, ACTIONS, PRESETS, GUARDRAILS, agentOf, actionOf } from "./catalog.js?v=3420";
-import { needsYou, lanes, isOpen } from "./needs-you.js?v=3420";
-import { getLevel, currentPreset, isPaused, getAlert, holdReason } from "./state.js?v=3420";
-import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3420";
+import { html, raw, formatDayLabel, formatTimeOfDay, plural } from "../../../utils.js?v=3424";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3424";
+import { getTopicById, topicTitle, countToReview } from "../../../topics-store.js?v=3424";
+import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3424";
+import { getContexts, getContextById } from "../../../contexts-store.js?v=3424";
+import { networkLabel, networkIcon, getAccountById, renderAvatar } from "../../../social-profiles.js?v=3424";
+import { renderTopicArticle } from "../../../topic-article.js?v=3424";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3424";
+import { renderListCard, renderCompactHead, renderCompactBody } from "../../../components/post-preview.js?v=3424";
+import { diffWords, diffParagraphs, hasChanges } from "../../../word-diff.js?v=3424";
+import { getProposals, getProposal } from "../state/proposals.js?v=3424";
+import { get as getCollection } from "../state/collections.js?v=3424";
+import { agentOf, actionOf } from "./catalog.js?v=3424";
+import { needsYou, lanes, isOpen } from "./needs-you.js?v=3424";
+import { isPaused, getAlert, holdReason } from "./state.js?v=3424";
+import { ANGLES, STOP_REASONS, PLAN_CHANGES, planItems, canUndo, isMove } from "./actions.js?v=3424";
 
 const DAY = 86400000;
 const at = (ts) => (ts == null ? "No slot yet" : `${formatDayLabel(ts)}, ${formatTimeOfDay(ts)}`);
@@ -49,10 +49,6 @@ const agentChip = (id) => {
 };
 // Who an agent wrote for: the account, or the network when it has none.
 const handle = (profileId, network) => getAccountById(profileId)?.handle || networkLabel(network);
-const net = (network) =>
-  html`<span class="apub-ag__net"
-    ><i class="${networkIcon(network)}" aria-hidden="true"></i>${networkLabel(network)}</span
-  >`;
 const figures = (why) =>
   html`<ul class="apub-ag__why">
     ${why.map((w) => html`<li><b>${w.value}</b> ${w.label}</li>`)}
@@ -73,7 +69,7 @@ const mediaLine = (media) =>
         <i class="ap-icon-image" aria-hidden="true"></i><span>${media.map((m) => m.name).join(", ")}</span>
       </p>`
     : "";
-const accountAvatar = (profileId, network, size) => {
+export const accountAvatar = (profileId, network, size) => {
   const a = getAccountById(profileId);
   return renderAvatar({ photo: a?.photo, initials: a?.initials, network, size });
 };
@@ -370,7 +366,7 @@ export function upNext(ui) {
 // A proposed post, in a lane: who proposes it (the head), the post as it will
 // read on the network (prod's preview) or its angle, where it comes from, one
 // named figure, and the one answer.
-function card(x) {
+export function card(x) {
   const toWrite = x.post?.text == null;
   const a = agentOf(x.agent);
   const fig = x.why[0];
@@ -743,188 +739,8 @@ function planRow(x, on) {
   </li>`;
 }
 
-// ── The agents ───────────────────────────────────────────────────────────────
-const LEVELS = [
-  ["suggest", "Suggest"],
-  ["draft", "Draft"],
-  ["act", "Act"],
-];
-const recent = (now = Date.now()) => getProposals().filter((x) => x.history.at(-1).at >= now - 14 * DAY);
-
-// « About N more a week handled alone »: what you decided in 14 days on actions now on Act.
-function impact() {
-  const n = recent().filter((x) => getLevel(x.action) === "act" && ["approved", "dismissed"].includes(x.status)).length;
-  return Math.round(n / 2);
-}
-
-export function agents(selected) {
-  const agent = agentOf(selected) || AGENTS[0];
-  const preset = currentPreset();
-  const mine = recent().filter((x) => x.agent === agent.id);
-  const count = (fn) => mine.filter(fn).length;
-  const more = impact();
-  const presets = [...Object.keys(PRESETS), ...(preset === "custom" ? ["custom"] : [])];
-  const onAct = (id) => {
-    const acts = ACTIONS.filter((x) => x.agent === id && !x.locked);
-    return `Acts alone on ${acts.filter((x) => getLevel(x.id) === "act").length} of ${plural(acts.length, "action")}`;
-  };
-  return html`<div class="apub-ag apub-ag--agents">
-    ${raw(brakes())}
-    <section class="apub-ag__presets">
-      <div>
-        <h2>How much your agents do alone</h2>
-        <p class="apub-ag__hint">
-          ${preset === "custom" ? "A custom mix: each action has its own level. " : ""}${more
-            ? `About ${more} more a week handled alone. `
-            : ""}Anything
-          published alone waits ${GUARDRAILS.sendWindowMinutes} minutes, ${GUARDRAILS.postsPerProfilePerDay} posts per
-          profile a day at most, Undo for ${GUARDRAILS.undoMinutes} minutes.
-        </p>
-      </div>
-      <div class="ap-segmented-control" role="radiogroup" aria-label="Preset">
-        ${presets.map(
-          (k) =>
-            html`<button
-              type="button"
-              class="ap-segmented-control__segment${preset === k ? " ap-segmented-control__segment--selected" : ""}"
-              role="radio"
-              aria-checked="${preset === k}"
-              ${raw(k === "custom" ? "" : `data-apub-ag-preset="${k}"`)}
-            >
-              <span class="ap-segmented-control__label">${k[0].toUpperCase() + k.slice(1)}</span>
-            </button>`,
-        )}
-      </div>
-    </section>
-    <div class="apub-ag__split">
-      <nav class="apub-ag__list" aria-label="Publishing agents">
-        ${AGENTS.map((a) => {
-          const n = recent().filter((x) => x.agent === a.id).length;
-          return html`<a
-            class="apub-ag__listitem${a.id === agent.id ? " is-active" : ""}"
-            href="#/publishing/agents/${a.id}"
-            ${a.id === agent.id ? raw('aria-current="page"') : ""}
-          >
-            ${raw(agentAvatar(a.id, 32))}
-            <span
-              ><b>${a.name}</b><span>${a.does}</span
-              ><small>${n ? `${plural(n, "proposal")} in 14 days` : "Nothing yet"} · ${onAct(a.id)}</small></span
-            >
-          </a>`;
-        })}
-      </nav>
-      <section class="apub-ag__detail" aria-labelledby="apub-agent">
-        <header class="apub-ag__detail-head">
-          ${raw(agentAvatar(agent.id, 32))}
-          <div>
-            <h2 id="apub-agent">${agent.name}</h2>
-            <p>${agent.does} ${agent.reads}</p>
-          </div>
-        </header>
-        <div class="apub-ag__record">
-          <h3>Last 14 days</h3>
-          <dl class="apub-ag__counters is-row">
-            <div>
-              <dt>Proposed</dt>
-              <dd>${count((x) => x.history[0].kind === "proposed")}</dd>
-            </div>
-            <div>
-              <dt>Approved by you</dt>
-              <dd>${count((x) => x.status === "approved")}</dd>
-            </div>
-            <div>
-              <dt>Done alone</dt>
-              <dd>${count((x) => x.status === "done")}</dd>
-            </div>
-            <div>
-              <dt>Dismissed by you</dt>
-              <dd>${count((x) => x.status === "dismissed")}</dd>
-            </div>
-            <div>
-              <dt>Undone</dt>
-              <dd>${count((x) => x.status === "undone")}</dd>
-            </div>
-          </dl>
-        </div>
-        <h3>What it may do</h3>
-        <ul class="apub-ag__rules">
-          ${ACTIONS.filter((x) => x.agent === agent.id).map(actionRow)}
-        </ul>
-        <a class="ap-link standalone" href="#/publishing/activity?agent=${agent.id}">See ${agent.name}'s activity</a>
-      </section>
-    </div>
-  </div>`;
-}
-
-function actionRow(a) {
-  const level = getLevel(a.id);
-  return html`<li class="apub-ag__rule">
-    <div>
-      <b>${a.label}</b>
-      <span class="apub-ag__hint">${a.risk[0].toUpperCase() + a.risk.slice(1)} risk</span>
-      <p>${a.locked ? a.lockReason : a.phrases[level]}</p>
-    </div>
-    ${a.locked
-      ? raw(
-          html`<span class="ap-status grey no-dot"><i class="ap-icon-lock-on" aria-hidden="true"></i>Always you</span>`,
-        )
-      : raw(
-          html`<div class="ap-segmented-control" role="radiogroup" aria-label="${a.label}">
-            ${LEVELS.map(
-              ([k, l]) =>
-                html`<button
-                  type="button"
-                  class="ap-segmented-control__segment${level === k ? " ap-segmented-control__segment--selected" : ""}"
-                  role="radio"
-                  aria-checked="${level === k}"
-                  data-apub-ag-level="${a.id}"
-                  data-level="${k}"
-                >
-                  <span class="ap-segmented-control__label">${l}</span>
-                </button>`,
-            )}
-          </div>`,
-        )}
-  </li>`;
-}
-
-// ── Activity ─────────────────────────────────────────────────────────────────
-export const FILTERS = [
-  ["all", "All"],
-  ["done", "Done"],
-  ["approved", "Approved by you"],
-  ["edited", "Edited by you"],
-  ["dismissed", "Dismissed by you"],
-  ["undone", "Undone"],
-];
-const edited = (x) => x.history.some((h) => h.by === "u-me" && ["edited", "changes-requested"].includes(h.kind));
-
-export function activity(filter = "all", agent = null) {
-  const rows = recent()
-    .filter((x) => ["approved", "dismissed", "done", "undone"].includes(x.status))
-    .filter((x) => !agent || x.agent === agent)
-    .filter((x) => filter === "all" || (filter === "edited" ? edited(x) : x.status === filter))
-    .sort((a, b) => b.history.at(-1).at - a.history.at(-1).at);
-  const chip = ([, l], attr, cur) =>
-    html`<button type="button" class="ap-filter-chip" aria-pressed="${cur}" ${raw(attr)}>${l}</button>`;
-  return html`<div class="apub-ag">
-    ${raw(brakes())}
-    <div class="apub-ag__filters" role="group" aria-label="What happened">
-      ${FILTERS.map((f) => chip(f, `data-apub-ag-filter="${f[0]}"`, filter === f[0]))}
-    </div>
-    <div class="apub-ag__filters" role="group" aria-label="Agent">
-      ${raw(chip(["", "Every agent"], 'data-apub-ag-agentfilter=""', !agent))}
-      ${AGENTS.map((a) => chip([a.id, a.name], `data-apub-ag-agentfilter="${a.id}"`, agent === a.id))}
-    </div>
-    ${rows.length
-      ? raw(
-          html`<ul class="apub-ag__activity">
-            ${rows.map(activityRow)}
-          </ul>`,
-        )
-      : raw(empty("history", "Nothing here in the last 14 days", "Try another filter."))}
-  </div>`;
-}
+// ── What the agents did alone (Up next's « See them »; the agents and the Activity are team.js) ──
+export const edited = (x) => x.history.some((h) => h.by === "u-me" && ["edited", "changes-requested"].includes(h.kind));
 
 const STATUS = {
   done: ["green", "Done"],

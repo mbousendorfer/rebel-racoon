@@ -6,12 +6,12 @@
 // images: its look is read from their colours (lookFromColors) and they tint
 // the palette. (Older styles that mixed presets still draw with them.)
 
-import { prng } from "../lib/prng.js?v=3420";
-import { QUICK_PRESETS, presetById } from "../config/style-presets.js?v=3420";
-import { generatorFor } from "./generators.js?v=3420";
-import { inkOn, resolvePalette } from "./palette.js?v=3420";
-import { fontStack } from "../config/fonts.js?v=3420";
-import { subjectPath } from "./subjects.js?v=3420";
+import { prng } from "../lib/prng.js?v=3424";
+import { QUICK_PRESETS, presetById } from "../config/style-presets.js?v=3424";
+import { generatorFor } from "./generators.js?v=3424";
+import { inkOn, resolvePalette } from "./palette.js?v=3424";
+import { fontStack } from "../config/fonts.js?v=3424";
+import { subjectPath } from "./subjects.js?v=3424";
 
 let renderSeq = 0;
 

@@ -10,16 +10,30 @@
 // a focused card opens it; ⇧N plays the next event of the demo clock on any APub
 // surface; Escape closes an open menu, then the panel.
 
-import { navigate } from "../../../router.js?v=3420";
-import { setHashQuery } from "../../../url-state.js?v=3420";
-import { renderSidebar } from "../../../components/sidebar.js?v=3420";
-import { showToast } from "../../../components/toast.js?v=3420";
-import { getProposal, getProposals, updateProposal } from "../state/proposals.js?v=3420";
-import { agentOf } from "./catalog.js?v=3420";
-import { needsYou } from "./needs-you.js?v=3420";
-import { subscribe as subscribeState, setLevel, setPaused, setAlert, presetLevels } from "./state.js?v=3420";
-import * as A from "./actions.js?v=3420";
-import * as P from "./pages.js?v=3420";
+import { navigate } from "../../../router.js?v=3424";
+import { setHashQuery } from "../../../url-state.js?v=3424";
+import { renderSidebar } from "../../../components/sidebar.js?v=3424";
+import { showToast } from "../../../components/toast.js?v=3424";
+import { getProposal, getProposals, updateProposal } from "../state/proposals.js?v=3424";
+import { agentOf, ACTIONS } from "./catalog.js?v=3424";
+import { needsYou } from "./needs-you.js?v=3424";
+import {
+  subscribe as subscribeState,
+  setLevel,
+  setPaused,
+  setAlert,
+  presetLevels,
+  getLevels,
+  getLevel,
+  isOn,
+  setOn,
+  setScope,
+} from "./state.js?v=3424";
+import * as A from "./actions.js?v=3424";
+import * as P from "./pages.js?v=3424";
+import * as T from "./team.js?v=3424";
+import * as M from "../menu.js?v=3424";
+import { bindSelectDismiss } from "../../../screens/clips/shared.js?v=3424";
 
 const MINE = new Set(["upnext", "plan", "agents", "activity"]);
 const ui = {
@@ -31,20 +45,41 @@ const ui = {
   full: false,
   unticked: new Set(),
   panel: { id: null, article: false, message: "", dismissing: null, draft: null, asking: false },
+  act: { q: "", pb: null }, // the Activity's search and Playbook; what happened and the agent are in the URL
 };
+let unbindSelects = null;
 let last = null; // { target, ctx }
 let offState = null;
 
 export function render(target, ctx) {
   last = { target, ctx };
   ui.full = ctx.query.get("needs") === "1";
+  unbindSelects ||= bindSelectDismiss(document);
   const page = {
     upnext: () => P.upNext(ui),
     plan: () => P.plan(ctx.params.week, ui),
-    agents: () => P.agents(ctx.params.agent),
-    activity: () => P.activity(ctx.query.get("filter") || "all", ctx.query.get("agent")),
+    agents: () => (ctx.params.agent ? T.agent(ctx.params.agent) : T.agents()),
+    activity: () =>
+      T.activity({
+        what: T.WHAT.some(([k]) => k === ctx.query.get("filter")) ? ctx.query.get("filter") : "all",
+        agent: ctx.query.get("agent"),
+        ...ui.act,
+      }),
   }[ctx.surface];
-  if (page) target.innerHTML = page();
+  if (!page) return;
+  // The demo clock repaints every few seconds: focus, and the caret of the search, stay put.
+  const field = target.contains(document.activeElement) && document.activeElement.matches("[data-apub-ag-search]");
+  const [from, to] = field ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : [];
+  M.keepFocus(target, "ag", () => (target.innerHTML = page()));
+  if (field) target.querySelector("[data-apub-ag-search]")?.setSelectionRange(from, to);
+  if (ui.refocus) {
+    target
+      .querySelector(`[data-apub-ag-pick^="${ui.refocus}:"]`)
+      ?.closest("details")
+      ?.querySelector("summary")
+      ?.focus();
+    ui.refocus = null;
+  }
 }
 
 function repaint() {
@@ -103,6 +138,8 @@ function removePanel() {
 }
 
 export function unmount() {
+  unbindSelects?.();
+  unbindSelects = null;
   removePanel();
   A.stopClock();
   offState?.();
@@ -161,7 +198,13 @@ const CLICKS = {
   apubAgPlan: (v) => navigate(`/publishing/plan/${v}`),
   apubAgNewplan: (v) => {
     const n = A.newPlan(new Date(`${v}T00:00`).getTime());
-    showToast(n ? `Planner wrote a plan of ${n} posts` : "Planner found no empty day to fill");
+    showToast(
+      n
+        ? `Planner wrote a plan of ${n} posts`
+        : isOn("planner")
+          ? "Planner found no empty day to fill"
+          : "Planner is off. Turn it on in Agents.",
+    );
   },
   apubAgPlanchange: (v, el) => {
     A.requestPlanChanges(el.dataset.plan, v);
@@ -176,13 +219,21 @@ const CLICKS = {
     );
     A.approvePlan(v, ticked);
   },
+  // A preset overwrites every level: Undo puts them back (what an agent already did stays in the Activity).
   apubAgPreset: (v) => {
+    const before = getLevels();
     let n = 0;
     for (const [id, level] of Object.entries(presetLevels(v))) {
       setLevel(id, level);
       if (level === "act") n += A.resolveToAct(id);
     }
-    if (n) showToast(`${n} proposals left Up next. Your agents handle them now.`);
+    const name = v[0].toUpperCase() + v.slice(1);
+    showToast(n ? `${name}. ${n} proposals left Up next: your agents handle them now.` : `${name}.`, {
+      action: {
+        label: "Undo",
+        onClick: () => Object.entries(before).forEach(([id, level]) => setLevel(id, level)),
+      },
+    });
   },
   apubAgLevel: (v, el) => {
     setLevel(v, el.dataset.level);
@@ -195,8 +246,20 @@ const CLICKS = {
   apubAgResume: () => setPaused(false),
   apubAgAlertClear: () => setAlert(null),
   apubAgUndo: (v) => A.undoDone(v),
-  apubAgFilter: (v) => query({ filter: v === "all" ? null : v }),
-  apubAgAgentfilter: (v) => query({ agent: v || null }),
+  // The Activity's filters (DS selects): what happened and the agent in the URL, the Playbook in memory.
+  apubAgPick: (v, el) => {
+    el.closest("details")?.removeAttribute("open");
+    const [k, id] = v.split(":");
+    ui.refocus = k; // the page repaints: focus goes back to this filter
+    if (k === "pb") return ((ui.act.pb = id || null), repaint());
+    query(k === "what" ? { filter: id || null } : { agent: id || null });
+  },
+  apubAgClear: () => {
+    ui.act = { q: "", pb: null };
+    query({ filter: null, agent: null });
+    repaint();
+  },
+  apubAgPost: (v) => query({ post: v }),
   apubAgArticle: () => ((ui.panel.article = !ui.panel.article), repaint()),
   apubAgAngle: (v, el) => {
     ui.panel.message = A.rewrite(el.dataset.id, v).message;
@@ -234,6 +297,25 @@ export function onClick(e) {
 const dash = (k) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 export function onChange(e) {
+  const on = e.target.closest?.("[data-apub-ag-on]");
+  if (on) {
+    const a = agentOf(on.dataset.apubAgOn);
+    setOn(a.id, on.checked);
+    // Back on, it goes back to its levels: what waits on an action now on Act, it does.
+    if (on.checked)
+      ACTIONS.filter((x) => x.agent === a.id && getLevel(x.id) === "act").forEach((x) => A.resolveToAct(x.id));
+    return showToast(
+      on.checked ? `${a.name} is on.` : `${a.name} is off. It proposes nothing new; what it proposed stays in Up next.`,
+    );
+  }
+  const scope = e.target.closest?.("[data-apub-ag-scope]");
+  if (scope) {
+    const id = scope.dataset.apubAgScope;
+    const boxes = [...document.querySelectorAll(`[data-apub-ag-scope="${id}"]`)];
+    const ticked = boxes.filter((b) => b.checked).map((b) => b.value);
+    if (!ticked.length) return (scope.checked = true);
+    return setScope(id, ticked.length === boxes.length ? null : ticked);
+  }
   const tick = e.target.closest?.("[data-apub-ag-tick]");
   if (tick) {
     const id = tick.dataset.apubAgTick;
@@ -253,6 +335,10 @@ function flushEdit() {
 
 export function onInput(e) {
   if (e.target.closest?.("[data-apub-ag-text]")) ui.panel.draft = e.target.value;
+  if (e.target.matches?.("[data-apub-ag-search]")) {
+    ui.act.q = e.target.value;
+    repaint();
+  }
 }
 
 function step(d) {
