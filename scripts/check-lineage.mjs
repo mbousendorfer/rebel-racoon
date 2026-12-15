@@ -20,6 +20,9 @@ for (const sid of Object.keys(postsBySession)) {
   for (const p of L.live) {
     for (const id of p.ideaIds || [])
       assert.ok(L.idea(id), `${sid}: ${p.id} names an idea that isn't in the chat (${id})`);
+    // The idea it names is the one its own card cites (generationContext).
+    const cited = p.generationContext?.kind === "idea" && p.ideaIds ? p.generationContext.source?.detail : null;
+    if (cited) assert.equal(L.idea(p.ideaIds[0]).title, cited, `${sid}: ${p.id} names another idea than its card`);
     // A seeded draft came out of a drafts turn, so the panel can open its batch.
     assert.ok(L.batchOf(p.id), `${sid}: ${p.id} is in no drafts turn`);
   }
