@@ -13,7 +13,7 @@
   color: var(--ref-color-grey-100);
 }
 
-/* ── The filter bar: Creator, Labels, Filters, Reset │ the search, Create draft ── */
+/* ── The filter bar: the search, Creator, Labels, Filters, Reset │ Create draft ── */
 .apub-drafts__bar,
 .apub-drafts__filters,
 .apub-drafts__filterrow,
@@ -22,8 +22,15 @@
   align-items: center;
   gap: var(--ref-spacing-xxs);
 }
-.apub-drafts__bar {
-  padding-bottom: var(--ref-spacing-xs);
+/* page-patterns P3 (design-guidelines, Decided): a full-width white bar under the header,
+   a grey-20 hairline, padding xs sm, the search first on the left (prod has it on the right). */
+.apub-drafts__filterbar {
+  margin: calc(-1 * var(--ref-spacing-md)) calc(-1 * var(--ref-spacing-lg)) 0;
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  background: var(--ref-color-white);
   border-bottom: 1px solid var(--ref-color-grey-20);
 }
 .apub-drafts__filters {
@@ -52,8 +59,9 @@
 }
 .apub-drafts__filterrow {
   flex-wrap: wrap;
-  padding-bottom: var(--ref-spacing-xs);
-  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+.apub-drafts__create {
+  margin-left: auto;
 }
 
 /* ── The actions bar: select all, the count, the bulk icon buttons ── */
@@ -331,13 +339,6 @@ a.apub-drafts__origin:hover {
   gap: var(--ref-spacing-xxxs);
   text-align: center;
 }
-.apub-drafts__emptymsg h2 {
+.apub-drafts__emptymsg > * {
   margin: 0;
-  font-size: var(--ref-font-size-lg);
-  font-weight: var(--ref-font-weight-bold);
-  line-height: var(--ref-font-line-height-lg);
-}
-.apub-drafts__emptymsg p {
-  margin: 0;
-  color: var(--ref-color-grey-80);
 }

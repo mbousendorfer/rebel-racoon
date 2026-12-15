@@ -17,12 +17,12 @@ import {
   getContexts,
   subscribe as subscribeContexts,
   updateContext,
-} from "../../../contexts-store.js?v=3336";
-import { createStyle } from "../model/schema.js?v=3336";
-import { STYLE_PRESETS } from "../config/style-presets.js?v=3336";
-import { canEdit, usableContexts } from "../../../playbook-access.js?v=3336";
-import { playbookForNewWork } from "../../../active-playbook.js?v=3336";
-import { storageService as storage } from "../services/index.js?v=3336";
+} from "../../../contexts-store.js?v=3337";
+import { createStyle } from "../model/schema.js?v=3337";
+import { STYLE_PRESETS } from "../config/style-presets.js?v=3337";
+import { canEdit, usableContexts } from "../../../playbook-access.js?v=3337";
+import { playbookForNewWork } from "../../../active-playbook.js?v=3337";
+import { storageService as storage } from "../services/index.js?v=3337";
 
 // Which copy archetype the mocked copyService uses — guessed from the Playbook's words.
 function sectorKeyOf(ctx) {

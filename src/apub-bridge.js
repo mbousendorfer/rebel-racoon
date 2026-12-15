@@ -9,14 +9,14 @@
 // Each write returns the new ids: an Undo hands them to undoFromChat. Flag OFF,
 // nothing is written here and every caller behaves as before.
 
-import { addToQueue, deletePosts, getPosts, dayKey } from "./schedule-store.js?v=3336";
-import { showToast } from "./components/toast.js?v=3336";
-import { navigate } from "./router.js?v=3336";
-import { queueEntries } from "./schedule-engine.js?v=3336";
-import { isFlagOn } from "./feature-flags.js?v=3336";
-import { profileForNetwork, normalizeNetwork } from "./social-profiles.js?v=3336";
-import { list as listCollection, add as addToCollection } from "./modules/apub/state/collections.js?v=3336";
-import { newId } from "./utils.js?v=3336";
+import { addToQueue, deletePosts, getPosts, dayKey } from "./schedule-store.js?v=3337";
+import { showToast } from "./components/toast.js?v=3337";
+import { navigate } from "./router.js?v=3337";
+import { queueEntries } from "./schedule-engine.js?v=3337";
+import { isFlagOn } from "./feature-flags.js?v=3337";
+import { profileForNetwork, normalizeNetwork } from "./social-profiles.js?v=3337";
+import { list as listCollection, add as addToCollection } from "./modules/apub/state/collections.js?v=3337";
+import { newId } from "./utils.js?v=3337";
 
 // The text as it will go out: paragraphs, then hashtags, then the CTA — what
 // post-validation counts (usedCharacters), so a draft valid in the chat stays valid.

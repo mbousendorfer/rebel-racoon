@@ -14,7 +14,7 @@
 // (`?post=<id>`, P3a); a draft written in a chat links back to its chat.
 // Filters, selection and folded categories are this page's state, in memory.
 
-import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3336";
+import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3337";
 import {
   getPosts,
   getPost,
@@ -23,22 +23,22 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3336";
-import { list, add, update, remove } from "../state/collections.js?v=3336";
-import { agentOf } from "../agents/catalog.js?v=3336";
-import { memberName } from "../../../org.js?v=3336";
+} from "../../../schedule-store.js?v=3337";
+import { list, add, update, remove } from "../state/collections.js?v=3337";
+import { agentOf } from "../agents/catalog.js?v=3337";
+import { memberName } from "../../../org.js?v=3337";
 import {
   NETWORK_LABEL,
   getAccountById,
   profileForNetwork,
   normalizeNetwork,
   renderAvatar,
-} from "../../../social-profiles.js?v=3336";
-import { setHashQuery } from "../../../url-state.js?v=3336";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3336";
-import { open as askName } from "../../../components/rename-modal.js?v=3336";
-import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3336";
-import { openDialog, closeDialog } from "../assets/dialog.js?v=3336";
+} from "../../../social-profiles.js?v=3337";
+import { setHashQuery } from "../../../url-state.js?v=3337";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3337";
+import { open as askName } from "../../../components/rename-modal.js?v=3337";
+import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3337";
+import { openDialog, closeDialog } from "../assets/dialog.js?v=3337";
 
 const NONE = "none"; // the "No category" group
 const f = { q: "", profile: "", type: "", creator: "", label: "" };
@@ -307,7 +307,18 @@ function filterBar(drafts) {
       current: `${k}:${f[k]}`,
     });
   const n = moreFilters();
-  return html`<div class="apub-drafts__bar">
+  return html`<div class="apub-drafts__filterbar">
+    <div class="apub-drafts__bar">
+      <div class="ap-input-group apub-drafts__search">
+        <i class="ap-icon-search" aria-hidden="true"></i>
+        <input
+          type="search"
+          placeholder="Search drafts"
+          value="${f.q}"
+          data-apub-drafts-search
+          aria-label="Search drafts"
+        />
+      </div>
       <div class="apub-drafts__filters">
         ${raw(sel("creator", "Creator", "Select"))} ${raw(sel("label", "Labels", "Select"))}
         <button
@@ -328,16 +339,6 @@ function filterBar(drafts) {
             )
           : ""}
       </div>
-      <div class="ap-input-group apub-drafts__search">
-        <i class="ap-icon-search" aria-hidden="true"></i>
-        <input
-          type="search"
-          placeholder="Search drafts"
-          value="${f.q}"
-          data-apub-drafts-search
-          aria-label="Search drafts"
-        />
-      </div>
       ${raw(createButton())}
     </div>
     ${filtersOpen
@@ -346,7 +347,8 @@ function filterBar(drafts) {
             ${raw(sel("profile", "Profile", "Select"))} ${raw(sel("type", "Post types", "Select"))}
           </div>`,
         )
-      : ""}`;
+      : ""}
+  </div>`;
 }
 
 // Prod's actions toolbar: select all the drafts shown, the count, then the bulk icon buttons.
@@ -417,8 +419,8 @@ const emptyView = (search) =>
   html`<div class="apub-drafts__emptyview">
     <img src="./assets/illustrations/drafts-empty.svg" alt="" width="345" height="175" />
     <div class="apub-drafts__emptymsg">
-      <h2>${search ? "No results" : "No drafts yet"}</h2>
-      <p>
+      <h2 class="ap-h1">${search ? "No results" : "No drafts yet"}</h2>
+      <p class="ap-subtitle">
         ${!search
           ? "When you create a draft, it will show up here"
           : f.q
