@@ -4,7 +4,7 @@
 // prompt) render here. The pure, dependency-free turns stay in thread-turns.js.
 // Moved out of session.js, unchanged.
 
-import { sessionPlaybookId } from "../../active-playbook.js?v=3356";
+import { sessionPlaybookId } from "../../active-playbook.js?v=3357";
 import {
   renderExtractingNotice,
   renderSourceIntakeTurn,
@@ -14,36 +14,36 @@ import {
   renderNotice,
   renderResultCard,
   renderFailedTurn,
-} from "./thread-turns.js?v=3356";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3356";
-import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=3356";
-import { getTopPost } from "../../top-posts-store.js?v=3356";
-import { getTopicById } from "../../topics-store.js?v=3356";
-import { renderTopicsWidget } from "../../components/topic-card.js?v=3356";
+} from "./thread-turns.js?v=3357";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3357";
+import { renderTopPostEcho, renderTopPostsWidget } from "../../components/top-post-card.js?v=3357";
+import { getTopPost } from "../../top-posts-store.js?v=3357";
+import { getTopicById } from "../../topics-store.js?v=3357";
+import { renderTopicsWidget } from "../../components/topic-card.js?v=3357";
 import {
   renderProfileEchoCard,
   networkLabel,
   networkIcon,
   profileForNetwork,
   renderAvatar,
-} from "../../social-profiles.js?v=3356";
-import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=3356";
-import { getIdeas } from "../../library.js?v=3356";
-import { renderRefs, resolveRef } from "../../chat-refs.js?v=3356";
-import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=3356";
-import { getThread, toolName, toolDescription } from "../../assistant.js?v=3356";
-import { getPlans } from "../../post-plan-store.js?v=3356";
-import { getPosts } from "../../posts-store.js?v=3356";
-import { isFlagOn } from "../../feature-flags.js?v=3356";
-import { CURRENT_USER } from "../../org.js?v=3356";
-import { getContextById } from "../../contexts-store.js?v=3356";
-import { needsImageLook } from "../../modules/image-studio/index.js?v=3356";
-import { getFocusKey } from "../../components/right-panel.js?v=3356";
-import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=3356";
-import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=3356";
-import { cardActionsFor } from "../../inline-question.js?v=3356";
-import { renderDraftTurn, renderThreadTurn } from "../../chat-first/thread-cards.js?v=3356";
-import { renderScheduleTurn } from "../../chat-first/schedule-turn.js?v=3356";
+} from "../../social-profiles.js?v=3357";
+import { escapeHtml, formatDayLabel, formatTimeOfDay, plural } from "../../utils.js?v=3357";
+import { getIdeas } from "../../library.js?v=3357";
+import { renderRefs, resolveRef } from "../../chat-refs.js?v=3357";
+import { renderCompactIdeaCard } from "../../components/idea-card-compact.js?v=3357";
+import { getThread, toolName, toolDescription } from "../../assistant.js?v=3357";
+import { getPlans } from "../../post-plan-store.js?v=3357";
+import { getPosts } from "../../posts-store.js?v=3357";
+import { isFlagOn } from "../../feature-flags.js?v=3357";
+import { CURRENT_USER } from "../../org.js?v=3357";
+import { getContextById } from "../../contexts-store.js?v=3357";
+import { needsImageLook } from "../../modules/image-studio/index.js?v=3357";
+import { getFocusKey } from "../../components/right-panel.js?v=3357";
+import { revisionSummary, revisionGroupSummary } from "../../draft-rewrite.js?v=3357";
+import { learnedVoiceHtml, voiceAskHtml } from "../../components/voice-intro-modal.js?v=3357";
+import { cardActionsFor } from "../../inline-question.js?v=3357";
+import { renderDraftTurn, renderThreadTurn } from "../../chat-first/thread-cards.js?v=3357";
+import { renderScheduleTurn } from "../../chat-first/schedule-turn.js?v=3357";
 
 // Flag contentPanel — every result in the thread is a card that opens the side
 // panel on its own objects (data-content-card="kind:key:ids"), and stays

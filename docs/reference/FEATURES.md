@@ -1407,7 +1407,14 @@ _À remplir par P3c._
 
 ### Publishing (P3d)
 
-_À remplir par P3d._
+[`screens/publishing.js`](../../src/screens/publishing.js), sur `/publishing` quand `aPub` est OFF (`app.js` choisit ; `aPub` ON, la route reste Up next et rien de ce FS ne s'affiche ; sans aucun des deux, → `/`). Pas d'agents, pas de queues, pas de Library, pas de détail de post.
+
+- **Ce qu'il lit** : `schedule-store` seul, repeint à chaque changement. Le daté à partir d'aujourd'hui (minuit local), tout statut sauf `published` ; et à côté, « No date » : les `draft` et `unapproved` sans `when`. Le statut se dit en mots (Draft, Scheduled, Queued, In review, Rejected, Publishing, Failed).
+- **Deux vues** : Calendar (le mois en semaines entières, lundi d'abord ; le mois courant commence à la semaine d'aujourd'hui, un jour passé ou hors du mois est inerte, on ne remonte pas avant le mois courant) et List (par jour, « Today », « Tomorrow », puis la date). « No date » est dans les deux.
+- **Filtres** : Network et Playbook, des selects DS (`dsSelect` de `clips/shared.js`). Les options sont ce que le stock contient (X compté une fois, `twitter` et `x` normalisés), un Playbook seulement si `canView` (`playbook-access.js`) ; un filtre sans rien à choisir ne s'affiche pas. Un post sans Playbook (les dix du seed d'avant) ne se voit que sous « All ». Filtres vides : « No posts match these filters. », « Clear filters » dans la barre.
+- **L'URL** (hash, survit au reload) : `view=list` (Calendar par défaut), `month=YYYY-MM`, `network`, `playbook` (jamais `pb`, réservé à `active-playbook.js`).
+- **Rouvrir un chat** : un post `origin.kind === "chat"` porte « Open in chat » (la ligne) ou est un bouton (la case du calendrier) → `cardLink(sessionId, postId)` ; le chat défile jusqu'à sa card et la signale, rien ne s'ouvre à droite. Un autre post n'a nulle part où s'ouvrir.
+- **Ses seeds** ([`mocks/chat-first.js`](../../src/mocks/chat-first.js)), en plus des quatre de la fondation, chacun citant un draft seedé dont l'état s'accorde : le LinkedIn programmé de Founder voice (`post-sos-2`, « Thu · 9:00 »), un Instagram de Pawtrack en relecture daté, un Facebook d'Alliance BJJ programmé, un LinkedIn d'Acme gardé en draft sans date. Un first-time user garde les dix posts du seed d'avant (choix de `schedule-store`) : l'état vide (« Nothing scheduled yet ») ne se voit qu'avec un stock vide.
 
 ## Voir aussi
 
