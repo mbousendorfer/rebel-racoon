@@ -26,20 +26,14 @@
   min-width: 0;
 }
 
-.cfp-editor__who-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .cfp-editor__title {
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--sys-text-style-h3-size);
-  line-height: var(--sys-text-style-h3-line-height);
-  font-weight: var(--sys-text-style-h3-weight);
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
+  font-weight: var(--sys-text-style-body-bold-weight);
   color: var(--ref-color-grey-100);
 }
 
@@ -65,31 +59,20 @@
   padding: 0 var(--ref-spacing-md);
 }
 
-.cfp-editor__section {
+/* The page: the post, its words then its media. It takes the height. */
+.cfp-editor__canvas {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-md);
-  border-bottom: 1px solid var(--ref-color-grey-20);
-}
-
-.cfp-editor__section:last-child {
-  border-bottom: 0;
-}
-
-.cfp-editor__post {
   gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-md);
 }
 
-.cfp-editor__label {
-  margin: 0;
-  font-size: var(--sys-text-style-h3-size);
-  line-height: var(--sys-text-style-h3-line-height);
-  font-weight: var(--sys-text-style-h3-weight);
-  color: var(--ref-color-grey-100);
+.cfp-editor__field textarea {
+  field-sizing: content;
+  min-height: 40vh;
 }
 
-.cfp-editor__desc,
 .cfp-editor__note {
   margin: 0;
   color: var(--ref-color-grey-80);
@@ -97,19 +80,8 @@
   line-height: var(--sys-text-style-body-line-height);
 }
 
-/* The words. The field grows with them instead of a drag handle. */
-.cfp-editor__versions {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.cfp-editor__field textarea {
-  field-sizing: content;
-  min-height: calc(var(--sys-text-style-body-line-height) * 6);
-  max-height: 60vh;
-}
-
 .cfp-editor__old {
+  min-height: 40vh;
   padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
   border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--sys-border-radius-md);
@@ -126,23 +98,17 @@
   margin-top: var(--ref-spacing-xs);
 }
 
-/* The media, under the words: a thumbnail and its actions, or what it needs. */
 .cfp-editor__media {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: var(--ref-spacing-sm);
 }
 
-.cfp-editor__media.is-empty {
-  flex-direction: column;
-  gap: var(--ref-spacing-xs);
-}
-
-.cfp-editor__media-side {
+.cfp-editor__need {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--ref-spacing-xs);
-  min-width: 0;
 }
 
 .cfp-editor__thumb {
@@ -163,10 +129,89 @@
   object-fit: cover;
 }
 
-.cfp-editor__actions {
+/* The toolbar under the page, and the versions at its end. */
+.cfp-editor__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.cfp-editor__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+}
+
+/* Mentions, opened from the toolbar, under it. */
+.cfp-editor__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.cfp-editor__label {
+  margin: 0;
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
+  font-weight: var(--sys-text-style-body-bold-weight);
+  color: var(--ref-color-grey-100);
+}
+
+/* Quality: one line at the foot, its feedback folded. */
+.cfp-editor__quality {
+  padding: var(--ref-spacing-xs) var(--ref-spacing-md);
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.cfp-editor__quality-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--ref-spacing-xs);
+}
+
+.cfp-editor__quality-label {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.cfp-editor__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs);
+}
+
+.cfp-editor__details {
+  margin-left: auto;
+}
+
+.cfp-editor__quality-more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  padding-top: var(--ref-spacing-xs);
+}
+
+.cfp-editor__feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.cfp-editor__feedback strong {
+  color: var(--ref-color-grey-100);
 }
 
 /* Preview is the post the network will show, alone: the app's tooling around
@@ -243,30 +288,6 @@
 
 .cfp-editor__results-empty {
   padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-}
-
-/* Quality: read-only. Each score is its named tag, then what the scorer said. */
-.cfp-editor__scores {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-sm);
-  margin: var(--ref-spacing-xxs) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cfp-editor__score {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--ref-spacing-xxs);
-}
-
-.cfp-editor__score-text {
-  margin: 0;
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-body-size);
-  line-height: var(--sys-text-style-body-line-height);
 }
 
 /* Locked (it left the chat): no tabs, so the head carries the rule. */

@@ -23,11 +23,17 @@
 //     network's layout, renderNetworkLayout), the app's tooling hidden.
 // A draft that left the chat (scheduled, or in Publishing) reads in Preview only.
 
-import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3416";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3416";
-import { networkLabel, normalizeNetwork, renderAvatar, profileForNetwork } from "../social-profiles.js?v=3416";
-import { validatePost } from "../post-validation.js?v=3416";
-import { renderPostCard } from "../components/post-card.js?v=3416";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3417";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3417";
+import {
+  networkLabel,
+  networkIcon,
+  normalizeNetwork,
+  renderAvatar,
+  profileForNetwork,
+} from "../social-profiles.js?v=3417";
+import { validatePost } from "../post-validation.js?v=3417";
+import { renderPostCard } from "../components/post-card.js?v=3417";
 import {
   mentionMode,
   searchMentions,
@@ -38,7 +44,7 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3416";
+} from "../mentions.js?v=3417";
 import {
   registerPanelView,
   openPanelView,
@@ -46,13 +52,13 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3416";
-import { versionOf, publishingOf, formatDayTime, asSent, qualityOf, scoreBand } from "./model.js?v=3416";
-import { sessionPlaybookId } from "../active-playbook.js?v=3416";
-import { getContextById } from "../contexts-store.js?v=3416";
-import { networkVoice } from "../voice-parts.js?v=3416";
-import { isFlagOn } from "../feature-flags.js?v=3416";
-import { isOverlayEscape } from "../modal-coordinator.js?v=3416";
+} from "../components/right-panel.js?v=3417";
+import { versionOf, publishingOf, formatDayTime, asSent, qualityOf, scoreBand } from "./model.js?v=3417";
+import { sessionPlaybookId } from "../active-playbook.js?v=3417";
+import { getContextById } from "../contexts-store.js?v=3417";
+import { networkVoice } from "../voice-parts.js?v=3417";
+import { isFlagOn } from "../feature-flags.js?v=3417";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3417";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 
@@ -208,31 +214,32 @@ function renderTabs(mode) {
 }
 
 // What keeps it from going out, said where it comes from (interaction-patterns
-// §6: under its field): the text's errors under the text, a missing media in
-// the media row. Derived on every render, and patched while typing.
+// §6: under its field): the text's issues under the text, a missing media
+// where the media goes. Derived on every render, and patched while typing.
 function issuesOf(post) {
   const { errors, warnings } = validatePost(post);
+  const notMedia = (e) => e.field !== "media";
   return {
-    text: errors.filter((e) => e.field !== "media"),
+    errors: errors.filter(notMedia),
+    warnings: warnings.filter(notMedia),
+    textBlocks: errors.some(notMedia),
     media: [...errors, ...warnings].filter((e) => e.field === "media"),
   };
 }
 
-const textMessages = (post) =>
-  issuesOf(post)
-    .text.map((e) => `<p class="ap-form-message error">${escapeText(e.message)}</p>`)
-    .join("");
+const textMessages = (post) => {
+  const { errors, warnings } = issuesOf(post);
+  return [
+    ...errors.map((e) => `<p class="ap-form-message error">${escapeText(e.message)}</p>`),
+    ...warnings.map((e) => `<p class="cfp-editor__note">${escapeText(e.message)}</p>`),
+  ].join("");
+};
 
-// The media, part of the post, right under its text: the same actions as the
-// preview's media slot, on the same data-post-* the panel already routes to
-// drafts-view (handleDraftsClick). One action leads: Generate, in AI orange,
-// when the network can't publish without a picture.
+// The media, inside the post, under its words: the picture, or, when the
+// network can't publish without one, the one thing to do about it. The other
+// image gestures are the toolbar's.
 function renderMedia(post) {
-  if (post.clipRef)
-    return html`<div class="cfp-editor__media">
-      <span class="cfp-editor__thumb"><i class="ap-icon-file--video" aria-hidden="true"></i></span>
-      <p class="cfp-editor__note">A clip from your video. Edit it in Clips.</p>
-    </div>`;
+  if (post.clipRef) return html`<p class="cfp-editor__note">A clip from your video. Edit it in Clips.</p>`;
   const url = post.imageUrl || post.carousel?.[0];
   const count = post.carousel?.length > 1 ? post.carousel.length : 0;
   if (post.isGeneratingImage)
@@ -243,68 +250,77 @@ function renderMedia(post) {
   if (url)
     return html`<div class="cfp-editor__media">
       <span class="cfp-editor__thumb"><img src="${url}" alt="" /></span>
-      <div class="cfp-editor__media-side">
-        ${count ? raw(html`<p class="cfp-editor__note">${count} slides</p>`) : ""}
-        <div class="cfp-editor__actions">
-          <button type="button" class="ap-button stroked grey" data-post-studio="${post.id}">
-            <i class="ap-icon-image" aria-hidden="true"></i><span>Image Studio</span></button
-          ><button type="button" class="ap-button stroked grey" data-post-image-upload="${post.id}">
-            <i class="ap-icon-upload" aria-hidden="true"></i><span>Replace</span></button
-          ><button type="button" class="ap-button ghost red" data-post-image-remove="${post.id}">Remove</button>
-        </div>
-      </div>
+      ${count ? raw(html`<p class="cfp-editor__note">${count} slides</p>`) : ""}
     </div>`;
   const needed = issuesOf(post).media[0];
-  return html`<div class="cfp-editor__media is-empty">
-    ${needed ? raw(html`<p class="cfp-editor__note">${needed.message}</p>`) : ""}
-    <div class="cfp-editor__actions">
-      <button type="button" class="ap-button ${needed ? "primary orange" : "mermaid"}" data-post-image="${post.id}">
-        <i class="${needed ? "ap-icon-sparkles" : "ap-icon-sparkles-mermaid"}" aria-hidden="true"></i
-        ><span>Generate an image</span></button
-      ><button type="button" class="ap-button stroked grey" data-post-image-upload="${post.id}">
-        <i class="ap-icon-upload" aria-hidden="true"></i><span>Add image</span></button
-      ><button type="button" class="ap-button ghost grey" data-post-studio="${post.id}">
-        <i class="ap-icon-image" aria-hidden="true"></i><span>Image Studio</span>
-      </button>
-    </div>
+  return needed
+    ? html`<div class="cfp-editor__need">
+        <p class="cfp-editor__note">${needed.message}</p>
+        <button type="button" class="ap-button primary orange" data-post-image="${post.id}">
+          <i class="ap-icon-sparkles" aria-hidden="true"></i><span>Generate an image</span>
+        </button>
+      </div>`
+    : "";
+}
+
+// The toolbar under the canvas: what you add to a post, as icon buttons named
+// in their label and tooltip. Mentions opens its row under the toolbar.
+function renderTools(post, tool) {
+  const url = post.imageUrl || post.carousel?.[0];
+  const busy = post.isGeneratingImage || post.clipRef;
+  const btn = (attrs, icon, label, extra = "") =>
+    `<button type="button" class="ap-icon-button transparent grey${extra}" ${attrs} aria-label="${label}" title="${label}"><i class="${icon}" aria-hidden="true"></i></button>`;
+  const image = busy
+    ? []
+    : [
+        !url && !issuesOf(post).media.length
+          ? btn(`data-post-image="${post.id}"`, "ap-icon-sparkles-mermaid", "Generate an image")
+          : "",
+        btn(`data-post-studio="${post.id}"`, "ap-icon-image", "Open in Image Studio"),
+        btn(`data-post-image-upload="${post.id}"`, "ap-icon-upload", url ? "Replace the image" : "Add an image"),
+        url ? btn(`data-post-image-remove="${post.id}"`, "ap-icon-trash", "Remove the image") : "",
+      ];
+  const mentions =
+    mentionMode(post.network) && isFlagOn("draftMentions")
+      ? `<button type="button" class="ap-icon-button transparent grey${tool === "mentions" ? " active" : ""}" data-cfp-editor-tool="mentions" aria-label="Mentions" title="Mentions" aria-expanded="${tool === "mentions"}"><i class="ap-icon-at" aria-hidden="true"></i></button>`
+      : "";
+  return html`<div class="cfp-editor__tools" role="toolbar" aria-label="Add to the post">
+    ${raw(image.join(""))}${raw(mentions)}
   </div>`;
 }
 
 // Who publishes it, as the card in the thread says it: the account, its avatar
-// and the network's badge. The network's own name stays in the caption.
+// and the network's badge; the network alone when no account is connected.
 function renderIdentity(post) {
   const net = normalizeNetwork(post.network);
   const account = profileForNetwork(net);
+  const mark = account
+    ? renderAvatar({ photo: account.photo, network: net, size: 24 })
+    : `<i class="${networkIcon(net)}" aria-hidden="true"></i>`;
   return html`<span class="cfp-editor__who">
-    ${raw(renderAvatar({ photo: account?.photo, network: net, size: 32 }))}
-    <span class="cfp-editor__who-text">
-      <h2 class="cfp-editor__title" tabindex="-1">${account?.handle || account?.name || networkLabel(net)}</h2>
-      <span class="cfp-editor__caption">${networkLabel(net)} post</span>
-    </span>
+    ${raw(mark)}
+    <h2 class="cfp-editor__title" tabindex="-1">${account?.handle || account?.name || networkLabel(net)}</h2>
+    <span class="cfp-editor__caption">${networkLabel(net)}</span>
   </span>`;
 }
 
 registerPanelView("editor", {
   title: "Edit post",
-  render({ sessionId, postId, peek = null, mode = "edit" }) {
+  render({ sessionId, postId, peek = null, mode = "edit", tool = null, scores = false }) {
     const post = findPost(sessionId, postId);
     if (!post) return "";
     // Locked once it left the chat: scheduled here, or sent to Publishing (the
     // stock holds its copy, an edit here would never reach it).
     const locked = post.status === "scheduled" || !!publishingOf(post.id);
     const shown = locked ? "preview" : mode;
-    // Two levels: the post (its words and its media, one block), then what is
-    // about it (Mentions, Quality), each its own section under a hairline.
-    const body =
+    // Like an artifact: the post is the page (its words, then its media), the
+    // gestures sit in one toolbar under it, and Quality is one line at the
+    // foot, its feedback folded (prod's admin-voice-score: tags, then Details).
+    const canvas =
       shown === "preview"
-        ? html`<div class="cfp-editor__section">
-            ${raw(locked ? renderLocked(post) : "")}
-            <div class="cfp-editor__preview" data-cfp-editor-preview>${raw(preview(asSent(post)))}</div>
-          </div>`
-        : html`<div class="cfp-editor__section cfp-editor__post">
-              ${raw(renderText(post, peek))} ${raw(renderMedia(post))}
-            </div>
-            ${raw(renderMentions(post))} ${raw(renderQuality(post, sessionId))}`;
+        ? html`${raw(locked ? renderLocked(post) : "")}
+            <div class="cfp-editor__preview" data-cfp-editor-preview>${raw(preview(asSent(post)))}</div>`
+        : html`${raw(renderText(post, peek))} ${raw(renderMedia(post))}`;
     return html`<div class="cfp-editor is-${shown}${locked ? " is-locked" : ""}" data-cfp-editor="${post.id}">
       <header class="cfp-editor__head">
         ${raw(renderIdentity(post))}
@@ -319,15 +335,23 @@ registerPanelView("editor", {
         </button>
       </header>
       ${raw(locked ? "" : renderTabs(shown))}
-      <div class="cfp-editor__body">${raw(body)}</div>
+      <div class="cfp-editor__canvas">${raw(canvas)}</div>
+      ${raw(
+        shown === "edit"
+          ? html`<div class="cfp-editor__bar">${raw(renderTools(post, tool))} ${raw(renderVersions(post, peek))}</div>
+              ${raw(tool === "mentions" ? renderMentions(post) : "")}`
+          : "",
+      )}
+      ${raw(renderQuality(post, sessionId, scores))}
     </div>`;
   },
 });
 
 // Quality (Matt, 2026-12-15: « Dans l'éditeur seulement »): prod's three scores
 // (admin-voice-score: its labels, its bands as DS tags), each named in text with
-// its feedback, and the voice it was scored against, in the house words. Shown
-// in both modes, a post that left included. No other indicator.
+// its feedback, and the voice it was scored against, in the house words. One
+// line at the editor's foot, its feedback folded behind Details (Matt: « l'encart
+// quality a beaucoup trop d'importance »). Both modes, a post that left included.
 const BAND_TAG = { pass: "green", warn: "tagOrange", fail: "red" };
 
 function voiceUsed(sessionId, network) {
@@ -337,34 +361,49 @@ function voiceUsed(sessionId, network) {
     : "default voice";
 }
 
-function renderQuality(post, sessionId) {
+function renderQuality(post, sessionId, open) {
   const q = qualityOf(post);
-  const row = (label, score, feedback) =>
-    typeof score === "number"
-      ? html`<li class="cfp-editor__score">
-          <span class="ap-tag mini ${BAND_TAG[scoreBand(score)]}"><span>${label} ${score}/10</span></span>
-          ${feedback ? raw(html`<p class="cfp-editor__score-text">${feedback}</p>`) : ""}
-        </li>`
-      : "";
-  const rows = [
-    q.toneScoringSkipped ? "" : row("Voice", q.toneScore, q.toneFeedback),
-    row("Practices", q.practicesScore, q.practicesFeedback),
-    q.sourceFidelityScoringSkipped ? "" : row("Accuracy", q.sourceFidelityScore, q.sourceFidelityFeedback),
-  ].join("");
-  if (!rows.trim()) return "";
-  // Scores are the generated version's (prod): after a hand edit, the section says which.
+  const scores = [
+    q.toneScoringSkipped ? null : ["Voice", q.toneScore, q.toneFeedback],
+    ["Practices", q.practicesScore, q.practicesFeedback],
+    q.sourceFidelityScoringSkipped ? null : ["Accuracy", q.sourceFidelityScore, q.sourceFidelityFeedback],
+  ].filter((r) => r && typeof r[1] === "number");
+  if (!scores.length) return "";
+  // Scores are the generated version's (prod): after a hand edit, it says which.
   const v = versionOf(post);
-  const edited = post.editedOn === v;
+  const edited = post.editedOn === v ? ` On v${v}, before your edits.` : "";
   const against = q.toneScoringSkipped
-    ? "Voice not scored: no account was picked when it was written."
-    : `Scored against the ${voiceUsed(sessionId, post.network)}${edited ? `, on v${v} before your edits` : ""}.`;
-  return html`<section class="cfp-editor__section" aria-labelledby="cfpEditorQuality">
-    <h3 class="cfp-editor__label" id="cfpEditorQuality">Quality</h3>
-    <p class="cfp-editor__desc">${against}</p>
-    <ul class="cfp-editor__scores">
-      ${raw(rows)}
-    </ul>
-  </section>`;
+    ? `Voice not scored: no account was picked when it was written.${edited}`
+    : `Scored against the ${voiceUsed(sessionId, post.network)}.${edited}`;
+  const tags = scores
+    .map(
+      ([label, score]) =>
+        html`<span class="ap-tag mini ${BAND_TAG[scoreBand(score)]}"><span>${label} ${score}/10</span></span>`,
+    )
+    .join("");
+  const details = scores
+    .filter(([, , feedback]) => feedback)
+    .map(([label, , feedback]) => html`<li><strong>${label}.</strong> ${feedback}</li>`)
+    .join("");
+  return html`<footer class="cfp-editor__quality" aria-label="Quality">
+    <div class="cfp-editor__quality-row">
+      <span class="cfp-editor__quality-label">Quality</span>
+      <span class="cfp-editor__tags">${raw(tags)}</span>
+      <button type="button" class="ap-link small cfp-editor__details" data-cfp-editor-scores aria-expanded="${open}">
+        ${open ? "Hide" : "Details"}
+      </button>
+    </div>
+    ${raw(
+      open
+        ? html`<div class="cfp-editor__quality-more">
+            <p class="cfp-editor__caption">${against}</p>
+            <ul class="cfp-editor__feedback">
+              ${raw(details)}
+            </ul>
+          </div>`
+        : "",
+    )}
+  </footer>`;
 }
 
 // The versions live here (the card shows the latest): « v2 · See v1 », an
@@ -382,30 +421,26 @@ function renderVersions(post, peek) {
   >`;
 }
 
-// The words, the first thing in Edit: no heading, it is the post (its field
-// is named for screen readers). An earlier version reads in place of the field.
+// The words, the page of the editor: no heading, it is the post (its field is
+// named for screen readers). An earlier version reads in place of the field.
 function renderText(post, peek) {
   const old = peek != null ? post.versions?.[peek] : null;
-  const versions = renderVersions(post, peek);
-  const head = versions ? html`<div class="cfp-editor__versions">${raw(versions)}</div>` : "";
   if (old)
-    return html`${raw(head)}
-      <div class="cfp-editor__old">${raw(old.text.map((t) => `<p>${escapeText(t)}</p>`).join(""))}</div>`;
-  return html`${raw(head)}
-    <div class="ap-form-field cfp-editor__field" data-cfp-editing>
-      <div class="ap-textarea-field${issuesOf(post).text.length ? " invalid" : ""}" data-cfp-editor-text-box>
-        <textarea
-          id="cfpEditorText"
-          rows="9"
-          aria-label="Post text"
-          data-cfp-editor-text="${post.id}"
-          ${raw(post.isRegenerating ? "disabled" : "")}
-        >
+    return html`<div class="cfp-editor__old">${raw(old.text.map((t) => `<p>${escapeText(t)}</p>`).join(""))}</div>`;
+  return html`<div class="ap-form-field cfp-editor__field" data-cfp-editing>
+    <div class="ap-textarea-field${issuesOf(post).textBlocks ? " invalid" : ""}" data-cfp-editor-text-box>
+      <textarea
+        id="cfpEditorText"
+        rows="12"
+        aria-label="Post text"
+        data-cfp-editor-text="${post.id}"
+        ${raw(post.isRegenerating ? "disabled" : "")}
+      >
 ${serialize(post)}</textarea
-        >
-      </div>
-      <div data-cfp-editor-text-issues>${raw(textMessages(post))}</div>
-    </div>`;
+      >
+    </div>
+    <div data-cfp-editor-text-issues>${raw(textMessages(post))}</div>
+  </div>`;
 }
 
 // `back`: the small panel's props, when it opens from Outputs (closing returns there).
@@ -441,7 +476,7 @@ function patch(root, post) {
   if (m) m.innerHTML = renderMentionList(post);
   const t = root.querySelector("[data-cfp-editor-text-issues]");
   if (t) t.innerHTML = textMessages(post);
-  root.querySelector("[data-cfp-editor-text-box]")?.classList.toggle("invalid", issuesOf(post).text.length > 0);
+  root.querySelector("[data-cfp-editor-text-box]")?.classList.toggle("invalid", issuesOf(post).textBlocks);
 }
 
 // The text reaches the store once the typing pauses, not on every keystroke:
@@ -585,6 +620,20 @@ document.addEventListener("click", (event) => {
   if (peek) {
     const at = peek.dataset.cfpEditorPeek;
     openPanelView("editor", { ...getPanelView().props, peek: at === "" ? null : Number(at) });
+    return;
+  }
+  const tool = event.target.closest("[data-cfp-editor-tool]");
+  if (tool) {
+    const props = getPanelView().props;
+    openPanelView("editor", {
+      ...props,
+      tool: props.tool === tool.dataset.cfpEditorTool ? null : tool.dataset.cfpEditorTool,
+    });
+    return;
+  }
+  if (event.target.closest("[data-cfp-editor-scores]")) {
+    const props = getPanelView().props;
+    openPanelView("editor", { ...props, scores: !props.scores });
     return;
   }
   const mode = event.target.closest("[data-cfp-editor-mode]");
