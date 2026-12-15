@@ -2,20 +2,21 @@
 // the per-card feedback and "why this idea" state. Moved out of right-panel.js,
 // unchanged; the filter state it reads is owned (and written) by the shell.
 
-import { html, plural, raw } from "../../utils.js?v=3322";
-import { conceptText } from "../../concepts.js?v=3322";
-import { isFlagOn } from "../../feature-flags.js?v=3322";
-import { getSources as getStreamSources } from "../../sources-stream.js?v=3322";
-import { renderClipCard } from "../clip-card.js?v=3322";
-import { renderCompactIdeaCard } from "../idea-card-compact.js?v=3322";
+import { html, plural, raw } from "../../utils.js?v=3323";
+import { conceptText } from "../../concepts.js?v=3323";
+import { isFlagOn } from "../../feature-flags.js?v=3323";
+import { getSources as getStreamSources } from "../../sources-stream.js?v=3323";
+import { renderClipCard } from "../clip-card.js?v=3323";
+import { renderCompactIdeaCard } from "../idea-card-compact.js?v=3323";
 import {
   closeInline,
   activeSessionId,
   clipSelection,
+  getPanelScope,
   ideasFilter,
   outputsView,
   sessionIdeas,
-} from "../right-panel.js?v=3322";
+} from "../right-panel.js?v=3323";
 
 // Idea kind taxonomy — handoff Ideas filter rail (§ 2.6). Order is the order
 // shown in the chip row. Each kind's tag colour is IDEA_KIND_TAG
@@ -137,7 +138,9 @@ export function collectAllClips() {
   if (!sid) return [];
   const sources = getStreamSources(sid);
   const out = [];
+  const only = getPanelScope()?.sourceId; // a source in focus: its clips only
   for (const src of sources) {
+    if (only && src.id !== only) continue;
     if (!Array.isArray(src.clips) || src.clips.length === 0) continue;
     for (const clip of src.clips) {
       out.push({
@@ -151,7 +154,7 @@ export function collectAllClips() {
   return out;
 }
 
-function renderClipsList(entries) {
+export function renderClipsList(entries) {
   if (!Array.isArray(entries) || entries.length === 0) {
     return html`
       <div class="app-right-panel__empty rpanel-ideas__no-match">
@@ -234,10 +237,14 @@ function renderClipsList(entries) {
   `;
 }
 
-function renderIdeasList() {
+export function renderIdeasList() {
   // Order matches the seed array (newest-first by convention in mocks);
-  // the active kind filter narrows the list.
-  const sorted = sessionIdeas().filter((i) => ideasFilter === "all" || i.kind === ideasFilter);
+  // the active kind filter narrows the list, the panel's focus (one idea,
+  // flag contentPanel) too.
+  const only = getPanelScope()?.ideaIds;
+  const sorted = sessionIdeas().filter(
+    (i) => (ideasFilter === "all" || i.kind === ideasFilter) && (!only || only.has(i.id)),
+  );
   // Nothing at all is not the same as nothing of this kind: the first needs a
   // source, the second only a wider filter.
   if (sessionIdeas().length === 0) {

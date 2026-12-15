@@ -1,8 +1,8 @@
-import { html, raw, escapeHtml, escapeAttr } from "../utils.js?v=3322";
-import { conceptHint, conceptText } from "../concepts.js?v=3322";
-import { getPath, navigate } from "../router.js?v=3322";
-import { parseHashParams } from "../url-state.js?v=3322";
-import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3322";
+import { html, raw, escapeHtml, escapeAttr } from "../utils.js?v=3323";
+import { conceptHint, conceptText } from "../concepts.js?v=3323";
+import { getPath, navigate } from "../router.js?v=3323";
+import { parseHashParams } from "../url-state.js?v=3323";
+import { toggle as toggleShortcutLegend } from "./shortcut-legend.js?v=3323";
 // Lot 19 — topbar no longer carries its own sidebar-toggle button. The
 // sidebar head exposes the toggle in both expanded (chevron-left) and
 // collapsed (view-list) states, so the duplicate in the topbar was just
@@ -11,39 +11,38 @@ import {
   openDrafts as openDraftsPanel,
   openIdeas as openIdeasPanel,
   openSources as openSourcesPanel,
-  openTab as openContentTab,
-  getContentTab,
-  renderContentTabs,
+  openRoot as openRightPanelRoot,
+  getFocus as getRightPanelFocus,
   closePanel as closeRightPanel,
   getMode as getRightPanelMode,
   getActiveBatchRef as getActiveDraftsBatchRef,
   subscribe as subscribeRightPanel,
-} from "./right-panel.js?v=3322";
-import { getSources as getSessionSources, subscribeSources } from "../sources-stream.js?v=3322";
-import { contentCounts } from "./right-panel/overview-view.js?v=3322";
-import { getThread, subscribe as subscribeThread } from "../assistant.js?v=3322";
-import { getIdeas, subscribe as subscribeLibrary } from "../library.js?v=3322";
-import { getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3322";
+} from "./right-panel.js?v=3323";
+import { getSources as getSessionSources, subscribeSources } from "../sources-stream.js?v=3323";
+import { hasChatContent } from "./right-panel/focus-view.js?v=3323";
+import { getThread, subscribe as subscribeThread } from "../assistant.js?v=3323";
+import { getIdeas, subscribe as subscribeLibrary } from "../library.js?v=3323";
+import { getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3323";
 import {
   isEnabled as isStatusCardEnabled,
   toggle as toggleStatusCard,
   subscribeVisibility as subscribeStatusCardVisibility,
-} from "./conversation-status-card.js?v=3322";
-import { getSessionById, updateSession, subscribe as subscribeSessions } from "../sessions-store.js?v=3322";
-import { open as openRenameModal } from "./rename-modal.js?v=3322";
+} from "./conversation-status-card.js?v=3323";
+import { getSessionById, updateSession, subscribe as subscribeSessions } from "../sessions-store.js?v=3323";
+import { open as openRenameModal } from "./rename-modal.js?v=3323";
 import {
   subscribe as subscribeContexts,
   getContextById,
   getDefaultContext,
   getContexts,
-} from "../contexts-store.js?v=3322";
-import { isFlagOn } from "../feature-flags.js?v=3322";
-import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3322";
-import { findCadence } from "../topics-catalog.js?v=3322";
+} from "../contexts-store.js?v=3323";
+import { isFlagOn } from "../feature-flags.js?v=3323";
+import { getFeedForPlaybook } from "../topic-feeds-store.js?v=3323";
+import { findCadence } from "../topics-catalog.js?v=3323";
 // The Insights view switch. Imported from views.js, NOT from the screen's
 // shell: the shell imports this module, so taking it from there would close a
 // cycle. views.js imports neither.
-import { readLayoutId, viewSwitch } from "../screens/insights/views.js?v=3322";
+import { readLayoutId, viewSwitch } from "../screens/insights/views.js?v=3323";
 
 // Persistent top bar.
 //
@@ -97,7 +96,7 @@ export function renderTopbar(_options = {}) {
     !isFlagOn("contentPanel") &&
     (sessionSourceCount() > 0 || ideaCount > 0 || draftCount > 0);
   const sessionActions = isFlagOn("contentPanel")
-    ? renderContentTabsHere(isEmpty)
+    ? renderInThisChat()
     : renderSessionPills(rpMode, draftCount, isEmpty, ideaCount);
   const ownActions = pageActions && pageActions.path === getPath() ? pageActions.markup : "";
   const rightSide = ownActions
@@ -271,15 +270,10 @@ export function initTopbar() {
       }
       return;
     }
-    // The panel's tabs (flag contentPanel): the open one closes, any other opens.
-    const contentTab = event.target.closest(".app-topbar__content [data-rpanel-goto]");
-    if (contentTab) {
-      if (contentTab.dataset.rpanelGoto === getContentTab()) closeRightPanel();
-      else openContentTab(contentTab.dataset.rpanelGoto);
-      return;
-    }
-    if (event.target.closest(".app-topbar__content [data-rpanel-close]")) {
-      closeRightPanel();
+    // « In this chat » (flag contentPanel): the panel's root; pressed again there, it closes.
+    if (event.target.closest("[data-rpanel-root]")) {
+      if (getRightPanelMode() && !getRightPanelFocus()) closeRightPanel();
+      else openRightPanelRoot();
       return;
     }
     if (event.target.closest("[data-topbar-ideas]")) {
@@ -450,24 +444,18 @@ function renderSessionPills(rpMode, draftCount, isEmpty, ideaCount) {
   `;
 }
 
-// Flag contentPanel — the panel's own tabs, up here: Overview · Sources ›
-// Ideas, Clips › Drafts with their counts, the active one underlined on the
-// topbar's edge, right above the panel. Clicking a tab opens the panel on it,
-// clicking the open one closes it. A blue dot on a tab = its count grew since
-// you last looked at it (the Overview counts as looking at everything).
-const seen = new Map(); // sessionId → { sources, ideas, clips, drafts } last seen
-function renderContentTabsHere(isEmpty) {
-  const sid = currentSessionId();
-  const counts = contentCounts(sid);
-  if (!seen.has(sid)) seen.set(sid, { ...counts });
-  const last = seen.get(sid);
-  const tab = getContentTab();
-  if (tab === "overview") Object.assign(last, counts);
-  else if (tab) last[tab] = counts[tab];
-  const unseen = new Set(Object.keys(counts).filter((k) => counts[k] > last[k]));
-  // A brand-new chat has nothing to show yet — like the pills they replace.
-  const disabled = !tab && isEmpty && !counts.sources && !counts.ideas && !counts.drafts;
-  return `<div class="app-topbar__content">${renderContentTabs({ sessionId: sid, unseen, disabled })}</div>`;
+// Flag contentPanel — one button to the panel's root: the chat's content by
+// what came out of what. Off on a chat with nothing in it yet.
+function renderInThisChat() {
+  const open = !!getRightPanelMode();
+  const atRoot = open && !getRightPanelFocus();
+  const disabled = !open && !hasChatContent(currentSessionId());
+  return `<div class="app-topbar__content">
+    <button type="button" class="ap-button stroked grey" data-rpanel-root aria-pressed="${atRoot}" ${disabled ? "disabled" : ""}
+      title="${disabled ? "Nothing in this chat yet" : atRoot ? "Close the panel" : "What came out of this chat"}">
+      <i class="ap-icon-folder" aria-hidden="true"></i><span>In this chat</span>
+    </button>
+  </div>`;
 }
 
 // Resolve the count of sources attached to the active session. Drives

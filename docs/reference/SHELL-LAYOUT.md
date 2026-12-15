@@ -28,17 +28,18 @@ Cellule de grille **ligne 2, colonne 3**, ajoutée par `init()` dans `#appShell`
 Modes mutuellement exclusifs (`state.mode`, module-local dans `right-panel.js`),
 tous ouverts par `openMode()` :
 
-| Mode       | Ouvert par                                                                                               | Persisté URL ?          |
-| ---------- | -------------------------------------------------------------------------------------------------------- | ----------------------- |
-| `overview` | `openOverview()` — seulement si `hasOverview()` (flag `contentPanel` ON et `conversationStatusCard` OFF) | oui — `?panel=overview` |
-| `drafts`   | `openDrafts()`                                                                                           | oui — `?panel=drafts`   |
-| `ideas`    | `openIdeas()` / `openClips()` (la vue Clips, `outputsView`)                                              | oui — `?panel=ideas`    |
-| `sources`  | `openSources()`                                                                                          | oui — `?panel=sources`  |
-| `null`     | `closePanel()`                                                                                           | —                       |
+| Mode       | Ouvert par                                                      | Persisté URL ?          |
+| ---------- | --------------------------------------------------------------- | ----------------------- |
+| `overview` | `openRoot()` — flag `contentPanel` : la racine « In this chat » | oui — `?panel=overview` |
+| `drafts`   | `openDrafts()`                                                  | oui — `?panel=drafts`   |
+| `ideas`    | `openIdeas()` / `openClips()` (la vue Clips, `outputsView`)     | oui — `?panel=ideas`    |
+| `sources`  | `openSources()`                                                 | oui — `?panel=sources`  |
+| `null`     | `closePanel()`                                                  | —                       |
 
-Sous `contentPanel` (ON par défaut), les onglets du panel vivent dans la topbar
-(`openTab(mode)`, Clips n'y apparaît que s'il y a des clips) ; le panel n'a pas
-de rangée d'en-tête.
+Sous `contentPanel` (ON par défaut), le mode suit l'objet ouvert (`state.focus`,
+`openFocus()`, écrit en `&focus=<kind>:<id>`) : la racine → `overview`, un drafts
+turn ou tous les drafts → `drafts`, une idea → `ideas`, une source → `sources`.
+La tête du panel est le chemin vers cet objet (FEATURES §13).
 
 **Règles :**
 

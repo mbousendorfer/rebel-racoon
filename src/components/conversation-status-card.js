@@ -16,22 +16,22 @@
 // the underlying stores mutate (assistant thread, sources-stream, library,
 // right-panel mode, sessions).
 
-import { html, raw, escapeHtml, escapeAttr } from "../utils.js?v=3322";
-import { getPath } from "../router.js?v=3322";
+import { html, raw, escapeHtml, escapeAttr } from "../utils.js?v=3323";
+import { getPath } from "../router.js?v=3323";
 import {
   openDrafts as openDraftsPanel,
   openIdeas as openIdeasPanel,
   openClips as openClipsPanel,
   getMode as getRightPanelMode,
   subscribe as subscribeRightPanel,
-} from "./right-panel.js?v=3322";
-import { getThread, subscribe as subscribeThread } from "../assistant.js?v=3322";
-import { getSources as getSessionSources, subscribeSources } from "../sources-stream.js?v=3322";
-import { getIdeas, subscribe as subscribeLibrary } from "../library.js?v=3322";
-import { getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3322";
-import { subscribe as subscribeSessions } from "../sessions-store.js?v=3322";
-import { addMention } from "../composer-mentions.js?v=3322";
-import { isFlagOn } from "../feature-flags.js?v=3322";
+} from "./right-panel.js?v=3323";
+import { getThread, subscribe as subscribeThread } from "../assistant.js?v=3323";
+import { getSources as getSessionSources, subscribeSources } from "../sources-stream.js?v=3323";
+import { getIdeas, subscribe as subscribeLibrary } from "../library.js?v=3323";
+import { getPosts, subscribe as subscribePosts } from "../posts-store.js?v=3323";
+import { subscribe as subscribeSessions } from "../sessions-store.js?v=3323";
+import { addMention } from "../composer-mentions.js?v=3323";
+import { isFlagOn } from "../feature-flags.js?v=3323";
 
 // Two-level structure:
 //   .conversation-status-column   — fills grid column 3 with white bg
@@ -176,9 +176,6 @@ export function render() {
   if (!initialized) return;
   // Feature-switched off entirely — never reserve the column or render the
   // card (the topbar toggle is hidden in lockstep, cf. topbar.js).
-  // Under contentPanel too: the card and the panel's Overview tab are one or
-  // the other — this flag ON keeps the card and drops the tab (right-panel.js
-  // hasOverview).
   if (!isFlagOn("conversationStatusCard")) {
     hideCard();
     return;
@@ -444,7 +441,7 @@ function sessionDraftCount(sessionId, thread) {
 // loading messages that have a meta label (e.g. "Generating drafts…",
 // "Extracting ideas…") — source-intake uploading bubbles are excluded
 // because they're already surfaced inline as the source row.
-export function pendingProcesses(thread) {
+function pendingProcesses(thread) {
   const labels = [];
   for (const m of thread) {
     if (m.status !== "loading") continue;

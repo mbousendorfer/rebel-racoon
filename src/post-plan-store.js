@@ -15,8 +15,8 @@
 //   updatePlan(sid, id, partial) · setActivePlan(sid, id)
 //   subscribe(sid, fn) · clearSession(sid)
 
-import { newId } from "./utils.js?v=3322";
-import { createSessionNotifier } from "./store-utils.js?v=3322";
+import { newId } from "./utils.js?v=3323";
+import { createSessionNotifier } from "./store-utils.js?v=3323";
 
 const plansBySession = new Map(); // sid → { plans: [], activeId }
 const notifier = createSessionNotifier("post-plan-store");

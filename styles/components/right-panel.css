@@ -1117,80 +1117,211 @@ body.ui-idea-card .rpanel-ideas__card:hover .rpanel-ideas__use:not(:disabled) {
   border-color: var(--ref-color-electric-blue-100);
 }
 
-/* ── Panel tabs + Overview (flag contentPanel) ───────────────────────
-   The tabs name where you are: Overview, then the chat's pipeline
-   Sources › Ideas, Clips › Drafts as DS tabs with their counts, and the
-   one close — in the topbar. The Overview (right-panel/overview-view.js) shows the chat's
-   real content, not counters: my next step as the DS infobox, then one section
-   per object — rows for sources and ideas, a filmstrip for clips, post
-   excerpts for drafts. Sections are separated by space and a hairline,
-   never boxed: only the drafts, which are posts, read as cards. */
-
-/* The tabs live in the topbar (.app-topbar__content): they fill its height
-   so the active underline lands on the topbar's bottom edge, right above
-   the panel — one row of chrome, not two. */
-/* The topbar's right cluster is centred (48px in 56) — holding the tabs, it
-   takes the full height instead, or the underline floats 4px off the edge. */
-.app-topbar__right:has(> .app-topbar__content) {
-  align-self: stretch;
-}
+/* ── One object, and the path to it (flag contentPanel) ───────────────
+   The panel shows what you opened (right-panel/focus-view.js): its head is
+   the path back up (In this chat › source › idea › drafts) and the close;
+   under drafts, what they were written from. The topbar keeps one button,
+   « In this chat », the root. */
 
 .app-topbar__content {
   display: flex;
   align-items: center;
-  gap: var(--ref-spacing-xxs);
-  align-self: stretch;
   min-width: 0;
 }
 
-.rpanel-tabs {
-  flex-direction: row;
-  align-self: stretch;
+.rpanel-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-sm) var(--ref-spacing-sm) var(--ref-spacing-md);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+
+.rpanel-head__text {
+  flex: 1;
   min-width: 0;
-}
-
-.rpanel-tabs .ap-tabs-nav {
-  align-items: stretch;
+  display: flex;
+  flex-direction: column;
   gap: var(--ref-spacing-xxs);
-  padding: 0;
-  border-bottom: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.rpanel-tabs .ap-tabs-tab {
-  position: relative;
-  display: inline-flex;
+.rpanel-crumbs {
+  min-height: 32px;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  flex: 0 0 auto;
-  padding-inline: var(--ref-spacing-xxs);
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs);
 }
 
-/* Something new on that tab since you last looked. */
-.rpanel-tabs__new {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--app-radius-circle);
-  background: var(--ref-color-electric-blue-100);
+.rpanel-crumbs__label {
+  display: block;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* The pipeline reads left to right: a quiet chevron between its steps,
-   and a hairline that sets the Overview apart from them. */
-.rpanel-tabs__step {
-  align-self: center;
-  flex: 0 0 auto;
-  font-size: var(--sys-icon-css-xs);
-  background: var(--ref-color-grey-40);
+.rpanel-crumbs__sep {
+  color: var(--ref-color-grey-60);
 }
 
-.rpanel-tabs__divider {
-  align-self: center;
-  flex: 0 0 auto;
-  width: 1px;
-  height: 20px;
-  margin: 0 var(--ref-spacing-xxs);
-  background: var(--ref-color-grey-20);
+.rpanel-crumbs__here {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
+  font-weight: var(--sys-text-style-body-bold-weight);
+  color: var(--ref-color-grey-100);
+}
+
+.rpanel-head__from {
+  margin: 0;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+  text-wrap: pretty;
+}
+
+/* The root and an idea / a source: sections of rows on the grey-05 body. */
+.rpanel-lineage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-md);
+  padding: var(--ref-spacing-md);
+}
+
+.rpanel-lineage > * {
+  flex: none;
+}
+
+.rpanel-lineage__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+}
+
+.rpanel-lineage__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ref-spacing-xs);
+}
+
+.rpanel-lineage__title {
+  margin: 0;
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
+  font-weight: var(--sys-text-style-body-bold-weight);
+  color: var(--ref-color-grey-100);
+}
+
+.rpanel-lineage__metric,
+.rpanel-lineage__empty {
+  margin: 0;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+.rpanel-lineage__link {
+  margin-left: auto;
+}
+
+/* What came out of an object, one level down: indented under a hairline. */
+.rpanel-lineage__kids {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  margin-left: var(--ref-spacing-md);
+  padding-left: var(--ref-spacing-md);
+  border-left: 1px solid var(--ref-color-grey-20);
+}
+
+/* A row opens an object. The row is the button; hover = a blue border. */
+.rpanel-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-sm);
+  width: 100%;
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  background: var(--ref-color-white);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--sys-border-radius-md);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rpanel-row:hover {
+  border-color: var(--ref-color-electric-blue-100);
+}
+
+.rpanel-row:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 2px;
+}
+
+.rpanel-row__icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--sys-border-radius-md);
+  background: var(--ref-color-grey-05);
+  color: var(--ref-color-grey-80);
+}
+
+.rpanel-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rpanel-row__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
+  font-weight: var(--sys-text-style-body-bold-weight);
+  color: var(--ref-color-grey-100);
+}
+
+.rpanel-row__meta {
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+.rpanel-row__go {
+  flex: none;
+  color: var(--ref-color-grey-60);
+}
+
+/* The object in focus (a source): what it is, on white. */
+.rpanel-object {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-md);
+  background: var(--ref-color-white);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--sys-border-radius-lg);
+}
+
+.rpanel-object__title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+  font-weight: var(--sys-text-style-h3-weight);
+  color: var(--ref-color-grey-100);
 }
 
 .app-right-panel__body.is-entering {
@@ -1210,314 +1341,6 @@ body.ui-idea-card .rpanel-ideas__card:hover .rpanel-ideas__use:not(:disabled) {
   }
 }
 
-/* ── Overview ───────────────────────────────────────────────────────── */
-
-.rpanel-ov {
-  display: flex;
-  flex-direction: column;
-  padding: var(--ref-spacing-md) var(--ref-spacing-md) var(--ref-spacing-xl);
-}
-
-/* My next step — the DS infobox; only its place in the column is ours. */
-.rpanel-ov__next {
-  margin-bottom: var(--ref-spacing-lg);
-}
-
-/* A section: title, its numbers in words, the way to its tab. */
-.rpanel-ov__section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-md) 0;
-  border-top: 1px solid var(--ref-color-grey-20);
-}
-
-.rpanel-ov__next + .rpanel-ov__section {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.rpanel-ov__section-head {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  min-height: 24px;
-}
-
-/* The DS h3 (16/24 bold), not a subtitle size with a hand-set line-height. */
-.rpanel-ov__title {
-  margin: 0;
-  font-size: var(--sys-text-style-h3-size);
-  line-height: var(--sys-text-style-h3-line-height);
-  font-weight: var(--sys-text-style-h3-weight);
-  color: var(--ref-color-grey-100);
-}
-
-.rpanel-ov__metric {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
-  color: var(--ref-color-grey-80);
-  white-space: nowrap;
-}
-
-.rpanel-ov__link {
-  margin-left: auto;
-}
-
-.rpanel-ov__empty {
-  margin: 0;
-  color: var(--ref-color-grey-80);
-}
-
-/* Ideas drafted, as a short track beside the words that say it. */
-.rpanel-ov__progress {
-  position: relative;
-  width: 48px;
-  height: 4px;
-  border-radius: var(--app-radius-pill);
-  background: var(--ref-color-grey-10);
-  overflow: hidden;
-}
-
-.rpanel-ov__progress-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: inherit;
-  background: var(--app-chart-on-track);
-}
-
-/* Rows — sources and ideas. The row is the button; a soft wash on hover. */
-.rpanel-ov__list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0 calc(-1 * var(--ref-spacing-xs));
-  padding: 0;
-  list-style: none;
-}
-
-.rpanel-ov__item {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-sm);
-  width: 100%;
-  min-height: 44px;
-  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
-  border: 0;
-  border-radius: var(--app-radius-lg);
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  color: var(--ref-color-grey-100);
-  cursor: pointer;
-  transition: background-color var(--ref-animation-short) var(--app-ease-standard);
-}
-
-.rpanel-ov__item:hover {
-  background: var(--ref-color-grey-05);
-}
-
-.rpanel-ov__item:focus-visible,
-.rpanel-ov__frame:focus-visible,
-.rpanel-ov__draft:focus-visible {
-  outline: 2px solid var(--ref-color-electric-blue-100);
-  outline-offset: 1px;
-}
-
-/* A source's tile: its file type, on a quiet square that lifts to white
-   when the row is washed. */
-.rpanel-ov__tile {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-lg);
-  background: var(--ref-color-white);
-}
-
-.rpanel-ov__tile i {
-  font-size: var(--sys-icon-css-sm);
-}
-
-.rpanel-ov__tile i:not([class*="-official"]) {
-  background-color: var(--ref-color-grey-100);
-}
-
-.rpanel-ov__tile img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
-
-.rpanel-ov__item-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.rpanel-ov__item-title {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-weight: var(--sys-text-style-body-bold-weight);
-}
-
-.rpanel-ov__item-meta {
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
-  color: var(--ref-color-grey-80);
-}
-
-.rpanel-ov__item--idea .rpanel-ov__item-title {
-  flex: 1 1 auto;
-  font-weight: var(--sys-text-style-body-weight, 400);
-}
-
-.rpanel-ov__kind {
-  flex: 0 0 auto;
-}
-
-.rpanel-ov__state {
-  flex: 0 0 auto;
-}
-
-/* Clips — a filmstrip that runs past the panel's edge: scroll sideways. */
-.rpanel-ov__strip {
-  display: flex;
-  gap: var(--ref-spacing-sm);
-  margin: 0 calc(-1 * var(--ref-spacing-md));
-  padding: 2px var(--ref-spacing-md) var(--ref-spacing-xxs);
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: var(--ref-spacing-md);
-  scrollbar-width: thin;
-}
-
-.rpanel-ov__strip > li {
-  flex: 0 0 144px;
-  scroll-snap-align: start;
-}
-
-.rpanel-ov__frame {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxs);
-  width: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: var(--app-radius-lg);
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  color: var(--ref-color-grey-100);
-  cursor: pointer;
-}
-
-.rpanel-ov__frame-thumb {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--app-radius-lg);
-  background-size: cover;
-  box-shadow: inset 0 0 0 2px transparent;
-  transition: box-shadow var(--ref-animation-short) var(--app-ease-standard);
-}
-
-.rpanel-ov__frame:hover .rpanel-ov__frame-thumb {
-  box-shadow: inset 0 0 0 2px var(--ref-color-electric-blue-100);
-}
-
-/* The clip's length, on the frame — white on a dark scrim, like a player. */
-.rpanel-ov__frame-time {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  padding: 1px 6px;
-  border-radius: var(--app-radius-sm);
-  background: rgb(0 0 0 / 0.55);
-  color: var(--ref-color-white);
-  /* caption bold: 11px was off the DS's text styles. */
-  font-size: var(--sys-text-style-caption-bold-size);
-  line-height: var(--sys-text-style-caption-bold-line-height);
-  font-weight: var(--sys-text-style-caption-bold-weight);
-  font-variant-numeric: tabular-nums;
-}
-
-.rpanel-ov__frame-title {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
-}
-
-/* Drafts — posts, so cards: the network, the words, whether it can go. */
-.rpanel-ov__list--drafts {
-  gap: var(--ref-spacing-xs);
-  margin: 0;
-}
-
-.rpanel-ov__draft {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--ref-spacing-sm);
-  width: 100%;
-  padding: var(--ref-spacing-sm);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--app-radius-card);
-  background: var(--ref-color-white);
-  font: inherit;
-  text-align: left;
-  color: var(--ref-color-grey-100);
-  cursor: pointer;
-  transition: border-color var(--ref-animation-short) var(--app-ease-standard);
-}
-
-.rpanel-ov__draft:hover {
-  border-color: var(--ref-color-electric-blue-100);
-}
-
-.rpanel-ov__draft-network {
-  flex: 0 0 auto;
-  margin-top: 1px;
-  font-size: 20px;
-}
-
-.rpanel-ov__draft-body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--ref-spacing-xs);
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.rpanel-ov__draft-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  /* DS body (14/20): 13 / 19 sat between two text styles. */
-  font-size: var(--sys-text-style-body-size);
-  line-height: var(--sys-text-style-body-line-height);
-}
-
-.rpanel-ov__draft-media {
-  flex: 0 0 auto;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--app-radius-lg);
-  object-fit: cover;
-}
-
 /* ── The three tabs, one language (flag contentPanel) ─────────────────
    Sources, Ideas and Drafts sit on a grey-05 canvas so their white cards
    read as objects without a shadow; their toolbars stay white, flush
@@ -1525,7 +1348,7 @@ body.ui-idea-card .rpanel-ideas__card:hover .rpanel-ideas__use:not(:disabled) {
    when it came in, then the ideas it gave — each with its kind tag, the
    same tag as in the Overview and on the idea cards. */
 
-.app-right-panel.is-content:not([data-rpanel-last-mode="overview"]) .app-right-panel__body {
+.app-right-panel.is-content .app-right-panel__body {
   background: var(--ref-color-grey-05);
 }
 
@@ -1609,8 +1432,7 @@ body.ui-idea-card .rpanel-ideas__card:hover .rpanel-ideas__use:not(:disabled) {
   display: none;
 }
 
-.rpanel-sources__idea-tag,
-.rpanel-ov__kind {
+.rpanel-sources__idea-tag {
   order: -1;
   justify-content: center;
   min-width: 60px;

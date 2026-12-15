@@ -21,12 +21,12 @@ import {
   postDraftResult,
   reportDraftFailure,
   GENERATION_TOOLS,
-} from "./assistant.js?v=3322";
-import { getIdeas } from "./library.js?v=3322";
-import { anglesByIdea } from "./mocks.js?v=3322";
-import { addPostDraft } from "./posts-store.js?v=3322";
-import { networkLabel, networkMeta } from "./social-profiles.js?v=3322";
-import { requireNetworkVoices } from "./network-voice-flow.js?v=3322";
+} from "./assistant.js?v=3323";
+import { getIdeas } from "./library.js?v=3323";
+import { anglesByIdea } from "./mocks.js?v=3323";
+import { addPostDraft } from "./posts-store.js?v=3323";
+import { networkLabel, networkMeta } from "./social-profiles.js?v=3323";
+import { requireNetworkVoices } from "./network-voice-flow.js?v=3323";
 
 // The set-up pass before a draft (reading the brief and the voice) — logged as
 // its own tools, so the generation that follows isn't counted twice.
@@ -201,6 +201,7 @@ function writeDraft(sessionId, idea, selectedChannels, count, angle, language) {
           language,
         });
         d.generationContext = ideaContext(idea, angle);
+        d.ideaIds = [idea.id]; // what it came out of (the side panel's lineage)
         return d;
       });
       postDraftResult(sessionId, {
@@ -242,6 +243,7 @@ function writeDraftBatch(sessionId, idea, channels, anglePicks, language) {
             language,
           });
           d.generationContext = ideaContext(idea, angle);
+          d.ideaIds = [idea.id];
           drafts.push(d);
           ch += 1;
         }

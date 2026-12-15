@@ -90,6 +90,7 @@ export const postsBySession = {
   "s-acme-launch": [
     {
       id: "post-acme-1",
+      ideaIds: ["idea-acme-1"],
       author: AUTHOR_MC,
       // The chat asked for LinkedIn AND X: this is the X one.
       network: "twitter",
@@ -108,6 +109,7 @@ export const postsBySession = {
     },
     {
       id: "post-acme-2",
+      ideaIds: ["idea-acme-1"],
       author: AUTHOR_MC,
       // Fails on purpose: Instagram won't publish without media
       // (post-validation.js derives the error — nothing is stored here).
@@ -126,6 +128,7 @@ export const postsBySession = {
     },
     {
       id: "post-acme-3",
+      ideaIds: ["idea-acme-1"],
       author: AUTHOR_MC,
       network: "linkedin",
       status: "ready",
@@ -149,6 +152,7 @@ export const postsBySession = {
     },
     {
       id: "post-acme-4",
+      ideaIds: ["idea-acme-1"],
       author: AUTHOR_MC,
       // Fails on purpose: over X's 280 characters (derived, not stored).
       network: "twitter",
@@ -169,6 +173,7 @@ export const postsBySession = {
   "s-riverside": [
     {
       id: "post-riv-1",
+      ideaIds: ["idea-riv-1"],
       author: AUTHOR_MC,
       network: "linkedin",
       status: "ready",
@@ -185,6 +190,7 @@ export const postsBySession = {
     },
     {
       id: "post-riv-2",
+      ideaIds: ["idea-riv-1"],
       author: AUTHOR_MC,
       network: "linkedin",
       status: "ready",
@@ -201,6 +207,7 @@ export const postsBySession = {
     },
     {
       id: "post-riv-3",
+      ideaIds: ["idea-riv-1"],
       author: AUTHOR_MC,
       network: "linkedin",
       status: "ready",
@@ -216,6 +223,7 @@ export const postsBySession = {
     },
     {
       id: "post-riv-4",
+      ideaIds: ["idea-riv-1"],
       author: AUTHOR_MC,
       network: "linkedin",
       status: "scheduled",
@@ -236,6 +244,7 @@ export const postsBySession = {
     },
     {
       id: "post-riv-5",
+      ideaIds: ["idea-riv-1"],
       author: AUTHOR_MC,
       network: "twitter",
       status: "ready",
@@ -251,6 +260,7 @@ export const postsBySession = {
   "s-state-of-social": [
     {
       id: "post-sos-1",
+      ideaIds: ["idea-sos-1"],
       author: AUTHOR_JT,
       network: "linkedin",
       status: "ready",
@@ -271,6 +281,7 @@ export const postsBySession = {
     },
     {
       id: "post-sos-2",
+      ideaIds: ["idea-sos-1"],
       author: AUTHOR_JT,
       network: "linkedin",
       status: "scheduled",
@@ -290,6 +301,7 @@ export const postsBySession = {
   "s-weekly-recap": [
     {
       id: "post-weekly-1",
+      ideaIds: ["idea-weekly-1"],
       author: AUTHOR_MC,
       network: "linkedin",
       status: "ready",

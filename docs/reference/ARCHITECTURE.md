@@ -194,7 +194,7 @@ src/
     sidebar/              recent-chats.js (Sort & group, rows, pin / rename / delete)
     right-panel.js        sliding panel shell: open / close / resize / URL state + the delegated listeners
     right-panel/          drafts-view.js (Drafts: feed, filters, actions + their clicks, handleDraftsClick, inline editor) ·
-                          sources-view.js · ideas-view.js (Ideas + Clips) · overview-view.js (Overview, flag `contentPanel`)
+                          sources-view.js · ideas-view.js (Ideas + Clips) · focus-view.js (la racine et un objet à la fois, flag `contentPanel`)
     conversation-status-card.js  floating in-progress card (sources/ideas/drafts counts)
     content-workspace.js  Sources+Ideas library layout (search / sort / By Source / All Ideas). ⚠️ Unreachable:
                           renderContentWorkspace isn't exported and nothing produces ?tab=content; session.js

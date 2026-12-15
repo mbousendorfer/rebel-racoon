@@ -4,10 +4,10 @@
 // the time dock and the preview only SELECT; every command lives in the right
 // panel, whose header names the selection; the file lives in the top bar.
 
-import { escapeHtml, plural } from "../../utils.js?v=3322";
-import { LAYOUTS, MIN_SEG_MS, twoBlockedReason, cameraName, segmentAt, resolve } from "../../clip-framing.js?v=3322";
-import { fmtMs, RATIO_IDS, bestFor, formatLabel, ratioOf, presetLabel, dsSelect } from "./shared.js?v=3322";
-import * as ce from "../../caption-editor.js?v=3322";
+import { escapeHtml, plural } from "../../utils.js?v=3323";
+import { LAYOUTS, MIN_SEG_MS, twoBlockedReason, cameraName, segmentAt, resolve } from "../../clip-framing.js?v=3323";
+import { fmtMs, RATIO_IDS, bestFor, formatLabel, ratioOf, presetLabel, dsSelect } from "./shared.js?v=3323";
+import * as ce from "../../caption-editor.js?v=3323";
 
 // m:ss.s for a range edge or a word.
 const fmtS = (ms) => {

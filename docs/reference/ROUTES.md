@@ -58,7 +58,7 @@ setHashQuery("/topics", { pb: "ctx-acme" });
 Les clés en service, hors celles du tableau ci-dessus :
 
 - `/session/:id?contextId=…&title=…` — le Playbook et le nom d'un chat pas encore créé (`new`, `new-<id>`) ; c'est par là qu'une carte, le batch, un Topic ouvrent un chat sur une marque.
-- `/session/:id?panel=overview|drafts|ideas|sources` — le mode du panneau droit, écrit par `right-panel.js` en `pushState` (pas de re-render), relu au chargement et sur back/forward.
+- `/session/:id?panel=overview|drafts|ideas|sources` — le mode du panneau droit, écrit par `right-panel.js` en `pushState` (pas de re-render), relu au chargement et sur back/forward. Sous `contentPanel`, `&focus=<kind>:<id>` nomme l'objet ouvert : `batch:<id du premier draft>`, `post:<id>`, `all:`, `idea:<id>`, `source:<id>` ; sans `focus`, la racine.
 - `/session/:id?welcome=1` — le premier chat après le run : le bloc « Playbook ready » (`session/empty-hero.js`).
 - `/topics?pb=ctx-…` — le feed **scopé** à un Playbook. Un `?pb=` pointant vers un Playbook disparu retombe sur le défaut plutôt que de vider l'écran.
 - `/topics?topic=topic-…` — ouvre le feed avec **l'article de ce Topic déjà affiché**, et élargit le filtre de statut à **tous** les états pour cette visite : un Topic ignoré n'est pas dans la vue par défaut, donc l'article s'ouvrirait sinon sur une carte que la liste ne montre pas.

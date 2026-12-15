@@ -1,28 +1,28 @@
-import { html, raw, escapeHtml } from "../utils.js?v=3322";
-import { conceptText } from "../concepts.js?v=3322";
-import { subscribe as subscribeThread } from "../assistant.js?v=3322";
-import { subscribe as subscribeContexts } from "../contexts-store.js?v=3322";
-import { subscribe as subscribeProfiles } from "../social-profiles.js?v=3322";
-import { getPath } from "../router.js?v=3322";
-import { parseHashParams } from "../url-state.js?v=3322";
-import { attachImageToDraft, subscribe as subscribePostsStore } from "../posts-store.js?v=3322";
-import { onFeedbackClick } from "./feedback-control.js?v=3322";
+import { html, raw, escapeHtml } from "../utils.js?v=3323";
+import { conceptText } from "../concepts.js?v=3323";
+import { subscribe as subscribeThread } from "../assistant.js?v=3323";
+import { subscribe as subscribeContexts } from "../contexts-store.js?v=3323";
+import { subscribe as subscribeProfiles } from "../social-profiles.js?v=3323";
+import { getPath } from "../router.js?v=3323";
+import { parseHashParams } from "../url-state.js?v=3323";
+import { attachImageToDraft, subscribe as subscribePostsStore } from "../posts-store.js?v=3323";
+import { onFeedbackClick } from "./feedback-control.js?v=3323";
 // Shared compact idea card — same component the standalone Ideas page uses.
-import { isSidebarCollapsed, setSidebarCollapsed, isAutoCollapsed } from "./sidebar.js?v=3322";
+import { isSidebarCollapsed, setSidebarCollapsed, isAutoCollapsed } from "./sidebar.js?v=3323";
 import {
   getSources as getStreamSources,
   subscribeSources,
   updateSourceClips,
   removeSources,
   renameSource,
-} from "../sources-stream.js?v=3322";
-import { open as openAddSourceModal } from "./add-source-modal.js?v=3322";
-import { open as openRenameModal } from "./rename-modal.js?v=3322";
-import { askConnector } from "../connector-ask.js?v=3322";
-import { open as openConnectorsModal } from "./connectors-modal.js?v=3322";
-import { addMention as addComposerMention } from "../composer-mentions.js?v=3322";
-import { getIdeas, removeIdeasForSources } from "../library.js?v=3322";
-import { isFlagOn } from "../feature-flags.js?v=3322";
+} from "../sources-stream.js?v=3323";
+import { open as openAddSourceModal } from "./add-source-modal.js?v=3323";
+import { open as openRenameModal } from "./rename-modal.js?v=3323";
+import { askConnector } from "../connector-ask.js?v=3323";
+import { open as openConnectorsModal } from "./connectors-modal.js?v=3323";
+import { addMention as addComposerMention } from "../composer-mentions.js?v=3323";
+import { getIdeas, removeIdeasForSources } from "../library.js?v=3323";
+import { isFlagOn } from "../feature-flags.js?v=3323";
 
 // The ideas of the chat the panel is looking at.
 //
@@ -37,18 +37,27 @@ export function sessionIdeas() {
   const sid = activeSessionId();
   return sid ? getIdeas(sid) : [];
 }
-import { open as openConfirmModal } from "./confirm-modal.js?v=3322";
-import { showToast } from "./toast.js?v=3322";
-import { isOverlayEscape } from "../modal-coordinator.js?v=3322";
-import { closeAllSourceMenus, renderSourcesView } from "./right-panel/sources-view.js?v=3322";
-import { contentCounts, renderOverviewView } from "./right-panel/overview-view.js?v=3322";
+import { open as openConfirmModal } from "./confirm-modal.js?v=3323";
+import { showToast } from "./toast.js?v=3323";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3323";
+import { closeAllSourceMenus, renderSourcesView } from "./right-panel/sources-view.js?v=3323";
+import {
+  chatLineage,
+  focusPosts,
+  renderFocusHead,
+  renderIdeaFocus,
+  renderRootView,
+  renderSourceFocus,
+} from "./right-panel/focus-view.js?v=3323";
+import { getPosts } from "../posts-store.js?v=3323";
+import { getThread } from "../assistant.js?v=3323";
 import {
   collectAllClips,
   renderIdeasView,
   toggleClipWhyInPlace,
   toggleIdeaFeedback,
   toggleWhyOpen,
-} from "./right-panel/ideas-view.js?v=3322";
+} from "./right-panel/ideas-view.js?v=3323";
 import {
   cancelEdit,
   commitEdit,
@@ -63,7 +72,7 @@ import {
   setDraftsNetwork,
   setNetworkSelection,
   visibleNetworkPosts,
-} from "./right-panel/drafts-view.js?v=3322";
+} from "./right-panel/drafts-view.js?v=3323";
 
 // Global Right Panel — slides in from the right edge of the viewport, overlays
 // the session workspace, hosts two modes:
@@ -109,13 +118,38 @@ export let clipSelection = new Set();
 let state = {
   mode: null, // 'overview' | 'drafts' | 'ideas' | 'sources' | null
   activeBatchRef: null, // { sessionId, messageId } | null
+  // Flag contentPanel — the one object open: null (« In this chat »), or
+  // { kind: "all" | "batch" (a drafts turn, by its first draft's id) | "post" | "idea" | "source", id }.
+  // `mode` follows it (MODE_OF), so the stores' repaints and `?panel=` keep working.
+  focus: null,
 };
+
+const MODE_OF = { all: "drafts", batch: "drafts", post: "drafts", idea: "ideas", source: "sources" };
+const focusToString = (f) => (f ? `${f.kind}:${f.id || ""}` : "");
+function readUrlFocus() {
+  const [kind, id] = (parseHashParams().get("focus") || "").split(/:(.*)/s);
+  return MODE_OF[kind] ? { kind, id: id || "" } : null;
+}
+
+export function getFocus() {
+  return state.mode ? state.focus : null;
+}
+
+// What the open object narrows the views to (flag contentPanel): the posts of
+// a drafts turn, one idea, one source's clips. null = everything.
+export function getPanelScope() {
+  const f = state.mode && isFlagOn("contentPanel") ? state.focus : null;
+  if (!f || f.kind === "all") return null;
+  if (f.kind === "idea") return { ideaIds: new Set([f.id]) };
+  if (f.kind === "source") return { sourceId: f.id };
+  return { postIds: new Set(focusPosts(f, chatLineage(activeSessionId())).map((p) => p.id)) };
+}
 
 // ── URL persistence ───────────────────────────────────────────────────
 // The user-facing panel modes (drafts / ideas / sources) are encoded in
 // the hash query as `?panel=<mode>` so the panel re-opens on reload and
 // deep-links work.
-// `overview` exists only under the contentPanel flag (overview-view.js).
+// `overview` is « In this chat », the root, under the contentPanel flag (focus-view.js).
 const VALID_URL_MODES = new Set(["overview", "drafts", "ideas", "sources"]);
 
 // pushState, not a hash navigation: a `hashchange` makes the router re-render
@@ -129,6 +163,9 @@ function writeUrlPanel(mode) {
   } else {
     params.delete("panel");
   }
+  const focus = mode && isFlagOn("contentPanel") ? focusToString(state.focus) : "";
+  if (focus) params.set("focus", focus);
+  else params.delete("focus");
   const qs = params.toString();
   const next = `#${getPath()}${qs ? `?${qs}` : ""}`;
   if (window.location.hash !== next) history.pushState(history.state, "", next);
@@ -153,9 +190,17 @@ function syncFromUrl() {
     return;
   }
   const urlMode = readUrlPanel();
+  if (isFlagOn("contentPanel")) {
+    const urlFocus = readUrlFocus();
+    if (!urlMode) {
+      if (state.mode) closePanel();
+    } else if (urlMode !== state.mode || focusToString(urlFocus) !== focusToString(state.focus)) {
+      openFocus(urlFocus);
+    }
+    return;
+  }
   if (urlMode === state.mode) return;
-  if (urlMode === "overview" && hasOverview()) openOverview();
-  else if (urlMode === "drafts") openDrafts(null);
+  if (urlMode === "drafts") openDrafts(null);
   else if (urlMode === "ideas") openIdeas();
   else if (urlMode === "sources") openSources();
   else if (state.mode && VALID_URL_MODES.has(state.mode)) closePanel();
@@ -271,27 +316,48 @@ function restoreFocusOnClose() {
 // Open in Drafts mode pinned to a specific assistant message in a session.
 // Called by the in-thread Drafts summary card (Lot 4.3).
 export function openDrafts(activeBatchRef) {
+  // contentPanel: the drafts turn itself (its thread card stays pressed), or all of them.
+  if (isFlagOn("contentPanel")) {
+    const id = activeBatchRef?.messageId;
+    focusKey = id ? `drafts:${id}` : null;
+    // A drafts turn is named by its first draft: message ids are minted per load.
+    const first = id && getThread(activeBatchRef.sessionId).find((m) => m.id === id)?.drafts?.[0]?.id;
+    openFocus(first ? { kind: "batch", id: first } : { kind: "all", id: "" });
+    return;
+  }
   openMode("drafts", { activeBatchRef, rebind: true });
+}
+
+// Open the panel on one object (flag contentPanel); null = « In this chat ».
+function openFocus(focus) {
+  openMode(MODE_OF[focus?.kind] || "overview", { focus, rebind: true });
+}
+
+// The topbar's « In this chat ».
+export function openRoot() {
+  focusKey = null;
+  openFocus(null);
 }
 
 // The body every open* shares. Per mode: `activeBatchRef` (Drafts keeps the
 // current one when none is given), `view` (the Ideas sub-view, set before the
 // sidebar collapses, as before), `rebind` (Drafts and Overview follow the
 // thread; the others leave its subscription as it was).
-function openMode(mode, { activeBatchRef, view, rebind = false } = {}) {
+function openMode(mode, { activeBatchRef, view, rebind = false, focus = null } = {}) {
   const prev = state.mode;
   if (prev === null) resetPanelWidthOverride();
   snapshotFocusOnOpen(prev);
-  state = { mode, activeBatchRef: activeBatchRef || state.activeBatchRef };
+  state = { mode, activeBatchRef: activeBatchRef || state.activeBatchRef, focus };
   if (view) outputsView = view;
   maybeCollapseSidebarOnOpen(prev);
   if (rebind) rebindThread();
   renderPanel();
   notify();
-  writeUrlPanel(mode);
+  writeUrlPanel(state.mode); // renderPanel may have moved a gone focus up
 }
 
 export function openIdeas() {
+  if (isFlagOn("contentPanel")) return openRoot();
   openMode("ideas", { view: "ideas" });
 }
 
@@ -300,6 +366,7 @@ export function openIdeas() {
 // the user goes directly to the clips view for the source they just
 // attached.
 export function openClips() {
+  if (isFlagOn("contentPanel")) return openRoot();
   openMode("ideas", { view: "clips" });
 }
 
@@ -330,6 +397,12 @@ export function getFocusKey() {
 // object's surface, pulse every card of it, scroll to the first. `key` names
 // the thread card it came from.
 export function focusManyInPanel(kind, ids, key = null) {
+  if (isFlagOn("contentPanel")) {
+    focusKey = key;
+    openFocus(focusFor(kind, ids));
+    if (FOCUS_ATTR[kind]) pulseInPanel(ids.map((id) => `[${FOCUS_ATTR[kind]}="${CSS.escape(id)}"]`).join(","));
+    return;
+  }
   if (!FOCUS_ATTR[kind]) return;
   focusKey = key;
   if (kind === "post") openDrafts();
@@ -337,6 +410,45 @@ export function focusManyInPanel(kind, ids, key = null) {
   else if (kind === "clip") openClips();
   else openSources();
   pulseInPanel(ids.map((id) => `[${FOCUS_ATTR[kind]}="${CSS.escape(id)}"]`).join(","));
+}
+
+// The object a thread card, a chat reference or a row opens (flag contentPanel):
+// a draft opens the drafts turn that wrote it, ideas their source when they
+// share one, a clip its video. "root" is « In this chat ».
+function focusFor(kind, ids) {
+  const sid = activeSessionId();
+  const L = chatLineage(sid);
+  const [id] = ids;
+  if (kind === "all") return { kind: "all", id: "" };
+  if (kind === "source" || kind === "idea" || kind === "batch") {
+    if (kind !== "idea" || ids.length === 1) return id ? { kind, id } : null;
+    const src = L.idea(id)?.sourceIds?.[0];
+    return src && ids.every((i) => L.idea(i)?.sourceIds?.[0] === src) ? { kind: "source", id: src } : null;
+  }
+  if (kind === "post") {
+    const batch = L.batchOf(id);
+    return batch && L.postsOfBatch(batch.id).length ? { kind: "batch", id: batch.drafts[0].id } : { kind: "post", id };
+  }
+  if (kind === "clip") {
+    const src = getStreamSources(sid).find((s) => (s.clips || []).some((c) => c.id === id));
+    return src ? { kind: "source", id: src.id } : null;
+  }
+  return null;
+}
+
+// An object gone (deleted) or emptied (its drafts scheduled): one level up,
+// to the idea or the video its drafts came from, else « In this chat ».
+function resolveFocus(sid, L) {
+  const f = state.focus;
+  if (!f || f.kind === "all") return f;
+  if (f.kind === "source") return L.source(f.id) ? f : null;
+  if (f.kind === "idea") return L.idea(f.id) ? f : null;
+  if (focusPosts(f, L).length) return f;
+  const ids = f.kind === "batch" ? (L.batchOf(f.id)?.drafts || []).map((d) => d.id) : [f.id];
+  const post = getPosts(sid).find((p) => ids.includes(p.id));
+  const ideaId = post?.ideaIds?.find((i) => L.idea(i));
+  if (ideaId) return { kind: "idea", id: ideaId };
+  return post && L.clipSourceOf(post) ? { kind: "source", id: post.clipRef.sourceId } : null;
 }
 
 // Wait for the panel re-render, then pulse the target cards (`.is-focused`).
@@ -354,24 +466,15 @@ function pulseInPanel(selector) {
   });
 }
 
-// The chat at a glance (flag contentPanel) — the status card's other form:
-// with conversationStatusCard ON the card stays and this tab doesn't exist.
-export function hasOverview() {
-  return isFlagOn("contentPanel") && !isFlagOn("conversationStatusCard");
-}
-
-function openOverview() {
-  openMode("overview", { rebind: true });
-}
-
 export function openSources() {
+  if (isFlagOn("contentPanel")) return openRoot();
   openMode("sources");
 }
 
 export function closePanel({ skipUrl = false } = {}) {
   focusKey = null;
   const wasUserMode = VALID_URL_MODES.has(state.mode);
-  state = { ...state, mode: null };
+  state = { ...state, mode: null, focus: null };
   if (unsubscribeActiveThread) {
     unsubscribeActiveThread();
     unsubscribeActiveThread = null;
@@ -405,10 +508,11 @@ function rebindThread() {
     unsubscribeActiveThread();
     unsubscribeActiveThread = null;
   }
-  // The Overview lists the work in progress — it follows the chat's thread.
-  if (state.mode === "overview") {
+  // Under contentPanel every view reads the thread (a drafts turn, the path to
+  // it), so any open panel follows it.
+  if (isFlagOn("contentPanel")) {
     const sid = activeSessionId();
-    if (sid) unsubscribeActiveThread = subscribeThread(sid, () => state.mode === "overview" && renderPanel());
+    if (sid) unsubscribeActiveThread = subscribeThread(sid, () => state.mode && renderPanel());
     return;
   }
   if (state.mode !== "drafts" || !state.activeBatchRef?.sessionId) return;
@@ -627,7 +731,7 @@ export function init() {
       if (!sid) return;
       const src = getStreamSources(sid).find((s) => s.id === sourceClipsBtn.dataset.rpanelSourceClips);
       if (!src) return;
-      import("../screens/clips/open-in-clips.js?v=3322").then(({ openInClips }) => openInClips(sid, src));
+      import("../screens/clips/open-in-clips.js?v=3323").then(({ openInClips }) => openInClips(sid, src));
       return;
     }
     // Kebab → Reanalyze (prototype stub — confirms via toast).
@@ -735,7 +839,7 @@ export function init() {
         const source = getStreamSources(sid).find((s) => s.id === entry.sourceId);
         // The one editor: the clip opens in the Clips space.
         if (source)
-          import("../screens/clips/open-in-clips.js?v=3322").then(({ openInClips }) => openInClips(sid, source, cid));
+          import("../screens/clips/open-in-clips.js?v=3323").then(({ openInClips }) => openInClips(sid, source, cid));
       }
       return;
     }
@@ -787,7 +891,7 @@ export function init() {
       const sid = activeSessionId();
       if (!sid || !entry) return;
       const { clip, sourceName, sourceId } = entry;
-      import("../screens/session/clip-draft-flow.js?v=3322").then(({ startClipDraftFlow }) => {
+      import("../screens/session/clip-draft-flow.js?v=3323").then(({ startClipDraftFlow }) => {
         startClipDraftFlow(sid, [{ clip, sourceName, sourceId }]);
       });
       return;
@@ -805,7 +909,7 @@ export function init() {
       if (picked.length === 0) return;
       clipSelection = new Set();
       renderPanel();
-      import("../screens/session/clip-draft-flow.js?v=3322").then(({ startClipDraftFlow }) => {
+      import("../screens/session/clip-draft-flow.js?v=3323").then(({ startClipDraftFlow }) => {
         startClipDraftFlow(sid, picked);
       });
       return;
@@ -973,16 +1077,6 @@ export function init() {
     if (el.contains(event.target)) return;
     commitEdit(editingPostId);
   });
-  // ←/→ between the topbar's content tabs (they live outside the panel element).
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-    const tab = event.target.closest?.(".rpanel-tabs [role='tab']");
-    if (!tab) return;
-    const tabs = [...tab.closest("[role='tablist']").querySelectorAll("[role='tab']:not([disabled])")];
-    const next = tabs[(tabs.indexOf(tab) + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
-    event.preventDefault();
-    next?.focus();
-  });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     // An Esc meant for a dialog opened over the panel closes the dialog only.
@@ -1032,7 +1126,12 @@ export function init() {
     lastClipCount = sid ? collectAllClips().length : 0;
     if (sid) {
       unsubscribeSources = subscribeSources(sid, () => {
-        if (state.mode === "sources" || state.mode === "ideas" || state.mode === "overview") {
+        if (
+          state.mode === "sources" ||
+          state.mode === "ideas" ||
+          state.mode === "overview" ||
+          (state.mode && isFlagOn("contentPanel"))
+        ) {
           const next = collectAllClips().length;
           if (state.mode === "ideas" && next > lastClipCount && lastClipCount === 0) {
             outputsView = "clips";
@@ -1075,8 +1174,8 @@ export function init() {
 // Inline close button — placed as the last item of a mode's first control
 // row so it aligns with the tabs / select on the row's flex baseline (no
 // absolute positioning, no custom surface — a plain DS icon-button).
-// Under contentPanel the topbar carries the one close button, so the views'
-// first rows drop theirs.
+// Under contentPanel the panel's head carries the one close button, so the
+// views' first rows drop theirs.
 export function closeInline() {
   return isFlagOn("contentPanel") ? "" : RPANEL_CLOSE_INLINE;
 }
@@ -1091,63 +1190,12 @@ const RPANEL_CLOSE_INLINE = `
   ><i class="ap-icon-close"></i></button>
 `;
 
-// The panel's tabs (flag contentPanel) — rendered in the TOPBAR, right above
-// the panel, so the panel itself has no header row: Overview, then the chat's
-// pipeline Sources › Ideas, Clips › Drafts as DS tabs with their counts, and
-// the close while the panel is open. Clips live in the Ideas mode
-// (outputsView) but get their own tab, so the Ideas view needs no sub-tabs;
-// shown once there are clips. `unseen` = the tabs with something new (a dot).
-export function getContentTab() {
-  return state.mode === "ideas" && outputsView === "clips" ? "clips" : state.mode;
-}
-
-export function renderContentTabs({ sessionId, unseen = new Set(), disabled = false } = {}) {
-  const counts = contentCounts(sessionId);
-  const current = getContentTab();
-  const tab = (mode, label, count) => {
-    const on = current === mode;
-    const isNew = !on && unseen.has(mode);
-    const hint =
-      mode === "overview" ? "This chat at a glance" : conceptText(mode === "drafts" ? "draft" : mode.slice(0, -1));
-    // WAI-ARIA tabs: the open tab (else the first) is the one Tab stop, ←/→ move
-    // between them (keydown below), and the panel body is their tabpanel.
-    const stop = on || (!current && mode === (hasOverview() ? "overview" : "sources"));
-    return `<button type="button" class="ap-tabs-tab${on ? " active" : ""}" role="tab" aria-selected="${on}"
-      id="rpanel-tab-${mode}" ${state.mode ? 'aria-controls="rpanelBody"' : ""} tabindex="${stop ? 0 : -1}"
-      data-rpanel-goto="${mode}" ${disabled ? "disabled" : ""} title="${escapeHtml(on ? "Close panel" : hint)}"
-      ${
-        // The open tab closes the panel (PANEL-SIDEBAR-RULES 7b): say so to
-        // assistive tech too, not only in the title (decided 2026-10-30).
-        on
-          ? `aria-description="Select again to close the panel"`
-          : isNew
-            ? `aria-description="New since you last looked"`
-            : ""
-      }>
-      <span>${label}</span>${count > 0 ? `<span class="ap-counter normal ${on ? "blue" : "grey no-bg"}">${count}</span>` : ""}${
-        isNew ? `<span class="rpanel-tabs__new" aria-hidden="true"></span>` : ""
-      }
-    </button>`;
-  };
-  const step = `<i class="ap-icon-chevron-right rpanel-tabs__step" aria-hidden="true"></i>`;
-  return `
-    <div class="ap-tabs rpanel-tabs">
-      <div class="ap-tabs-nav" role="tablist" aria-label="Content of this chat">
-        ${hasOverview() ? `${tab("overview", "Overview", 0)}<span class="rpanel-tabs__divider" aria-hidden="true"></span>` : ""}
-        ${tab("sources", "Sources", counts.sources)}${step}${tab("ideas", "Ideas", counts.ideas)}${
-          counts.clips || current === "clips" ? tab("clips", "Clips", counts.clips) : ""
-        }${step}${tab("drafts", "Drafts", counts.drafts)}
-      </div>
-    </div>
-    ${state.mode ? RPANEL_CLOSE_INLINE : ""}
-  `;
-}
-
-// A tab was picked (topbar or Overview link): its surface, no thread card.
-export function openTab(mode) {
+// A link inside the panel named a surface (data-rpanel-goto): under contentPanel,
+// « drafts » is all the chat's drafts and anything else the root.
+function openTab(mode) {
   focusKey = null;
-  if (mode === "overview") openOverview();
-  else if (mode === "sources") openSources();
+  if (isFlagOn("contentPanel")) return openFocus(mode === "drafts" ? { kind: "all", id: "" } : null);
+  if (mode === "sources") openSources();
   else if (mode === "ideas") openIdeas();
   else if (mode === "clips") openClips();
   else if (mode === "drafts") openDrafts(null);
@@ -1188,15 +1236,33 @@ export function renderPanel() {
 
   const isContent = isFlagOn("contentPanel");
   el.classList.toggle("is-content", isContent);
-  const view =
-    state.mode === "drafts"
-      ? renderDraftsView()
-      : state.mode === "sources"
-        ? renderSourcesView()
-        : state.mode === "overview"
-          ? renderOverviewView()
-          : renderIdeasView();
-  const bodyHtml = `<div class="app-right-panel__body" id="rpanelBody" role="tabpanel" aria-labelledby="rpanel-tab-${getContentTab()}">${view}</div>`;
+  let view;
+  let head = "";
+  if (isContent) {
+    // One object, under the path to it (focus-view.js). One that's gone or
+    // emptied sends the panel a level up first.
+    const sid = activeSessionId();
+    const L = chatLineage(sid);
+    const resolved = resolveFocus(sid, L);
+    if (focusToString(resolved) !== focusToString(state.focus)) {
+      state = { ...state, focus: resolved, mode: MODE_OF[resolved?.kind] || "overview" };
+      writeUrlPanel(state.mode);
+    }
+    const f = state.focus;
+    head = renderFocusHead(f, L);
+    view = !f
+      ? renderRootView(sid)
+      : f.kind === "idea"
+        ? renderIdeaFocus(sid, f.id)
+        : f.kind === "source"
+          ? renderSourceFocus(sid, f.id)
+          : renderDraftsView();
+    titleText = "In this chat";
+  } else {
+    view =
+      state.mode === "drafts" ? renderDraftsView() : state.mode === "sources" ? renderSourcesView() : renderIdeasView();
+  }
+  const bodyHtml = `<div class="app-right-panel__body" id="rpanelBody">${view}</div>`;
 
   // Preserve scrollTop across re-renders so flipping a filter chip or
   // selecting a draft doesn't yank the user back to the top of a long
@@ -1211,9 +1277,12 @@ export function renderPanel() {
   // A restore still waiting for its frame wins: two renders in one frame (a
   // rewrite's commit, then its chat card) would read the fresh, unscrolled feed.
   const previousScroll = pendingScroll ?? (previousScroller?.scrollTop || 0);
-  const previousMode = el.dataset.rpanelLastMode;
+  // Keyed by what's open, not only the mode: two ideas are two places.
+  const viewKey = `${state.mode}|${focusToString(state.focus)}`;
+  const previousView = el.dataset.rpanelLastView;
 
   el.dataset.rpanelLastMode = state.mode;
+  el.dataset.rpanelLastView = viewKey;
   // Keep the aside's accessible name in sync with the active mode so
   // screen reader users can identify the panel from the landmark list.
   el.setAttribute("aria-label", `${titleText} panel`);
@@ -1226,15 +1295,15 @@ export function renderPanel() {
       aria-label="Resize panel"
       title="Drag to resize"
     ></div>
-    ${raw(bodyHtml)}
+    ${raw(head)}${raw(bodyHtml)}
   `;
 
   // A new tab fades in; a re-render of the same tab (a store change) doesn't.
-  if (isContent && previousMode !== state.mode) {
+  if (isContent && previousView !== viewKey) {
     el.querySelector(".app-right-panel__body")?.classList.add("is-entering");
   }
 
-  if (previousMode === state.mode && previousScroll > 0) {
+  if (previousView === viewKey && previousScroll > 0) {
     const nextBody = el.querySelector(".app-right-panel__body");
     const nextScroller = nextBody?.querySelector(".rpanel-drafts__feed") || nextBody;
     if (nextScroller) {
@@ -1329,7 +1398,8 @@ function rebindPostsStore() {
   lastPostsSubscriptionSessionId = sid;
   if (sid) {
     unsubscribePosts = subscribePostsStore(sid, () => {
-      if (state.mode === "drafts" || state.mode === "overview") renderPanel();
+      if (state.mode === "drafts" || state.mode === "overview" || (state.mode && isFlagOn("contentPanel")))
+        renderPanel();
     });
   }
 }
@@ -1343,7 +1413,7 @@ function useIdea(ideaId) {
   if (!idea) return;
   const sid = activeSessionId();
   if (!sid) return;
-  import("../screens/session/draft-questions.js?v=3322").then(({ askAngleQuestion }) => {
+  import("../screens/session/draft-questions.js?v=3323").then(({ askAngleQuestion }) => {
     askAngleQuestion(sid, ideaId);
   });
 }

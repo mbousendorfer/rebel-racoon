@@ -37,18 +37,19 @@ overlays : `sidebar | contenu | right panel`.
 ## Right panel
 
 4. **Une seule chose à la fois** : le panel a un seul contenu actif parmi
-   **Drafts**, **Ideas** (avec sa vue Clips) et **Sources** — plus
-   **Overview** sous le flag `contentPanel` (sauf si `conversationStatusCard`
-   est ON : la carte et l'Overview sont l'un ou l'autre). Ouvrir un mode
-   remplace le précédent.
+   **Drafts**, **Ideas** (avec sa vue Clips) et **Sources**. Sous le flag
+   `contentPanel`, un seul objet : la racine « In this chat », un drafts turn,
+   une idea ou une source (FEATURES §13). Ouvrir un mode ou un objet remplace
+   le précédent.
 5. **Lié à la session** : le panel n'existe que sur une page de session. Quitter
    la session (Playbooks, Connectors, Dashboard, changement de chat…) le ferme.
 6. **Deep-link & retour navigateur** : le mode ouvert est encodé dans l'URL
-   (`?panel=overview|drafts|ideas|sources`), donc partageable et restauré au
-   précédent/suivant.
+   (`?panel=overview|drafts|ideas|sources`, plus `&focus=<kind>:<id>` sous
+   `contentPanel`), donc partageable et restauré au précédent/suivant ; chaque
+   pas dans le chemin du panel est une entrée d'historique.
 7. **Fermeture** : bouton de fermeture du panel, ou **Échap** (Échap ferme
    d'abord une modale ouverte par-dessus ou un menu contextuel, puis le panel).
-8. **Flag `contentPanel`** (ON par défaut) : les onglets du panel sont **dans la topbar**, juste au-dessus de lui (Overview │ Sources › Ideas, Clips (s'il y en a) › Drafts, avec leurs compteurs, puis le close quand il est ouvert ; désactivés sur un chat vide) — le panel n'a pas de rangée d'en-tête. Un onglet l'ouvre sur lui, l'onglet ouvert le ferme. Le panel ne s'ouvre tout seul que sur des drafts qui viennent d'être écrits, sur leur batch (demandé le 2026-12-10 : « faut ouvrir le panel de drafts une fois générés ») ; sinon les cartes du fil l'ouvrent sur leurs objets.
+8. **Flag `contentPanel`** (ON par défaut) : la topbar n'a qu'un bouton, **« In this chat »**, qui ouvre la racine du panel (pressé à la racine, il le ferme ; désactivé sur un chat vide). La tête du panel est le chemin vers l'objet ouvert, avec le close. Le panel ne s'ouvre tout seul que sur des drafts qui viennent d'être écrits, sur leur turn (demandé le 2026-12-10 : « faut ouvrir le panel de drafts une fois générés ») ; sinon les cartes du fil l'ouvrent sur leur objet.
 
 ---
 
