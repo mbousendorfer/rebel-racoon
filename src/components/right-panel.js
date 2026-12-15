@@ -1,29 +1,29 @@
-import { html, raw, escapeHtml } from "../utils.js?v=3418";
-import { conceptText } from "../concepts.js?v=3418";
-import { subscribe as subscribeThread } from "../assistant.js?v=3418";
-import { subscribe as subscribeContexts } from "../contexts-store.js?v=3418";
-import { subscribe as subscribeProfiles } from "../social-profiles.js?v=3418";
-import { getPath } from "../router.js?v=3418";
-import { parseHashParams } from "../url-state.js?v=3418";
-import { attachImageToDraft, subscribe as subscribePostsStore } from "../posts-store.js?v=3418";
-import { onFeedbackClick } from "./feedback-control.js?v=3418";
+import { html, raw, escapeHtml } from "../utils.js?v=3420";
+import { conceptText } from "../concepts.js?v=3420";
+import { subscribe as subscribeThread } from "../assistant.js?v=3420";
+import { subscribe as subscribeContexts } from "../contexts-store.js?v=3420";
+import { subscribe as subscribeProfiles } from "../social-profiles.js?v=3420";
+import { getPath } from "../router.js?v=3420";
+import { parseHashParams } from "../url-state.js?v=3420";
+import { attachImageToDraft, subscribe as subscribePostsStore } from "../posts-store.js?v=3420";
+import { onFeedbackClick } from "./feedback-control.js?v=3420";
 // Shared compact idea card — same component the standalone Ideas page uses.
-import { isSidebarCollapsed, setSidebarCollapsed, isAutoCollapsed } from "./sidebar.js?v=3418";
+import { isSidebarCollapsed, setSidebarCollapsed, isAutoCollapsed } from "./sidebar.js?v=3420";
 import {
   getSources as getStreamSources,
   subscribeSources,
   updateSourceClips,
   removeSources,
   renameSource,
-} from "../sources-stream.js?v=3418";
-import { open as openAddSourceModal } from "./add-source-modal.js?v=3418";
-import { open as openRenameModal } from "./rename-modal.js?v=3418";
-import { askConnector } from "../connector-ask.js?v=3418";
-import { open as openConnectorsModal } from "./connectors-modal.js?v=3418";
-import { addMention as addComposerMention } from "../composer-mentions.js?v=3418";
-import { getIdeas, removeIdeasForSources, subscribe as subscribeIdeas } from "../library.js?v=3418";
-import { isFlagOn } from "../feature-flags.js?v=3418";
-import { editingIn } from "../chat-first/model.js?v=3418";
+} from "../sources-stream.js?v=3420";
+import { open as openAddSourceModal } from "./add-source-modal.js?v=3420";
+import { open as openRenameModal } from "./rename-modal.js?v=3420";
+import { askConnector } from "../connector-ask.js?v=3420";
+import { open as openConnectorsModal } from "./connectors-modal.js?v=3420";
+import { addMention as addComposerMention } from "../composer-mentions.js?v=3420";
+import { getIdeas, removeIdeasForSources, subscribe as subscribeIdeas } from "../library.js?v=3420";
+import { isFlagOn } from "../feature-flags.js?v=3420";
+import { editingIn } from "../chat-first/model.js?v=3420";
 
 // The ideas of the chat the panel is looking at.
 //
@@ -38,10 +38,10 @@ export function sessionIdeas() {
   const sid = activeSessionId();
   return sid ? getIdeas(sid) : [];
 }
-import { open as openConfirmModal } from "./confirm-modal.js?v=3418";
-import { showToast } from "./toast.js?v=3418";
-import { isOverlayEscape } from "../modal-coordinator.js?v=3418";
-import { closeAllSourceMenus, renderSourcesView } from "./right-panel/sources-view.js?v=3418";
+import { open as openConfirmModal } from "./confirm-modal.js?v=3420";
+import { showToast } from "./toast.js?v=3420";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3420";
+import { closeAllSourceMenus, renderSourcesView } from "./right-panel/sources-view.js?v=3420";
 import {
   chatLineage,
   focusPosts,
@@ -50,16 +50,16 @@ import {
   renderIdeaFocus,
   renderRootView,
   renderSourceFocus,
-} from "./right-panel/focus-view.js?v=3418";
-import { getPosts } from "../posts-store.js?v=3418";
-import { getThread } from "../assistant.js?v=3418";
+} from "./right-panel/focus-view.js?v=3420";
+import { getPosts } from "../posts-store.js?v=3420";
+import { getThread } from "../assistant.js?v=3420";
 import {
   collectAllClips,
   renderIdeasView,
   toggleClipWhyInPlace,
   toggleIdeaFeedback,
   toggleWhyOpen,
-} from "./right-panel/ideas-view.js?v=3418";
+} from "./right-panel/ideas-view.js?v=3420";
 import {
   cancelEdit,
   commitEdit,
@@ -75,7 +75,7 @@ import {
   setDraftsNetwork,
   setNetworkSelection,
   visibleNetworkPosts,
-} from "./right-panel/drafts-view.js?v=3418";
+} from "./right-panel/drafts-view.js?v=3420";
 
 // Global Right Panel — slides in from the right edge of the viewport, overlays
 // the session workspace, hosts two modes:
@@ -784,7 +784,7 @@ export function init() {
       if (!sid) return;
       const src = getStreamSources(sid).find((s) => s.id === sourceClipsBtn.dataset.rpanelSourceClips);
       if (!src) return;
-      import("../screens/clips/open-in-clips.js?v=3418").then(({ openInClips }) => openInClips(sid, src));
+      import("../screens/clips/open-in-clips.js?v=3420").then(({ openInClips }) => openInClips(sid, src));
       return;
     }
     // Kebab → Reanalyze (prototype stub — confirms via toast).
@@ -892,7 +892,7 @@ export function init() {
         const source = getStreamSources(sid).find((s) => s.id === entry.sourceId);
         // The one editor: the clip opens in the Clips space.
         if (source)
-          import("../screens/clips/open-in-clips.js?v=3418").then(({ openInClips }) => openInClips(sid, source, cid));
+          import("../screens/clips/open-in-clips.js?v=3420").then(({ openInClips }) => openInClips(sid, source, cid));
       }
       return;
     }
@@ -944,7 +944,7 @@ export function init() {
       const sid = activeSessionId();
       if (!sid || !entry) return;
       const { clip, sourceName, sourceId } = entry;
-      import("../screens/session/clip-draft-flow.js?v=3418").then(({ startClipDraftFlow }) => {
+      import("../screens/session/clip-draft-flow.js?v=3420").then(({ startClipDraftFlow }) => {
         startClipDraftFlow(sid, [{ clip, sourceName, sourceId }]);
       });
       return;
@@ -962,7 +962,7 @@ export function init() {
       if (picked.length === 0) return;
       clipSelection = new Set();
       renderPanel();
-      import("../screens/session/clip-draft-flow.js?v=3418").then(({ startClipDraftFlow }) => {
+      import("../screens/session/clip-draft-flow.js?v=3420").then(({ startClipDraftFlow }) => {
         startClipDraftFlow(sid, picked);
       });
       return;
@@ -1490,7 +1490,7 @@ function useIdea(ideaId) {
   if (!idea) return;
   const sid = activeSessionId();
   if (!sid) return;
-  import("../screens/session/draft-questions.js?v=3418").then(({ askAngleQuestion }) => {
+  import("../screens/session/draft-questions.js?v=3420").then(({ askAngleQuestion }) => {
     askAngleQuestion(sid, ideaId);
   });
 }

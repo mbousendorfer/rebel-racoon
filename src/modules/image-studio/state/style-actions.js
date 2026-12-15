@@ -1,14 +1,14 @@
 // Image Generator — every write a custom style undergoes. A custom style is the
 // BRAND's: it lives on the Playbook and is listed first in the studio's picker.
 
-import { storageService as storage } from "../services/index.js?v=3418";
-import { createAsset, createStyle } from "../model/schema.js?v=3418";
-import { presetById, CUSTOM_STYLE_LIMITS } from "../config/style-presets.js?v=3418";
-import { sampleColors } from "../render/sample-colors.js?v=3418";
-import { uid } from "../lib/id.js?v=3418";
-import { lookFromColors } from "../render/visual.js?v=3418";
-import { getAsset } from "./store.js?v=3418";
-import { deletePlaybookStyle, findPlaybookStyle, savePlaybookStyle } from "./playbook-brand.js?v=3418";
+import { storageService as storage } from "../services/index.js?v=3420";
+import { createAsset, createStyle } from "../model/schema.js?v=3420";
+import { presetById, CUSTOM_STYLE_LIMITS } from "../config/style-presets.js?v=3420";
+import { sampleColors } from "../render/sample-colors.js?v=3420";
+import { uid } from "../lib/id.js?v=3420";
+import { lookFromColors } from "../render/visual.js?v=3420";
+import { getAsset } from "./store.js?v=3420";
+import { deletePlaybookStyle, findPlaybookStyle, savePlaybookStyle } from "./playbook-brand.js?v=3420";
 
 /** A custom style can write text into the image when the look read from its images can. */
 function deriveEmbeddedText(sources) {

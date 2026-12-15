@@ -23,17 +23,17 @@
 //     network's layout, renderNetworkLayout), the app's tooling hidden.
 // A draft that left the chat (scheduled, or in Publishing) reads in Preview only.
 
-import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3418";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3418";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3420";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3420";
 import {
   networkLabel,
   networkIcon,
   normalizeNetwork,
   renderAvatar,
   profileForNetwork,
-} from "../social-profiles.js?v=3418";
-import { validatePost } from "../post-validation.js?v=3418";
-import { renderPostCard } from "../components/post-card.js?v=3418";
+} from "../social-profiles.js?v=3420";
+import { validatePost } from "../post-validation.js?v=3420";
+import { renderPostCard } from "../components/post-card.js?v=3420";
 import {
   mentionMode,
   searchMentions,
@@ -44,7 +44,7 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3418";
+} from "../mentions.js?v=3420";
 import {
   registerPanelView,
   openPanelView,
@@ -52,13 +52,13 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3418";
-import { versionOf, publishingOf, formatDayTime, asSent, qualityOf, scoreBand } from "./model.js?v=3418";
-import { sessionPlaybookId } from "../active-playbook.js?v=3418";
-import { getContextById } from "../contexts-store.js?v=3418";
-import { networkVoice } from "../voice-parts.js?v=3418";
-import { isFlagOn } from "../feature-flags.js?v=3418";
-import { isOverlayEscape } from "../modal-coordinator.js?v=3418";
+} from "../components/right-panel.js?v=3420";
+import { versionOf, publishingOf, formatDayTime, asSent, qualityOf, scoreBand } from "./model.js?v=3420";
+import { sessionPlaybookId } from "../active-playbook.js?v=3420";
+import { getContextById } from "../contexts-store.js?v=3420";
+import { networkVoice } from "../voice-parts.js?v=3420";
+import { isFlagOn } from "../feature-flags.js?v=3420";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3420";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 

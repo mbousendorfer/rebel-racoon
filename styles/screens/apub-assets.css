@@ -245,6 +245,16 @@ a.apub-lib__crumb:hover i {
 .apub-lib__asset.is-picked .apub-lib__check {
   opacity: 1;
 }
+.apub-lib__path {
+  display: block;
+  margin-top: calc(-1 * var(--ref-spacing-xxs));
+  padding: 0 var(--ref-spacing-xxs) var(--ref-spacing-xxs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ref-font-size-xs);
+  color: var(--ref-color-grey-80);
+}
 .apub-lib__name {
   display: block;
   padding: var(--ref-spacing-xxs);

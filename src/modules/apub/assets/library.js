@@ -12,19 +12,19 @@
 // counts the posts of schedule-store whose media carry the file.
 // Folder and bin live in the URL (Back works); the rest is this page's state.
 
-import { html, raw, fold, plural, formatDayLabel } from "../../../utils.js?v=3418";
-import { getPosts } from "../../../schedule-store.js?v=3418";
-import { list, get, add, update, remove } from "../state/collections.js?v=3418";
-import { getMember, memberName } from "../../../org.js?v=3418";
-import { setHashQuery } from "../../../url-state.js?v=3418";
-import { navigate } from "../../../router.js?v=3418";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3418";
-import { open as askName } from "../../../components/rename-modal.js?v=3418";
-import { dsSelect } from "../../../screens/clips/shared.js?v=3418";
-import { labelsDialog } from "../drafts/index.js?v=3418";
-import { showToast } from "../../../components/toast.js?v=3418";
-import { openDialog } from "./dialog.js?v=3418";
-import * as M from "../menu.js?v=3418";
+import { html, raw, fold, plural, formatDayLabel } from "../../../utils.js?v=3420";
+import { getPosts } from "../../../schedule-store.js?v=3420";
+import { list, get, add, update, remove } from "../state/collections.js?v=3420";
+import { getMember, memberName } from "../../../org.js?v=3420";
+import { setHashQuery } from "../../../url-state.js?v=3420";
+import { navigate } from "../../../router.js?v=3420";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3420";
+import { open as askName } from "../../../components/rename-modal.js?v=3420";
+import { dsSelect } from "../../../screens/clips/shared.js?v=3420";
+import { labelsDialog } from "../drafts/index.js?v=3420";
+import { showToast } from "../../../components/toast.js?v=3420";
+import { openDialog } from "./dialog.js?v=3420";
+import * as M from "../menu.js?v=3420";
 
 const MAX_DEPTH = 4;
 const BIN_DAYS = 30;
@@ -115,7 +115,12 @@ function thumb(a) {
 
 // Prod's asset tile: the thumbnail, the play mark of a video, the white overlay
 // with its actions on hover, focus or selection, the checkbox, the name.
-function assetTile(a, used, bin) {
+const folderPath = (a) =>
+  pathOf(a.folderId)
+    .map((x) => x.name)
+    .join(" › ") || "My library";
+
+function assetTile(a, used, bin, showPath) {
   return html`<li class="apub-lib__asset${sel.has(a.id) ? " is-picked" : ""}" data-apub-assets-file="${a.id}">
     <div class="apub-lib__thumb">
       ${raw(thumb(a))}
@@ -151,7 +156,8 @@ function assetTile(a, used, bin) {
       </div>
       <span class="apub-lib__check">${box(a.id, `Select ${a.name}`)}</span>
     </div>
-    <span class="apub-lib__name" title="${a.name}">${a.name}</span>
+    <span class="apub-lib__name" title="${showPath ? `${a.name} · in ${folderPath(a)}` : a.name}">${a.name}</span>
+    ${showPath ? raw(html`<span class="apub-lib__path">${folderPath(a)}</span>`) : ""}
   </li>`;
 }
 
@@ -169,7 +175,7 @@ function folderTile(x, assets) {
 }
 
 // Prod's list view, as a DS table: folders, then files.
-function table(folders, files, assets, used, bin) {
+function table(folders, files, assets, used, bin, showPath) {
   const who = (id) => {
     const m = getMember(id);
     return html`<span class="apub-lib__who"
@@ -219,7 +225,9 @@ function table(folders, files, assets, used, bin) {
             <td class="apub-lib__col-pick">${box(a.id, `Select ${a.name}`)}</td>
             <td>
               <span class="apub-lib__rowname"
-                ><span class="apub-lib__rowthumb" aria-hidden="true">${raw(thumb(a))}</span><b>${a.name}</b></span
+                ><span class="apub-lib__rowthumb" aria-hidden="true">${raw(thumb(a))}</span><b>${a.name}</b>${showPath
+                  ? raw(html`<span class="apub-lib__rowcount">${folderPath(a)}</span>`)
+                  : ""}</span
               >
             </td>
             <td>${raw(who(a.createdBy))}</td>
@@ -398,7 +406,6 @@ function topBar(folderId, bin, shown, count) {
           )
         : ""
       : raw(createButton(folderId))}
-    <input type="file" multiple accept="image/*,video/*" data-apub-assets-upload hidden />
   </div>`;
 }
 
@@ -438,10 +445,10 @@ function rail(assets, bin) {
       <i class="ap-icon-search" aria-hidden="true"></i>
       <input
         type="search"
-        placeholder="${bin ? "Search in the recycle bin" : "Search in library"}"
+        placeholder="${bin ? "Search the bin" : "Search in library"}"
         value="${f.q}"
         data-apub-assets-search
-        aria-label="${bin ? "Search in the recycle bin" : "Search in library"}"
+        aria-label="${bin ? "Search the bin" : "Search in library"}"
       />
     </div>
     ${bin
@@ -523,10 +530,12 @@ function page(folderId, bin) {
   // A file hidden by a filter, or gone elsewhere, leaves the selection.
   for (const id of sel) if (!files.some((a) => a.id === id)) sel.delete(id);
 
+  // A search across folders says where each file lives.
+  const showPath = !bin && filtering() && !f.inFolder;
   let body;
   if (!folders.length && !files.length)
     body = empty(filtering() ? "search" : bin ? "bin" : folderId ? "folder" : "root", folderId);
-  else if (view === "list") body = table(folders, files, assets, used, bin);
+  else if (view === "list") body = table(folders, files, assets, used, bin, showPath);
   else
     body = html`<div class="apub-lib__sizes" role="group" aria-label="Tile size">
         ${Object.entries(SIZES).map(
@@ -554,7 +563,7 @@ function page(folderId, bin) {
         ? raw(
             html`${bin ? "" : raw(`<h2 class="ap-h4">Files</h2>`)}
               <ul class="apub-lib__grid is-${size}">
-                ${files.map((a) => assetTile(a, used, bin))}
+                ${files.map((a) => assetTile(a, used, bin, showPath))}
               </ul>`,
           )
         : ""}`;
@@ -582,6 +591,7 @@ function page(folderId, bin) {
         ? raw(html`<p class="apub-lib__results"><b>Search results</b> (${files.length})</p>`)
         : ""}
       <div class="apub-lib__content">${raw(body)}</div>
+      <input type="file" multiple accept="image/*,video/*" data-apub-assets-upload hidden />
       <div class="apub-lib__drop" aria-hidden="true">
         <i class="ap-icon-image" aria-hidden="true"></i>
         <p class="ap-h1">Drag and drop<br />your photos/videos here</p>
