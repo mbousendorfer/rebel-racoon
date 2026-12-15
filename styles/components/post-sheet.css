@@ -1,0 +1,209 @@
+/* A post's side panel, one family for two hosts (Matt, 2026-12-15: « les deux,
+   même famille », after protopulse's idea panel): the chat's editor
+   (.cfp-editor, FS chatFirstPosts) and Publishing's post panel (.apub-cal-panel).
+
+   The head names the account, a meta line under it, the state, Close. Then zones
+   under grey-20 rules: the post first, its faithful preview on a sunk stage (the
+   hero), then what is about it as facts side by side, then the history folded. */
+
+/* The head: the account, its meta line, the state, Close. */
+.post-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+
+.post-sheet__who {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.post-sheet__title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sys-text-style-h2-size);
+  line-height: var(--sys-text-style-h2-line-height);
+  font-weight: var(--ref-font-weight-bold);
+  color: var(--ref-color-grey-100);
+}
+
+.post-sheet__title:focus {
+  outline: none;
+}
+
+.post-sheet__meta {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+}
+
+.post-sheet__head > .ap-icon-button {
+  flex: none;
+}
+
+/* The tag sits on the title's line. */
+.post-sheet__state {
+  flex: none;
+  align-self: center;
+}
+
+/* A zone, under a rule from the one before. */
+.post-sheet__zone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-md);
+}
+
+.post-sheet__zone + .post-sheet__zone,
+.post-sheet__zone + .post-sheet__post,
+.post-sheet__post + .post-sheet__zone,
+:is(.post-sheet__zone, .post-sheet__post) + .post-sheet__history {
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.post-sheet__zone-title {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  margin: 0;
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
+  font-weight: var(--sys-text-style-body-bold-weight);
+  color: var(--ref-color-grey-100);
+}
+
+.post-sheet__zone-title > :last-child:not(:first-child) {
+  margin-left: auto;
+  font-weight: normal;
+}
+
+/* The hero (latitude explore: the screen's one tinted surface): the post owns a
+   full-bleed band under the head, as the network shows it, at the width of a
+   feed; its title, Edit and the field line up on the same column. Under the
+   band, on white, what it lacks and what is about it. */
+.post-sheet__post {
+  display: flex;
+  flex-direction: column;
+}
+
+.post-sheet__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-md) var(--ref-spacing-md) var(--ref-spacing-lg);
+  background: var(--ref-color-grey-05);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+
+.post-sheet__stage > * {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 500px;
+}
+
+.post-sheet__below {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-md);
+  padding: var(--ref-spacing-md);
+}
+
+/* What is about the post, side by side: a label, its value, a faint line, a link.
+   One column once the panel is narrow (its own width, not the window's). */
+.post-sheet__facts-wrap {
+  container: post-sheet-facts / inline-size;
+}
+
+.post-sheet__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ref-spacing-sm) var(--ref-spacing-md);
+  margin: 0;
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+  color: var(--ref-color-grey-100);
+}
+
+@container post-sheet-facts (width < 420px) {
+  .post-sheet__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.post-sheet__facts dt {
+  margin-bottom: var(--ref-spacing-xxxs);
+  font-weight: var(--sys-text-style-body-bold-weight);
+}
+
+.post-sheet__facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  margin: 0;
+}
+
+.post-sheet__faint {
+  color: var(--ref-color-grey-80);
+}
+
+/* The history, folded: « History · 3 versions ». */
+.post-sheet__history {
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+}
+
+.post-sheet__history > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  cursor: pointer;
+  list-style: none;
+  color: var(--ref-color-electric-blue-100);
+  font-weight: var(--sys-text-style-body-bold-weight);
+}
+
+.post-sheet__history > summary::-webkit-details-marker {
+  display: none;
+}
+
+.post-sheet__history > summary > i {
+  transition: transform var(--ref-animation-short);
+}
+
+.post-sheet__history[open] > summary > i {
+  transform: rotate(90deg);
+}
+
+.post-sheet__history ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  margin: var(--ref-spacing-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-sheet__history li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ref-spacing-xs);
+}
+
+.post-sheet__history li > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-sheet__history > summary > i {
+    transition: none;
+  }
+}

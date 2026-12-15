@@ -34,38 +34,38 @@
 // state is the draft (posts-store). What only the view holds (the card being
 // signalled) is module state here, never the DOM.
 
-import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3417";
-import { parseHashParams } from "../url-state.js?v=3417";
+import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3422";
+import { parseHashParams } from "../url-state.js?v=3422";
 import {
   networkLabel,
   networkMeta,
   networksNamedIn,
   getConnectedProfiles,
   profileForNetwork,
-} from "../social-profiles.js?v=3417";
-import { isPostValid, validatePost } from "../post-validation.js?v=3417";
-import { startDraftImageFlow } from "../draft-image-flow.js?v=3417";
-import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3417";
+} from "../social-profiles.js?v=3422";
+import { isPostValid, validatePost } from "../post-validation.js?v=3422";
+import { startDraftImageFlow } from "../draft-image-flow.js?v=3422";
+import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3422";
 import {
   postDraftResult,
   postUserTurn,
   postAssistantMessage,
   reportDraftFailure,
   getThread,
-} from "../assistant.js?v=3417";
-import { withPendingChip } from "../draft-flow.js?v=3417";
-import { requireNetworkVoices } from "../network-voice-flow.js?v=3417";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3417";
-import * as inlineQuestion from "../inline-question.js?v=3417";
-import { getSources, setSourceUse } from "../sources-stream.js?v=3417";
-import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3417";
-import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn, asSent } from "./model.js?v=3417";
-import { openPostEditor } from "./post-editor.js?v=3417";
-import { proposeScheduling } from "./schedule-turn.js?v=3417";
-import { postChip } from "./model.js?v=3417";
-import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3417";
-import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3417";
-import { renderPostEchoRow } from "../components/top-post-card.js?v=3417";
+} from "../assistant.js?v=3422";
+import { withPendingChip } from "../draft-flow.js?v=3422";
+import { requireNetworkVoices } from "../network-voice-flow.js?v=3422";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3422";
+import * as inlineQuestion from "../inline-question.js?v=3422";
+import { getSources, setSourceUse } from "../sources-stream.js?v=3422";
+import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3422";
+import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn, asSent } from "./model.js?v=3422";
+import { openPostEditor } from "./post-editor.js?v=3422";
+import { proposeScheduling } from "./schedule-turn.js?v=3422";
+import { postChip } from "./model.js?v=3422";
+import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3422";
+import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3422";
+import { renderPostEchoRow } from "../components/top-post-card.js?v=3422";
 
 const postsWord = (n) => (n === 1 ? "1 post" : `${n} posts`);
 const listWords = (words) =>

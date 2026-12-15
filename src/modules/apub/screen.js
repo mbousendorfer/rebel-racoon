@@ -29,23 +29,23 @@
 // no Needs you counter, no other surface's handler, no hook handed to the agents;
 // the Calendar reads ctx.agents for its marks (calendar/model.js).
 
-import { navigate, getPath } from "../../router.js?v=3417";
-import { isFlagOn } from "../../feature-flags.js?v=3417";
-import { parseHashParams } from "../../url-state.js?v=3417";
-import { setTopbarActions } from "../../components/topbar.js?v=3417";
-import { renderSidebar } from "../../components/sidebar.js?v=3417";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3417";
-import { subscribe as subscribePosts } from "../../schedule-store.js?v=3417";
-import { subscribe as subscribeTopics } from "../../topics-store.js?v=3417";
-import { subscribe as subscribeProposals } from "./state/proposals.js?v=3417";
-import { subscribe as subscribeCollections } from "./state/collections.js?v=3417";
-import { subscribe as subscribeAgents, isPaused } from "./agents/state.js?v=3417";
-import { HOOK_SELECTOR } from "./hooks.js?v=3417";
-import { needsYouCount } from "./agents/needs-you.js?v=3417";
-import * as calendar from "./calendar/index.js?v=3417";
-import * as drafts from "./drafts/index.js?v=3417";
-import * as assets from "./assets/index.js?v=3417";
-import * as agents from "./agents/index.js?v=3417";
+import { navigate, getPath } from "../../router.js?v=3422";
+import { isFlagOn } from "../../feature-flags.js?v=3422";
+import { parseHashParams } from "../../url-state.js?v=3422";
+import { setTopbarActions } from "../../components/topbar.js?v=3422";
+import { renderSidebar } from "../../components/sidebar.js?v=3422";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3422";
+import { subscribe as subscribePosts } from "../../schedule-store.js?v=3422";
+import { subscribe as subscribeTopics } from "../../topics-store.js?v=3422";
+import { subscribe as subscribeProposals } from "./state/proposals.js?v=3422";
+import { subscribe as subscribeCollections } from "./state/collections.js?v=3422";
+import { subscribe as subscribeAgents, isPaused } from "./agents/state.js?v=3422";
+import { HOOK_SELECTOR } from "./hooks.js?v=3422";
+import { needsYouCount } from "./agents/needs-you.js?v=3422";
+import * as calendar from "./calendar/index.js?v=3422";
+import * as drafts from "./drafts/index.js?v=3422";
+import * as assets from "./assets/index.js?v=3422";
+import * as agents from "./agents/index.js?v=3422";
 
 const SURFACES = {
   upnext: [agents, "Up next"],

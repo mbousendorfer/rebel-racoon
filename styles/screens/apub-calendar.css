@@ -1109,33 +1109,7 @@ button.apub-cal-list__text:hover {
     width: max(560px, calc((100vw - var(--app-sidebar-width, 180px)) / 3));
   }
 }
-/* Prod's list panel: the head (title, subtitle, state, Close), a grey body. */
-.apub-cal-panel__head {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  border-bottom: 1px solid var(--ref-color-grey-20);
-}
-.apub-cal-panel__head > div {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0 var(--ref-spacing-xs);
-  flex: 1;
-  min-width: 0;
-}
-.apub-cal-panel__title {
-  margin: 0;
-  font-size: var(--sys-text-style-subtitle-size);
-  line-height: var(--sys-text-style-subtitle-line-height);
-}
-.apub-cal-panel__sub {
-  color: var(--ref-color-grey-80);
-}
-.apub-cal-panel__state {
-  flex: none;
-}
+/* The head is the post sheet's (styles/components/post-sheet.css). */
 .apub-cal-panel__status {
   flex: none;
 }
@@ -1168,6 +1142,12 @@ button.apub-cal-list__text:hover {
 /* The body scrolls; its blocks keep their height (an infobox shrank to a sliver). */
 .apub-cal-panel__body > * {
   flex-shrink: 0;
+}
+/* A post: the post sheet's zones on white, each under its rule. */
+.apub-cal-panel__body.is-sheet {
+  gap: 0;
+  padding: 0;
+  background: var(--ref-color-white);
 }
 .apub-cal-panel__acts {
   display: flex;
@@ -1208,11 +1188,9 @@ button.apub-cal-list__text:hover {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--ref-spacing-xs);
-  margin: 0 auto;
-  padding: var(--ref-spacing-sm);
+  margin: 0;
 }
-.apub-cal-metrics dt,
-.apub-cal-facts dt {
+.apub-cal-metrics dt {
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
 }
@@ -1220,44 +1198,6 @@ button.apub-cal-list__text:hover {
   margin: 0;
   font-size: var(--sys-text-style-subtitle-size);
   font-weight: var(--ref-font-weight-bold);
-}
-.apub-cal-facts {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-}
-.apub-cal-facts > div {
-  display: grid;
-  grid-template-columns: 120px 1fr;
-  gap: var(--ref-spacing-xs);
-  padding: var(--ref-spacing-xxs) 0;
-  border-bottom: 1px solid var(--ref-color-grey-20);
-}
-.apub-cal-facts > div:last-child {
-  border-bottom: 0;
-}
-.apub-cal-facts dd {
-  margin: 0;
-}
-.apub-cal-history h3 {
-  margin: 0 0 var(--ref-spacing-xs);
-  font-size: var(--sys-text-style-body-bold-size);
-}
-.apub-cal-history ol {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.apub-cal-history li {
-  display: flex;
-  flex-direction: column;
-}
-.apub-cal-history__by {
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
 }
 
 /* The post form and the note dialog. */
@@ -1359,8 +1299,4 @@ button.apub-cal-list__text:hover {
 }
 .apub-cal-daypost:hover .pp-list {
   border-color: var(--ref-color-electric-blue-100);
-}
-/* The post panel's preview: prod's List card, centred like its other cards. */
-.apub-cal-panel__body > .pp-list {
-  margin-inline: auto;
 }
