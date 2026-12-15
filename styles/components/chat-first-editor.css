@@ -1,20 +1,125 @@
 /* FS chatFirstPosts — the editor on the right (session P3b): the side panel's
-   hosted view « editor » (.app-right-panel[data-hosted="editor"]).
-   Foundation stub: just enough to read. */
+   hosted view « editor » (.app-right-panel[data-hosted="editor"]). Scoped to
+   .cfp-editor. */
 
 .cfp-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-md);
   padding: var(--ref-spacing-md);
 }
 
 .cfp-editor__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--ref-spacing-sm);
+  gap: var(--ref-spacing-xs);
+}
+
+.cfp-editor__head > .ap-icon-button {
+  margin-left: auto;
 }
 
 .cfp-editor__title {
   font-size: var(--sys-text-style-h3-size);
   line-height: var(--sys-text-style-h3-line-height);
   font-weight: var(--sys-text-style-h3-weight);
+  color: var(--ref-color-grey-100);
+}
+
+.cfp-editor__muted,
+.cfp-editor__hint {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.cfp-editor__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+}
+
+.cfp-editor__label {
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
+  font-weight: var(--sys-text-style-body-bold-weight);
+  color: var(--ref-color-grey-100);
+}
+
+/* The preview is the post the network will show: the app's tooling around
+   post-card (select, action rail, feedback, generation context) stays out. The
+   image controls stay: they are the editor's media actions. */
+.cfp-editor__preview .posts__row {
+  display: block;
+}
+
+.cfp-editor__preview .posts__card-wrap {
+  width: 100%;
+}
+
+.cfp-editor__preview .posts__row-check,
+.cfp-editor__preview .posts__row-actions,
+.cfp-editor__preview .posts__card-footrow,
+.cfp-editor__preview .posts__gencontext-panel,
+.cfp-editor__preview .posts__gencontext-check,
+.cfp-editor__preview .fb--strip,
+.cfp-editor.is-locked .posts__card-image-controls,
+.cfp-editor.is-locked .posts__card-media-empty {
+  display: none;
+}
+
+.cfp-editor__mentions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cfp-editor__mentions:empty {
+  display: none;
+}
+
+.cfp-editor__mention {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+}
+
+.cfp-editor__mention-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--ref-color-grey-100);
+}
+
+.cfp-editor__mention > .ap-icon-button {
+  margin-left: auto;
+}
+
+.cfp-editor__mention-field {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+}
+
+.cfp-editor__mention-field > .ap-input-group {
+  flex: 1;
+}
+
+/* The search's results, in place under the field (not a floating menu). */
+.cfp-editor__results {
+  position: static;
+  width: auto;
+}
+
+.cfp-editor__results-empty {
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+}
+
+.cfp-editor__copies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xs);
 }

@@ -1,13 +1,310 @@
-/* FS chatFirstPosts — scheduling in the thread and its heatmap (session P3c).
-   Foundation stub: just enough to read. */
+/* FS chatFirstPosts — scheduling in the thread and its heatmap (session P3c,
+   chat-first/schedule-turn.js). Everything sits under .cfp-schedule*: flag OFF,
+   nothing here matches. Borders are grey-20 (house rule), the heat is one
+   menthol ramp (static data, never the interactive blue); a pin is blue because
+   it is the thing you move. */
 
 .cfp-schedule {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--ref-spacing-xs);
+  min-width: 0;
+}
+
+.cfp-schedule__lead {
+  margin: 0;
+}
+
+.cfp-schedule__head {
+  display: flex;
+  margin-top: calc(-1 * var(--ref-spacing-xxs));
+}
+
+.cfp-schedule__note {
+  margin: 0;
+  color: var(--ref-color-grey-80);
+}
+
+/* ── Adjust ─────────────────────────────────────────────────────────────── */
+.cfp-schedule__adjust {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  align-items: center;
+  padding: var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+}
+
+.cfp-schedule__label {
+  font-weight: var(--sys-text-style-body-bold-weight);
+}
+
+.cfp-schedule__select,
+.cfp-schedule__start {
+  max-width: 220px;
+}
+
+.cfp-schedule__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-sm);
+}
+
+.cfp-schedule__rhythm {
+  display: flex;
+  align-items: center;
+  color: var(--ref-color-grey-80);
+}
+
+.cfp-schedule__saved {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+}
+
+.cfp-schedule__saved i {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── The rows: one per draft ────────────────────────────────────────────── */
+.cfp-schedule__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
 }
 
 .cfp-schedule__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+}
+
+.cfp-schedule__row + .cfp-schedule__row {
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.cfp-schedule__row.is-selected {
+  background: var(--ref-color-electric-blue-05);
+}
+
+.cfp-schedule__pick {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  min-width: 0;
+  padding: var(--ref-spacing-xxs);
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ref-color-grey-100);
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--ref-border-radius-sm);
+}
+
+.cfp-schedule__pick:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+}
+
+.cfp-schedule__net {
+  width: 16px;
+  height: 16px;
+}
+
+.cfp-schedule__text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cfp-schedule__when {
+  font-weight: var(--sys-text-style-body-bold-weight);
+  white-space: nowrap;
+}
+
+.cfp-schedule__reason {
   color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  white-space: nowrap;
+}
+
+.cfp-schedule__more,
+.cfp-schedule__split {
+  position: relative;
+}
+
+.cfp-schedule__menu {
+  position: absolute;
+  top: calc(100% + var(--ref-spacing-xxs));
+  right: 0;
+  z-index: 5;
+  min-width: 200px;
+}
+
+/* ── The heatmap ────────────────────────────────────────────────────────── */
+.cfp-schedule__heat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+}
+
+.cfp-schedule__grid {
+  display: grid;
+  grid-template-columns: max-content repeat(var(--cfp-hours), minmax(0, 1fr));
+  gap: var(--app-spacing-micro);
+  align-items: center;
+}
+
+.cfp-schedule__grid-row {
+  display: contents;
+}
+
+.cfp-schedule__hour {
+  font-size: var(--sys-text-style-caption-size);
+  color: var(--ref-color-grey-80);
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.cfp-schedule__day {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--sys-text-style-caption-size);
+  color: var(--ref-color-grey-100);
+  padding: 0 var(--ref-spacing-xs) 0 0;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cfp-schedule__day:hover {
+  color: var(--ref-color-electric-blue-100);
+}
+
+.cfp-schedule__day.is-off {
+  color: var(--ref-color-grey-80);
+  text-decoration: line-through;
+}
+
+.cfp-schedule__cell {
+  height: 24px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ref-border-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cfp-schedule__cell.is-l1 {
+  background: var(--ref-color-menthol-10);
+}
+.cfp-schedule__cell.is-l2 {
+  background: var(--ref-color-menthol-20);
+}
+.cfp-schedule__cell.is-l3 {
+  background: var(--ref-color-menthol-40);
+}
+.cfp-schedule__cell.is-l4 {
+  background: var(--ref-color-menthol-60);
+}
+.cfp-schedule__cell.is-l5 {
+  background: var(--ref-color-menthol-80);
+}
+
+.cfp-schedule__cell.is-best {
+  box-shadow: inset 0 0 0 2px var(--ref-color-menthol-150);
+}
+
+.cfp-schedule__cell.is-off {
+  background: repeating-linear-gradient(45deg, var(--ref-color-grey-05) 0 3px, var(--ref-color-white) 3px 6px);
+}
+
+.cfp-schedule__cell[aria-disabled="true"] {
+  cursor: default;
+}
+
+.cfp-schedule__cell:hover:not([aria-disabled="true"]),
+.cfp-schedule__cell.is-drop {
+  box-shadow: inset 0 0 0 2px var(--ref-color-electric-blue-100);
+}
+
+.cfp-schedule__cell:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 1px;
+}
+
+.cfp-schedule__cell.has-pin {
+  background: var(--ref-color-white);
+  box-shadow: inset 0 0 0 1px var(--ref-color-grey-80);
+  cursor: grab;
+  touch-action: none;
+}
+
+.cfp-schedule__cell.has-pin.is-selected {
+  box-shadow: inset 0 0 0 2px var(--ref-color-electric-blue-100);
+}
+
+.cfp-schedule__cell.is-dragging {
+  cursor: grabbing;
+  opacity: 0.5;
+}
+
+.cfp-schedule__cell i {
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.cfp-schedule__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  margin: 0;
+  font-size: var(--sys-text-style-caption-size);
+  color: var(--ref-color-grey-80);
+}
+
+.cfp-schedule__swatches {
+  display: inline-flex;
+  gap: var(--app-spacing-micro);
+}
+
+.cfp-schedule__swatches .cfp-schedule__cell {
+  width: 12px;
+  height: 10px;
+  cursor: default;
+}
+
+.cfp-schedule__hint {
+  margin: 0;
+  font-size: var(--sys-text-style-caption-size);
+  color: var(--ref-color-grey-80);
+}
+
+/* ── The actions ────────────────────────────────────────────────────────── */
+.cfp-schedule__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ref-spacing-xs);
+  margin-top: var(--ref-spacing-xxs);
+}
+
+/* A pin is dragged, never text-selected. */
+.cfp-schedule__grid {
+  user-select: none;
 }

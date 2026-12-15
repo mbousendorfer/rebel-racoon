@@ -15,31 +15,31 @@
 //     after — the chosen variation LARGE, its actions beside it, the four as a
 //       filmstrip, earlier runs underneath
 
-import { html, raw, toString } from "../lib/html.js?v=3357";
-import { delegate } from "../lib/delegate.js?v=3357";
-import { hashString } from "../lib/prng.js?v=3357";
-import { renderEmpty } from "../ui/empty.js?v=3357";
-import { preserveFocus } from "../ui/fields.js?v=3357";
-import { toast } from "../ui/toast.js?v=3357";
-import { assetImg, hydrateAssets } from "../ui/asset.js?v=3357";
-import { styleThumb } from "../ui/style-thumb.js?v=3357";
-import { openDialog } from "../ui/dialog.js?v=3357";
-import { variationCanvas, variationSvg, layersFor } from "../ui/variation.js?v=3357";
-import { STYLE_PRESETS, QUICK_PRESETS } from "../config/style-presets.js?v=3357";
-import { formatById, shapeForFormat, shapesFor, shapesForBrand } from "../config/formats.js?v=3357";
-import { networkById } from "../config/networks.js?v=3357";
-import { copyService, imageGenerationService } from "../services/index.js?v=3357";
-import { unbranded, getPlaybookReferences } from "../state/playbook-brand.js?v=3357";
-import { resolveLayers } from "../render/layout.js?v=3357";
-import { svgToDataUrl } from "../render/visual.js?v=3357";
-import { REVEAL_MS } from "../../../archie-pixels.js?v=3357";
-import { splitVisual } from "../render/split.js?v=3357";
-import { bakeDoc } from "../render/edit-export.js?v=3357";
-import { subjectKindFor } from "../render/subjects.js?v=3357";
-import { docSignature, entryOf, generatedDoc, isBase, photoDoc } from "../state/edit-doc.js?v=3357";
-import { createEditor } from "./edit/editor.js?v=3357";
-import { mount as mountStyleCreator } from "./style-creator.js?v=3357";
-import { toPngBlob, downloadBlob, slug } from "../render/export.js?v=3357";
+import { html, raw, toString } from "../lib/html.js?v=3363";
+import { delegate } from "../lib/delegate.js?v=3363";
+import { hashString } from "../lib/prng.js?v=3363";
+import { renderEmpty } from "../ui/empty.js?v=3363";
+import { preserveFocus } from "../ui/fields.js?v=3363";
+import { toast } from "../ui/toast.js?v=3363";
+import { assetImg, hydrateAssets } from "../ui/asset.js?v=3363";
+import { styleThumb } from "../ui/style-thumb.js?v=3363";
+import { openDialog } from "../ui/dialog.js?v=3363";
+import { variationCanvas, variationSvg, layersFor } from "../ui/variation.js?v=3363";
+import { STYLE_PRESETS, QUICK_PRESETS } from "../config/style-presets.js?v=3363";
+import { formatById, shapeForFormat, shapesFor, shapesForBrand } from "../config/formats.js?v=3363";
+import { networkById } from "../config/networks.js?v=3363";
+import { copyService, imageGenerationService } from "../services/index.js?v=3363";
+import { unbranded, getPlaybookReferences } from "../state/playbook-brand.js?v=3363";
+import { resolveLayers } from "../render/layout.js?v=3363";
+import { svgToDataUrl } from "../render/visual.js?v=3363";
+import { REVEAL_MS } from "../../../archie-pixels.js?v=3363";
+import { splitVisual } from "../render/split.js?v=3363";
+import { bakeDoc } from "../render/edit-export.js?v=3363";
+import { subjectKindFor } from "../render/subjects.js?v=3363";
+import { docSignature, entryOf, generatedDoc, isBase, photoDoc } from "../state/edit-doc.js?v=3363";
+import { createEditor } from "./edit/editor.js?v=3363";
+import { mount as mountStyleCreator } from "./style-creator.js?v=3363";
+import { toPngBlob, downloadBlob, slug } from "../render/export.js?v=3363";
 import {
   canEditBrand,
   forgetOneOffStyle,
@@ -50,15 +50,15 @@ import {
   getStylesForBrand,
   registerOneOffStyle,
   subscribe,
-} from "../state/store.js?v=3357";
-import { discardOneOff, oneOffStyleFrom } from "../state/style-actions.js?v=3357";
+} from "../state/store.js?v=3363";
+import { discardOneOff, oneOffStyleFrom } from "../state/style-actions.js?v=3363";
 import {
   addBatch,
   appendVariations,
   deleteCreation,
   replaceVariation,
   startCreation,
-} from "../state/creation-actions.js?v=3357";
+} from "../state/creation-actions.js?v=3363";
 
 const variationsLabel = (n) => (n === 1 ? "1 variation" : `${n} variations`);
 const MAX_SLIDES = 10;

@@ -14,20 +14,20 @@
 // always the case with the flag off, so this module is a no-op there. That
 // single short-circuit is why callers can wrap unconditionally.
 
-import { sessionPlaybookId } from "./active-playbook.js?v=3357";
-import * as inlineQuestion from "./inline-question.js?v=3357";
-import { postAssistantMessage, postUserProfilesTurn, postConnectOffer, getThread } from "./assistant.js?v=3357";
+import { sessionPlaybookId } from "./active-playbook.js?v=3363";
+import * as inlineQuestion from "./inline-question.js?v=3363";
+import { postAssistantMessage, postUserProfilesTurn, postConnectOffer, getThread } from "./assistant.js?v=3363";
 import {
   getConnectedProfiles,
   getConnectableNetworks,
   normalizeNetwork,
   profileForNetwork,
   networkLabel,
-} from "./social-profiles.js?v=3357";
-import { isFlagOn } from "./feature-flags.js?v=3357";
-import { getContextById } from "./contexts-store.js?v=3357";
-import { playbookNetworks } from "./voice-parts.js?v=3357";
-import { open as openConnectAccountModal } from "./components/connect-account-modal.js?v=3357";
+} from "./social-profiles.js?v=3363";
+import { isFlagOn } from "./feature-flags.js?v=3363";
+import { getContextById } from "./contexts-store.js?v=3363";
+import { playbookNetworks } from "./voice-parts.js?v=3363";
+import { open as openConnectAccountModal } from "./components/connect-account-modal.js?v=3363";
 
 // The connect step's cards — one per NETWORK, laid out like Agorapulse's own
 // "Add new social profiles" grid: the network's full-colour glyph, its name,

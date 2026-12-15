@@ -1,21 +1,254 @@
 /* FS chatFirstPosts — Publishing, the minimal one (session P3d), /publishing
-   with aPub OFF. Foundation stub: just enough to read. */
+   with aPub OFF (src/screens/publishing.js). Every selector is .publishing…:
+   this sheet loads on every route. */
 
 .publishing {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--ref-color-grey-bg);
+}
+
+.publishing__tabs {
+  padding: 0 var(--ref-spacing-md);
+  background: var(--ref-color-white);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+
+.publishing__bar {
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  background: var(--ref-color-white);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+
+.publishing__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+}
+
+/* `.ap-select` is display:block: size it, the DS owns its display. */
+.publishing__select {
+  flex: none;
+  width: auto;
+  min-width: 200px;
+}
+
+.publishing__body {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: var(--ref-spacing-md);
   padding: var(--ref-spacing-md);
 }
 
-.publishing__list {
+@container (max-width: 880px) {
+  .publishing__main,
+  .publishing__aside {
+    grid-column: 1 / -1;
+  }
+}
+
+.publishing__net {
+  flex: none;
+  font-size: var(--sys-icon-css-sm);
+}
+
+/* ── The month ─────────────────────────────────────────────────────────── */
+.publishing__month {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  margin-bottom: var(--ref-spacing-sm);
+}
+
+.publishing__month-label {
+  margin: 0 0 0 var(--ref-spacing-xs);
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+  font-weight: var(--sys-text-style-h3-weight);
+  color: var(--ref-color-grey-100);
+}
+
+.publishing__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: var(--ref-color-white);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  overflow: hidden;
+}
+
+.publishing__dow {
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+
+.publishing__day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxxs);
+  min-height: 112px;
+  min-width: 0;
+  padding: var(--ref-spacing-xxs);
+  border-right: 1px solid var(--ref-color-grey-20);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+
+.publishing__day:nth-child(7n) {
+  border-right: 0;
+}
+
+.publishing__day.is-past,
+.publishing__day.is-out {
+  background: var(--ref-color-grey-05);
+}
+
+.publishing__day-num {
+  padding: 0 var(--ref-spacing-xxxs);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+.publishing__day.is-today .publishing__day-num {
+  font-weight: var(--sys-text-style-caption-bold-weight);
+  color: var(--ref-color-electric-blue-100);
+}
+
+/* Two lines: the network and the time, then the words. */
+.publishing__chip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--ref-spacing-xxs);
+  min-width: 0;
+  padding: var(--ref-spacing-xxxs) var(--ref-spacing-xxs);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-sm);
+  background: var(--ref-color-white);
+  font: inherit;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-100);
+  text-align: left;
+}
+
+button.publishing__chip {
+  cursor: pointer;
+  transition: border-color var(--ref-animation-short);
+}
+
+button.publishing__chip:hover,
+button.publishing__chip:focus-visible {
+  border-color: var(--ref-color-electric-blue-100);
+}
+
+.publishing__chip-time {
+  flex: none;
+  font-weight: var(--sys-text-style-caption-bold-weight);
+}
+
+.publishing__chip-text {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ── The list and No date ──────────────────────────────────────────────── */
+.publishing__group + .publishing__group {
+  margin-top: var(--ref-spacing-md);
+}
+
+.publishing__group-title {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  margin: 0 0 var(--ref-spacing-xs);
+  font-size: var(--sys-text-style-body-bold-size);
+  line-height: var(--sys-text-style-body-bold-line-height);
+  font-weight: var(--sys-text-style-body-bold-weight);
+  color: var(--ref-color-grey-100);
+}
+
+.publishing__rows {
   list-style: none;
+  margin: 0;
   padding: 0;
-  margin: 0 0 var(--ref-spacing-md);
+  background: var(--ref-color-white);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
 }
 
 .publishing__row {
-  display: grid;
-  grid-template-columns: 120px 200px 1fr auto;
+  display: flex;
   align-items: center;
   gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-xs) 0;
-  border-bottom: 1px solid var(--app-border);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+}
+
+.publishing__row + .publishing__row {
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+
+.publishing__row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.publishing__row-text {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+  color: var(--ref-color-grey-100);
+}
+
+.publishing__row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  margin: var(--ref-spacing-xxxs) 0 0;
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+/* The aside's rows are narrow: the button goes under the words. */
+.publishing__aside .publishing__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--ref-spacing-sm);
+  row-gap: var(--ref-spacing-xs);
+}
+
+.publishing__aside .publishing__open {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.publishing__none {
+  margin: 0;
+  font-size: var(--sys-text-style-body-size);
+  line-height: var(--sys-text-style-body-line-height);
+  color: var(--ref-color-grey-80);
+}
+
+.publishing__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-xxl) var(--ref-spacing-md);
+  text-align: center;
 }
