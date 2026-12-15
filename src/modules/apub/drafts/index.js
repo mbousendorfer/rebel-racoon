@@ -14,7 +14,7 @@
 // (`?post=<id>`, P3a); a draft written in a chat links back to its chat.
 // Filters, selection and folded categories are this page's state, in memory.
 
-import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3366";
+import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3367";
 import {
   getPosts,
   getPost,
@@ -23,22 +23,22 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3366";
-import { list, add, update, remove } from "../state/collections.js?v=3366";
-import { agentOf } from "../agents/catalog.js?v=3366";
-import { memberName } from "../../../org.js?v=3366";
+} from "../../../schedule-store.js?v=3367";
+import { list, add, update, remove } from "../state/collections.js?v=3367";
+import { agentOf } from "../agents/catalog.js?v=3367";
+import { memberName } from "../../../org.js?v=3367";
 import {
   NETWORK_LABEL,
   getAccountById,
   profileForNetwork,
   normalizeNetwork,
   renderAvatar,
-} from "../../../social-profiles.js?v=3366";
-import { setHashQuery } from "../../../url-state.js?v=3366";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3366";
-import { open as askName } from "../../../components/rename-modal.js?v=3366";
-import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3366";
-import { openDialog, closeDialog } from "../assets/dialog.js?v=3366";
+} from "../../../social-profiles.js?v=3367";
+import { setHashQuery } from "../../../url-state.js?v=3367";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3367";
+import { open as askName } from "../../../components/rename-modal.js?v=3367";
+import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3367";
+import { openDialog, closeDialog } from "../assets/dialog.js?v=3367";
 
 const NONE = "none"; // the "No category" group
 const f = { q: "", profile: "", type: "", creator: "", label: "" };

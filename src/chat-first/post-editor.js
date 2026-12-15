@@ -28,14 +28,14 @@
 //     write for, as a new drafts turn in the thread (so it gets its card).
 // A scheduled draft is read-only here: the stock holds its snapshot.
 
-import { html, raw, escapeText, escapeAttr, formatTimeOfDay } from "../utils.js?v=3366";
+import { html, raw, escapeText, escapeAttr, formatTimeOfDay } from "../utils.js?v=3367";
 import {
   getPosts,
   addPostDraft,
   attachImageToDraft,
   attachCarouselToDraft,
   updatePostContent,
-} from "../posts-store.js?v=3366";
+} from "../posts-store.js?v=3367";
 import {
   networkLabel,
   networkIcon,
@@ -43,8 +43,8 @@ import {
   normalizeNetwork,
   draftDestinations,
   renderAvatar,
-} from "../social-profiles.js?v=3366";
-import { renderPostCard } from "../components/post-card.js?v=3366";
+} from "../social-profiles.js?v=3367";
+import { renderPostCard } from "../components/post-card.js?v=3367";
 import {
   mentionMode,
   searchMentions,
@@ -55,9 +55,9 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3366";
-import { postDraftResult, getThread } from "../assistant.js?v=3366";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3366";
+} from "../mentions.js?v=3367";
+import { postDraftResult, getThread } from "../assistant.js?v=3367";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3367";
 import {
   registerPanelView,
   openPanelView,
@@ -65,8 +65,8 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3366";
-import { versionOf, publishingOf } from "./model.js?v=3366";
+} from "../components/right-panel.js?v=3367";
+import { versionOf, publishingOf } from "./model.js?v=3367";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 const firstLine = (post) => (post.text?.[0] || "").trim();
@@ -174,7 +174,7 @@ function renderAlsoPostTo(sid, post) {
   if (!targets.length) return "";
   return html`<section class="cfp-editor__section" aria-labelledby="cfpEditorCopy">
     <h3 class="cfp-editor__label" id="cfpEditorCopy">Also post to</h3>
-    <p class="cfp-editor__hint">Adds a copy of this post to the chat, as a new draft.</p>
+    <p class="cfp-editor__hint">I'll add a copy of this post to the chat, as a new draft.</p>
     <div class="cfp-editor__copies">
       ${targets.map(
         (n) =>
@@ -196,7 +196,7 @@ function renderLocked(post) {
   return `<div class="ap-infobox info" role="status">
     <i class="ap-icon-info_fill" aria-hidden="true"></i>
     <div class="ap-infobox-content"><div class="ap-infobox-texts">
-      <div class="ap-infobox-message">You scheduled it${when ? ` for ${escapeText(when)}` : ""}. It goes out as it is, so you can't edit it here.</div>
+      <div class="ap-infobox-message">Scheduled${when ? ` for ${escapeText(when)}` : ""}. It goes out as it is, so you can't edit it here.</div>
     </div></div>
   </div>`;
 }

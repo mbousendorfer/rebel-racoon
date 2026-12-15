@@ -13,22 +13,22 @@
 //   `data-cfp-info-all="<section>"` Show all, past three rows
 //   `data-cfp-info-toggle`        the topbar button
 
-import { html, raw } from "../utils.js?v=3366";
-import { getPosts } from "../posts-store.js?v=3366";
-import { getThread } from "../assistant.js?v=3366";
-import { turnPosts } from "./model.js?v=3366";
-import { getSources } from "../sources-stream.js?v=3366";
-import { iconFor } from "../file-kinds.js?v=3366";
-import { networkIcon, networkLabel } from "../social-profiles.js?v=3366";
-import { firstLine } from "../schedule-engine.js?v=3366";
+import { html, raw } from "../utils.js?v=3367";
+import { getPosts } from "../posts-store.js?v=3367";
+import { getThread } from "../assistant.js?v=3367";
+import { turnPosts } from "./model.js?v=3367";
+import { getSources } from "../sources-stream.js?v=3367";
+import { iconFor } from "../file-kinds.js?v=3367";
+import { networkIcon, networkLabel } from "../social-profiles.js?v=3367";
+import { firstLine } from "../schedule-engine.js?v=3367";
 import {
   registerPanelView,
   openPanelView,
   getPanelView,
   closePanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3366";
-import { cardState, showCard } from "./thread-cards.js?v=3366";
+} from "../components/right-panel.js?v=3367";
+import { cardState, showCard } from "./thread-cards.js?v=3367";
 
 const SHOWN = 3;
 

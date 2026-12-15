@@ -29,9 +29,9 @@
 // state is the draft (posts-store). What only the view holds (the version being
 // read, the card being signalled) is module state here, never the DOM.
 
-import { html, raw, escapeText, escapeHtml, formatTimeOfDay } from "../utils.js?v=3366";
-import { parseHashParams } from "../url-state.js?v=3366";
-import { iconFor } from "../file-kinds.js?v=3366";
+import { html, raw, escapeText, escapeHtml, formatTimeOfDay } from "../utils.js?v=3367";
+import { parseHashParams } from "../url-state.js?v=3367";
+import { iconFor } from "../file-kinds.js?v=3367";
 import {
   networkIcon,
   networkLabel,
@@ -39,15 +39,15 @@ import {
   networksNamedIn,
   getConnectedProfiles,
   profileForNetwork,
-} from "../social-profiles.js?v=3366";
-import { validatePost, isPostValid } from "../post-validation.js?v=3366";
+} from "../social-profiles.js?v=3367";
+import { validatePost, isPostValid } from "../post-validation.js?v=3367";
 import {
   getPosts,
   addPostDraft,
   updatePostContent,
   attachImageToDraft,
   subscribe as subscribePosts,
-} from "../posts-store.js?v=3366";
+} from "../posts-store.js?v=3367";
 import {
   postDraftResult,
   postUserTurn,
@@ -55,17 +55,17 @@ import {
   reportDraftFailure,
   refreshThread,
   getThread,
-} from "../assistant.js?v=3366";
-import { withPendingChip } from "../draft-flow.js?v=3366";
-import { requireNetworkVoices } from "../network-voice-flow.js?v=3366";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3366";
-import { startDraftImageFlow } from "../draft-image-flow.js?v=3366";
-import * as inlineQuestion from "../inline-question.js?v=3366";
-import { getSources, setSourceUse } from "../sources-stream.js?v=3366";
-import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3366";
-import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3366";
-import { openPostEditor } from "./post-editor.js?v=3366";
-import { proposeScheduling } from "./schedule-turn.js?v=3366";
+} from "../assistant.js?v=3367";
+import { withPendingChip } from "../draft-flow.js?v=3367";
+import { requireNetworkVoices } from "../network-voice-flow.js?v=3367";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3367";
+import { startDraftImageFlow } from "../draft-image-flow.js?v=3367";
+import * as inlineQuestion from "../inline-question.js?v=3367";
+import { getSources, setSourceUse } from "../sources-stream.js?v=3367";
+import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3367";
+import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3367";
+import { openPostEditor } from "./post-editor.js?v=3367";
+import { proposeScheduling } from "./schedule-turn.js?v=3367";
 
 const postsWord = (n) => (n === 1 ? "1 post" : `${n} posts`);
 const dayTime = (ts) =>
