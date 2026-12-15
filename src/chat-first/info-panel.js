@@ -6,30 +6,32 @@
 //   the hosted view « info » (right-panel.js): every way into the side panel
 //   opens it under the flag. props.all: the sections shown in full.
 //
-//   `data-cfp-output="<postId>"`  a draft: its card comes into view and its editor opens
+//   `data-cfp-output="<postId>"`  a draft (the post component, thread-cards.js renderPostRow):
+//                                 its card comes into view and its editor opens;
+//                                 closing the editor comes back to this panel
 //   `data-cfp-source="<id>"`      a source: the thread scrolls to where it came in
 //   `data-cfp-info-create`        Outputs' +: the composer takes the focus
 //   `data-cfp-info-add`           Sources' +: the composer's Add menu opens
 //   `data-cfp-info-all="<section>"` Show all, past three rows
 //   `data-cfp-info-toggle`        the topbar button
 
-import { html, raw } from "../utils.js?v=3390";
-import { getPosts } from "../posts-store.js?v=3390";
-import { getThread } from "../assistant.js?v=3390";
-import { turnPosts } from "./model.js?v=3390";
-import { getSources } from "../sources-stream.js?v=3390";
-import { iconFor } from "../file-kinds.js?v=3390";
-import { networkIcon, networkLabel } from "../social-profiles.js?v=3390";
-import { firstLine } from "../schedule-engine.js?v=3390";
+import { html, raw } from "../utils.js?v=3398";
+import { getPosts } from "../posts-store.js?v=3398";
+import { getThread } from "../assistant.js?v=3398";
+import { turnPosts } from "./model.js?v=3398";
+import { getSources } from "../sources-stream.js?v=3398";
+import { iconFor } from "../file-kinds.js?v=3398";
+import { networkLabel } from "../social-profiles.js?v=3398";
+import { firstLine } from "../schedule-engine.js?v=3398";
 import {
   registerPanelView,
   openPanelView,
   getPanelView,
   closePanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3390";
-import { cardState, showCard } from "./thread-cards.js?v=3390";
-import { openPostEditor } from "./post-editor.js?v=3390";
+} from "../components/right-panel.js?v=3398";
+import { renderPostRow, showCard } from "./thread-cards.js?v=3398";
+import { openPostEditor } from "./post-editor.js?v=3398";
 
 const SHOWN = 3;
 
@@ -63,18 +65,18 @@ function threadOrder(sid) {
   return [...shown, ...[...getPosts(sid)].reverse().filter((p) => !shown.includes(p))];
 }
 
+// A draft, in the post component at its default size (renderPostRow): its
+// stretched button brings the card into view and opens its editor.
 function outputRow(post) {
-  const state = cardState(post);
-  const shown = state.tone === "red" || state.tone === "blue" || state.tone === "orange";
-  return html`<button type="button" class="cfp-info__row" data-cfp-output="${post.id}">
-    <i class="${networkIcon(post.network)}" role="img" aria-label="${networkLabel(post.network)}"></i>
-    <span class="cfp-info__label">${firstLine(post)}</span>
-    ${raw(
-      shown
-        ? html`<span class="ap-status ${state.tone} no-dot cfp-info__state">${state.label.split(" · ")[0]}</span>`
-        : "",
-    )}
-  </button>`;
+  return html`<div class="cfp-info__post">
+    <button
+      type="button"
+      class="cfp-info__post-open"
+      data-cfp-output="${post.id}"
+      aria-label="Edit the ${networkLabel(post.network)} post: ${firstLine(post)}"
+    ></button>
+    ${raw(renderPostRow(post))}
+  </div>`;
 }
 
 const sourceRow = (s) =>
@@ -142,7 +144,8 @@ document.addEventListener("click", (event) => {
   const row = t.closest("[data-cfp-output]");
   if (row) {
     showCard(row.dataset.cfpOutput);
-    return openPostEditor(activeSessionId(), row.dataset.cfpOutput);
+    // Closing the editor comes back here, sections as they were shown.
+    return openPostEditor(activeSessionId(), row.dataset.cfpOutput, { back: getPanelView()?.props || {} });
   }
   const source = t.closest("[data-cfp-source]");
   if (source) {

@@ -1,9 +1,10 @@
-// FS chatFirstPosts — the editor on the right (session P3b, FEATURES §23
-// « L'édition »). The exception to editing in the thread, opened by a card's
-// « Preview »:
+// FS chatFirstPosts — the editor on the right (FEATURES §23 « L'édition »), a
+// simple post editor, like an artifact (Matt, 2026-12-15):
 //
-//   openPostEditor(sessionId, postId)   opens the side panel on one draft
-//   closePostEditor()                   closes it (back to nothing open)
+//   openPostEditor(sessionId, postId, { back })   opens the side panel on one draft;
+//                                       `back` (from Outputs): closing returns
+//                                       to the small panel
+//   closePostEditor()                   closes it (or goes back)
 //
 // It is the panel's hosted view « editor » (right-panel.js registerPanelView):
 // the panel is the shell's grid column, its width, resize and Esc are the
@@ -11,42 +12,21 @@
 // an edit here shows there through the store's subscribers, never through the
 // thread's DOM.
 //
-// What it holds, top to bottom (the place where a post is edited, Matt
-// 2026-12-15): the text and its versions, then
-//   - the faithful preview: post-card.js renderPostCard, which lays the network
-//     out with renderNetworkLayout and carries its header, footer, media and
-//     validatePost's infoboxes (those helpers are private to post-card). The
-//     app's tooling around the card is hidden by chat-first-editor.css. Its
-//     image controls (Generate an image, Image Studio, Add / Replace, Remove)
-//     are the drafts panel's `data-post-*`, which the panel's own click
-//     listener already routes (drafts-view handleDraftsClick): not wired twice.
-//   - (the text, above: a hand edit, saved to the store on a typing pause with
-//     no version, a version is what Archie or a typed ask makes, model.js; the
-//     preview is patched in place, the panel isn't repainted under the caret.
-//     « v2 · See v1 » reads an earlier version, read-only.)
-//   - the mentions (mentions.js): searched on LinkedIn, Facebook and X, typed on
-//     Instagram and TikTok, none on YouTube.
-//   - « Also post to »: a copy of the draft for another network the chat can
-//     write for, as a new drafts turn in the thread (so it gets its card).
-// A scheduled draft is read-only here: the stock holds its snapshot.
+// Two modes, a tab in its head (`mode` in the view's props):
+//   - Edit, the default: the text and its versions (a hand edit, saved to the
+//     store on a typing pause with no version; « v2 · See v1 » reads an earlier
+//     one), the image (Generate, Image Studio, Add / Replace, Remove: the
+//     drafts panel's data-post-*, routed by the panel's own click listener to
+//     drafts-view handleDraftsClick, not wired twice), the mentions (under
+//     draftMentions). No « Also post to » (Matt, 2026-12-15: « ceci est inutile »).
+//   - Preview: the faithful preview alone, post-card.js renderPostCard (the
+//     network's layout, renderNetworkLayout), the app's tooling hidden.
+// A draft that left the chat (scheduled, or in Publishing) reads in Preview only.
 
-import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3390";
-import {
-  getPosts,
-  addPostDraft,
-  attachImageToDraft,
-  attachCarouselToDraft,
-  updatePostContent,
-} from "../posts-store.js?v=3390";
-import {
-  networkLabel,
-  networkIcon,
-  networkMeta,
-  normalizeNetwork,
-  draftDestinations,
-  renderAvatar,
-} from "../social-profiles.js?v=3390";
-import { renderPostCard } from "../components/post-card.js?v=3390";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3398";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3398";
+import { networkLabel, networkIcon, normalizeNetwork, renderAvatar } from "../social-profiles.js?v=3398";
+import { renderPostCard } from "../components/post-card.js?v=3398";
 import {
   mentionMode,
   searchMentions,
@@ -57,9 +37,7 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3390";
-import { postDraftResult, getThread } from "../assistant.js?v=3390";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3390";
+} from "../mentions.js?v=3398";
 import {
   registerPanelView,
   openPanelView,
@@ -67,12 +45,11 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3390";
-import { versionOf, publishingOf, formatDayTime } from "./model.js?v=3390";
-import { isFlagOn } from "../feature-flags.js?v=3390";
+} from "../components/right-panel.js?v=3398";
+import { versionOf, publishingOf, formatDayTime } from "./model.js?v=3398";
+import { isFlagOn } from "../feature-flags.js?v=3398";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
-const firstLine = (post) => (post.text?.[0] || "").trim();
 
 // The text as one field: paragraphs, then the hashtags on a line, then the CTA,
 // a blank line between blocks (the way it publishes).
@@ -159,37 +136,6 @@ function renderMentions(post) {
   </section>`;
 }
 
-// The networks a copy can go to: the chat's destinations, minus the ones that
-// already hold this text (this draft and its earlier copies). YouTube takes a
-// video only, so not without one.
-function copyTargets(sid, post) {
-  const taken = new Set(
-    getPosts(sid)
-      .filter((p) => firstLine(p) === firstLine(post))
-      .map((p) => normalizeNetwork(p.network)),
-  );
-  return [...new Set(draftDestinations().map((d) => normalizeNetwork(d.platform)))].filter(
-    (n) => networkMeta(n) && !taken.has(n) && (networkMeta(n).requiresMedia !== "video" || post.clipRef),
-  );
-}
-
-function renderAlsoPostTo(sid, post) {
-  const targets = copyTargets(sid, post);
-  if (!targets.length) return "";
-  return html`<section class="cfp-editor__section" aria-labelledby="cfpEditorCopy">
-    <h3 class="cfp-editor__label" id="cfpEditorCopy">Also post to</h3>
-    <p class="cfp-editor__hint">I'll add a copy of this post to the chat, as a new draft.</p>
-    <div class="cfp-editor__copies">
-      ${targets.map(
-        (n) =>
-          html`<button type="button" class="ap-button stroked grey" data-cfp-editor-copy="${n}">
-            <i class="${networkIcon(n)}" aria-hidden="true"></i><span>${networkLabel(n)}</span>
-          </button>`,
-      )}
-    </div>
-  </section>`;
-}
-
 const dayLabel = formatDayTime;
 
 // The date the stock holds (the draft's own label is a seed's shorthand).
@@ -213,32 +159,104 @@ function renderLocked(post) {
   </div>`;
 }
 
+// Edit (the default) or Preview: a tab in the head (Matt, 2026-12-15: « un toggle
+// […] qui permet de passer en mode preview », an artifact-like editor). `mode`
+// lives in the view's props, like `peek`. A post that left the chat reads in
+// Preview only. `back`: the small panel's props when it opened from Outputs, so
+// closing goes back there.
+function renderTabs(mode) {
+  return html`<div class="ap-tabs cfp-editor__tabs">
+    <div class="ap-tabs-nav" role="tablist" aria-label="Editor mode">
+      ${[
+        ["edit", "Edit"],
+        ["preview", "Preview"],
+      ].map(
+        ([id, label]) =>
+          html`<button
+            type="button"
+            role="tab"
+            class="ap-tabs-tab${mode === id ? " active" : ""}"
+            aria-selected="${mode === id ? "true" : "false"}"
+            data-cfp-editor-mode="${id}"
+          >
+            ${label}
+          </button>`,
+      )}
+    </div>
+  </div>`;
+}
+
+// The image, in Edit: the same actions as the preview's media slot, on the same
+// data-post-* the panel already routes to drafts-view (handleDraftsClick).
+function renderImage(post) {
+  if (post.clipRef)
+    return html`<section class="cfp-editor__section" aria-labelledby="cfpEditorMedia">
+      <h3 class="cfp-editor__label" id="cfpEditorMedia">Media</h3>
+      <p class="cfp-editor__hint">A clip from your video. Edit it in Clips.</p>
+    </section>`;
+  const url = post.imageUrl || post.carousel?.[0];
+  const count = post.carousel?.length > 1 ? post.carousel.length : 0;
+  const thumb = post.isGeneratingImage
+    ? `<span class="cfp-editor__thumb is-busy" aria-label="Generating an image"><i class="ap-icon-image" aria-hidden="true"></i></span>`
+    : url
+      ? html`<span class="cfp-editor__thumb"><img src="${url}" alt="" /></span>`
+      : "";
+  const actions = post.isGeneratingImage
+    ? ""
+    : url
+      ? html`<button type="button" class="ap-button stroked grey" data-post-studio="${post.id}">
+            <i class="ap-icon-image" aria-hidden="true"></i><span>Image Studio</span></button
+          ><button type="button" class="ap-button stroked grey" data-post-image-upload="${post.id}">
+            <i class="ap-icon-upload" aria-hidden="true"></i><span>Replace</span></button
+          ><button type="button" class="ap-button ghost red" data-post-image-remove="${post.id}">Remove</button>`
+      : html`<button type="button" class="ap-button mermaid" data-post-image="${post.id}">
+            <i class="ap-icon-sparkles-mermaid" aria-hidden="true"></i><span>Generate an image</span></button
+          ><button type="button" class="ap-button stroked grey" data-post-studio="${post.id}">
+            <i class="ap-icon-image" aria-hidden="true"></i><span>Image Studio</span></button
+          ><button type="button" class="ap-button stroked grey" data-post-image-upload="${post.id}">
+            <i class="ap-icon-upload" aria-hidden="true"></i><span>Add image</span>
+          </button>`;
+  return html`<section class="cfp-editor__section" aria-labelledby="cfpEditorMedia">
+    <div class="cfp-editor__label-row">
+      <h3 class="cfp-editor__label" id="cfpEditorMedia">Image</h3>
+      ${count ? raw(html`<span class="cfp-editor__muted">${count} slides</span>`) : ""}
+    </div>
+    ${raw(thumb)}
+    <div class="cfp-editor__copies">${raw(actions)}</div>
+  </section>`;
+}
+
 registerPanelView("editor", {
   title: "Edit post",
-  render({ sessionId, postId, peek = null }) {
+  render({ sessionId, postId, peek = null, mode = "edit" }) {
     const post = findPost(sessionId, postId);
     if (!post) return "";
     const net = normalizeNetwork(post.network);
     // Locked once it left the chat: scheduled here, or sent to Publishing (the
     // stock holds its copy, an edit here would never reach it).
     const locked = post.status === "scheduled" || !!publishingOf(post.id);
-    return html`<div class="cfp-editor${locked ? " is-locked" : ""}" data-cfp-editor="${post.id}">
+    const shown = locked ? "preview" : mode;
+    return html`<div class="cfp-editor is-${shown}${locked ? " is-locked" : ""}" data-cfp-editor="${post.id}">
       <header class="cfp-editor__head">
         <i class="${networkIcon(net)}" aria-hidden="true"></i>
         <h2 class="cfp-editor__title" tabindex="-1">${networkLabel(net)} post</h2>
+        ${raw(locked ? "" : renderTabs(shown))}
         <button
           type="button"
           class="ap-icon-button transparent cfp-editor__close"
-          data-rpanel-close
+          data-cfp-editor-close
           aria-label="Close"
           title="Close"
         >
           <i class="ap-icon-close" aria-hidden="true"></i>
         </button>
       </header>
-      ${raw(locked ? renderLocked(post) : "")} ${raw(locked ? "" : renderText(post, peek))}
-      <div class="cfp-editor__preview" data-cfp-editor-preview>${raw(preview(post))}</div>
-      ${raw(locked ? "" : renderMentions(post))} ${raw(renderAlsoPostTo(sessionId, post))}
+      ${raw(
+        shown === "preview"
+          ? html`${raw(locked ? renderLocked(post) : "")}
+              <div class="cfp-editor__preview" data-cfp-editor-preview>${raw(preview(post))}</div>`
+          : html`${raw(renderText(post, peek))} ${raw(renderImage(post))} ${raw(renderMentions(post))}`,
+      )}
     </div>`;
   },
 });
@@ -285,8 +303,9 @@ ${serialize(post)}</textarea
   </section>`;
 }
 
-export function openPostEditor(sessionId, postId) {
-  openPanelView("editor", { sessionId, postId });
+// `back`: the small panel's props, when it opens from Outputs (closing returns there).
+export function openPostEditor(sessionId, postId, { back = null } = {}) {
+  openPanelView("editor", { sessionId, postId, back });
   // Focus goes where the editing happens (keyboard and screen-reader users).
   setTimeout(() => {
     const root = document.querySelector(`[data-cfp-editor="${CSS.escape(postId)}"]`);
@@ -296,7 +315,11 @@ export function openPostEditor(sessionId, postId) {
 }
 
 export function closePostEditor() {
-  if (getPanelView()?.name === "editor") closePanel();
+  const view = getPanelView();
+  if (view?.name !== "editor") return;
+  flush();
+  if (view.props.back) openPanelView("info", view.props.back);
+  else closePanel();
 }
 
 // ── Gestures (delegated on document, scoped to the editor's own data-*) ──
@@ -411,6 +434,7 @@ document.addEventListener("keydown", (event) => {
 document.addEventListener("click", (event) => {
   const root = editorOf(event.target);
   if (!root) return;
+  if (event.target.closest("[data-cfp-editor-close]")) return closePostEditor();
   const sid = sidOf();
   flush(); // a mention or a copy reads the text as typed
   const post = findPost(sid, root.dataset.cfpEditor);
@@ -437,33 +461,12 @@ document.addEventListener("click", (event) => {
   const peek = event.target.closest("[data-cfp-editor-peek]");
   if (peek) {
     const at = peek.dataset.cfpEditorPeek;
-    openPanelView("editor", { sessionId: sid, postId: post.id, peek: at === "" ? null : Number(at) });
+    openPanelView("editor", { ...getPanelView().props, peek: at === "" ? null : Number(at) });
     return;
   }
-  const copy = event.target.closest("[data-cfp-editor-copy]");
-  if (copy) copyTo(sid, post, copy.dataset.cfpEditorCopy);
+  const mode = event.target.closest("[data-cfp-editor-mode]");
+  if (mode) {
+    openPanelView("editor", { ...getPanelView().props, mode: mode.dataset.cfpEditorMode, peek: null });
+    return;
+  }
 });
-
-// « Also post to »: the same words and media for another network, as a drafts
-// turn of its own (a draft outside one gets no card). The mentions stay behind:
-// their text is the source network's (ponytail: plain text on the copy; adapt
-// them per network when a copy needs it).
-function copyTo(sid, post, network) {
-  requireConnectedProfiles(sid, {
-    onReady: () => {
-      const turn = getThread(sid).find((m) => m.variant === "draft" && m.drafts?.some((d) => d.id === post.id));
-      const copy = addPostDraft(sid, {
-        network,
-        text: [...post.text],
-        hashtags: [...(post.hashtags || [])],
-        clipRef: post.clipRef,
-        format: post.format,
-        language: post.language,
-      });
-      if (post.cta) updatePostContent(sid, copy.id, { cta: post.cta });
-      if (post.carousel?.length > 1) attachCarouselToDraft(sid, copy.id, post.carousel);
-      else if (post.imageUrl) attachImageToDraft(sid, copy.id, post.imageUrl);
-      postDraftResult(sid, { ideaTitle: turn?.ideaTitle, drafts: [copy] });
-    },
-  });
-}

@@ -20,50 +20,52 @@
 //   showCard(postId) → bool         scrolls the thread to a card and signals it
 //                                   (`?card=`, an Outputs row, a post ref in a reply)
 //
-// A card (revised by Matt, 2026-12-15: nothing is edited in it): `data-cfp-card`
-// (the card), `data-cfp-preview` (its stretched open button → openPostEditor,
-// the click and the keyboard), `data-cfp-image-generate` (the one shortcut left,
-// when the network can't go out without media), and `data-cfp-schedule` on the
-// turn (→ proposeScheduling).
+//   renderPostRow(post, { large })  the post component: top-post-card.js
+//                                   renderPostEchoRow (the row a top post is quoted
+//                                   with), large in the thread, default in Outputs
+//
+// A card (Matt, 2026-12-15: nothing is edited in it; the post component, not a
+// card of its own): `data-cfp-card` (its host), `data-cfp-preview` (the stretched
+// open button → openPostEditor, the click and the keyboard),
+// `data-cfp-image-generate` (the one shortcut left, when the network can't go out
+// without media), and `data-cfp-schedule` on the turn (→ proposeScheduling).
 //
 // Repaint contract (model.js): the thread is rebuilt with innerHTML; a card's
 // state is the draft (posts-store). What only the view holds (the card being
 // signalled) is module state here, never the DOM.
 
-import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3390";
-import { parseHashParams } from "../url-state.js?v=3390";
-import { iconFor } from "../file-kinds.js?v=3390";
+import { html, raw, escapeText, escapeHtml } from "../utils.js?v=3398";
+import { parseHashParams } from "../url-state.js?v=3398";
 import {
-  networkIcon,
   networkLabel,
   networkMeta,
   networksNamedIn,
   getConnectedProfiles,
   profileForNetwork,
-  renderAvatar,
-} from "../social-profiles.js?v=3390";
-import { validatePost, isPostValid } from "../post-validation.js?v=3390";
-import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3390";
+} from "../social-profiles.js?v=3398";
+import { validatePost, isPostValid } from "../post-validation.js?v=3398";
+import { getPosts, addPostDraft, subscribe as subscribePosts } from "../posts-store.js?v=3398";
 import {
   postDraftResult,
   postUserTurn,
   postAssistantMessage,
   reportDraftFailure,
   getThread,
-} from "../assistant.js?v=3390";
-import { withPendingChip } from "../draft-flow.js?v=3390";
-import { requireNetworkVoices } from "../network-voice-flow.js?v=3390";
-import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3390";
-import { startDraftImageFlow } from "../draft-image-flow.js?v=3390";
-import * as inlineQuestion from "../inline-question.js?v=3390";
-import { getSources, setSourceUse } from "../sources-stream.js?v=3390";
-import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3390";
-import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3390";
-import { openPostEditor } from "./post-editor.js?v=3390";
-import { proposeScheduling } from "./schedule-turn.js?v=3390";
-import { formatDayTime, postChip } from "./model.js?v=3390";
-import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3390";
-import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3390";
+} from "../assistant.js?v=3398";
+import { withPendingChip } from "../draft-flow.js?v=3398";
+import { requireNetworkVoices } from "../network-voice-flow.js?v=3398";
+import { requireConnectedProfiles } from "../connect-profiles-flow.js?v=3398";
+import { startDraftImageFlow } from "../draft-image-flow.js?v=3398";
+import * as inlineQuestion from "../inline-question.js?v=3398";
+import { getSources, setSourceUse } from "../sources-stream.js?v=3398";
+import { activeSessionId, getPanelView, subscribe as subscribePanel } from "../components/right-panel.js?v=3398";
+import { isChatFirst, turnPosts, versionOf, publishingOf, editingIn } from "./model.js?v=3398";
+import { openPostEditor } from "./post-editor.js?v=3398";
+import { proposeScheduling } from "./schedule-turn.js?v=3398";
+import { formatDayTime, postChip } from "./model.js?v=3398";
+import { revisionSummary, revisionGroupSummary } from "../draft-rewrite.js?v=3398";
+import { renderMessageBubble } from "../screens/session/thread-turns.js?v=3398";
+import { renderPostEchoRow } from "../components/top-post-card.js?v=3398";
 
 const postsWord = (n) => (n === 1 ? "1 post" : `${n} posts`);
 const dayTime = formatDayTime;
@@ -74,7 +76,7 @@ const listWords = (words) =>
 
 // Where a draft stands: in the chat (Ready / Needs a fix), or gone to Publishing
 // (scheduled here, or one of the other exits, read from schedule-store).
-export function cardState(post) {
+function cardState(post) {
   if (post.status === "scheduled")
     return {
       tone: "blue",
@@ -98,68 +100,69 @@ const needsMedia = (post) =>
 // What the view holds, not the store: the card just signalled.
 let signal = { id: null, until: 0 };
 
-// The card is a post at a glance (prod's week card in the calendar, aPub's
-// transcription of it): who posts it, an excerpt, a thumbnail, its state. The
-// state is named only when it says something (protopulse's rule): Ready is the
-// quiet default, a fix is one line with its reason. Nothing is edited here: the
-// whole card opens the editor on the right.
-
-// What keeps it from going out, in one line, and the one shortcut it allows.
-function renderCheck(post, locked) {
-  if (locked) return "";
-  const { errors, warnings } = validatePost(post);
-  const first = errors[0] || warnings[0];
-  if (!first) return "";
-  const media =
-    first.field === "media" && !post.isGeneratingImage && networkMeta(post.network)?.requiresMedia !== "video";
-  // Only the media missing is a next step: the warning, not the error.
-  const blocking = errors.some((e) => e.field !== "media");
-  return html`<p class="cfp-card__check${blocking ? " is-error" : ""}">
-    <i class="${blocking ? "ap-icon-error_fill" : "ap-icon-warning"}" aria-hidden="true"></i>
-    <span>${first.message}</span>
-    ${raw(
-      media
-        ? html`<button type="button" class="ap-button mermaid cfp-card__generate" data-cfp-image-generate="${post.id}">
-            <i class="ap-icon-sparkles-mermaid" aria-hidden="true"></i><span>Generate an image</span>
-          </button>`
-        : "",
-    )}
-  </p>`;
-}
-
-function renderThumb(post) {
-  if (post.isGeneratingImage)
-    return `<span class="cfp-card__thumb is-busy" aria-hidden="true"><i class="ap-icon-image"></i></span>`;
-  if (post.clipRef)
-    return `<span class="cfp-card__thumb" aria-hidden="true"><i class="ap-icon-file--video"></i></span>`;
-  const url = post.imageUrl || post.carousel?.[0];
-  return url ? html`<span class="cfp-card__thumb" aria-hidden="true"><img src="${url}" alt="" /></span>` : "";
-}
-
 const editorOn = () => {
   const v = getPanelView();
   return v?.name === "editor" ? v.props?.postId : null;
 };
 
-function renderCard(post) {
+const excerptOf = (post) =>
+  [...(post.text || []), post.hashtags?.length ? post.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ") : ""]
+    .filter(Boolean)
+    .join(" ");
+
+// What keeps it from going out, in one line, or where it went: the component's
+// stat line. Ready says nothing (protopulse's rule); a post that left always says
+// where. `action`: the one shortcut a card allows, Generate an image, when the
+// network can't go out without one.
+function stateOf(post) {
   const state = cardState(post);
   const locked = post.status === "scheduled";
+  const left = locked || !!publishingOf(post.id);
+  const { errors, warnings } = locked ? { errors: [], warnings: [] } : validatePost(post);
+  const first = left ? null : errors[0] || warnings[0];
+  if (!first) return { state, line: state.label === "Ready" ? "" : escapeText(state.label), action: "" };
+  // Only the media missing is a next step: the warning, not the error.
+  const blocking = errors.some((e) => e.field !== "media");
+  const media =
+    first.field === "media" && !post.isGeneratingImage && networkMeta(post.network)?.requiresMedia !== "video";
+  return {
+    state,
+    line: html`<span class="cfp-card__check${blocking ? " is-error" : ""}"
+      ><i class="${blocking ? "ap-icon-error_fill" : "ap-icon-warning"}" aria-hidden="true"></i
+      ><span>${first.message}</span></span
+    >`,
+    action: media
+      ? html`<button type="button" class="ap-button mermaid cfp-card__generate" data-cfp-image-generate="${post.id}">
+          <i class="ap-icon-sparkles-mermaid" aria-hidden="true"></i><span>Generate an image</span>
+        </button>`
+      : "",
+  };
+}
+
+// The post component (Matt, 2026-12-15: « reprendre la card des top posts en
+// agrandie »): renderPostEchoRow, the row a picked top post is quoted with, in
+// its large variant in the thread and its default size in Outputs. Its host keeps
+// what the thread needs: the id, the stretched open button, open / signalled.
+export function renderPostRow(post, { large = false, withAction = large } = {}) {
+  const { line, action } = stateOf(post);
+  const image = post.isGeneratingImage ? null : post.imageUrl || post.carousel?.[0] || null;
+  return renderPostEchoRow({
+    network: post.network,
+    excerpt: post.isRegenerating ? "Rewriting…" : excerptOf(post),
+    mediaType: post.clipRef ? "video" : image || post.isGeneratingImage ? "image" : "text",
+    image,
+    statsHtml: line,
+    actionHtml: withAction ? action : "",
+    className: large ? "top-post-echo--large" : "",
+  });
+}
+
+function renderCard(post) {
+  const { state } = stateOf(post);
   const profile = profileForNetwork(post.network);
   const name = profile?.name || networkLabel(post.network);
   const signalled = signal.id === post.id && Date.now() < signal.until;
   const open = editorOn() === post.id;
-  // The state says itself only when it says something: not the quiet default
-  // (Ready), and not when the check line under the words already gives the reason.
-  const check = renderCheck(post, locked);
-  // A post that already left (scheduled, in review, a draft in Publishing) always says where.
-  const left = locked || !!publishingOf(post.id);
-  const quiet = state.label === "Ready" || (!!check && !left);
-  const excerpt = [
-    ...(post.text || []),
-    post.hashtags?.length ? post.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ") : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
   return html`<article
     class="cfp-card${signalled ? " is-signalled" : ""}${open ? " is-open" : ""}"
     data-cfp-card="${post.id}"
@@ -173,19 +176,7 @@ function renderCard(post) {
         ? ""
         : `, ${state.label}`}"
     ></button>
-    <header class="cfp-card__head">
-      ${raw(renderAvatar({ photo: profile?.photo, initials: profile?.initials, network: post.network, size: 24 }))}
-      <span class="cfp-card__who">${name}</span>
-      <span class="cfp-card__net">${networkLabel(post.network)}</span>
-      ${raw(quiet ? "" : html`<span class="cfp-card__state is-${state.tone}">${state.label}</span>`)}
-    </header>
-    <div class="cfp-card__body">
-      <p class="cfp-card__text${post.isRegenerating ? " is-busy" : ""}">
-        ${post.isRegenerating ? "Rewriting…" : excerpt}
-      </p>
-      ${raw(renderThumb(post))}
-    </div>
-    ${raw(check)}
+    ${raw(renderPostRow(post, { large: true }))}
   </article>`;
 }
 

@@ -25,14 +25,18 @@
 // draft, a rejected, a published or a failed post, nor a post of a paused queue.
 // Their signatures don't move.
 
-import { scheduledQueue as SEED, APUB_POSTS, CHAT_FIRST_POSTS } from "./mocks.js?v=3390";
-import { createNotifier } from "./store-utils.js?v=3390";
-import { isFlagOn } from "./feature-flags.js?v=3390";
-import { isNewUser } from "./user-mode.js?v=3390";
-import { newId } from "./utils.js?v=3390";
-import { get as getCollection } from "./modules/apub/state/collections.js?v=3390";
+import { scheduledQueue as SEED, APUB_POSTS, CHAT_FIRST_POSTS } from "./mocks.js?v=3398";
+import { createNotifier } from "./store-utils.js?v=3398";
+import { isFlagOn } from "./feature-flags.js?v=3398";
+import { isNewUser } from "./user-mode.js?v=3398";
+import { newId } from "./utils.js?v=3398";
+import { profileForNetwork } from "./social-profiles.js?v=3398";
+import { get as getCollection } from "./modules/apub/state/collections.js?v=3398";
 
 const clone = (p) => ({ ...p, history: [...(p.history || [])] });
+// The seeds name a network, not an account: the one the chat would post with
+// (apub-bridge does the same), so the Calendar shows an account and Profiles filters it.
+const withProfile = (p) => ({ ...p, profileId: p.profileId ?? profileForNetwork(p.network)?.id ?? null });
 // FS chatFirstPosts (APub OFF): the same ten entries, as full scheduled posts
 // (toPost), so its Publishing reads them like the posts a chat sends, plus the
 // posts that already left a seeded chat (mocks/chat-first.js). A first-time
@@ -44,7 +48,7 @@ let posts = isFlagOn("aPub")
   : isFlagOn("chatFirstPosts")
     ? isNewUser()
       ? []
-      : [...SEED.map(toPost), ...CHAT_FIRST_POSTS.map(clone)]
+      : [...SEED.map(toPost), ...CHAT_FIRST_POSTS.map(clone)].map(withProfile)
     : SEED.slice();
 const notifier = createNotifier("schedule-store");
 

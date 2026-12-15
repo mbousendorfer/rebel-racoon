@@ -31,34 +31,31 @@
   gap: var(--ref-spacing-xs);
 }
 
-/* ── A card: a post at a glance (prod's calendar week card, as aPub draws
-   it): who posts it, an excerpt, a thumbnail, its state. The whole card is
-   the editor's open button; nothing is edited in it. ───────────────────── */
+/* ── A card: the post component (top-post-card.js renderPostEchoRow, its large
+   variant) on a host that opens the editor. The host adds no frame of its own:
+   the row is the card; the host only carries the hover, open and signal states. */
 
 .cfp-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxs);
-  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--sys-border-radius-md);
-  background: var(--ref-color-white);
+  border-radius: var(--ref-border-radius-md);
+}
+
+.cfp-card .top-post-echo {
   transition: border-color 0.15s ease;
 }
 
-.cfp-card:hover,
-.cfp-card:focus-within {
+.cfp-card:hover .top-post-echo,
+.cfp-card:focus-within .top-post-echo {
   border-color: var(--ref-color-electric-blue-100);
 }
 
 /* The card whose editor is open on the right. */
-.cfp-card.is-open {
+.cfp-card.is-open .top-post-echo {
   border-color: var(--ref-color-electric-blue-100);
   box-shadow: 0 0 0 1px var(--ref-color-electric-blue-100);
 }
 
-.cfp-card.is-signalled {
+.cfp-card.is-signalled .top-post-echo {
   animation: cfp-card-signal 2s ease-out;
 }
 
@@ -74,18 +71,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cfp-card,
-  .cfp-card.is-signalled {
+  .cfp-card .top-post-echo,
+  .cfp-card.is-signalled .top-post-echo {
     animation: none;
     transition: none;
   }
 }
 
-/* The stretched button over the whole card: the click and the keyboard. */
-.cfp-card__open {
+/* The stretched button over the whole card (and over an Outputs row): the click
+   and the keyboard. */
+.cfp-card__open,
+.cfp-info__post-open {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   padding: 0;
   border: 0;
   border-radius: inherit;
@@ -93,110 +92,25 @@
   cursor: pointer;
 }
 
-.cfp-card__open:focus-visible {
+.cfp-card__open:focus-visible,
+.cfp-info__post-open:focus-visible {
   outline: 2px solid var(--ref-color-electric-blue-100);
   outline-offset: 1px;
 }
 
-.cfp-card > :not(.cfp-card__open) {
+/* The one shortcut is a real button above the open button, at the end of the head. */
+.cfp-card .cfp-card__generate {
   position: relative;
-  pointer-events: none;
-}
-
-/* Who posts it: the account, its network on the avatar, then the state when it says something. */
-.cfp-card__head {
-  display: flex;
-  align-items: center;
-  gap: var(--ref-spacing-xs);
-  min-width: 0;
-}
-
-.cfp-card__who {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ref-color-grey-100);
-  font-size: var(--sys-text-style-body-bold-size);
-  line-height: var(--sys-text-style-body-bold-line-height);
-  font-weight: var(--sys-text-style-body-bold-weight);
-}
-
-.cfp-card__net {
-  flex-shrink: 0;
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
-}
-
-.cfp-card__state {
-  flex-shrink: 0;
+  z-index: 2;
   margin-left: auto;
-  color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
 }
 
-.cfp-card__state.is-red,
-.cfp-card__state.is-orange {
-  color: var(--ref-color-grey-100);
-  font-weight: var(--sys-text-style-caption-bold-weight);
-}
-
-.cfp-card__body {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--ref-spacing-sm);
-  padding-left: calc(24px + var(--ref-spacing-xs));
-}
-
-.cfp-card__text {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  color: var(--ref-color-grey-100);
-  font-size: var(--sys-text-style-body-size);
-  line-height: var(--sys-text-style-body-line-height);
-}
-
-.cfp-card__text.is-busy {
-  color: var(--ref-color-grey-80);
-}
-
-.cfp-card__thumb {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--sys-border-radius-sm);
-  background: var(--ref-color-grey-05);
-  color: var(--ref-color-grey-80);
-  overflow: hidden;
-}
-
-.cfp-card__thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* What keeps it from going out: one line, its reason, and the one shortcut. */
+/* The stat line: what keeps it from going out, its icon in the state's colour. */
 .cfp-card__check {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xxs) var(--ref-spacing-xs);
-  margin: 0;
-  padding-left: calc(24px + var(--ref-spacing-xs));
+  gap: var(--ref-spacing-xxs);
   color: var(--ref-color-grey-80);
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
 }
 
 .cfp-card__check > i {
@@ -206,12 +120,6 @@
 
 .cfp-card__check.is-error > i {
   color: var(--sys-color-error-text);
-}
-
-/* The shortcut is a real button above the card's open button. */
-.cfp-card .cfp-card__generate {
-  pointer-events: auto;
-  z-index: 1;
 }
 
 /* ── The schedule turn's surface (chat-first-schedule.css), shared look ──── */
@@ -400,6 +308,28 @@ button.cfp-chip:focus-visible {
   white-space: nowrap;
 }
 
-.cfp-info__state {
-  flex-shrink: 0;
+/* An Outputs row: the post component at its default size, out of its chat
+   geometry (the same reset as the Sources panel's top post), a smaller thumb. */
+.cfp-info__post {
+  position: relative;
+  margin: 0 calc(-1 * var(--ref-spacing-xs));
+  border-radius: var(--sys-border-radius-sm);
+}
+
+.cfp-info__post:hover {
+  background: var(--ref-color-grey-05);
+}
+
+.cfp-info__post .top-post-echo {
+  align-self: stretch;
+  max-width: none;
+  padding: var(--ref-spacing-xxs) var(--ref-spacing-xs);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.cfp-info__post .top-post-echo__thumb {
+  width: 48px;
 }

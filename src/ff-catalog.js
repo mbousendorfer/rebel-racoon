@@ -197,17 +197,17 @@ export const FLAGS = Object.freeze([
   {
     id: "chatFirstPosts",
     group: "Chat & drafts",
-    tip: "Posts are written, edited and scheduled in the thread: a card per draft, an editor on demand, a small panel of what the chat holds, and Publishing.",
+    tip: "Posts are written, edited and scheduled in the thread: a post per draft, a simple editor on demand, a small panel of what the chat holds, and Publishing.",
     label: "Chat-first posts",
     // OFF: the thread, the side panel and the Schedule modal as they are.
     // Explored from 2026-12-15 (docs/prompts/chat-first-posts.md, FEATURES « Chat-first posts »).
     default: false,
     hides:
-      "When ON, every draft lands in the thread as a card (one draft, one network) and is edited there; " +
-      "Preview opens an editor on the right with the network's faithful preview. The side panel becomes a " +
+      "When ON, every draft lands in the thread as a post (one draft, one network, the top posts' row, larger); " +
+      "a click opens a simple editor on the right, Edit or Preview. The side panel becomes a " +
       "small one, Outputs and Sources. No idea is created: I propose angles in the thread. When the drafts " +
       "are done I propose a scheduling turn in the thread, with a best-time heatmap. Scheduled posts land in " +
-      "Publishing (calendar and list), in both navs, unless APub is ON (its Publishing wins). " +
+      "Publishing, APub's Calendar without the agents, in both navs; with APub ON, APub's Publishing. " +
       "OFF: the « In this chat » panel, the Drafts panel and the Schedule modal.",
   },
   {

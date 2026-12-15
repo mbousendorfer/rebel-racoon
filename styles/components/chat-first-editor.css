@@ -19,7 +19,31 @@
   margin-left: auto;
 }
 
+/* Edit │ Preview, beside the title. */
+.cfp-editor__tabs {
+  margin-left: var(--ref-spacing-xs);
+}
+
+.cfp-editor__thumb {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-grey-05);
+  color: var(--ref-color-grey-80);
+  overflow: hidden;
+}
+
+.cfp-editor__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .cfp-editor__title {
+  margin: 0;
+  white-space: nowrap;
   font-size: var(--sys-text-style-h3-size);
   line-height: var(--sys-text-style-h3-line-height);
   font-weight: var(--sys-text-style-h3-weight);
@@ -46,9 +70,9 @@
   color: var(--ref-color-grey-100);
 }
 
-/* The preview is the post the network will show: the app's tooling around
-   post-card (select, action rail, feedback, generation context) stays out. The
-   image controls stay: they are the editor's media actions. */
+/* Preview is the post the network will show, alone: the app's tooling around
+   post-card (select, action rail, feedback, generation context) and its media
+   controls stay out (the image is edited in Edit). */
 .cfp-editor__preview .posts__row {
   display: block;
 }
@@ -63,9 +87,9 @@
 .cfp-editor__preview .posts__gencontext-panel,
 .cfp-editor__preview .posts__gencontext-check,
 .cfp-editor__preview .fb--strip,
-.cfp-editor.is-locked .posts__card-image-controls,
-.cfp-editor.is-locked .posts__card-media-empty,
-.cfp-editor.is-locked [data-post-first-comment-remove] {
+.cfp-editor__preview .posts__card-image-controls,
+.cfp-editor__preview .posts__card-media-empty,
+.cfp-editor__preview [data-post-first-comment-remove] {
   display: none;
 }
 

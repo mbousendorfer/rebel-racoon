@@ -8,34 +8,35 @@
 // draft lives in `form` and the panel is not rebuilt while it is open, so a
 // repaint (any store change) never eats what is being typed.
 
-import { html, raw, compactNumber, plural } from "../../../utils.js?v=3390";
-import { getPath } from "../../../router.js?v=3390";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3390";
-import { getPost, getPosts } from "../../../schedule-store.js?v=3390";
+import { html, raw, compactNumber, plural } from "../../../utils.js?v=3398";
+import { getPath } from "../../../router.js?v=3398";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3398";
+import { getPost, getPosts } from "../../../schedule-store.js?v=3398";
 import {
   getConnectedProfiles,
   getConnectedProfileById,
   networkMeta,
   networkLabel,
-} from "../../../social-profiles.js?v=3390";
-import { validatePost } from "../../../post-validation.js?v=3390";
-import { memberName } from "../../../org.js?v=3390";
-import { getContextById } from "../../../contexts-store.js?v=3390";
-import { agentOf } from "../agents/catalog.js?v=3390";
-import { getProposals } from "../state/proposals.js?v=3390";
-import { isOpen } from "../agents/needs-you.js?v=3390";
-import { agentAvatar, fixBlock, asPost, stripOf } from "../agents/pages.js?v=3390";
-import { renderListCard } from "../../../components/post-preview.js?v=3390";
-import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3390";
+} from "../../../social-profiles.js?v=3398";
+import { validatePost } from "../../../post-validation.js?v=3398";
+import { memberName } from "../../../org.js?v=3398";
+import { getContextById } from "../../../contexts-store.js?v=3398";
+import { agentOf } from "../agents/catalog.js?v=3398";
+import { isChatFirst, cardLink } from "../../../chat-first/model.js?v=3398";
+import { getProposals } from "../state/proposals.js?v=3398";
+import { isOpen } from "../agents/needs-you.js?v=3398";
+import { agentAvatar, fixBlock, asPost, stripOf } from "../agents/pages.js?v=3398";
+import { renderListCard } from "../../../components/post-preview.js?v=3398";
+import { list as listCollection, get as getItem, notesBetween } from "../state/collections.js?v=3398";
 import {
   requestOpen,
   notifyClose,
   bindOverlayDismissal,
   showOverlay,
   hideOverlay,
-} from "../../../modal-coordinator.js?v=3390";
-import * as D from "./dates.js?v=3390";
-import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3390";
+} from "../../../modal-coordinator.js?v=3398";
+import * as D from "./dates.js?v=3398";
+import { ui, readQuery, statusKey, STATUS_LABEL, ghostsIn, movesByPost, windowsByPost } from "./model.js?v=3398";
 import {
   avatar,
   tone,
@@ -47,7 +48,7 @@ import {
   check,
   select,
   keepFocus,
-} from "./view.js?v=3390";
+} from "./view.js?v=3398";
 
 let scrim = null;
 let panel = null;
@@ -175,6 +176,9 @@ const ORIGIN = (p) =>
     : p.origin?.kind === "agent"
       ? `Proposed by ${agentOf(p.origin.agent)?.name}`
       : "Created by hand";
+// FS chatFirstPosts: the chat opens scrolled to the post's card (?card=).
+const chatLink = (p) =>
+  isChatFirst() && p.origin.postId ? cardLink(p.origin.sessionId, p.origin.postId) : `/session/${p.origin.sessionId}`;
 const who = (id) => agentOf(id)?.name || (id === "system" ? "Agorapulse" : memberName(id));
 const HISTORY = {
   created: () => "Created",
@@ -244,6 +248,7 @@ function postPanel(id) {
   // A failed post the Guardian has a fix for: the fix, and the answers Needs you
   // gives it (Open the proposal, Retry with this fix: agents/index.js handles both).
   const fix =
+    ui.agents &&
     p.status === "failed" &&
     getProposals().find((x) => x.action === "fix-failed" && x.sourcePostId === p.id && x.post && isOpen(x));
   const fixSection = fix
@@ -274,7 +279,7 @@ function postPanel(id) {
     [
       "Origin",
       p.origin?.kind === "chat"
-        ? raw(html`Written in a chat · <a class="ap-link" href="#/session/${p.origin.sessionId}">Open the chat</a>`)
+        ? raw(html`Written in a chat · <a class="ap-link" href="#${chatLink(p)}">Open the chat</a>`)
         : p.origin?.kind === "clips"
           ? raw(html`Written in Clips · <a class="ap-link" href="#/clips/${p.origin.videoId}">Open the video</a>`)
           : ORIGIN(p),

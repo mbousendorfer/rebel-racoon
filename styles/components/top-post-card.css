@@ -506,6 +506,36 @@
   color: var(--ref-color-green-150);
 }
 
+/* Large: the post component of the thread (FS chatFirstPosts, a draft's card):
+   the same anatomy, the width of the thread, no bubble corner, a bigger thumb
+   and three lines of words. Three classes so it wins over .e-turn .top-post-echo
+   (chat.css) whatever the load order. */
+.ap-card.top-post-echo.top-post-echo--large {
+  align-self: stretch;
+  max-width: none;
+  gap: var(--ref-spacing-sm);
+  padding: var(--ref-spacing-sm);
+  border-radius: var(--ref-border-radius-md);
+}
+
+.top-post-echo--large .top-post-echo__thumb {
+  width: 96px;
+}
+
+/* A text post has no picture to show: no stand-in square in the thread. */
+.top-post-echo--large .top-post-echo__thumb--text {
+  display: none;
+}
+
+.top-post-echo--large .top-post-echo__excerpt {
+  -webkit-line-clamp: 3;
+  color: var(--ref-color-grey-100);
+}
+
+.top-post-echo--large .top-post-echo__stats:empty {
+  display: none;
+}
+
 /* "View on <network>" link — shared by the board card footer and the echo card
    head. Blue caption + the network's own icon; the label underlines on hover. */
 .top-post-view-on {

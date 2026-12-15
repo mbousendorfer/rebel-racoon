@@ -6,14 +6,14 @@
 //   renderPostEchoRow / renderTopPostEcho → one quoted post
 //   renderTopPostsWidget({ … }) → the single-select winners widget
 
-import { compactNumber, html, raw } from "../utils.js?v=3390";
+import { compactNumber, html, raw } from "../utils.js?v=3398";
 import {
   profileForNetwork,
   NETWORK_ICON_BY_PLATFORM,
   BRAND_INITIALS,
   networkLabel,
   networkMeta,
-} from "../social-profiles.js?v=3390";
+} from "../social-profiles.js?v=3398";
 
 // Ranking criteria the flow asks for (askRankCriterion). `compare` sorts descending by the decision-useful value (recent sorts
 // ascending by age). Always sorted so the strongest option for that lens is
@@ -198,7 +198,9 @@ export function renderTopPostCard(post, { className = "", statsHtml, heroHtml, c
  *   mediaType / image — the thumbnail; a glyph stands in when there is no image
  *   statsHtml — the one stat line, host-owned (`<b>` for what matters)
  *   actionHtml — the trailing control in the head (View on…, or a remove button)
- *   className — a host modifier on the row
+ *   className — a host modifier on the row. `top-post-echo--large`: the post
+ *     component of the chat-first thread (a draft's card, FS chatFirstPosts),
+ *     the width of its host, a bigger thumb, three lines of words
  */
 export function renderPostEchoRow({
   network,

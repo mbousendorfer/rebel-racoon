@@ -11,14 +11,14 @@
 // FS chatFirstPosts writes here too (its Publishing reads the same stock, and
 // reopens a post's chat by its origin), APub ON or not.
 
-import { addToQueue, deletePosts, getPosts, dayKey } from "./schedule-store.js?v=3390";
-import { showToast } from "./components/toast.js?v=3390";
-import { navigate } from "./router.js?v=3390";
-import { queueEntries } from "./schedule-engine.js?v=3390";
-import { isFlagOn } from "./feature-flags.js?v=3390";
-import { profileForNetwork, normalizeNetwork } from "./social-profiles.js?v=3390";
-import { list as listCollection, add as addToCollection } from "./modules/apub/state/collections.js?v=3390";
-import { newId } from "./utils.js?v=3390";
+import { addToQueue, deletePosts, getPosts, dayKey } from "./schedule-store.js?v=3398";
+import { showToast } from "./components/toast.js?v=3398";
+import { navigate } from "./router.js?v=3398";
+import { queueEntries } from "./schedule-engine.js?v=3398";
+import { isFlagOn } from "./feature-flags.js?v=3398";
+import { profileForNetwork, normalizeNetwork } from "./social-profiles.js?v=3398";
+import { list as listCollection, add as addToCollection } from "./modules/apub/state/collections.js?v=3398";
+import { newId } from "./utils.js?v=3398";
 
 // The text as it will go out: paragraphs, then hashtags, then the CTA — what
 // post-validation counts (usedCharacters), so a draft valid in the chat stays valid.
@@ -93,10 +93,11 @@ export function scheduledToast(message, slots, ids, onUndo) {
   showToast(message, {
     action: ids && [
       { label: "Undo", onClick: () => (undoFromChat(ids), onUndo?.()) },
-      // FS chatFirstPosts without APub: its own Publishing (no Calendar route then).
-      isFlagOn("aPub")
-        ? { label: "View in Calendar", onClick: () => navigate(`/calendar?date=${dayKey(first)}`) }
-        : { label: "View in Publishing", onClick: () => navigate("/publishing") },
+      // FS chatFirstPosts without APub: the same Calendar, named Publishing.
+      {
+        label: isFlagOn("aPub") ? "View in Calendar" : "View in Publishing",
+        onClick: () => navigate(`/calendar?date=${dayKey(first)}`),
+      },
     ],
   });
 }

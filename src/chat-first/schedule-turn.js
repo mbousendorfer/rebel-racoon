@@ -36,10 +36,10 @@
 // the dates from the start to the last slot (7 at least), a weekday header
 // toggles `skip[dow]` — the same field as Adjust's checkboxes.
 
-import { html, raw, fold, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3390";
-import { navigate } from "../router.js?v=3390";
-import { isFlagOn } from "../feature-flags.js?v=3390";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3390";
+import { html, raw, fold, formatDayLabel, formatTimeOfDay } from "../utils.js?v=3398";
+import { isFlagOn } from "../feature-flags.js?v=3398";
+import { navigate } from "../router.js?v=3398";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3398";
 import {
   planSlots,
   defaultStrategy,
@@ -48,28 +48,28 @@ import {
   networkOf,
   firstLine,
   CADENCES,
-} from "../schedule-engine.js?v=3390";
-import { getPreset, savePreset } from "../schedule-presets-store.js?v=3390";
-import { getContextById } from "../contexts-store.js?v=3390";
-import { canEdit } from "../playbook-access.js?v=3390";
-import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3390";
-import { sessionPlaybookId } from "../active-playbook.js?v=3390";
-import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3390";
-import { isPostValid } from "../post-validation.js?v=3390";
-import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3390";
-import { requireAccountFor } from "../components/connect-account-modal.js?v=3390";
-import { open as openAssign } from "../components/assign-modal.js?v=3390";
-import { open as openConfirm } from "../components/confirm-modal.js?v=3390";
+} from "../schedule-engine.js?v=3398";
+import { getPreset, savePreset } from "../schedule-presets-store.js?v=3398";
+import { getContextById } from "../contexts-store.js?v=3398";
+import { canEdit } from "../playbook-access.js?v=3398";
+import { writeFromChat, undoFromChat } from "../apub-bridge.js?v=3398";
+import { sessionPlaybookId } from "../active-playbook.js?v=3398";
+import { networkLabel, networkIcon, networksNamedIn, normalizeNetwork } from "../social-profiles.js?v=3398";
+import { isPostValid } from "../post-validation.js?v=3398";
+import { MEMBERS, EXTERNAL_REVIEWERS, getReviewer } from "../org.js?v=3398";
+import { requireAccountFor } from "../components/connect-account-modal.js?v=3398";
+import { open as openAssign } from "../components/assign-modal.js?v=3398";
+import { open as openConfirm } from "../components/confirm-modal.js?v=3398";
 import {
   getThread,
   postChatFirstTurn,
   updateChatFirstTurn,
   postUserTurn,
   postAssistantMessage,
-} from "../assistant.js?v=3390";
-import { activeSessionId } from "../components/right-panel.js?v=3390";
-import { closePostEditor } from "./post-editor.js?v=3390";
-import { publishingOf, formatDayTime, postChip } from "./model.js?v=3390";
+} from "../assistant.js?v=3398";
+import { activeSessionId } from "../components/right-panel.js?v=3398";
+import { closePostEditor } from "./post-editor.js?v=3398";
+import { publishingOf, formatDayTime, postChip } from "./model.js?v=3398";
 
 // The schedule modal's choices (schedule-modal.js keeps its own copy: it is the
 // flag-OFF surface and doesn't export them).
@@ -739,6 +739,10 @@ function renderResult(message, sid) {
         <p class="cfp-turn__say">Undone. ${n === 1 ? "The post is" : `The ${n} posts are`} back in this chat.</p>
       </div>
     </div>`;
+  // Where Publishing shows them: the week of the first one the stock dated (a
+  // draft or a review without a date sits under « No date »).
+  const dates = message.postIds.map((id) => publishingOf(id)?.when).filter((w) => w != null);
+  const landed = dates.length ? Math.min(...dates) : null;
   // The posts that left, each at its smallest with where it went.
   const whenOf = new Map((message.slots || []).map((sl) => [sl.postId, sl.when]));
   const where = (p) =>
@@ -771,7 +775,7 @@ function renderResult(message, sid) {
             : html`<button
                 type="button"
                 class="ap-link"
-                data-cfp-schedule-view="${first ? new Date(mondayOf(first)).toLocaleDateString("en-CA") : ""}"
+                data-cfp-schedule-view="${landed ? new Date(mondayOf(landed)).toLocaleDateString("en-CA") : ""}"
               >
                 View in Publishing
               </button>`,
@@ -942,11 +946,13 @@ document.addEventListener("click", (event) => {
   const t = event.target;
   const view = t.closest("[data-cfp-schedule-view]");
   // Publishing opens on the week the first post went to: where it was placed.
-  // With aPub, Publishing is APub's: its Calendar's week holds the post.
+  // Publishing is the Calendar (APub's, or without the agents under this FS).
+  // Undated (saved as draft, in review): APub's Drafts, else the Calendar's List,
+  // which holds them under « No date ».
   if (view) {
     const week = view.dataset.cfpScheduleView;
-    if (isFlagOn("aPub")) return navigate(`/calendar?view=week${week ? `&date=${week}` : ""}`);
-    return navigate(`/publishing${week ? `?week=${week}` : ""}`);
+    if (week) return navigate(`/calendar?view=week&date=${week}`);
+    return navigate(isFlagOn("aPub") ? "/drafts" : "/calendar?view=list");
   }
   const undo = t.closest("[data-cfp-schedule-undo]");
   if (undo) {

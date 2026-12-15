@@ -10,18 +10,24 @@
 //   day     the day panel; post  the post panel (panel.js)
 // In memory (`ui`, lost on reload like every APub store): the search text, the
 // display options, the saved views, the open menu, the List's selection.
+// `ui.agents`: the handler's ctx.agents (screen.js). False under FS
+// chatFirstPosts without aPub: every agent's mark below reads nothing (no ghost,
+// no « Moved by », no send window, no « On hold »), nor do the brakes and the
+// Guardian's fix in the post panel.
 
-import { getPath } from "../../../router.js?v=3390";
-import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3390";
-import { fold } from "../../../utils.js?v=3390";
-import { getPosts, getPost } from "../../../schedule-store.js?v=3390";
-import { getConnectedProfiles } from "../../../social-profiles.js?v=3390";
-import { MEMBERS, CURRENT_USER } from "../../../org.js?v=3390";
-import { getProposals } from "../state/proposals.js?v=3390";
-import { stillMoved } from "../agents/needs-you.js?v=3390";
-import * as D from "./dates.js?v=3390";
+import { getPath } from "../../../router.js?v=3398";
+import { parseHashParams, setHashQuery } from "../../../url-state.js?v=3398";
+import { fold } from "../../../utils.js?v=3398";
+import { getPosts, getPost } from "../../../schedule-store.js?v=3398";
+import { getConnectedProfiles } from "../../../social-profiles.js?v=3398";
+import { MEMBERS, CURRENT_USER } from "../../../org.js?v=3398";
+import { getProposals } from "../state/proposals.js?v=3398";
+import { stillMoved, sendWindow } from "../agents/needs-you.js?v=3398";
+import { holdReason as agentHold } from "../agents/state.js?v=3398";
+import * as D from "./dates.js?v=3398";
 
 export const ui = {
+  agents: true,
   search: "",
   filtersOpen: false,
   pop: null,
@@ -185,10 +191,12 @@ const matches = (q, p) => {
 
 // The posts a view shows. The List adds the undated posts of the picked statuses
 // (drafts, and a post sent for review from a chat, To approve without a date).
+// Without the agents (FS chatFirstPosts) there is no Drafts page: the List
+// always holds them, under « No date ».
 export function postsFor(q, days) {
   const [from, to] = bounds(days);
   const dated = getPosts({ from, to }).filter((p) => matches(q, p));
-  if (q.view !== "list" || !q.filters.status.length) return dated;
+  if (q.view !== "list" || (ui.agents && !q.filters.status.length)) return dated;
   return dated.concat(getPosts().filter((p) => p.when == null && matches(q, p)));
 }
 
@@ -205,6 +213,7 @@ export const assignedToMe = () =>
 // the week's plan (To approve), or a better slot for a post (Guardian). Hidden by
 // any filter but Profiles and the search, except the plan under To approve.
 export function ghostsIn(q, from, to) {
+  if (!ui.agents) return [];
   const search = fold(ui.search.trim());
   const others = activeFilterCount(q) - (q.filters.status.length ? 1 : 0);
   return getProposals({ from, to, status: "pending" }).filter((x) => {
@@ -220,6 +229,7 @@ export const ghostNetwork = (x) => x.post?.network || getPost(x.sourcePostId)?.n
 
 // A post an agent moved alone: its done proposal, by post id.
 export function movesByPost() {
+  if (!ui.agents) return new Map();
   return new Map(
     getProposals({ status: "done" })
       .filter((x) => x.sourcePostId && ["best-slot", "clear-clash"].includes(x.action) && stillMoved(x))
@@ -230,5 +240,5 @@ export const movedFrom = (x) => x.history.find((h) => h.from != null)?.from ?? n
 
 // The send window (agents/needs-you.js, one reading for both) and the « On hold »
 // reason (agents/state.js).
-export { sendWindow as windowsByPost } from "../agents/needs-you.js?v=3390";
-export { holdReason } from "../agents/state.js?v=3390";
+export const windowsByPost = (now) => (ui.agents ? sendWindow(now) : new Map());
+export const holdReason = (p) => (ui.agents ? agentHold(p) : null);

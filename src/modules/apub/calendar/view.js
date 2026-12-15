@@ -18,23 +18,23 @@
 // Beside them, not a hook: « On hold » on a post that won't go out at its time,
 // and the brakes (Pause all, the critical alert) said once above the view.
 
-import { html, raw, plural } from "../../../utils.js?v=3390";
+import { html, raw, plural } from "../../../utils.js?v=3398";
 import {
   getConnectedProfiles,
   getAccountById,
   renderAvatar,
   networkLabel,
   NETWORK_ICON_BY_PLATFORM,
-} from "../../../social-profiles.js?v=3390";
-import { memberName } from "../../../org.js?v=3390";
-import { renderEmptyState } from "../../../components/empty-state.js?v=3390";
-import { notesBetween } from "../state/collections.js?v=3390";
-import { agentOf } from "../agents/catalog.js?v=3390";
-import { HOOKS } from "../hooks.js?v=3390";
-import { STOP_REASONS } from "../agents/actions.js?v=3390";
-import { brakes, agentAvatar, asPost, stripOf } from "../agents/pages.js?v=3390";
-import { renderListCard } from "../../../components/post-preview.js?v=3390";
-import * as D from "./dates.js?v=3390";
+} from "../../../social-profiles.js?v=3398";
+import { memberName } from "../../../org.js?v=3398";
+import { renderEmptyState } from "../../../components/empty-state.js?v=3398";
+import { notesBetween } from "../state/collections.js?v=3398";
+import { agentOf } from "../agents/catalog.js?v=3398";
+import { HOOKS } from "../hooks.js?v=3398";
+import { STOP_REASONS } from "../agents/actions.js?v=3398";
+import { brakes, agentAvatar, asPost, stripOf } from "../agents/pages.js?v=3398";
+import { renderListCard } from "../../../components/post-preview.js?v=3398";
+import * as D from "./dates.js?v=3398";
 import {
   ui,
   VIEWS,
@@ -56,7 +56,7 @@ import {
   hasFilters,
   profileOn,
   assignedToMe,
-} from "./model.js?v=3390";
+} from "./model.js?v=3398";
 
 export const NOTE_COLORS = ["yellow", "purple", "pink", "red", "blue", "green", "orange", "mint", "cyan", "grey"];
 // One status tone per post, prod's (list-status.tones.ts): it colours the card's
@@ -1100,7 +1100,7 @@ export function renderPage(q) {
         </p>`
       : "";
   return html`<div class="apub-cal" data-apub-cal-root>
-    ${raw(brakes())} ${raw(toolbar(q, days))} ${raw(filterBar(q))} ${raw(bulkBar(q, ctx))} ${raw(note)}
+    ${raw(ui.agents ? brakes() : "")} ${raw(toolbar(q, days))} ${raw(filterBar(q))} ${raw(bulkBar(q, ctx))} ${raw(note)}
     <div class="apub-cal__view is-${q.view}">${raw(body)}</div>
   </div>`;
 }

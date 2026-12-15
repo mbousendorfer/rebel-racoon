@@ -24,25 +24,28 @@
 // (levels, Pause all, the alert) repaints the page.
 //
 // Flag OFF: /calendar and /drafts stay the New Nav's placeholders; the other
-// routes go home.
+// routes go home. FS chatFirstPosts with aPub OFF: /calendar is its Publishing,
+// the Calendar with the agents cut (ctx.agents false): no brake in the topbar,
+// no Needs you counter, no other surface's handler, no hook handed to the agents;
+// the Calendar reads ctx.agents for its marks (calendar/model.js).
 
-import { navigate, getPath } from "../../router.js?v=3390";
-import { isFlagOn } from "../../feature-flags.js?v=3390";
-import { parseHashParams } from "../../url-state.js?v=3390";
-import { setTopbarActions } from "../../components/topbar.js?v=3390";
-import { renderSidebar } from "../../components/sidebar.js?v=3390";
-import { renderPlaceholder } from "../../screens/placeholder.js?v=3390";
-import { subscribe as subscribePosts } from "../../schedule-store.js?v=3390";
-import { subscribe as subscribeTopics } from "../../topics-store.js?v=3390";
-import { subscribe as subscribeProposals } from "./state/proposals.js?v=3390";
-import { subscribe as subscribeCollections } from "./state/collections.js?v=3390";
-import { subscribe as subscribeAgents, isPaused } from "./agents/state.js?v=3390";
-import { HOOK_SELECTOR } from "./hooks.js?v=3390";
-import { needsYouCount } from "./agents/needs-you.js?v=3390";
-import * as calendar from "./calendar/index.js?v=3390";
-import * as drafts from "./drafts/index.js?v=3390";
-import * as assets from "./assets/index.js?v=3390";
-import * as agents from "./agents/index.js?v=3390";
+import { navigate, getPath } from "../../router.js?v=3398";
+import { isFlagOn } from "../../feature-flags.js?v=3398";
+import { parseHashParams } from "../../url-state.js?v=3398";
+import { setTopbarActions } from "../../components/topbar.js?v=3398";
+import { renderSidebar } from "../../components/sidebar.js?v=3398";
+import { renderPlaceholder } from "../../screens/placeholder.js?v=3398";
+import { subscribe as subscribePosts } from "../../schedule-store.js?v=3398";
+import { subscribe as subscribeTopics } from "../../topics-store.js?v=3398";
+import { subscribe as subscribeProposals } from "./state/proposals.js?v=3398";
+import { subscribe as subscribeCollections } from "./state/collections.js?v=3398";
+import { subscribe as subscribeAgents, isPaused } from "./agents/state.js?v=3398";
+import { HOOK_SELECTOR } from "./hooks.js?v=3398";
+import { needsYouCount } from "./agents/needs-you.js?v=3398";
+import * as calendar from "./calendar/index.js?v=3398";
+import * as drafts from "./drafts/index.js?v=3398";
+import * as assets from "./assets/index.js?v=3398";
+import * as agents from "./agents/index.js?v=3398";
 
 const SURFACES = {
   upnext: [agents, "Up next"],
@@ -64,7 +67,9 @@ const cleanups = [];
 
 export function renderApub(surface) {
   return (params, el) => {
-    if (!isFlagOn("aPub")) {
+    const agentsOn = isFlagOn("aPub");
+    const bare = !agentsOn && surface === "calendar" && isFlagOn("chatFirstPosts");
+    if (!agentsOn && !bare) {
       const path = getPath();
       if (surface === "calendar" || surface === "drafts") renderPlaceholder(path)(params, el);
       else navigate("/");
@@ -72,7 +77,7 @@ export function renderApub(surface) {
     }
     const [handler] = SURFACES[surface];
     target = el;
-    ctx = { surface, params, query: parseHashParams(), path: getPath() };
+    ctx = { surface, params, query: parseHashParams(), path: getPath(), agents: agentsOn };
     mount();
     paint(handler);
     return teardown;
@@ -83,16 +88,17 @@ let navCount = -1;
 function paint(handler = SURFACES[ctx.surface][0]) {
   if (!target?.isConnected) return;
   // The nav's Up next counter follows Needs you.
-  if (navCount !== (navCount = needsYouCount())) renderSidebar();
+  if (ctx.agents && navCount !== (navCount = needsYouCount())) renderSidebar();
   topbar();
   handler.render(target, ctx);
-  for (const h of HANDLERS) h.overlay?.(ctx);
+  for (const h of handlers()) h.overlay?.(ctx);
 }
 
 // The title, and the brake on every Publishing page, the agents page included.
 // Paused, the brakes notice says it with Resume, on Up next, the plan, the
 // agents, the Activity and the Calendar. The agents handle the click.
 function topbar() {
+  if (!ctx.agents) return setTopbarActions(ctx.path, "", { left: `<h1 class="app-topbar__title">Publishing</h1>` });
   const brake = isPaused()
     ? ""
     : `<button type="button" class="ap-button stroked grey" data-apub-ag-pause><i class="ap-icon-pause" aria-hidden="true"></i><span>Pause all publishing</span></button>`;
@@ -112,12 +118,15 @@ function mount() {
 }
 
 function dispatch(type, e) {
-  const hook = type === "click" && !e.target.closest?.("summary") && e.target.closest?.(HOOK_SELECTOR);
+  const hook = ctx.agents && type === "click" && !e.target.closest?.("summary") && e.target.closest?.(HOOK_SELECTOR);
   if (hook) return agents.onHook?.(e, hook, ctx);
-  for (const h of HANDLERS) h[method(type)]?.(e, ctx);
+  for (const h of handlers()) h[method(type)]?.(e, ctx);
 }
 
 function teardown() {
   for (const off of cleanups.splice(0)) off();
   for (const h of HANDLERS) h.unmount?.();
 }
+
+// Without the agents (FS chatFirstPosts), the Calendar is the only surface.
+const handlers = () => (ctx?.agents === false ? [calendar] : HANDLERS);
