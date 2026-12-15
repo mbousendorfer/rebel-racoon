@@ -141,6 +141,20 @@ Maquettes, parcours comptés et matrice de couverture du scheduling : l'artifact
 >
 > **Ta mission :** l'écran `/publishing` de ce FS, dans ses fichiers seulement : calendrier et liste des posts à venir à partir d'aujourd'hui (et ceux sans date : drafts, en relecture), lus dans `schedule-store`, filtrables par réseau et par Playbook ; un post s'ouvre et **rouvre son chat** (`origin.sessionId`, focus sur sa card). Pas d'agents, pas de queues, pas de Library : c'est la version minimale. Avec `aPub` ON, rien de ce FS ne s'affiche. Un commit, seulement la sous-section Publishing.
 
+## Design lead — relecture continue (ajouté le 2026-12-15, demandé par Matt)
+
+> _[Contexte commun]_ + **Direction retenue : _[idem]_**
+>
+> **Ta mission :** tu es le designer UI/UX senior du FS. Tu relis chaque P3 dès qu'elle arrive sur `main` et tu tiens la cohérence d'un seul flow : la card du fil, le panneau d'édition, le tour de scheduling et Publishing doivent se lire comme une seule expérience (hiérarchie, densité, états, ton, vocabulaire, gestes).
+>
+> - **Relis dans le navigateur**, flag ON, les 4 parcours du Prompt 1 sur ce qui a atterri. Passe `/impeccable` (critique), `better-interface` et `ux-heuristics` comme checklists ; les règles Agorapulse (`/design-guidelines`, `~/.claude/CLAUDE.md`) priment. Mesure les éléments frères (bordure, rayon, retrait) avant de conclure.
+> - **Couvre** : états vides, d'erreur, de chargement et verrouillés ; clavier et focus ; la copy (`/stop-slop`, Archie à la 1re personne, pas de tirets cadratins) ; les écarts à la direction retenue.
+> - **Corrige toi-même** ce qui est dans les fichiers d'une session terminée (§23 « Qui possède quoi »). Ne touche jamais les fichiers d'une session encore en cours : écris-lui tes remarques (dans le dossier de notes partagées, `design-lead.md`), elle les reprend.
+> - **Ce qui est une décision de Matt** (un comportement, un choix produit) se pose en question, jamais en correction.
+> - Publie un **artifact de critique** par passe (constats classés, captures avant / après de ce que tu as corrigé), un commit par passe, merge sur `main` comme les autres.
+>
+> Tu conduis ensuite le Prompt 4.
+
 ## Prompt 4 — Polish, audit, docs (après 3a à 3d)
 
 > _[Contexte commun]_
