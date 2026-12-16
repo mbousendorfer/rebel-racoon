@@ -19,23 +19,23 @@ import {
   setPostStatus,
   deletePosts,
   dayKey,
-} from "../../../schedule-store.js?v=3425";
+} from "../../../schedule-store.js?v=3427";
 import {
   getTopicsForFeed,
   getTopicById,
   markUsed,
   triageSnapshot,
   restoreTriage,
-} from "../../../topics-store.js?v=3425";
-import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3425";
-import { getContexts } from "../../../contexts-store.js?v=3425";
-import { getPreset } from "../../../schedule-presets-store.js?v=3425";
-import { PER_NETWORK_OPTIMAL, FALLBACK_OPTIMAL, CADENCES } from "../../../schedule-engine.js?v=3425";
-import { networkLabel } from "../../../social-profiles.js?v=3425";
-import { newId, formatDayLabel, formatTimeOfDay } from "../../../utils.js?v=3425";
-import { navigate } from "../../../router.js?v=3425";
-import { showToast } from "../../../components/toast.js?v=3425";
-import { useTopicInChat } from "../../../topic-flow.js?v=3425";
+} from "../../../topics-store.js?v=3427";
+import { getFeedForPlaybook } from "../../../topic-feeds-store.js?v=3427";
+import { getContexts } from "../../../contexts-store.js?v=3427";
+import { getPreset } from "../../../schedule-presets-store.js?v=3427";
+import { PER_NETWORK_OPTIMAL, FALLBACK_OPTIMAL, CADENCES } from "../../../schedule-engine.js?v=3427";
+import { networkLabel } from "../../../social-profiles.js?v=3427";
+import { newId, formatDayLabel, formatTimeOfDay } from "../../../utils.js?v=3427";
+import { navigate } from "../../../router.js?v=3427";
+import { showToast } from "../../../components/toast.js?v=3427";
+import { useTopicInChat } from "../../../topic-flow.js?v=3427";
 import {
   getProposals,
   getProposal,
@@ -47,12 +47,12 @@ import {
   snooze,
   undo,
   reopen,
-} from "../state/proposals.js?v=3425";
-import { list } from "../state/collections.js?v=3425";
-import { agentOf, GUARDRAILS } from "./catalog.js?v=3425";
-import * as E from "./engine.js?v=3425";
-import { getLevels, mayPublishAlone, isPaused, setAlert, letGo, holdReason } from "./state.js?v=3425";
-import { stillMoved } from "./needs-you.js?v=3425";
+} from "../state/proposals.js?v=3427";
+import { list } from "../state/collections.js?v=3427";
+import { agentOf, GUARDRAILS } from "./catalog.js?v=3427";
+import * as E from "./engine.js?v=3427";
+import { getLevels, mayPublishAlone, setAlert, letGo, holdReason, works } from "./state.js?v=3427";
+import { stillMoved } from "./needs-you.js?v=3427";
 
 // What the Topic's history says when you approve a post made from it here
 // (markUsed's default note is the chat's « Used in a chat as a source. »).
@@ -232,7 +232,10 @@ function actAlone(id, note) {
 
 // Switching an action to Act resolves what it had waiting, with the reason.
 export function resolveToAct(actionId) {
-  const open = getProposals({ action: actionId }).filter((x) => E.isOpen(x, Date.now()));
+  // An agent that is off, or not on that Playbook, acts on nothing: its level waits for it.
+  const open = getProposals({ action: actionId }).filter(
+    (x) => E.isOpen(x, Date.now()) && works(x.agent, x.playbookId),
+  );
   const done = open.map((x) => actAlone(x.id, "You switched this action to Act")).filter(Boolean);
   return done.length;
 }
@@ -311,7 +314,8 @@ function matchAsk(ask = "", x) {
 function noteChoice(x, angle) {
   const key = `${x.playbookId}|${x.post.network}|${angle}`;
   choices.set(key, (choices.get(key) || 0) + 1);
-  if (choices.get(key) !== 2) return;
+  // Trends proposes the rule: not when it's off, or kept off this Playbook.
+  if (choices.get(key) !== 2 || !works("trends", x.playbookId)) return;
   const exists = getProposals({ action: "voice-rule", playbookId: x.playbookId }).some(
     (r) => r.rule?.network === x.post.network && E.isOpen(r, Date.now()),
   );
@@ -398,7 +402,7 @@ export function newPlan(weekStart) {
   const v = Math.max(0, ...getProposals({ planId }).map((x) => x.planVersion || 0)) + 1;
   let ww = w;
   const made = [];
-  for (const c of getContexts()) {
+  for (const c of getContexts().filter((c) => works("planner", c.id))) {
     const items = E.planner(ww, weekStart, c.id, v);
     made.push(...items);
     ww = { ...ww, proposals: [...ww.proposals, ...items.map((x) => ({ ...x, status: "pending" }))] };
@@ -446,6 +450,8 @@ export function undoDone(id) {
 function produce(list, quiet) {
   const done = [];
   for (const fields of list) {
+    // An agent turned off, or kept off a Playbook, proposes nothing there.
+    if (!works(fields.agent, fields.playbookId)) continue;
     const open = getProposals().filter((x) => E.isOpen(x, Date.now()) && E.isCard(x)).length;
     if (E.isCard(fields) && open >= E.OPEN_CARDS) continue;
     const x = addProposal(fields);
@@ -463,6 +469,7 @@ function say(x) {
 
 function fillSoon() {
   const queue = list("queues").find((q) => !q.paused);
+  if (!queue) return;
   const profileId = queue?.profileIds[0];
   const w = world();
   const used = E.cited(w);
@@ -470,8 +477,9 @@ function fillSoon() {
     .filter((p) => p.playbookId && !used.has(p.id))
     .sort((a, b) => (b.metrics?.impressions || 0) - (a.metrics?.impressions || 0))[0];
   const when = Math.ceil((Date.now() + 9 * MIN) / MIN) * MIN;
-  if (!src || E.loadOn(w, profileId, when) >= GUARDRAILS.postsPerProfilePerDay) return;
-  produce(
+  if (!src || !works("recycler", src.playbookId) || E.loadOn(w, profileId, when) >= GUARDRAILS.postsPerProfilePerDay)
+    return;
+  const [x] = produce(
     [
       {
         agent: "recycler",
@@ -496,11 +504,15 @@ function fillSoon() {
     ],
     true,
   );
-  showToast(
-    E.levelOf(getLevels(), "fill-queue") === "act" && !isPaused()
-      ? "Recycler filled an empty slot. It goes out in 10 minutes unless you stop it."
-      : "Recycler proposed a post for an empty slot.",
-  );
+  // Said from what happened: acted alone, held by a brake, or proposed.
+  if (x)
+    showToast(
+      x.status === "done"
+        ? "Recycler filled an empty slot. It goes out in 10 minutes unless you stop it."
+        : x.history.at(-1)?.kind === "held"
+          ? say(x)
+          : "Recycler proposed a post for an empty slot.",
+    );
 }
 
 function failOne() {

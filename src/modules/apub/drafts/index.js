@@ -14,7 +14,7 @@
 // (`?post=<id>`, P3a); a draft written in a chat links back to its chat.
 // Filters, selection and folded categories are this page's state, in memory.
 
-import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3425";
+import { html, raw, fold, plural, formatDayLabel, newId } from "../../../utils.js?v=3427";
 import {
   getPosts,
   getPost,
@@ -23,23 +23,23 @@ import {
   setLabels,
   duplicatePost,
   deletePosts,
-} from "../../../schedule-store.js?v=3425";
-import { list, add, update, remove } from "../state/collections.js?v=3425";
-import { agentOf } from "../agents/catalog.js?v=3425";
-import { memberName } from "../../../org.js?v=3425";
+} from "../../../schedule-store.js?v=3427";
+import { list, add, update, remove } from "../state/collections.js?v=3427";
+import { agentOf } from "../agents/catalog.js?v=3427";
+import { memberName } from "../../../org.js?v=3427";
 import {
   NETWORK_LABEL,
   getAccountById,
   profileForNetwork,
   normalizeNetwork,
   renderAvatar,
-} from "../../../social-profiles.js?v=3425";
-import { setHashQuery } from "../../../url-state.js?v=3425";
-import { open as confirm } from "../../../components/confirm-modal.js?v=3425";
-import { open as askName } from "../../../components/rename-modal.js?v=3425";
-import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3425";
-import { openDialog, closeDialog } from "../assets/dialog.js?v=3425";
-import * as M from "../menu.js?v=3425";
+} from "../../../social-profiles.js?v=3427";
+import { setHashQuery } from "../../../url-state.js?v=3427";
+import { open as confirm } from "../../../components/confirm-modal.js?v=3427";
+import { open as askName } from "../../../components/rename-modal.js?v=3427";
+import { dsSelect, bindSelectDismiss } from "../../../screens/clips/shared.js?v=3427";
+import { openDialog, closeDialog } from "../assets/dialog.js?v=3427";
+import * as M from "../menu.js?v=3427";
 
 const NONE = "none"; // the "No category" group
 const f = { q: "", profile: "", type: "", creator: "", label: "" };

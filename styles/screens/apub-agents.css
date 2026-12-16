@@ -437,29 +437,12 @@
   padding: var(--ref-spacing-sm);
 }
 
-.apub-ag__net {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ref-spacing-xxs);
-  min-width: 0;
-  font-size: var(--sys-text-style-caption-size);
-  line-height: var(--sys-text-style-caption-line-height);
-}
-.apub-ag__net i {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-
 .apub-ag__text {
   white-space: pre-line;
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-.apub-ag__activity .apub-ag__text {
-  -webkit-line-clamp: 6;
 }
 
 /* A post to write: its angle as the title. */
@@ -564,21 +547,13 @@
   max-width: calc(840px + 2 * var(--ref-spacing-lg));
 }
 
-/* ── Activity, and what the agents did alone ── */
-.apub-ag__alone,
-.apub-ag__activity {
+/* ── What the agents did alone (Up next's « See them ») ── */
+.apub-ag__alone {
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
-}
-
-.apub-ag > .apub-ag__activity {
-  padding: 0 var(--ref-spacing-md);
-  border: 1px solid var(--ref-color-grey-20);
-  border-radius: var(--ref-border-radius-md);
-  background: var(--ref-color-white);
 }
 
 .apub-ag__arow {
@@ -589,7 +564,7 @@
   padding: var(--ref-spacing-sm) 0;
   border-bottom: 1px solid var(--ref-color-grey-20);
 }
-.apub-ag__activity .apub-ag__arow:last-child {
+.apub-ag__alone .apub-ag__arow:last-child {
   border-bottom: 0;
 }
 
@@ -601,12 +576,6 @@
 
 .apub-ag__arow .apub-ag__topic {
   color: var(--ref-color-grey-80);
-}
-
-.apub-ag__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ref-spacing-xs);
 }
 
 /* ── The week's plan ── */
@@ -702,159 +671,449 @@
   margin-top: 0;
 }
 
-/* ── Agents ── */
-.apub-ag__presets {
+/* ── Agents and Activity (team.js): prod's agentic-Inbox agent card, agent page and
+   activity log, with Publishing's layer (levels, Playbooks, limits). ── */
+.apub-team {
+  gap: var(--ref-spacing-md);
+  container-type: inline-size;
+}
+
+.apub-team h2,
+.apub-team h3,
+.apub-team h4,
+.apub-team p,
+.apub-team dl,
+.apub-team dd {
+  margin: 0;
+}
+
+.apub-team__tabs {
+  align-self: stretch;
+}
+
+.apub-team__summary,
+.apub-team__does,
+.apub-team__hint {
+  color: var(--ref-color-grey-80);
+}
+
+.apub-team__hint {
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+/* The presets: one white block, the sentence on the left, the control on the right. */
+.apub-team__presets {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--ref-spacing-md);
-  padding: var(--ref-spacing-md);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
   border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--ref-border-radius-md);
   background: var(--ref-color-white);
 }
-.apub-ag__presets > div:first-child {
+.apub-team__presets > div:first-child {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-xxs);
+  gap: var(--ref-spacing-xxxs);
   max-width: 72ch;
 }
-.apub-ag__presets .ap-segmented-control {
+.apub-team__presets h2 {
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+}
+.apub-team__presets .ap-segmented-control {
   flex: none;
 }
 
-.apub-ag__split {
+/* Prod's agent card (agent-card.component.scss): three a row, two when the page is under 1000px. */
+.apub-team__grid {
   display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ref-spacing-sm);
 }
-
-.apub-ag__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxs);
+@container (width < 1000px) {
+  .apub-team__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.apub-ag__listitem {
+.apub-team__card {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   gap: var(--ref-spacing-xs);
   padding: var(--ref-spacing-sm);
   border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--ref-border-radius-md);
   background: var(--ref-color-white);
-  color: var(--ref-color-grey-100);
-  text-decoration: none;
 }
 
-.apub-ag__listitem:hover {
-  border-color: var(--ref-color-electric-blue-100);
-}
-
-/* Selected: the DS selected state, a blue edge all round and its tint. */
-.apub-ag__listitem.is-active {
-  border-color: var(--ref-color-electric-blue-100);
-  background: var(--ref-color-electric-blue-05);
-}
-
-.apub-ag__listitem:focus-visible {
-  outline: 2px solid var(--ref-color-electric-blue-100);
-  outline-offset: 1px;
-}
-
-.apub-ag__listitem > span {
+.apub-team__cardhead {
   display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxxs);
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+}
+.apub-team__cardhead h3 {
+  flex: 1;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
 }
 
-.apub-ag__listitem small {
+.apub-team__state {
+  display: flex;
+}
+
+/* Off: its count reads as what's left, not as live work. */
+.apub-team__card.is-off .apub-team__count b {
+  color: var(--ref-color-grey-80);
+}
+
+.apub-team__period {
   color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
   line-height: var(--sys-text-style-caption-line-height);
 }
 
-.apub-ag__detail {
+/* The one figure: what waits on you, at h1 (the screen's focal size). */
+.apub-team__count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ref-spacing-xxs);
+}
+.apub-team__count b {
+  font-size: var(--sys-text-style-h1-size);
+  line-height: var(--sys-text-style-h1-line-height);
+  font-variant-numeric: tabular-nums;
+}
+.apub-team__count span {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.apub-team__stats div,
+.apub-team__limits div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-xxs) 0;
+  border-top: 1px solid var(--ref-color-grey-20);
+}
+.apub-team__stats dt,
+.apub-team__limits dt {
+  color: var(--ref-color-grey-80);
+}
+.apub-team__stats dd,
+.apub-team__limits dd {
+  white-space: nowrap;
+  font-weight: var(--sys-text-style-body-bold-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.apub-team__card footer {
+  display: flex;
+  margin-top: auto;
+}
+
+/* ── One agent ── */
+.apub-team__back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxxs);
+}
+
+.apub-team__head {
   display: flex;
   flex-direction: column;
-  gap: var(--ref-spacing-sm);
-  padding: var(--ref-spacing-md);
+  gap: var(--ref-spacing-xs);
+}
+.apub-team__head > p {
+  max-width: 80ch;
+  color: var(--ref-color-grey-80);
+}
+.apub-team__title {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+}
+.apub-team__title h2 {
+  font-size: var(--sys-text-style-h1-size);
+  line-height: var(--sys-text-style-h1-line-height);
+}
+
+/* Its four figures, named, on one white strip. */
+.apub-team__figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border: 1px solid var(--ref-color-grey-20);
   border-radius: var(--ref-border-radius-md);
   background: var(--ref-color-white);
 }
-.apub-ag__detail > .ap-link {
-  align-self: flex-start;
-}
-
-.apub-ag__detail-head {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--ref-spacing-xs);
-}
-.apub-ag__detail-head > div {
+.apub-team__figures div {
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xxxs);
-}
-.apub-ag__detail-head p {
-  color: var(--ref-color-grey-80);
-  max-width: 72ch;
-}
-
-/* The agent's record: five named figures on an inset strip. */
-.apub-ag__record {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ref-spacing-xxs);
-}
-.apub-ag__record h3 {
-  font-size: var(--sys-text-style-body-bold-size);
-  line-height: var(--sys-text-style-body-bold-line-height);
-}
-.apub-ag__counters.is-row {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-radius: var(--ref-border-radius-sm);
-  background: var(--ref-color-grey-05);
-}
-.apub-ag__counters.is-row div {
   padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border-left: 1px solid var(--ref-color-grey-20);
 }
-.apub-ag__counters.is-row div:first-child {
+.apub-team__figures div:first-child {
   border-left: 0;
 }
-.apub-ag__counters.is-row dt {
+.apub-team__figures dt {
+  color: var(--ref-color-grey-80);
   font-size: var(--sys-text-style-caption-size);
   line-height: var(--sys-text-style-caption-line-height);
 }
-.apub-ag__counters.is-row dd {
+.apub-team__figures dd {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ref-spacing-xxs);
   font-size: var(--sys-text-style-h2-size);
   line-height: var(--sys-text-style-h2-line-height);
+  font-weight: var(--sys-text-style-h2-weight);
+  font-variant-numeric: tabular-nums;
+}
+.apub-team__figures small {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  font-weight: var(--sys-text-style-caption-weight);
 }
 
-.apub-ag__rules {
+/* What it decides on the left; where it works and its limits beside it. */
+.apub-team__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: var(--ref-spacing-sm);
+}
+@container (width < 1000px) {
+  .apub-team__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.apub-team__main,
+.apub-team__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-sm);
+}
+
+.apub-team__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-sm) var(--ref-spacing-md);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+}
+.apub-team__section h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  font-size: var(--sys-text-style-h3-size);
+  line-height: var(--sys-text-style-h3-line-height);
+}
+.apub-team__section > .ap-link {
+  align-self: flex-start;
+}
+
+.apub-team__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--ref-spacing-xs);
+}
+
+.apub-team__plan {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+}
+.apub-team__plan > span:not(.apub-agent) {
+  flex: 1;
+}
+
+.apub-team__group {
+  display: flex;
+  flex-direction: column;
+}
+.apub-team__group h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--ref-spacing-xxs);
+  padding: var(--ref-spacing-xs) 0 var(--ref-spacing-xxs);
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+  font-weight: var(--sys-text-style-caption-bold-weight);
+}
+
+.apub-team__rules,
+.apub-team__scope {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--ref-color-grey-20);
 }
 
-.apub-ag__rule {
+.apub-team__rule {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--ref-spacing-md);
-  padding: var(--ref-spacing-sm) 0;
-  border-bottom: 1px solid var(--ref-color-grey-20);
+  padding: var(--ref-spacing-xs) 0;
+  border-top: 1px solid var(--ref-color-grey-20);
 }
-
-.apub-ag__rule > div:first-child {
-  flex: 1;
+.apub-team__rule > div:first-child {
   display: flex;
   flex-direction: column;
   gap: var(--ref-spacing-xxxs);
+}
+.apub-team__rule p {
+  color: var(--ref-color-grey-80);
+}
+.apub-team__rule .ap-segmented-control {
+  flex: none;
+}
+
+.apub-team__scope {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-spacing-xxs);
+}
+
+/* ── Activity ── */
+/* The filter bar: a white bar, the search first (page-patterns P3). */
+.apub-team__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ref-spacing-xs);
+  padding: var(--ref-spacing-xs) var(--ref-spacing-sm);
+  border: 1px solid var(--ref-color-grey-20);
+  border-radius: var(--ref-border-radius-md);
+  background: var(--ref-color-white);
+}
+.apub-team__search {
+  flex: 0 1 240px;
+  min-width: 160px;
+}
+.apub-team__bar .ap-select {
+  /* The DS select stretches to its container; in a filter bar it hugs its value. */
+  width: auto;
+  flex: 0 0 auto;
+}
+.apub-team__n {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  line-height: var(--sys-text-style-caption-line-height);
+}
+
+.apub-team__table {
+  table-layout: fixed;
+  width: 100%;
+}
+.apub-team__c-when {
+  width: 80px;
+}
+.apub-team__c-agent {
+  width: 140px;
+}
+.apub-team__c-what {
+  width: 200px;
+}
+.apub-team__c-profile {
+  width: 72px;
+}
+.apub-team__c-by {
+  width: 128px;
+}
+.apub-team__c-end {
+  width: 72px;
+}
+.apub-team__table td {
+  height: 56px;
+}
+.apub-team__table .ap-table-cell-content,
+.apub-team__table .ap-table-cell-text-container {
+  min-width: 0;
+}
+.apub-team__table .ap-table-cell-text,
+.apub-team__table .ap-table-cell-description {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The day: a row of its own, with its count (the Inbox's Activity). */
+.apub-team__table .apub-team__day th {
+  height: 40px;
+  padding-top: var(--ref-spacing-xs);
+  font-size: var(--sys-text-style-body-bold-size);
+  color: var(--ref-color-grey-100);
+  text-align: left;
+  background: var(--ref-color-white);
+  border-bottom: 1px solid var(--ref-color-grey-20);
+}
+.apub-team__day .ap-counter {
+  margin-left: var(--ref-spacing-xxs);
+}
+
+.apub-team__when {
+  color: var(--ref-color-grey-80);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The post opens its panel: a whole-cell button, blue on hover (blue = interactive). */
+.apub-team__post {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.apub-team__post:hover .ap-table-cell-text {
+  color: var(--ref-color-electric-blue-100);
+  text-decoration: underline;
+}
+.apub-team__post:focus-visible {
+  outline: 2px solid var(--ref-color-electric-blue-100);
+  outline-offset: 2px;
+  border-radius: var(--ref-border-radius-sm);
+}
+
+.apub-team__profile {
+  display: inline-flex;
+}
+
+.apub-team__by {
+  gap: var(--ref-spacing-xxs);
+  white-space: nowrap;
+}
+
+.apub-team__final {
+  color: var(--ref-color-grey-80);
+  font-size: var(--sys-text-style-caption-size);
+  text-decoration: underline dotted;
+  cursor: help;
+}
+
+.apub-team__empty {
+  padding: var(--ref-spacing-lg) var(--ref-spacing-md);
 }
 
 /* ── The proposal panel, on <body> ── */
@@ -986,8 +1245,5 @@
   }
   .apub-ag__overview .apub-ag__counters {
     border-top: 1px solid var(--ref-color-grey-20);
-  }
-  .apub-ag__split {
-    grid-template-columns: 280px minmax(0, 1fr);
   }
 }

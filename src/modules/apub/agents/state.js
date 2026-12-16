@@ -6,15 +6,17 @@
 //
 // screen.js repaints every APub surface on a change here, like on the stores.
 
-import { ACTIONS, PRESETS, actionOf } from "./catalog.js?v=3425";
-import { get as getCollection } from "../state/collections.js?v=3425";
-import { createNotifier } from "../../../store-utils.js?v=3425";
+import { ACTIONS, PRESETS, actionOf } from "./catalog.js?v=3427";
+import { get as getCollection } from "../state/collections.js?v=3427";
+import { createNotifier } from "../../../store-utils.js?v=3427";
 
 const S = {
   levels: Object.fromEntries(ACTIONS.filter((a) => !a.locked).map((a) => [a.id, a.level])),
   paused: null, // { at, by }
   alert: null, // { at, text }: a critical alert in the Inbox, scripted
   letGo: new Set(), // post ids let out of the send window
+  off: new Set(), // agent ids turned off
+  scope: {}, // agentId: Set of Playbook ids it works on; absent = every Playbook
 };
 const notifier = createNotifier("apub-agents");
 export const subscribe = notifier.subscribe;
@@ -64,6 +66,24 @@ export function holdReason(p) {
   const q = p.status === "queued" && p.queueId && getCollection("queues", p.queueId);
   return q?.paused ? `${q.name} is paused` : null;
 }
+
+// An agent turned off proposes nothing new and does nothing alone. It keeps its
+// levels and resumes in them when it's turned back on; what it already proposed
+// stays open, and what it scheduled alone stays in the calendar.
+export const isOn = (agentId) => !S.off.has(agentId);
+export function setOn(agentId, on) {
+  on ? S.off.delete(agentId) : S.off.add(agentId);
+  notify();
+}
+
+// The Playbooks an agent works on: null = every Playbook, today's and tomorrow's.
+export const getScope = (agentId) => (S.scope[agentId] ? new Set(S.scope[agentId]) : null);
+export function setScope(agentId, ids) {
+  ids ? (S.scope[agentId] = new Set(ids)) : delete S.scope[agentId];
+  notify();
+}
+// The engine's gate: may this agent propose, or act, on this Playbook?
+export const works = (agentId, playbookId) => isOn(agentId) && (!S.scope[agentId] || S.scope[agentId].has(playbookId));
 
 export const isLetGo = (postId) => S.letGo.has(postId);
 export function letGo(postId) {

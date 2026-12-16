@@ -69,7 +69,7 @@ Les clés en service, hors celles du tableau ci-dessus :
 - **APub** (flag `aPub`, FEATURES §22), toutes écrites par `setHashQuery` :
   - toute surface : `?post=<id>` (un post), `?post=new&date=&profile=&media=<ids>` (Create post, Publish depuis la Library), `?proposal=<id>` (le panneau d'une proposition).
   - `/calendar` : `view` (list · week · month · grid), `date` (l'ancre de la période, `YYYY-MM-DD`), `day` (le panneau jour), les filtres en listes séparées par des virgules `status`, `assignee`, `label`, `format`, `media`, `creator`, `content`, et `profiles` (absent = tous, `none` = aucun).
-  - `/publishing` : `needs=1` (Needs you en plein écran). `/publishing/activity` : `filter` (done · approved · edited · dismissed, dit Rejected · undone) et `agent`.
+  - `/publishing` : `needs=1` (Needs you en plein écran). `/publishing/activity` : `filter` (done · approved · edited · dismissed · undone) et `agent` ; la recherche et le Playbook restent en mémoire. Agents et Activity portent le même titre, « Agents », et leurs onglets.
   - `/library` : `folder=<id>` (le dossier ouvert), `bin=1` (la corbeille). `/library/queues/:id` : `view=timeslots`.
 - **Publishing du FS `chatFirstPosts`** : les clés du Calendar (ligne précédente) ; plus de `week`, `month`, `network`, `playbook` (le Publishing de P3d est supprimé). « View in Publishing » d'un tour de scheduling : `/calendar?view=week&date=<lundi>`, ou `?view=list` pour des posts sans date.
 
