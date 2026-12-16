@@ -10,10 +10,14 @@
   background: var(--ref-color-white);
 }
 
-/* The text, a field that grows with it. */
+/* Edit: the text is the band's page, a field that grows with it. */
 .cfp-editor__field textarea {
   field-sizing: content;
-  min-height: 120px;
+  min-height: 40vh;
+}
+
+.cfp-editor__reading {
+  margin: 0;
 }
 
 .cfp-editor__note {

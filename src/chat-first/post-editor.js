@@ -22,18 +22,18 @@
 // versions in History. No « Also post to » (Matt, 2026-12-15: « ceci est inutile »).
 // A draft that left the chat (scheduled, or in Publishing) reads only.
 
-import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3424";
-import { getPosts, updatePostContent } from "../posts-store.js?v=3424";
+import { html, raw, escapeText, escapeAttr } from "../utils.js?v=3425";
+import { getPosts, updatePostContent } from "../posts-store.js?v=3425";
 import {
   networkLabel,
   networkIcon,
   normalizeNetwork,
   renderAvatar,
   profileForNetwork,
-} from "../social-profiles.js?v=3424";
-import { validatePost } from "../post-validation.js?v=3424";
-import { renderPostCard } from "../components/post-card.js?v=3424";
-import { status as stateTag } from "../modules/apub/calendar/view.js?v=3424";
+} from "../social-profiles.js?v=3425";
+import { validatePost } from "../post-validation.js?v=3425";
+import { renderPostCard } from "../components/post-card.js?v=3425";
+import { status as stateTag } from "../modules/apub/calendar/view.js?v=3425";
 import {
   mentionMode,
   searchMentions,
@@ -44,7 +44,7 @@ import {
   mentionAvatar,
   nameForHandle,
   HANDLE_RE,
-} from "../mentions.js?v=3424";
+} from "../mentions.js?v=3425";
 import {
   registerPanelView,
   openPanelView,
@@ -52,13 +52,13 @@ import {
   closePanel,
   renderPanel,
   activeSessionId,
-} from "../components/right-panel.js?v=3424";
-import { versionOf, publishingOf, formatDayTime, asSent, qualityOf, scoreBand } from "./model.js?v=3424";
-import { sessionPlaybookId } from "../active-playbook.js?v=3424";
-import { getContextById } from "../contexts-store.js?v=3424";
-import { networkVoice } from "../voice-parts.js?v=3424";
-import { isFlagOn } from "../feature-flags.js?v=3424";
-import { isOverlayEscape } from "../modal-coordinator.js?v=3424";
+} from "../components/right-panel.js?v=3425";
+import { versionOf, publishingOf, formatDayTime, asSent, qualityOf, scoreBand } from "./model.js?v=3425";
+import { sessionPlaybookId } from "../active-playbook.js?v=3425";
+import { getContextById } from "../contexts-store.js?v=3425";
+import { networkVoice } from "../voice-parts.js?v=3425";
+import { isFlagOn } from "../feature-flags.js?v=3425";
+import { isOverlayEscape } from "../modal-coordinator.js?v=3425";
 
 const findPost = (sid, postId) => getPosts(sid).find((p) => p.id === postId) || null;
 
@@ -187,14 +187,15 @@ function renderLocked(post) {
 
 // The panel is the post (Matt, 2026-12-15, after protopulse's idea panel: « les
 // deux, même famille », with Publishing's post panel; styles/components/post-sheet.css):
-// the head names the account and the state; « The post » shows it as the network
-// will, on a sunk stage, with Edit beside its title (the field opens above the
-// preview, which follows the typing); what is about it sits under the stage as
-// facts side by side (Image, Quality, Mentions), each with its own links; the
-// versions fold into History. A post that left the chat reads only.
-// Props: `editing` (the field is open), `peek` (an index in post.versions, read
-// in the stage), `tool` ("mentions": its row is open), `scores` (Quality's
-// feedback is open), `back` (the small panel's props: closing returns there).
+// the head names the account and the state; the post's band switches between
+// Edit (its text field) and Preview (as the network will show it) by a toggle at
+// its top (Matt, 2026-12-16: « J'ai besoin d'un toggle entre l'édition et la
+// preview »); what is about it sits under the band as facts (Image, Quality,
+// Mentions), each with its own links; the versions fold into History. A post
+// that left the chat reads only, in Preview.
+// Props: `mode` ("edit", the default, or "preview"), `peek` (an index in
+// post.versions, read in Preview), `tool` ("mentions": its row is open), `scores`
+// (Quality's feedback is open), `back` (the small panel's props: closing returns there).
 
 // What keeps it from going out, said where it comes from (interaction-patterns
 // §6: under its field): the text's issues under the text, a missing media under
@@ -244,32 +245,59 @@ function renderHead(post, left) {
 
 const link = (attrs, label) => `<button type="button" class="ap-link small" ${attrs}>${escapeText(label)}</button>`;
 
-// « The post »: Edit (or Done, or the way back from an earlier version) beside
-// its title, the field when it is open, then the preview on its stage, then what
-// it lacks to publish, then the facts.
-function renderPost(post, { peek, editing, locked, tool, scores, sessionId }) {
+// The post's band: the toggle (or, for a post that left the chat, its title),
+// the way back from an earlier version, then the field or the preview; under the
+// band, what it lacks to publish, then the facts.
+function renderToggle(mode) {
+  return html`<div class="ap-tabs cfp-editor__toggle">
+    <div class="ap-tabs-nav" role="tablist" aria-label="Edit or preview the post">
+      ${[
+        ["edit", "Edit"],
+        ["preview", "Preview"],
+      ].map(
+        ([id, label]) =>
+          html`<button
+            type="button"
+            role="tab"
+            class="ap-tabs-tab${mode === id ? " active" : ""}"
+            aria-selected="${mode === id ? "true" : "false"}"
+            data-cfp-editor-mode="${id}"
+          >
+            ${label}
+          </button>`,
+      )}
+    </div>
+  </div>`;
+}
+
+function renderPost(post, { peek, mode, locked, tool, scores, sessionId }) {
   const v = versionOf(post);
   const old = peek != null ? post.versions?.[peek] : null;
   const shown = old
     ? { ...post, text: old.text, hashtags: old.hashtags, cta: old.cta, imageUrl: old.imageUrl, carousel: null }
     : post;
-  const action = old
-    ? html`<span class="post-sheet__faint"
-        >Reading v${peek + 1} · ${raw(link('data-cfp-editor-peek=""', `Back to v${v}`))}</span
-      >`
-    : locked
-      ? ""
-      : link(`data-cfp-editor-edit aria-expanded="${editing}"`, editing ? "Done" : "Edit");
-  const open = editing && !old && !locked;
+  // An earlier version reads in Preview; a post that left the chat, in Preview only.
+  const editing = mode === "edit" && !old && !locked;
+  const back = old
+    ? html`<p class="post-sheet__faint cfp-editor__reading">
+        Reading v${peek + 1} · ${raw(link('data-cfp-editor-peek=""', `Back to v${v}`))}
+      </p>`
+    : "";
+  const top = locked
+    ? html`<h3 class="post-sheet__zone-title">The post</h3>`
+    : renderToggle(editing ? "edit" : "preview");
   const issues = html`<div data-cfp-editor-text-issues>${raw(textMessages(post))}</div>`;
-  return html`<section class="post-sheet__post" aria-labelledby="cfpEditorPost">
+  return html`<section class="post-sheet__post" aria-label="The post">
     <div class="post-sheet__stage">
-      <h3 class="post-sheet__zone-title" id="cfpEditorPost"><span>The post</span>${raw(action)}</h3>
-      ${raw(open ? renderText(post) + issues : "")}
-      <div class="cfp-editor__preview" data-cfp-editor-preview>${raw(preview(asSent(shown)))}</div>
+      ${raw(top)} ${raw(back)}
+      ${raw(
+        editing
+          ? renderText(post) + issues
+          : html`<div class="cfp-editor__preview" data-cfp-editor-preview>${raw(preview(asSent(shown)))}</div>`,
+      )}
     </div>
     <div class="post-sheet__below">
-      ${raw(open || old ? "" : issues)} ${raw(old || locked ? "" : renderNeed(post))}
+      ${raw(editing || old ? "" : issues)} ${raw(old || locked ? "" : renderNeed(post))}
       ${raw(renderFacts(post, { locked, tool, scores, sessionId }))}
     </div>
   </section>`;
@@ -459,7 +487,7 @@ function renderHistory(post, peek) {
 
 registerPanelView("editor", {
   title: "Edit post",
-  render({ sessionId, postId, peek = null, editing = false, tool = null, scores = false }) {
+  render({ sessionId, postId, peek = null, mode = "edit", tool = null, scores = false }) {
     const post = findPost(sessionId, postId);
     if (!post) return "";
     // Locked once it left the chat: scheduled here, or sent to Publishing (the
@@ -469,7 +497,7 @@ registerPanelView("editor", {
     return html`<div class="cfp-editor${locked ? " is-locked" : ""}" data-cfp-editor="${post.id}">
       ${raw(renderHead(post, left))}
       ${raw(locked ? html`<div class="post-sheet__zone">${raw(renderLocked(post))}</div>` : "")}
-      ${raw(renderPost(post, { peek, editing, locked, tool, scores, sessionId }))} ${raw(renderHistory(post, peek))}
+      ${raw(renderPost(post, { peek, mode, locked, tool, scores, sessionId }))} ${raw(renderHistory(post, peek))}
     </div>`;
   },
 });
@@ -480,7 +508,7 @@ export function openPostEditor(sessionId, postId, { back = null } = {}) {
   // Focus goes where the editing happens (keyboard and screen-reader users).
   setTimeout(() => {
     const root = document.querySelector(`[data-cfp-editor="${CSS.escape(postId)}"]`);
-    const target = root?.querySelector("[data-cfp-editor-edit]") || root?.querySelector(".post-sheet__title");
+    const target = root?.querySelector("#cfpEditorText:not([disabled])") || root?.querySelector(".post-sheet__title");
     target?.focus({ preventScroll: true });
   }, 0);
 }
@@ -667,14 +695,12 @@ document.addEventListener("click", (event) => {
     openPanelView("editor", { ...props, scores: !props.scores });
     return;
   }
-  if (event.target.closest("[data-cfp-editor-edit]")) {
-    const editing = !getPanelView().props.editing;
-    openPanelView("editor", { ...getPanelView().props, editing, peek: null });
-    // Into the field it opened, or back to the link that closed it.
+  const mode = event.target.closest("[data-cfp-editor-mode]");
+  if (mode) {
+    openPanelView("editor", { ...getPanelView().props, mode: mode.dataset.cfpEditorMode, peek: null });
+    // Back into the tab just picked (keyboard users keep their place).
     setTimeout(() =>
-      root.ownerDocument
-        .querySelector(editing ? "#cfpEditorText:not([disabled])" : "[data-cfp-editor-edit]")
-        ?.focus({ preventScroll: !editing }),
+      document.querySelector(`[data-cfp-editor-mode="${mode.dataset.cfpEditorMode}"]`)?.focus({ preventScroll: true }),
     );
     return;
   }
